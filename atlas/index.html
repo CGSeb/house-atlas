@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas des données</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f7;
+    --surface: #fcfcfb;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted: #898781;
+    --hairline: #e1e0d9;
+    --edge: #c3c2b7;
+    --series-1: #2a78d6;
+    --series-2: #eb6834;
+    --series-3: #1baf7a;
+    --series-4: #eda100;
+    --series-5: #e87ba4;
+    --series-6: #008300;
+    --series-7: #6250d6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0d0d0d;
+      --surface: #1a1a19;
+      --text-primary: #f0efec;
+      --text-secondary: #c3c2b7;
+      --text-muted: #898781;
+      --hairline: #2c2c2a;
+      --edge: #4a4a46;
+      --series-1: #3987e5;
+      --series-2: #d95926;
+      --series-3: #199e70;
+      --series-4: #c98500;
+      --series-5: #d55181;
+      --series-6: #0ca30c;
+      --series-7: #9085e9;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--page);
+    color: var(--text-primary);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr) 320px;
+    grid-template-rows: 100%;
+  }
+  aside {
+    background: var(--surface);
+    padding: 16px;
+    overflow-y: auto;
+  }
+  #filters { border-right: 1px solid var(--hairline); }
+  #panel { border-left: 1px solid var(--hairline); }
+  main { position: relative; min-height: 0; }
+  #cy { position: absolute; inset: 0; }
+  h1 { font-size: 16px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 0 0 2px; }
+  h3 {
+    font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--text-muted); margin: 20px 0 6px;
+  }
+  p { margin: 0 0 8px; }
+  .muted { color: var(--text-secondary); }
+  input[type=search] {
+    width: 100%; padding: 6px 8px; margin-top: 10px;
+    border: 1px solid var(--hairline); border-radius: 6px;
+    background: var(--page); color: inherit; font: inherit;
+  }
+  label.row { display: flex; align-items: center; gap: 8px; padding: 2px 0; cursor: pointer; }
+  label.row .count { margin-left: auto; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .swatch { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .swatch.key { border-radius: 3px; background: var(--text-primary); }
+  .swatch.status { background: transparent; border: 2px solid var(--text-primary); }
+  .swatch.status.partiel { border-style: dashed; }
+  .swatch.status.non_verifie { border-style: dotted; }
+  button {
+    font: inherit; color: inherit; background: var(--page);
+    border: 1px solid var(--hairline); border-radius: 6px; padding: 5px 10px; cursor: pointer;
+  }
+  button:hover { border-color: var(--text-muted); }
+  .toolbar { position: absolute; top: 12px; left: 12px; display: flex; gap: 8px; z-index: 2; }
+  dl { margin: 12px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
+  dt { color: var(--text-muted); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  a { color: var(--series-1); }
+  ul.links { list-style: none; margin: 0; padding: 0; }
+  ul.links li { padding: 1px 0; }
+  ul.links button {
+    border: 0; background: none; padding: 0; text-align: left;
+    text-decoration: underline; text-decoration-color: var(--hairline); text-underline-offset: 3px;
+  }
+  ul.links button:hover { text-decoration-color: var(--text-primary); }
+  .tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--text-secondary); font-size: 13px;
+  }
+  #tooltip {
+    position: absolute; z-index: 3; pointer-events: none; display: none;
+    max-width: 260px; padding: 6px 9px; border-radius: 6px;
+    background: var(--text-primary); color: var(--surface); font-size: 12.5px;
+  }
+  #error { padding: 24px; }
+  @media (max-width: 900px) {
+    body { grid-template-columns: 1fr; grid-template-rows: auto 60vh auto; height: auto; }
+    #filters, #panel { border: 0; border-bottom: 1px solid var(--hairline); }
+  }
+</style>
+</head>
+<body>
+  <aside id="filters">
+    <h1>Atlas des données</h1>
+    <p class="muted" id="summary"></p>
+    <input type="search" id="search" placeholder="Chercher une source…" aria-label="Chercher une source">
+
+    <h3>Thèmes</h3>
+    <div id="f-themes"></div>
+
+    <h3>Clés de jointure</h3>
+    <div id="f-keys"></div>
+
+    <h3>État de la vérification</h3>
+    <div id="f-status"></div>
+
+    <h3>Liens</h3>
+    <label class="row"><input type="checkbox" id="f-includes" checked> Source qui en intègre une autre (pointillés)</label>
+  </aside>
+
+  <main>
+    <div class="toolbar">
+      <button id="relayout" type="button">Réorganiser</button>
+      <button id="fit" type="button">Recentrer</button>
+    </div>
+    <div id="cy"></div>
+    <div id="tooltip"></div>
+  </main>
+
+  <aside id="panel"></aside>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.2/cytoscape.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

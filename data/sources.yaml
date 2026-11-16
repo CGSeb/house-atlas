@@ -1,0 +1,449 @@
+# Atlas des données : sources, clés de jointure et liens.
+#
+# Ce fichier est la source de vérité du graphe affiché par atlas/index.html.
+# Détail et vérification de chaque source : docs/recherche-sources-de-donnees.md
+#
+# Champs d'une source :
+#   id        identifiant court, unique
+#   name      nom affiché
+#   producer  organisme producteur
+#   theme     id d'un thème (liste `themes`)
+#   content   ce qu'on y trouve, en une phrase
+#   grain     maille la plus fine
+#   url       page de référence ou de téléchargement
+#   api       URL de l'API ou de sa documentation (facultatif)
+#   status    confirme | partiel | non_verifie (état au 2026-11-16)
+#   note      précision utile (facultatif)
+#   keys      ids des clés de jointure portées par la source (liste `keys`)
+#   includes  ids des sources que celle-ci intègre ou dont elle dérive (facultatif)
+#
+# ATTENTION : `status` et `url` viennent de la vérification du 2026-11-16.
+# `keys` et `includes` ont été renseignés de mémoire et restent à valider
+# sur le schéma réel de chaque jeu de données.
+
+themes:
+  - { id: referentiel, label: Référentiels }
+  - { id: batiment, label: Bâtiment }
+  - { id: energie, label: Énergie }
+  - { id: prix, label: "Prix, loyers et parc" }
+  - { id: risques, label: Risques et urbanisme }
+  - { id: population, label: Population et services }
+  - { id: cadre, label: "Cadre de vie, fiscalité, climat" }
+
+keys:
+  - id: adresse
+    label: Adresse
+    description: Identifiant d'adresse BAN, ou adresse en texte à géocoder.
+  - id: parcelle
+    label: Parcelle
+    description: Identifiant de parcelle cadastrale (14 caractères).
+  - id: batiment
+    label: Bâtiment (RNB)
+    description: Identifiant unique de bâtiment du Référentiel National des Bâtiments.
+  - id: iris
+    label: IRIS
+    description: Code IRIS de l'INSEE, la maille du quartier.
+  - id: commune
+    label: Commune
+    description: Code commune INSEE.
+  - id: geometrie
+    label: Géométrie
+    description: Coordonnées, emprise ou carreau ; la jointure se fait par croisement spatial.
+
+sources:
+  # --- Référentiels ---
+  - id: ban
+    name: Base Adresse Nationale
+    producer: IGN, DINUM
+    theme: referentiel
+    content: Adresses géolocalisées avec identifiant.
+    grain: Adresse
+    url: https://adresse.data.gouv.fr/outils/telechargements
+    api: https://data.geopf.fr/geocodage
+    status: confirme
+    note: L'ancienne API api-adresse.data.gouv.fr est dépréciée.
+    keys: [adresse, parcelle, commune, geometrie]
+
+  - id: cadastre
+    name: Cadastre (PCI Etalab)
+    producer: DGFiP, Etalab
+    theme: referentiel
+    content: Parcelles, sections et bâtiments du plan cadastral.
+    grain: Parcelle
+    url: https://cadastre.data.gouv.fr/datasets/cadastre-etalab
+    api: https://apicarto.ign.fr/api/doc/cadastre
+    status: confirme
+    note: Millésime septembre 2026.
+    keys: [parcelle, commune, geometrie]
+
+  - id: rnb
+    name: Référentiel National des Bâtiments
+    producer: IGN, ADEME, CSTB
+    theme: referentiel
+    content: Identifiant unique par bâtiment, avec adresses et parcelles liées.
+    grain: Bâtiment
+    url: https://www.data.gouv.fr/datasets/referentiel-national-des-batiments/
+    api: https://rnb-fr.gitbook.io/documentation/api-et-outils/api-batiments
+    status: confirme
+    note: API sans clé, encore en version alpha.
+    keys: [batiment, adresse, parcelle, geometrie]
+    includes: [bdtopo, bdnb]
+
+  - id: iris-contours
+    name: Contours IRIS
+    producer: IGN, INSEE
+    theme: referentiel
+    content: Découpage infracommunal pour les statistiques.
+    grain: IRIS
+    url: https://www.data.gouv.fr/datasets/contours-iris-r-2
+    status: confirme
+    keys: [iris, commune, geometrie]
+
+  # --- Bâtiment ---
+  - id: bdnb
+    name: BDNB
+    producer: CSTB
+    theme: batiment
+    content: Année de construction, matériaux, hauteur, usage, DPE et ventes rattachés au bâtiment.
+    grain: Bâtiment
+    url: https://www.data.gouv.fr/datasets/base-de-donnees-nationale-des-batiments/
+    api: https://bdnb.io/services/services_api/
+    status: confirme
+    note: Millésime 2026-02.b. API Open sans clé, 10 000 requêtes par mois.
+    keys: [batiment, adresse, parcelle, iris, commune, geometrie]
+    includes: [dpe-existant, dvf, bdtopo, ban, cadastre, rnb, rnic, sdes-energie, georisques]
+
+  - id: bdtopo
+    name: BD TOPO
+    producer: IGN
+    theme: batiment
+    content: Emprise, hauteur et nombre d'étages des bâtiments.
+    grain: Bâtiment
+    url: https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-TOPO
+    status: partiel
+    note: Édition septembre 2026 lue sur data.gouv.fr.
+    keys: [batiment, geometrie]
+
+  - id: lidar-hd
+    name: LiDAR HD
+    producer: IGN
+    theme: batiment
+    content: Relief et toitures en 3D, modèles MNT, MNS et MNH au pas de 50 cm.
+    grain: Dalle de 1 km
+    url: https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_NUAGES-DE-POINTS-LIDAR-HD
+    status: partiel
+    note: Couverture réelle du territoire non vérifiée.
+    keys: [geometrie]
+
+  # --- Énergie ---
+  - id: dpe-existant
+    name: DPE logements existants
+    producer: ADEME
+    theme: energie
+    content: Étiquettes, surface, isolation, chauffage, consommations estimées.
+    grain: Logement
+    url: https://data.ademe.fr/datasets/dpe03existant
+    api: https://data.ademe.fr/data-fair/api/v1/datasets/dpe03existant
+    status: confirme
+    note: 16 millions de DPE depuis juillet 2021, mise à jour hebdomadaire.
+    keys: [adresse, batiment, commune, geometrie]
+
+  - id: dpe-neuf
+    name: DPE logements neufs
+    producer: ADEME
+    theme: energie
+    content: Mêmes champs que les DPE existants, pour le neuf.
+    grain: Logement
+    url: https://data.ademe.fr/datasets/dpe02neuf
+    status: confirme
+    keys: [adresse, batiment, commune, geometrie]
+
+  - id: dpe-avant-2021
+    name: DPE avant juillet 2021
+    producer: ADEME
+    theme: energie
+    content: DPE de l'ancienne méthode, non comparables aux actuels.
+    grain: Logement
+    url: https://data.ademe.fr/datasets/dpe-france
+    status: confirme
+    note: Jeu figé, plus mis à jour depuis 2022.
+    keys: [adresse, commune, geometrie]
+
+  - id: enedis-adresse
+    name: Consommation d'électricité par adresse
+    producer: Enedis
+    theme: energie
+    content: Consommation annuelle réelle des adresses de 10 logements ou plus.
+    grain: Adresse
+    url: https://www.data.gouv.fr/datasets/consommation-annuelle-residentielle-par-adresse
+    status: partiel
+    note: Date et licence non lues.
+    keys: [adresse, iris, commune]
+
+  - id: sdes-energie
+    name: Données locales d'énergie
+    producer: SDES
+    theme: energie
+    content: Consommations d'électricité, gaz et chaleur, tous gestionnaires.
+    grain: IRIS
+    url: https://www.statistiques.developpement-durable.gouv.fr/donnees-locales-de-consommation-denergie
+    status: confirme
+    note: Millésime 2024.
+    keys: [adresse, iris, commune]
+    includes: [enedis-adresse, grdf]
+
+  - id: grdf
+    name: Consommations de gaz
+    producer: GRDF
+    theme: energie
+    content: Consommations de gaz par maille locale.
+    grain: IRIS
+    url: https://opendata.grdf.fr/
+    status: non_verifie
+    note: Catalogue illisible lors de la vérification.
+    keys: [iris, commune]
+
+  # --- Prix, loyers et parc ---
+  - id: dvf
+    name: DVF
+    producer: DGFiP
+    theme: prix
+    content: Ventes immobilières, avec prix, date, surface, pièces et terrain.
+    grain: Mutation
+    url: https://www.data.gouv.fr/datasets/demandes-de-valeurs-foncieres/
+    status: confirme
+    note: Cinq dernières années, hors Alsace, Moselle et Mayotte.
+    keys: [parcelle, adresse, commune]
+
+  - id: dvf-geoloc
+    name: DVF géolocalisées
+    producer: Etalab
+    theme: prix
+    content: DVF nettoyé, avec coordonnées.
+    grain: Mutation
+    url: https://www.data.gouv.fr/datasets/demandes-de-valeurs-foncieres-geolocalisees/
+    status: confirme
+    note: Nouveau géocodage depuis octobre 2026.
+    keys: [parcelle, adresse, commune, geometrie]
+    includes: [dvf, cadastre, ban]
+
+  - id: dvf-plus
+    name: DVF+
+    producer: Cerema
+    theme: prix
+    content: DVF restructuré en base PostGIS.
+    grain: Mutation
+    url: https://datafoncier.cerema.fr/donnees/autres-donnees-foncieres/dvfplus-open-data
+    status: partiel
+    note: Période couverte non lue.
+    keys: [parcelle, commune, geometrie]
+    includes: [dvf]
+
+  - id: loyers
+    name: Carte des loyers
+    producer: Ministère, ANIL
+    theme: prix
+    content: Loyers d'annonce au m².
+    grain: Commune
+    url: https://www.data.gouv.fr/datasets/carte-des-loyers-indicateurs-de-loyers-dannonce-par-commune-en-2025
+    status: confirme
+    note: Millésime 2025.
+    keys: [commune]
+
+  - id: sitadel
+    name: Sitadel
+    producer: SDES
+    theme: prix
+    content: Permis de construire délivrés depuis 2013.
+    grain: Permis
+    url: https://www.data.gouv.fr/datasets/689c42fa521ccf80ce954f83/
+    status: partiel
+    note: Diffusion via le catalogue DiDo du SDES.
+    keys: [parcelle, adresse, commune]
+
+  - id: rnic
+    name: Registre des copropriétés
+    producer: Anah
+    theme: prix
+    content: Lots, date de création, syndic, procédures.
+    grain: Copropriété
+    url: https://www.data.gouv.fr/datasets/registre-national-dimmatriculation-des-coproprietes
+    status: confirme
+    note: Mise à jour quotidienne depuis avril 2026.
+    keys: [adresse, parcelle, commune, geometrie]
+
+  - id: rpls
+    name: RPLS
+    producer: SDES
+    theme: prix
+    content: Logements sociaux, avec type, pièces, surface, année et DPE.
+    grain: Logement
+    url: https://www.data.gouv.fr/datasets/donnees-detaillees-au-logement-du-repertoire-des-logements-locatifs-des-bailleurs-sociaux-rpls
+    status: confirme
+    keys: [adresse, commune]
+
+  # --- Risques et urbanisme ---
+  - id: georisques
+    name: Géorisques
+    producer: Ministère, BRGM
+    theme: risques
+    content: Inondation, retrait-gonflement des argiles, radon, séismes, sites industriels.
+    grain: Zone
+    url: https://www.georisques.gouv.fr/doc-api
+    api: https://www.data.gouv.fr/dataservices/api-georisques
+    status: non_verifie
+    note: Le site refuse les lectures automatiques.
+    keys: [commune, geometrie]
+
+  - id: gpu
+    name: Géoportail de l'urbanisme
+    producer: IGN, Ministère
+    theme: risques
+    content: Zonage du PLU et servitudes.
+    grain: Zone
+    url: https://www.geoportail-urbanisme.gouv.fr/
+    api: https://apicarto.ign.fr/api/doc/gpu
+    status: partiel
+    keys: [commune, geometrie]
+
+  # --- Population et services ---
+  - id: rp-logement
+    name: Recensement, logement
+    producer: INSEE
+    theme: population
+    content: Type, taille et âge des logements, statut d'occupation.
+    grain: IRIS
+    url: https://api.insee.fr/melodi/file/DS_RP_LOGEMENT_PRINC_IRIS/DS_RP_LOGEMENT_PRINC_IRIS_2023_CSV_FR
+    status: confirme
+    note: Recensement 2023.
+    keys: [iris, commune]
+
+  - id: filosofi
+    name: Filosofi carroyé
+    producer: INSEE
+    theme: population
+    content: Revenus et composition des ménages.
+    grain: Carreau de 200 m
+    url: https://www.insee.fr/fr/statistiques/7655475
+    status: partiel
+    note: Fiche du millésime 2019 ; un millésime 2021 existe.
+    keys: [geometrie]
+
+  - id: bpe
+    name: Base permanente des équipements
+    producer: INSEE
+    theme: population
+    content: Commerces, santé, écoles, sport, soit 235 types d'équipements.
+    grain: Point
+    url: https://www.insee.fr/fr/metadonnees/source/serie/s1161
+    status: confirme
+    note: BPE 2025.
+    keys: [iris, commune, geometrie]
+
+  - id: education
+    name: Annuaire de l'éducation et IPS
+    producer: Éducation nationale
+    theme: population
+    content: Établissements scolaires et indice de position sociale.
+    grain: Point
+    url: https://data.education.gouv.fr/explore/dataset/fr-en-annuaire-education/
+    status: partiel
+    note: IPS des écoles arrêté à 2021, rupture de série en 2022.
+    keys: [adresse, commune, geometrie]
+
+  - id: transport
+    name: Transports (point d'accès national)
+    producer: DINUM, Ministère
+    theme: population
+    content: Arrêts et horaires au format GTFS.
+    grain: Point
+    url: https://transport.data.gouv.fr/
+    status: confirme
+    keys: [geometrie]
+
+  - id: arcep
+    name: Ma connexion internet
+    producer: ARCEP
+    theme: population
+    content: Fibre et débits disponibles.
+    grain: Immeuble
+    url: https://www.data.gouv.fr/datasets/ma-connexion-internet/
+    status: partiel
+    note: Date de mise à jour non lue.
+    keys: [adresse, commune, geometrie]
+    includes: [ban]
+
+  - id: osm
+    name: OpenStreetMap
+    producer: Contributeurs OSM
+    theme: population
+    content: Voirie, espaces verts, commerces.
+    grain: Point ou polygone
+    url: https://download.geofabrik.de/europe/france.html
+    status: confirme
+    note: Licence ODbL, métropole seule.
+    keys: [geometrie]
+
+  # --- Cadre de vie, fiscalité, climat ---
+  - id: bruit
+    name: Cartes de bruit stratégiques
+    producer: Cerema, DDT
+    theme: cadre
+    content: Zones exposées au bruit routier et ferroviaire.
+    grain: Zone
+    url: https://www.data.gouv.fr/datasets/?q=carte+de+bruit+strat%C3%A9gique
+    status: partiel
+    note: Pas de jeu national, seulement des jeux par département.
+    keys: [geometrie]
+
+  - id: atmo
+    name: Qualité de l'air
+    producer: Atmo France
+    theme: cadre
+    content: Indice ATMO quotidien.
+    grain: Commune
+    url: https://www.atmo-france.org/
+    status: partiel
+    keys: [commune]
+
+  - id: hubeau
+    name: Eau potable (Hub'Eau)
+    producer: OFB, ministère de la Santé
+    theme: cadre
+    content: Résultats du contrôle sanitaire de l'eau.
+    grain: Commune
+    url: https://hubeau.eaufrance.fr/page/api-qualite-eau-potable
+    api: https://hubeau.eaufrance.fr/api/v1/qualite_eau_potable/
+    status: confirme
+    keys: [commune]
+
+  - id: delinquance
+    name: Délinquance enregistrée
+    producer: SSMSI
+    theme: cadre
+    content: Faits enregistrés par type, de 2016 à 2025.
+    grain: Commune
+    url: https://www.data.gouv.fr/datasets/bases-statistiques-communale-departementale-et-regionale-de-la-delinquance-enregistree-par-la-police-et-la-gendarmerie-nationales
+    status: confirme
+    keys: [commune]
+
+  - id: rei
+    name: Fiscalité locale (REI)
+    producer: DGFiP
+    theme: cadre
+    content: Taux de taxe foncière.
+    grain: Commune
+    url: https://www.data.gouv.fr/datasets/impots-locaux-fichier-de-recensement-des-elements-dimposition-a-la-fiscalite-directe-locale-rei-4
+    status: confirme
+    note: REI 2025.
+    keys: [commune]
+
+  - id: meteo
+    name: Données climatologiques
+    producer: Météo-France
+    theme: cadre
+    content: Températures, précipitations et ensoleillement par station.
+    grain: Station
+    url: https://meteo.data.gouv.fr/
+    status: non_verifie
+    keys: [geometrie]
