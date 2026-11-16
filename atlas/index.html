@@ -89,6 +89,7 @@
   dl { margin: 12px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
   dt { color: var(--text-muted); }
   dd { margin: 0; overflow-wrap: anywhere; }
+  code { font-size: 12.5px; overflow-wrap: anywhere; }
   a { color: var(--series-1); }
   ul.links { list-style: none; margin: 0; padding: 0; }
   ul.links li { padding: 1px 0; }
@@ -129,7 +130,8 @@
     <div id="f-status"></div>
 
     <h3>Liens</h3>
-    <label class="row"><input type="checkbox" id="f-includes" checked> Source qui en intègre une autre (pointillés)</label>
+    <label class="row"><input type="checkbox" id="f-includes" checked> Source qui en intègre une autre (flèche en tirets)</label>
+    <label class="row"><input type="checkbox" id="f-unverified" checked> Jointures non vérifiées (petits points)</label>
   </aside>
 
   <main>

@@ -24,10 +24,27 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
+const KIND = {
+  id: 'identifiant',
+  texte: 'adresse en texte, à géocoder',
+  compose: 'à reconstituer depuis plusieurs colonnes',
+  coord: 'coordonnées',
+  geom: 'géométrie',
+};
+
+// Dans le YAML, une clé ou une inclusion est soit un simple id (non vérifié),
+// soit un objet avec la colonne ou la table lue dans le schéma (vérifié).
+const keyList = (s) => (s.keys || []).map((k) =>
+  (typeof k === 'string' ? { key: k, verified: false } : { ...k, verified: true }));
+const incList = (s) => (s.includes || []).map((i) =>
+  (typeof i === 'string' ? { id: i, verified: false } : { ...i, verified: true }));
+const keyIds = (s) => keyList(s).map((k) => k.key);
+const incIds = (s) => incList(s).map((i) => i.id);
+
 let cy;
 let data;
 const themeIndex = new Map(); // id du thème -> rang (pour la couleur)
-const active = { themes: new Set(), keys: new Set(), status: new Set(Object.keys(STATUS)), includes: true };
+const active = { themes: new Set(), keys: new Set(), status: new Set(Object.keys(STATUS)), includes: true, unverified: true };
 
 async function main() {
   const res = await fetch(DATA_URL);
@@ -63,10 +80,13 @@ function validate(d) {
     ids.add(s.id);
     if (!themes.has(s.theme)) errors.push(`${s.id} : thème inconnu « ${s.theme} »`);
     if (!(s.status in STATUS)) errors.push(`${s.id} : statut inconnu « ${s.status} »`);
-    for (const k of s.keys || []) if (!keys.has(k)) errors.push(`${s.id} : clé inconnue « ${k} »`);
+    for (const k of keyList(s)) {
+      if (!keys.has(k.key)) errors.push(`${s.id} : clé inconnue « ${k.key} »`);
+      if (k.verified && !(k.kind in KIND)) errors.push(`${s.id} : type de clé inconnu « ${k.kind} »`);
+    }
   }
   for (const s of d.sources) {
-    for (const i of s.includes || []) if (!ids.has(i)) errors.push(`${s.id} : source incluse inconnue « ${i} »`);
+    for (const i of incIds(s)) if (!ids.has(i)) errors.push(`${s.id} : source incluse inconnue « ${i} »`);
   }
   if (errors.length) throw new Error('sources.yaml invalide :\n' + errors.join('\n'));
 }
@@ -78,11 +98,17 @@ function buildElements(d) {
   }
   for (const s of d.sources) {
     els.push({ data: { id: s.id, label: s.name, kind: 'source', theme: s.theme, status: s.status } });
-    for (const k of s.keys || []) {
-      els.push({ data: { id: `${s.id}>key:${k}`, source: s.id, target: `key:${k}`, kind: 'carries' } });
+    for (const k of keyList(s)) {
+      els.push({
+        data: { id: `${s.id}>key:${k.key}`, source: s.id, target: `key:${k.key}`, kind: 'carries' },
+        classes: k.verified ? '' : 'unverified',
+      });
     }
-    for (const i of s.includes || []) {
-      els.push({ data: { id: `${s.id}>>${i}`, source: s.id, target: i, kind: 'includes' } });
+    for (const i of incList(s)) {
+      els.push({
+        data: { id: `${s.id}>>${i.id}`, source: s.id, target: i.id, kind: 'includes' },
+        classes: i.verified ? '' : 'unverified',
+      });
     }
   }
   return els;
@@ -142,6 +168,8 @@ function buildStyle() {
         width: 1.5,
       },
     },
+    // Jointure renseignée de mémoire, pas encore lue dans un schéma.
+    { selector: 'edge.unverified', style: { 'line-style': 'dotted', opacity: 0.45 } },
     { selector: '.hidden', style: { display: 'none' } },
     { selector: '.faded', style: { opacity: 0.12, 'text-opacity': 0.12 } },
     { selector: 'edge.lit', style: { width: 2, opacity: 1, 'line-color': ink, 'target-arrow-color': ink } },
@@ -192,7 +220,7 @@ function buildFilters() {
   for (const k of data.keys) {
     checkboxRow($('f-keys'), {
       label: k.label, swatch: el('span', { class: 'swatch key' }), checked: true,
-      count: data.sources.filter((s) => (s.keys || []).includes(k.id)).length,
+      count: data.sources.filter((s) => keyIds(s).includes(k.id)).length,
       onchange: toggle(active.keys, k.id),
     });
   }
@@ -204,6 +232,7 @@ function buildFilters() {
     });
   }
   $('f-includes').addEventListener('change', (e) => { active.includes = e.target.checked; applyFilters(); });
+  $('f-unverified').addEventListener('change', (e) => { active.unverified = e.target.checked; applyFilters(); });
   $('summary').textContent =
     `${data.sources.length} sources reliées par ${data.keys.length} clés de jointure. Cliquez sur un nœud pour voir ses liens.`;
 }
@@ -214,7 +243,11 @@ function applyFilters() {
       n.toggleClass('hidden', !(active.themes.has(n.data('theme')) && active.status.has(n.data('status'))));
     });
     cy.nodes('[kind="key"]').forEach((n) => n.toggleClass('hidden', !active.keys.has(n.data('ref'))));
-    cy.edges('[kind="includes"]').toggleClass('hidden', !active.includes);
+    cy.edges().forEach((e) => {
+      const off = (e.data('kind') === 'includes' && !active.includes)
+        || (e.hasClass('unverified') && !active.unverified);
+      e.toggleClass('hidden', off);
+    });
   });
   const picked = cy.$('node.picked');
   // On teste la classe et non visible() : Cytoscape recalcule les styles en différé.
@@ -272,14 +305,16 @@ function showOverview() {
     el('p', { class: 'muted' },
       'Un trait relie une source à chaque clé qu’elle porte : deux sources reliées à la même clé peuvent être croisées.'),
     el('p', { class: 'muted' },
-      'Une flèche en pointillés part d’une source vers une autre qu’elle intègre déjà.'),
+      'Une flèche en tirets part d’une source vers une autre qu’elle intègre déjà.'),
+    el('p', { class: 'muted' },
+      'Un trait plein est une jointure vérifiée dans le schéma du jeu de données. Un trait en petits points est une jointure supposée, pas encore vérifiée.'),
     el('p', { class: 'muted' },
       'Le contour d’un rond indique l’état de la vérification : aucun contour si la source est confirmée, tirets si elle l’est partiellement, pointillés si elle n’a pas pu être vérifiée.'),
     el('h3', {}, 'Clés les plus partagées'),
   );
   const ul = el('ul', { class: 'links' });
   const ranked = data.keys
-    .map((k) => ({ k, n: data.sources.filter((s) => (s.keys || []).includes(k.id)).length }))
+    .map((k) => ({ k, n: data.sources.filter((s) => keyIds(s).includes(k.id)).length }))
     .sort((a, b) => b.n - a.n);
   for (const { k, n } of ranked) {
     ul.append(el('li', {},
@@ -291,7 +326,7 @@ function showOverview() {
 
 function showKey(keyId) {
   const k = data.keys.find((x) => x.id === keyId);
-  const carriers = data.sources.filter((s) => (s.keys || []).includes(keyId) && isShown(s));
+  const carriers = data.sources.filter((s) => keyIds(s).includes(keyId) && isShown(s));
   $('panel').replaceChildren(
     el('h2', {}, k.label),
     el('p', { class: 'muted' }, 'Clé de jointure'),
@@ -318,16 +353,28 @@ function showSource(id) {
   panel.replaceChildren(el('h2', {}, s.name), themeTag(s.theme), el('p', {}, s.content), dl);
   panel.children[2].style.marginTop = '10px';
 
-  const includes = (s.includes || []).map(sourceById);
+  const includes = incIds(s).map(sourceById);
   if (includes.length) panel.append(el('h3', {}, `Intègre déjà (${includes.length})`), sourceLinks(includes));
 
-  const includedBy = data.sources.filter((o) => (o.includes || []).includes(id));
+  const includedBy = data.sources.filter((o) => incIds(o).includes(id));
   if (includedBy.length) panel.append(el('h3', {}, `Intégrée dans (${includedBy.length})`), sourceLinks(includedBy));
 
-  for (const keyId of s.keys || []) {
+  const carried = el('ul', { class: 'links' });
+  for (const k of keyList(s)) {
+    const label = data.keys.find((x) => x.id === k.key).label;
+    carried.append(el('li', {},
+      el('strong', {}, label), ' : ',
+      k.verified ? el('code', {}, k.column) : 'non vérifiée',
+      k.verified ? el('span', { class: 'muted' }, ` (${KIND[k.kind]})`) : null));
+  }
+  panel.append(el('h3', {}, 'Clés portées'), carried);
+
+  for (const carriedKey of keyList(s)) {
+    const keyId = carriedKey.key;
     if (!active.keys.has(keyId)) continue;
+    if (!carriedKey.verified && !active.unverified) continue;
     const k = data.keys.find((x) => x.id === keyId);
-    const others = data.sources.filter((o) => o.id !== id && (o.keys || []).includes(keyId) && isShown(o));
+    const others = data.sources.filter((o) => o.id !== id && keyIds(o).includes(keyId) && isShown(o));
     panel.append(el('h3', {}, `Joignable par ${k.label} (${others.length})`), sourceLinks(others));
   }
 }

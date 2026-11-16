@@ -14,12 +14,22 @@
 #   api       URL de l'API ou de sa documentation (facultatif)
 #   status    confirme | partiel | non_verifie (état au 2026-11-16)
 #   note      précision utile (facultatif)
-#   keys      ids des clés de jointure portées par la source (liste `keys`)
-#   includes  ids des sources que celle-ci intègre ou dont elle dérive (facultatif)
+#   keys      clés de jointure portées par la source (liste `keys`), sous deux formes :
+#               - { key: adresse, column: "identifiant_ban", kind: id }
+#                   jointure VÉRIFIÉE le 2026-11-16 : la colonne a été lue dans le
+#                   schéma ou dans un extrait du fichier. `kind` vaut :
+#                     id       identifiant utilisable tel quel
+#                     texte    adresse en texte, à géocoder avant de joindre
+#                     compose  identifiant à reconstituer depuis plusieurs colonnes
+#                     coord    coordonnées (jointure spatiale)
+#                     geom     géométrie (jointure spatiale)
+#               - adresse
+#                   jointure NON VÉRIFIÉE, renseignée de mémoire
+#   includes  sources que celle-ci intègre ou référence (facultatif), sous deux formes :
+#               - { id: dvf, via: "table ou champ" }   lien vérifié
+#               - dvf                                  lien non vérifié
 #
-# ATTENTION : `status` et `url` viennent de la vérification du 2026-11-16.
-# `keys` et `includes` ont été renseignés de mémoire et restent à valider
-# sur le schéma réel de chaque jeu de données.
+# `status` et `url` viennent de la vérification des pages du 2026-11-16.
 
 themes:
   - { id: referentiel, label: Référentiels }
@@ -40,6 +50,9 @@ keys:
   - id: batiment
     label: Bâtiment (RNB)
     description: Identifiant unique de bâtiment du Référentiel National des Bâtiments.
+  - id: copropriete
+    label: Copropriété
+    description: Numéro d'immatriculation au registre national des copropriétés.
   - id: iris
     label: IRIS
     description: Code IRIS de l'INSEE, la maille du quartier.
@@ -62,7 +75,11 @@ sources:
     api: https://data.geopf.fr/geocodage
     status: confirme
     note: L'ancienne API api-adresse.data.gouv.fr est dépréciée.
-    keys: [adresse, parcelle, commune, geometrie]
+    keys:
+      - { key: adresse, column: "id", kind: id }
+      - { key: parcelle, column: "cad_parcelles", kind: id }
+      - { key: commune, column: "code_insee", kind: id }
+      - { key: geometrie, column: "lon, lat", kind: coord }
 
   - id: cadastre
     name: Cadastre (PCI Etalab)
@@ -74,20 +91,29 @@ sources:
     api: https://apicarto.ign.fr/api/doc/cadastre
     status: confirme
     note: Millésime septembre 2026.
-    keys: [parcelle, commune, geometrie]
+    keys:
+      - { key: parcelle, column: "id", kind: id }
+      - commune
+      - { key: geometrie, column: "geometry", kind: geom }
 
   - id: rnb
     name: Référentiel National des Bâtiments
     producer: IGN, ADEME, CSTB
     theme: referentiel
-    content: Identifiant unique par bâtiment, avec adresses et parcelles liées.
+    content: Identifiant unique par bâtiment, avec adresses liées et renvois vers la BDNB et la BD TOPO.
     grain: Bâtiment
     url: https://www.data.gouv.fr/datasets/referentiel-national-des-batiments/
     api: https://rnb-fr.gitbook.io/documentation/api-et-outils/api-batiments
     status: confirme
     note: API sans clé, encore en version alpha.
-    keys: [batiment, adresse, parcelle, geometrie]
-    includes: [bdtopo, bdnb]
+    keys:
+      - { key: batiment, column: "rnb_id", kind: id }
+      - { key: adresse, column: "addresses[].id", kind: id }
+      - { key: commune, column: "addresses[].city_insee_code", kind: id }
+      - { key: geometrie, column: "point, shape", kind: geom }
+    includes:
+      - { id: bdtopo, via: "ext_ids" }
+      - { id: bdnb, via: "ext_ids" }
 
   - id: iris-contours
     name: Contours IRIS
@@ -110,8 +136,24 @@ sources:
     api: https://bdnb.io/services/services_api/
     status: confirme
     note: Millésime 2026-02.b. API Open sans clé, 10 000 requêtes par mois.
-    keys: [batiment, adresse, parcelle, iris, commune, geometrie]
-    includes: [dpe-existant, dvf, bdtopo, ban, cadastre, rnb, rnic, sdes-energie, georisques]
+    keys:
+      - { key: batiment, column: "batiment_construction.rnb_id", kind: id }
+      - { key: adresse, column: "rel_batiment_groupe_adresse.cle_interop_adr", kind: id }
+      - { key: parcelle, column: "rel_batiment_groupe_parcelle.parcelle_id", kind: id }
+      - { key: copropriete, column: "rel_batiment_groupe_rnc.numero_immat", kind: id }
+      - { key: iris, column: "code_iris", kind: id }
+      - { key: commune, column: "code_commune_insee", kind: id }
+      - { key: geometrie, column: "geom_groupe", kind: geom }
+    includes:
+      - { id: dpe-existant, via: "batiment_groupe_dpe_representatif_logement" }
+      - { id: dvf, via: "batiment_groupe_dvf_open_representatif" }
+      - { id: bdtopo, via: "batiment_groupe_bdtopo_bat" }
+      - { id: ban, via: "rel_batiment_groupe_adresse" }
+      - { id: cadastre, via: "rel_batiment_groupe_parcelle" }
+      - { id: rnb, via: "batiment_construction.rnb_id" }
+      - { id: rnic, via: "rel_batiment_groupe_rnc" }
+      - { id: sdes-energie, via: "batiment_groupe_dle_elec_multimillesime" }
+      - georisques
 
   - id: bdtopo
     name: BD TOPO
@@ -122,7 +164,9 @@ sources:
     url: https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-TOPO
     status: partiel
     note: Édition septembre 2026 lue sur data.gouv.fr.
-    keys: [batiment, geometrie]
+    keys:
+      - { key: batiment, column: "identifiants_rnb", kind: id }
+      - { key: geometrie, column: "geometrie", kind: geom }
 
   - id: lidar-hd
     name: LiDAR HD
@@ -146,7 +190,12 @@ sources:
     api: https://data.ademe.fr/data-fair/api/v1/datasets/dpe03existant
     status: confirme
     note: 16 millions de DPE depuis juillet 2021, mise à jour hebdomadaire.
-    keys: [adresse, batiment, commune, geometrie]
+    keys:
+      - { key: adresse, column: "identifiant_ban", kind: id }
+      - { key: batiment, column: "id_rnb", kind: id }
+      - { key: copropriete, column: "numero_immatriculation_copropriete", kind: id }
+      - { key: commune, column: "code_insee_ban", kind: id }
+      - { key: geometrie, column: "_geopoint", kind: coord }
 
   - id: dpe-neuf
     name: DPE logements neufs
@@ -156,7 +205,12 @@ sources:
     grain: Logement
     url: https://data.ademe.fr/datasets/dpe02neuf
     status: confirme
-    keys: [adresse, batiment, commune, geometrie]
+    keys:
+      - { key: adresse, column: "identifiant_ban", kind: id }
+      - { key: batiment, column: "id_rnb", kind: id }
+      - { key: copropriete, column: "numero_immatriculation_copropriete", kind: id }
+      - { key: commune, column: "code_insee_ban", kind: id }
+      - { key: geometrie, column: "_geopoint", kind: coord }
 
   - id: dpe-avant-2021
     name: DPE avant juillet 2021
@@ -175,10 +229,14 @@ sources:
     theme: energie
     content: Consommation annuelle réelle des adresses de 10 logements ou plus.
     grain: Adresse
-    url: https://www.data.gouv.fr/datasets/consommation-annuelle-residentielle-par-adresse
-    status: partiel
-    note: Date et licence non lues.
-    keys: [adresse, iris, commune]
+    url: https://opendata.enedis.fr/datasets/consommation-annuelle-residentielle-par-adresse
+    api: https://opendata.enedis.fr/data-fair/api/v1/datasets/consommation-annuelle-residentielle-par-adresse
+    status: confirme
+    note: 3,25 millions de lignes, mise à jour du 13/10/2026, Licence Ouverte 2.0. Pas d'identifiant d'adresse, seulement le texte.
+    keys:
+      - { key: adresse, column: "adresse", kind: texte }
+      - { key: iris, column: "code_iris", kind: id }
+      - { key: commune, column: "code_commune", kind: id }
 
   - id: sdes-energie
     name: Données locales d'énergie
@@ -224,7 +282,11 @@ sources:
     url: https://www.data.gouv.fr/datasets/demandes-de-valeurs-foncieres-geolocalisees/
     status: confirme
     note: Nouveau géocodage depuis octobre 2026.
-    keys: [parcelle, adresse, commune, geometrie]
+    keys:
+      - { key: parcelle, column: "id_parcelle", kind: id }
+      - { key: adresse, column: "adresse_numero, adresse_nom_voie", kind: texte }
+      - { key: commune, column: "code_commune", kind: id }
+      - { key: geometrie, column: "longitude, latitude", kind: coord }
     includes: [dvf, cadastre, ban]
 
   - id: dvf-plus
@@ -257,9 +319,12 @@ sources:
     content: Permis de construire délivrés depuis 2013.
     grain: Permis
     url: https://www.data.gouv.fr/datasets/689c42fa521ccf80ce954f83/
-    status: partiel
-    note: Diffusion via le catalogue DiDo du SDES.
-    keys: [parcelle, adresse, commune]
+    status: confirme
+    note: Diffusion via le catalogue DiDo du SDES, mise à jour du 31/10/2026. Colonnes lues dans le fichier des permis de démolir.
+    keys:
+      - { key: parcelle, column: "COMM, SEC_CADASTRE1, NUM_CADASTRE1", kind: compose }
+      - { key: adresse, column: "ADR_NUM_TER, ADR_LIBVOIE_TER", kind: texte }
+      - { key: commune, column: "COMM", kind: id }
 
   - id: rnic
     name: Registre des copropriétés
@@ -270,7 +335,12 @@ sources:
     url: https://www.data.gouv.fr/datasets/registre-national-dimmatriculation-des-coproprietes
     status: confirme
     note: Mise à jour quotidienne depuis avril 2026.
-    keys: [adresse, parcelle, commune, geometrie]
+    keys:
+      - { key: copropriete, column: "numero_d_immatriculation", kind: id }
+      - { key: adresse, column: "adresse_de_reference", kind: texte }
+      - { key: parcelle, column: "reference_cadastrale_1", kind: id }
+      - { key: commune, column: "code_insee_commune_1", kind: id }
+      - { key: geometrie, column: "long, lat", kind: coord }
 
   - id: rpls
     name: RPLS
@@ -280,7 +350,11 @@ sources:
     grain: Logement
     url: https://www.data.gouv.fr/datasets/donnees-detaillees-au-logement-du-repertoire-des-logements-locatifs-des-bailleurs-sociaux-rpls
     status: confirme
-    keys: [adresse, commune]
+    keys:
+      - { key: adresse, column: "NUMVOIE, TYPVOIE, NOMVOIE", kind: texte }
+      - { key: iris, column: "PLG_IRIS2024_CODE", kind: id }
+      - { key: commune, column: "DEPCOM", kind: id }
+      - { key: geometrie, column: "X, Y", kind: coord }
 
   # --- Risques et urbanisme ---
   - id: georisques

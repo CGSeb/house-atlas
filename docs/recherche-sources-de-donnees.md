@@ -7,7 +7,8 @@
 Le projet est faisable : les données publiques françaises permettent de décrire une habitation, son bâtiment et son quartier, et la quasi-totalité est sous Licence Ouverte 2.0.
 
 - Le plus gros du croisement existe déjà dans la **BDNB** (CSTB), qui rattache DPE, ventes et caractéristiques au bâtiment. Le projet a intérêt à partir d'elle.
-- Sur 35 sources passées en revue, 21 sont confirmées actives, 11 le sont partiellement et 3 n'ont pas pu être vérifiées : Géorisques, Météo-France et GRDF (voir « Ce qui reste à vérifier »). Aucune n'a été trouvée arrêtée.
+- Sur 35 sources passées en revue, 23 sont confirmées actives, 9 le sont partiellement et 3 n'ont pas pu être vérifiées : Géorisques, Météo-France et GRDF (voir « Ce qui reste à vérifier »). Aucune n'a été trouvée arrêtée.
+- Les jointures de 12 sources centrales ont été vérifiées sur leurs schémas réels (voir « Jointures vérifiées »).
 - Quatre changements touchent directement le code à écrire : le géocodage de la BAN a déménagé, le jeu DPE a changé d'identifiant, Sitadel a changé de plateforme et les fiches IGN ont migré vers cartes.gouv.fr.
 
 ## Objectif du projet
@@ -59,7 +60,7 @@ Le carroyage INSEE de 200 m complète l'IRIS pour les revenus (voir Filosofi plu
 | DPE logements existants (ADEME) | Étiquettes, surface, isolation, chauffage, consommations estimées | Logement | <https://data.ademe.fr/datasets/dpe03existant>. API : <https://data.ademe.fr/data-fair/api/v1/datasets/dpe03existant>. Dump PostgreSQL complet d'environ 70 Go | Confirmé. 16 003 705 DPE, mise à jour hebdomadaire (11/11/2026), Licence Ouverte 2.0 |
 | DPE logements neufs (ADEME) | Mêmes champs pour le neuf | Logement | <https://data.ademe.fr/datasets/dpe02neuf> | Confirmé. 1 469 939 DPE, mise à jour hebdomadaire |
 | DPE avant juillet 2021 (ADEME) | Ancienne méthode, non comparable | Logement | <https://data.ademe.fr/datasets/dpe-france> | Confirmé mais figé : 10,7 millions de DPE, plus mis à jour depuis 2022 |
-| Consommation d'électricité par adresse (Enedis) | Consommation annuelle réelle des adresses de 10 logements ou plus | Adresse | <https://www.data.gouv.fr/datasets/consommation-annuelle-residentielle-par-adresse> | Partiel : jeu trouvé, date et licence non lues |
+| Consommation d'électricité par adresse (Enedis) | Consommation annuelle réelle des adresses de 10 logements ou plus | Adresse | <https://opendata.enedis.fr/datasets/consommation-annuelle-residentielle-par-adresse> | Confirmé. 3,25 millions de lignes, mise à jour du 13/10/2026, Licence Ouverte 2.0 |
 | Données locales d'énergie (SDES) | Électricité, gaz, chaleur, tous gestionnaires | IRIS, commune | <https://www.statistiques.developpement-durable.gouv.fr/donnees-locales-de-consommation-denergie> | Confirmé. Millésime 2024, mise à jour annuelle |
 | Gaz (GRDF) | Consommations de gaz | Adresse agrégée, IRIS | <https://opendata.grdf.fr/> | Non vérifié : portail en ligne, catalogue illisible. Le jeu SDES ci-dessus couvre aussi le gaz |
 
@@ -71,7 +72,7 @@ Le carroyage INSEE de 200 m complète l'IRIS pour les revenus (voir Filosofi plu
 | DVF géolocalisées (Etalab) | DVF nettoyé avec coordonnées | Mutation | <https://www.data.gouv.fr/datasets/demandes-de-valeurs-foncieres-geolocalisees/> | Confirmé. Livraison du 20/10/2026 |
 | DVF+ (Cerema) | DVF restructuré en base PostGIS | Mutation, local | <https://datafoncier.cerema.fr/donnees/autres-donnees-foncieres/dvfplus-open-data> | Partiel : page active, période couverte non lue |
 | Carte des loyers (ministère, ANIL) | Loyers d'annonce au m² | Commune | <https://www.data.gouv.fr/datasets/carte-des-loyers-indicateurs-de-loyers-dannonce-par-commune-en-2025> | Confirmé sur data.gouv.fr. Millésime 2025 |
-| Sitadel (SDES) | Permis de construire délivrés depuis 2013 | Permis | <https://www.data.gouv.fr/datasets/689c42fa521ccf80ce954f83/> (renvoie vers le catalogue DiDo du SDES) | Partiel : jeu trouvé par recherche, page non ouverte ; mise à jour annoncée mensuelle |
+| Sitadel (SDES) | Permis de construire délivrés depuis 2013 | Permis | <https://www.data.gouv.fr/datasets/689c42fa521ccf80ce954f83/> (renvoie vers le catalogue DiDo du SDES) | Confirmé. Mise à jour du 31/10/2026, fichiers CSV lus sur le catalogue DiDo |
 | Registre des copropriétés (Anah) | Lots, date de création, syndic, procédures | Copropriété | <https://www.data.gouv.fr/datasets/registre-national-dimmatriculation-des-coproprietes> | Confirmé. Mise à jour quotidienne depuis avril 2026 |
 | RPLS (SDES) | Logements sociaux : type, pièces, surface, année, DPE | Logement | <https://www.data.gouv.fr/datasets/donnees-detaillees-au-logement-du-repertoire-des-logements-locatifs-des-bailleurs-sociaux-rpls> | Confirmé. États au 1er janvier 2022 à 2025 |
 
@@ -124,6 +125,37 @@ Ces points diffèrent de ce qui avait été listé de mémoire, ou imposent une 
 | IPS | Rupture de série à la rentrée 2022 | Ne pas comparer les valeurs avant et après 2022 |
 | Bruit | Pas de jeu national unique | Agréger les jeux départementaux, ou écarter ce thème au début |
 
+## Jointures vérifiées
+
+Pour 12 sources centrales, les colonnes de jointure ont été lues le 16 novembre 2026 dans le schéma publié ou dans les premières lignes du fichier. Le détail, colonne par colonne, est dans `data/sources.yaml`.
+
+| Source | Adresse | Parcelle | Bâtiment (RNB) | Copropriété | IRIS | Lu dans |
+|---|---|---|---|---|---|---|
+| BAN | `id` | `cad_parcelles` | | | | Fichier CSV du département 90 |
+| Cadastre | | `id` | | | | Fichier GeoJSON d'une commune |
+| RNB | `addresses[].id` | | `rnb_id` | | | Réponse de l'API |
+| BDNB | `cle_interop_adr` | `parcelle_id` | `rnb_id` | `numero_immat` | `code_iris` | API Open, millésime 2026-02.b |
+| BD TOPO | | | `identifiants_rnb` | | | Schéma WFS de la Géoplateforme |
+| DPE existants et neufs | `identifiant_ban` | | `id_rnb` | `numero_immatriculation_copropriete` | | Schéma de l'API ADEME |
+| DVF géolocalisées | texte | `id_parcelle` | | | | Fichier CSV 2025 du département 90 |
+| Sitadel | texte | section et numéro, à assembler | | | | Fichier CSV des permis de démolir |
+| Registre des copropriétés | texte | `reference_cadastrale_1` | | `numero_d_immatriculation` | | Fichier CSV du 3e trimestre 2025 |
+| RPLS | texte | | | | `PLG_IRIS2024_CODE` | Fichier CSV |
+| Enedis par adresse | texte | | | | `code_iris` | Schéma de l'API Enedis |
+
+« Texte » signifie que la source ne porte qu'une adresse en clair : il faut la géocoder avant de la croiser, ce qui est moins fiable qu'un identifiant.
+
+Ce que la vérification a changé :
+
+- **Une septième clé, la copropriété.** Les DPE portent le numéro d'immatriculation de copropriété, ce qui les relie directement au registre des copropriétés et à la BDNB.
+- **Les DPE et la BD TOPO portent bien l'identifiant RNB.** C'était le principal doute ; le croisement DPE–bâtiment peut se faire sans géocodage.
+- **Le RNB renvoie vers la BDNB et la BD TOPO** par ses identifiants externes, mais sa réponse d'API ne contient pas de parcelle : cette jointure supposée a été retirée.
+- **Le RPLS porte le code IRIS et des coordonnées**, en plus de l'adresse.
+- **La BDNB intègre bien huit des neuf sources annoncées** : DPE, DVF, BD TOPO, BAN, cadastre, RNB, copropriétés et consommations d'énergie. Le lien avec Géorisques n'a pas été retrouvé dans l'API Open.
+- **Enedis a déménagé** vers `opendata.enedis.fr` ; l'ancienne adresse `data.enedis.fr` ne sert plus le jeu.
+
+Restent non vérifiées les jointures des 23 autres sources, dont le DVF brut, DVF+, les DPE d'avant 2021 et la base ARCEP. Pour Sitadel, seul le fichier des permis de démolir a été lu ; les trois autres fichiers sont supposés avoir les mêmes colonnes.
+
 ## Ce que ces données permettent
 
 - **Fiche par habitation.** Sa richesse dépend du bien : elle est complète s'il existe un DPE récent ou une vente dans DVF. Sinon, on ne dispose que de l'enveloppe du bâtiment et de son environnement.
@@ -146,12 +178,12 @@ Ces points diffèrent de ce qui avait été listé de mémoire, ou imposent une 
 |---|---|---|
 | Géorisques | État de l'API, existence d'une version avec jeton, licence | Ouvrir <https://www.georisques.gouv.fr/doc-api> dans un navigateur |
 | Météo-France | Jeux disponibles, formats, API | Ouvrir <https://meteo.data.gouv.fr/> dans un navigateur |
-| GRDF, Enedis | Liste des jeux, dates, licences | Parcourir les catalogues <https://opendata.grdf.fr/> et <https://data.enedis.fr/> |
+| GRDF | Liste des jeux, dates, licences | Parcourir le catalogue <https://opendata.grdf.fr/> |
 | API Carto (cadastre et urbanisme) | Points d'accès, limites, licence | Lire la documentation interactive dans un navigateur |
 | LiDAR HD | Couverture réelle du territoire | Consulter la carte d'avancement de l'IGN |
 | Filosofi | Fiche INSEE du millésime 2021 | Chercher sur insee.fr |
 | DVF géolocalisées | Le dossier `files.data.gouv.fr/geo-dvf/latest/csv/` ne listait que 2021 à 2025 | Vérifier où se trouve le fichier 2026 annoncé par la fiche |
-| Sitadel, carte des loyers, annuaire de l'éducation, ARCEP | Pages des jeux non ouvertes directement | Ouvrir chaque fiche et relever date et licence |
+| Carte des loyers, annuaire de l'éducation, ARCEP | Pages des jeux non ouvertes directement | Ouvrir chaque fiche et relever date et licence |
 
 ## Prochaines étapes proposées
 
