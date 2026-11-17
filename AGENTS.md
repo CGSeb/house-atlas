@@ -29,7 +29,7 @@
 
 Before you commit, open a pull request or hand the work back:
 
-1. Run `pnpm check` from the root (and `pnpm build` if you touched config, dependencies or `next.config.ts`).
+1. Run `pnpm check` from the root (and `pnpm build` if you touched config, dependencies or `next.config.ts`). It needs the local Postgres (`pnpm db:up`), since the API e2e tests run against a real database.
 2. Fix every failure and run it again until it passes. Never commit, push or report the work as done while a check fails.
 3. Never skip, delete or loosen a test, a lint rule or a compiler flag to make a check pass: fix the code. Change a test or a rule only if it is wrong, and say why in your summary.
 4. In your summary, give the result (for example "`pnpm check` passes, 3 tests"). If you could not run a check, say so plainly instead of implying it passes.
@@ -60,6 +60,8 @@ Every rule below fails `pnpm check` (so CI and the Claude Code stop hook) and it
 | Small units: files ≤ 300 lines, functions ≤ 60 lines and 20 statements, complexity ≤ 12, nesting ≤ 3, ≤ 4 parameters, ≤ 3 nested callbacks (tests are exempt from the function limits) | oxlint `max-lines`, `max-lines-per-function`, `max-statements`, `complexity`, `max-depth`, `max-params`, `max-nested-callbacks`                                            |
 | No unused files, exports, dependencies or binaries, including `packages/shared` exports no app uses                                                                                    | knip (`pnpm knip`)                                                                                                                                                         |
 | Types: no `any`, no unsafe values, no non-null assertions, exhaustive switches, floating promises handled                                                                              | TypeScript strict flags and oxlint type-aware rules                                                                                                                        |
+| Migrations match the Drizzle schema                                                                                                                                                    | CI runs `db:generate` and fails if it creates a file                                                                                                                       |
+| Environment variables are valid before the app starts                                                                                                                                  | Zod schemas in `config/env.ts`, `lib/server-env.ts`, `lib/public-env.ts`                                                                                                   |
 | Format and commit messages                                                                                                                                                             | Prettier; lefthook `commit-msg`                                                                                                                                            |
 
 When a rule blocks you, change the design, not the rule: split the file or the function, move the code to the folder that owns it, go through the other feature's service. A size limit hit means the unit does too much. If a rule is genuinely wrong, change it in its config with the reason, and say so in your summary. A one-off exception goes on the offending line (`// oxlint-disable-next-line <rule> -- <reason>`) and needs the user's approval.
@@ -75,10 +77,17 @@ The compiler and the linter are strict on purpose (`noUncheckedIndexedAccess`, `
 - Shapes that cross the API/front boundary are defined once in `packages/shared` and imported on both sides.
 - `typedRoutes` is on: links to routes that do not exist are type errors.
 
+## Tests and database
+
+- **API unit tests** (`*.spec.ts`, `pnpm test`): a service or a function on its own, collaborators replaced with `vi.fn()`.
+- **API e2e tests** (`*.e2e-spec.ts`, `pnpm test:e2e`): the real `AppModule` over HTTP (`app.inject`) against a real PostGIS. Vitest's global setup creates an empty database next to the one in `DATABASE_URL`, applies every migration, gives its URL through `inject('databaseUrl')`, and drops it afterwards. Never mock the database in an e2e test; test what a client of the API observes.
+- **Front tests** (`*.test.tsx`, `pnpm test` in `apps/web`): Testing Library on happy-dom; query by role or visible text and assert what the user sees. An async server component renders with `render(await Component())`; stub `fetch` with `vi.stubGlobal`.
+- **Schema changes**: edit `apps/api/src/db/schema.ts`, run `pnpm --filter @house-atlas/api db:generate` and commit the generated folder in `apps/api/drizzle/`; never edit a migration that is on `main`. SQL Drizzle cannot express (extensions, functions) goes in a custom migration: `drizzle-kit generate --custom --name <name>`. `pnpm db:migrate` applies migrations to the local database.
+- **Environment variables** are parsed with Zod at startup: `apps/api/src/config/env.ts` (read through `ConfigService<Env, true>`), `apps/web/src/lib/server-env.ts` (server only) and `apps/web/src/lib/public-env.ts` (`NEXT_PUBLIC_*`, read by full name). A new variable goes in its schema and in `.env.example`; never read `process.env` elsewhere.
+
 ## Code conventions
 
 - ESM everywhere: relative imports end in `.js` in the API and `shared`; use `import.meta.dirname`, not `__dirname`.
-- Tests run on Vitest (`*.spec.ts` unit, `*.e2e-spec.ts` API end to end); mocks are `vi.fn()`.
 - No descriptive comments (what a line does, restating a name). Keep only structured docs (TSDoc), tool directives and, rarely, a non-obvious _why_. Comments are in English.
 - Prefer a first-party Nest package over a new library (list in `apps/api/AGENTS.md`).
 - Dependency versions shared by several packages live in the `catalog` of `pnpm-workspace.yaml` (`"typescript": "catalog:"`).

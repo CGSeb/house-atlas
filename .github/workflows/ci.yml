@@ -17,6 +17,22 @@ jobs:
     name: Check
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4
+        env:
+          POSTGRES_USER: house_atlas
+          POSTGRES_PASSWORD: house_atlas
+          POSTGRES_DB: house_atlas
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U house_atlas -d house_atlas"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgres://house_atlas:house_atlas@localhost:5433/house_atlas
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,7 +50,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm build
-      - run: git diff --exit-code
+      - name: Migrations match the Drizzle schema
+        run: pnpm --filter @house-atlas/api db:generate
+      - name: Nothing above changed or created a file
+        run: |
+          git status --porcelain
+          test -z "$(git status --porcelain)"
 
   audit:
     name: Audit
