@@ -27,6 +27,24 @@ const config = {
       },
     },
     {
+      name: 'controllers-stay-thin',
+      severity: 'error',
+      comment:
+        'A controller maps HTTP to a service call: data access belongs in the service, never in the controller.',
+      from: { path: '\\.controller\\.ts$' },
+      to: { path: ['^src/db/', 'node_modules/(drizzle-orm|pg)/'] },
+    },
+    {
+      name: 'controllers-only-in-their-module',
+      severity: 'error',
+      comment:
+        'Only a Nest module registers a controller; nothing else calls a controller directly.',
+      from: {
+        pathNot: ['\\.module\\.ts$', '\\.(spec|e2e-spec)\\.ts$'],
+      },
+      to: { path: '\\.controller\\.ts$' },
+    },
+    {
       name: 'no-front-code-in-api',
       severity: 'error',
       comment: 'The API never imports browser or React code.',

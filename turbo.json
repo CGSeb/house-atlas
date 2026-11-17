@@ -34,6 +34,10 @@
     "//#knip": {
       "dependsOn": ["^build"],
       "cache": false
+    },
+    "//#test:root": {},
+    "//#structure": {
+      "cache": false
     }
   },
   "globalDependencies": [".oxlintrc.json", "dependency-cruiser.base.mjs"]

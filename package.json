@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
-    "check": "pnpm format:check && turbo run lint typecheck test test:e2e deps lint:root typecheck:root knip",
+    "check": "pnpm format:check && turbo run lint typecheck test test:e2e deps lint:root typecheck:root test:root structure knip",
     "fix": "pnpm format && turbo run lint:fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -20,7 +20,9 @@
     "lint:root": "oxlint --type-aware --deny-warnings .claude scripts",
     "typecheck:root": "tsc --noEmit",
     "knip": "knip",
-    "prepare": "lefthook install"
+    "prepare": "lefthook install",
+    "test:root": "vitest run --dir scripts",
+    "structure": "node scripts/check-structure.ts"
   },
   "engines": {
     "node": ">=26"
@@ -35,7 +37,8 @@
     "oxlint-tsgolint": "^7.0.2007",
     "prettier": "^3.4.2",
     "turbo": "^2.11.11",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   },
   "packageManager": "pnpm@12.21.0"
 }

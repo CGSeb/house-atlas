@@ -34,17 +34,37 @@ Before you commit, open a pull request or hand the work back:
 3. Never skip, delete or loosen a test, a lint rule or a compiler flag to make a check pass: fix the code. Change a test or a rule only if it is wrong, and say why in your summary.
 4. In your summary, give the result (for example "`pnpm check` passes, 3 tests"). If you could not run a check, say so plainly instead of implying it passes.
 
-## Architecture rules
+## Code organization
 
-`pnpm check` enforces them; each rule's `comment` in the config explains it.
+Each app follows its framework's documented structure:
 
-- **dependency-cruiser** (`dependency-cruiser.base.mjs`, extended by each package's `.dependency-cruiser.mjs`, run by `pnpm deps`): no circular imports, no orphan files, every import resolvable and declared in its own `package.json`, no devDependencies in production code, no test code in production code, apps never import each other.
-  - `packages/shared`: runs in the API and the browser, so no Node.js built-ins, no framework, and Zod as its only runtime dependency.
-  - `apps/api`: a feature folder (`src/<feature>/`) uses another feature only through its `*.module.ts` or `*.service.ts`; shared infrastructure lives in `src/db` or its own folder. No front code.
-  - `apps/web`: `src/components` never imports `src/app`. No database or Nest code: the front talks to the API over HTTP.
-- **knip** (`knip.json`, run by `pnpm knip`): no unused files, exports, dependencies or binaries, including exports of `packages/shared` that no app uses.
+- **API (NestJS feature modules):** one folder per feature, `src/<feature>/` with `<feature>.module.ts`, its controller, its service and its `dto/` (what `nest g resource <feature>` generates; use the Nest CLI schematics). Only `main.ts`, `app.module.ts` and infrastructure folders (`src/db`) live at the root of `src/`. No folders by layer (`controllers/`, `services/`, `utils/`). Controllers map HTTP to one service call; services own the logic and the data access. Do not add a repository or wrapper layer that only forwards calls.
+- **Front (Next.js colocation, split by section):** routes in `src/app/`. Code used by one section (`src/app/map/**`) lives in a private folder of that section (`src/app/map/_components/`). Code used by several sections goes up to `src/app/_components/`, `src/components/` (generic UI) or `src/lib/` (non-UI). Move code up only when a second section needs it.
+- **Shared:** one file per feature (`health.ts`), exported from `src/index.ts`.
 
-When a rule blocks you, change the design, not the rule. If a rule is wrong, change it in the config with its reason in `comment`, and say so in your summary.
+## Rules and what enforces them
+
+Every rule below fails `pnpm check` (so CI and the Claude Code stop hook) and its error message says what to do. Each dependency rule's `comment` in its config explains it.
+
+| Rule                                                                                                                                                                                   | Enforced by                                                                                                                                                                |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No circular imports; no orphan files                                                                                                                                                   | dependency-cruiser `no-circular`, `no-orphans`                                                                                                                             |
+| Every import resolves and is declared in its own `package.json`; no devDependencies or test code in production code                                                                    | dependency-cruiser `not-to-unresolvable`, `no-undeclared-dependency`, `not-to-dev-dep`, `not-to-test`                                                                      |
+| Apps never import each other; what they share goes in `packages/shared`                                                                                                                | dependency-cruiser `no-app-to-app`                                                                                                                                         |
+| `packages/shared` runs in the API and the browser: no Node.js built-ins, no framework, Zod as its only runtime dependency                                                              | dependency-cruiser `shared-stays-portable`, `shared-has-no-node-modules`, `shared-only-zod`                                                                                |
+| API: one folder per feature with its Nest module; no loose files or layer folders in `src/`                                                                                            | `scripts/check-structure.ts` (`pnpm structure`)                                                                                                                            |
+| API: a feature uses another only through its `*.module.ts` or `*.service.ts`                                                                                                           | dependency-cruiser `feature-modules-stay-encapsulated`                                                                                                                     |
+| API: controllers never touch the database; only modules import controllers                                                                                                             | dependency-cruiser `controllers-stay-thin`, `controllers-only-in-their-module`                                                                                             |
+| API: no front code. Front: no database or Nest code                                                                                                                                    | dependency-cruiser `no-front-code-in-api`, `no-server-code-in-web`                                                                                                         |
+| Front: only `app`, `components` and `lib` in `src/`; shared code never imports routes; a section's private folders (`src/app/<section>/_*/`) are only used inside that section         | `scripts/check-structure.ts`; dependency-cruiser `shared-code-does-not-import-routes`, `private-folders-stay-in-their-section`, `root-routes-skip-section-private-folders` |
+| Small units: files ≤ 300 lines, functions ≤ 60 lines and 20 statements, complexity ≤ 12, nesting ≤ 3, ≤ 4 parameters, ≤ 3 nested callbacks (tests are exempt from the function limits) | oxlint `max-lines`, `max-lines-per-function`, `max-statements`, `complexity`, `max-depth`, `max-params`, `max-nested-callbacks`                                            |
+| No unused files, exports, dependencies or binaries, including `packages/shared` exports no app uses                                                                                    | knip (`pnpm knip`)                                                                                                                                                         |
+| Types: no `any`, no unsafe values, no non-null assertions, exhaustive switches, floating promises handled                                                                              | TypeScript strict flags and oxlint type-aware rules                                                                                                                        |
+| Format and commit messages                                                                                                                                                             | Prettier; lefthook `commit-msg`                                                                                                                                            |
+
+When a rule blocks you, change the design, not the rule: split the file or the function, move the code to the folder that owns it, go through the other feature's service. A size limit hit means the unit does too much. If a rule is genuinely wrong, change it in its config with the reason, and say so in your summary. A one-off exception goes on the offending line (`// oxlint-disable-next-line <rule> -- <reason>`) and needs the user's approval.
+
+When the user corrects the same mistake twice, encode it: add a check here that fails on it, prove it fails on the real mistake, and add its row to this table.
 
 ## Type safety
 
