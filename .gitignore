@@ -30,5 +30,5 @@ npm-debug.log*
 # Réglages locaux de Claude Code
 .claude/settings.local.json
 
-# Copie du worker MapLibre, régénérée par apps/web/scripts/copy-maplibre-worker.mjs
+# Copie du worker MapLibre, régénérée par apps/web/scripts/copy-maplibre-worker.ts
 apps/web/public/maplibre/

@@ -18,9 +18,15 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "oxlint --type-aware --deny-warnings",
+    "lint:fix": "oxlint --type-aware --fix"
   },
   "dependencies": {
-    "zod": "^4.6.7"
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@house-atlas/tsconfig": "workspace:*",
+    "typescript": "catalog:"
   }
 }

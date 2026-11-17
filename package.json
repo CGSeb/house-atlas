@@ -5,9 +5,13 @@
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
+    "check": "pnpm format:check && turbo run lint typecheck test",
+    "fix": "pnpm format && turbo run lint:fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "lint": "turbo run lint",
-    "test": "turbo run test",
     "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down"
   },
@@ -16,7 +20,10 @@
   },
   "devDependencies": {
     "turbo": "^2.11.11",
-    "typescript": "^6.0.3"
+    "typescript": "catalog:",
+    "oxlint": "^1.94.0",
+    "oxlint-tsgolint": "^7.0.2007",
+    "prettier": "^3.4.2"
   },
   "packageManager": "pnpm@12.21.0"
 }

@@ -1,18 +1,22 @@
-"use client";
+'use client';
 
-import { useEffect, useRef } from "react";
-import { Map as MapLibreMap, NavigationControl, setWorkerUrl } from "maplibre-gl";
-import "maplibre-gl/dist/maplibre-gl.css";
+import { useEffect, useRef } from 'react';
+import {
+  Map as MapLibreMap,
+  NavigationControl,
+  setWorkerUrl,
+} from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
 
 const STYLE_URL =
   process.env.NEXT_PUBLIC_MAP_STYLE_URL ??
-  "https://data.geopf.fr/annexes/ressources/vectorTiles/styles/PLAN.IGN/standard.json";
+  'https://data.geopf.fr/annexes/ressources/vectorTiles/styles/PLAN.IGN/standard.json';
 
-setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
+setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
 
 /** Full-frame map centered on mainland France. */
 export function FranceMap() {
-  const container = useRef<HTMLDivElement>(null);
+  const container = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!container.current) return;
@@ -23,7 +27,7 @@ export function FranceMap() {
       zoom: 5,
       attributionControl: { compact: true },
     });
-    map.addControl(new NavigationControl(), "top-right");
+    map.addControl(new NavigationControl(), 'top-right');
     return () => map.remove();
   }, []);
 
@@ -31,10 +35,9 @@ export function FranceMap() {
   // positioning is done on a parent element.
   return (
     <div className="absolute inset-0">
-      <div
+      <section
         ref={container}
         className="size-full"
-        role="region"
         aria-label="Carte de France"
       />
     </div>
