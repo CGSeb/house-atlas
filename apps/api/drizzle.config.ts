@@ -8,7 +8,10 @@ export default defineConfig({
   schema: './src/db/schema.ts',
   out: './drizzle',
   dbCredentials: {
-    url: validateEnv(process.env).DATABASE_URL,
+    /** Validated on read: tools that only load this file (knip, `generate`) do not need a database. */
+    get url(): string {
+      return validateEnv(process.env).DATABASE_URL;
+    },
   },
   extensionsFilters: ['postgis'],
 });
