@@ -1,5 +1,3 @@
-# Services locaux : la base PostGIS et le serveur de tuiles vectorielles Martin.
-# Démarrage : pnpm db:up (lit les variables du fichier .env à la racine).
 services:
   db:
     image: postgis/postgis:17-3.5
@@ -19,8 +17,6 @@ services:
       timeout: 3s
       retries: 10
 
-  # Publie automatiquement en tuiles les tables et fonctions PostGIS.
-  # Catalogue : http://localhost:3001/catalog
   tiles:
     image: ghcr.io/maplibre/martin:latest
     restart: unless-stopped
