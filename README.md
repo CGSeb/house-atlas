@@ -4,12 +4,13 @@ Un atlas des habitations françaises construit à partir des données publiques 
 
 ## Organisation du dépôt
 
-| Dossier | Contenu |
-|---|---|
-| `apps/web` | Front [Next.js](https://nextjs.org/) : pages, fiches et carte [MapLibre](https://maplibre.org/) |
-| `apps/api` | API [NestJS](https://nestjs.com/) (adaptateur Node), base via [Drizzle](https://orm.drizzle.team/) |
-| `packages/shared` | Schémas [Zod](https://zod.dev/) et types partagés entre l'API et le front |
-| `research` | Recherche sur les sources de données : inventaire, clés de jointure et graphe interactif |
+| Dossier             | Contenu                                                                                            |
+| ------------------- | -------------------------------------------------------------------------------------------------- |
+| `apps/web`          | Front [Next.js](https://nextjs.org/) : pages, fiches et carte [MapLibre](https://maplibre.org/)    |
+| `apps/api`          | API [NestJS](https://nestjs.com/) (adaptateur Node), base via [Drizzle](https://orm.drizzle.team/) |
+| `packages/tsconfig` | Configurations TypeScript partagées (base stricte, Node, NestJS, Next.js)                          |
+| `packages/shared`   | Schémas [Zod](https://zod.dev/) et types partagés entre l'API et le front                          |
+| `research`          | Recherche sur les sources de données : inventaire, clés de jointure et graphe interactif           |
 
 Services locaux (Docker Compose) : PostgreSQL + PostGIS, et [Martin](https://martin.maplibre.org/) pour servir les tuiles vectorielles.
 
@@ -30,14 +31,16 @@ pnpm dev                 # front sur :3000, API sur :4000
 
 ## Commandes
 
-| Commande | Effet |
-|---|---|
-| `pnpm dev` | Lance le front, l'API et le paquet partagé en mode développement |
-| `pnpm build` | Compile tous les paquets |
-| `pnpm lint` | Vérifie le code |
-| `pnpm typecheck` | Vérifie les types |
-| `pnpm test` | Lance les tests |
-| `pnpm db:up` / `pnpm db:down` | Démarre ou arrête PostGIS et Martin |
+| Commande                      | Effet                                                                 |
+| ----------------------------- | --------------------------------------------------------------------- |
+| `pnpm dev`                    | Lance le front, l'API et le paquet partagé en mode développement      |
+| `pnpm build`                  | Compile tous les paquets                                              |
+| `pnpm check`                  | Vérifie tout avant un commit : format, lint, types et tests           |
+| `pnpm fix`                    | Formate le code et corrige ce que le linter sait corriger             |
+| `pnpm lint`                   | Vérifie le code avec oxlint (règles typées, avertissements bloquants) |
+| `pnpm typecheck`              | Vérifie les types                                                     |
+| `pnpm test`                   | Lance les tests                                                       |
+| `pnpm db:up` / `pnpm db:down` | Démarre ou arrête PostGIS et Martin                                   |
 
 ## Recherche sur les données
 

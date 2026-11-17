@@ -1,0 +1,9 @@
+{
+  "name": "@house-atlas/tsconfig",
+  "version": "0.0.1",
+  "description": "Configurations TypeScript partagées du monorepo",
+  "private": true,
+  "files": [
+    "*.json"
+  ]
+}

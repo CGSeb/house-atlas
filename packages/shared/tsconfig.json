@@ -1,14 +1,6 @@
 {
+  "extends": "@house-atlas/tsconfig/node-library.json",
   "compilerOptions": {
-    "target": "ES2023",
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
-    "strict": true,
-    "declaration": true,
-    "declarationMap": true,
-    "sourceMap": true,
-    "skipLibCheck": true,
-    "isolatedModules": true,
     "rootDir": "src",
     "outDir": "dist"
   },
