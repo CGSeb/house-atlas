@@ -1,0 +1,181 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  browserServerLogs,
+  isBrowserServerRunning,
+  startBrowserServer,
+} from './browser-server.ts';
+import { UsageError, out } from './cli.ts';
+import { createDatabase, databaseUrl } from './database.ts';
+import { connectBrowser } from './browser-connection.ts';
+import {
+  freePort,
+  git,
+  isAlive,
+  run,
+  startDetached,
+  waitFor,
+} from './processes.ts';
+import {
+  ROOT,
+  type RunState,
+  findCurrentState,
+  newRunId,
+  runDir,
+  urls,
+  writeState,
+} from './state.ts';
+
+const READY_TIMEOUT_MS = 90_000;
+
+function refuseIfRunning(): void {
+  const current = findCurrentState();
+  if (
+    current !== undefined &&
+    (isAlive(current.apiPid) || isAlive(current.webPid))
+  ) {
+    throw new UsageError(
+      `run ${current.runId} is still up: drive it, or run \`pnpm verify teardown\` first`,
+    );
+  }
+}
+
+async function newState(): Promise<RunState> {
+  const runId = newRunId();
+  const database = `house_atlas_verify_${runId.replaceAll('-', '_')}`;
+  return {
+    runId,
+    startedAt: new Date().toISOString(),
+    head: git('rev-parse', 'HEAD'),
+    database,
+    databaseUrl: databaseUrl(database),
+    apiPort: await freePort(),
+    webPort: await freePort(),
+    browserPort: await freePort(),
+    container: `house-atlas-verify-${runId}`,
+  };
+}
+
+interface Step {
+  name: string;
+  command: string;
+  args: string[];
+  env?: NodeJS.ProcessEnv;
+}
+
+function step(state: RunState, { name, command, args, env }: Step): void {
+  const result = run(command, args, env === undefined ? {} : { env });
+  writeFileSync(join(runDir(state.runId), `${name}.log`), result.output);
+  if (result.status !== 0) {
+    throw new Error(
+      `${name} failed (log: .verify/${state.runId}/${name}.log):\n${result.output.split('\n').slice(-20).join('\n')}`,
+    );
+  }
+}
+
+function startServers(state: RunState): void {
+  const dir = runDir(state.runId);
+  const env = { ...process.env, NODE_ENV: 'production', NO_COLOR: '1' };
+  state.apiPid = startDetached(process.execPath, ['dist/main.js'], {
+    cwd: join(ROOT, 'apps/api'),
+    env: {
+      ...env,
+      PORT: String(state.apiPort),
+      DATABASE_URL: state.databaseUrl,
+      WEB_ORIGIN: urls(state).browser,
+    },
+    logFile: join(dir, 'api.log'),
+  });
+  state.webPid = startDetached(
+    process.execPath,
+    [
+      'node_modules/next/dist/bin/next',
+      'start',
+      '--hostname',
+      '0.0.0.0',
+      '--port',
+      String(state.webPort),
+    ],
+    {
+      cwd: join(ROOT, 'apps/web'),
+      env: { ...env, API_URL: urls(state).api },
+      logFile: join(dir, 'web.log'),
+    },
+  );
+  writeState(state);
+}
+
+async function apiIsUsable(state: RunState): Promise<boolean> {
+  const response = await fetch(`${urls(state).api}/health`);
+  const body: unknown = await response.json();
+  return JSON.stringify(body).includes('"database":"up"');
+}
+
+async function webIsUsable(state: RunState): Promise<boolean> {
+  const response = await fetch(urls(state).web);
+  return response.ok && (await response.text()).includes('API ok');
+}
+
+async function browserIsUsable(state: RunState): Promise<boolean> {
+  const browser = await connectBrowser(state);
+  await browser.close();
+  return true;
+}
+
+function lastLines(state: RunState, file: string): string {
+  return readFileSync(join(runDir(state.runId), file), 'utf8')
+    .split('\n')
+    .slice(-15)
+    .join('\n');
+}
+
+/** Ready means usable: the API reaches its database, the page shows it, and a browser connects. */
+async function waitUntilUsable(state: RunState): Promise<void> {
+  await waitFor(
+    () => apiIsUsable(state),
+    READY_TIMEOUT_MS,
+    () =>
+      `the API never reported its database up:\n${lastLines(state, 'api.log')}`,
+  );
+  await waitFor(
+    () => webIsUsable(state),
+    READY_TIMEOUT_MS,
+    () => `the front never showed "API ok":\n${lastLines(state, 'web.log')}`,
+  );
+  await waitFor(
+    () =>
+      Promise.resolve(isBrowserServerRunning(state.container)).then(
+        (up) => up && browserIsUsable(state),
+      ),
+    READY_TIMEOUT_MS,
+    () =>
+      `the browser server never accepted a connection:\n${browserServerLogs(state.container)}`,
+  );
+}
+
+/** Empty database with every migration, production build of the checkout, API, front and a browser in Docker. */
+export async function launch(): Promise<void> {
+  refuseIfRunning();
+  const state = await newState();
+  writeState(state);
+  await createDatabase(state.database);
+  step(state, {
+    name: 'migrate',
+    command: 'pnpm',
+    args: ['--filter', '@house-atlas/api', 'db:migrate'],
+    env: { ...process.env, DATABASE_URL: state.databaseUrl },
+  });
+  step(state, { name: 'build', command: 'pnpm', args: ['build'] });
+  startServers(state);
+  startBrowserServer(state.container, state.browserPort);
+  await waitUntilUsable(state);
+  out({
+    ready: true,
+    runId: state.runId,
+    web: urls(state).web,
+    browserSees: urls(state).browser,
+    api: urls(state).api,
+    database: state.database,
+    evidence: `.verify/${state.runId}/evidence`,
+  });
+}

@@ -18,7 +18,10 @@
       "Bash(pnpm --filter @house-atlas/* test:e2e)",
       "Bash(pnpm --filter @house-atlas/* build)",
       "Bash(pnpm db:up)",
-      "Bash(pnpm db:migrate)"
+      "Bash(pnpm db:migrate)",
+      "Bash(pnpm verify *)",
+      "Bash(pnpm -s verify *)",
+      "Bash(pnpm verify:check)"
     ],
     "deny": ["Read(./.env)"]
   },

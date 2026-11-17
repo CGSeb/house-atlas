@@ -1,6 +1,7 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+  - '.claude/skills/*/helpers'
 catalog:
   '@types/node': ^26.6.6
   typescript: ^6.0.3

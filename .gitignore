@@ -27,6 +27,9 @@ Thumbs.db
 !.vscode/extensions.json
 npm-debug.log*
 
+# Preuves de la skill verify-house-atlas (jamais versionnées)
+.verify/
+
 # Réglages locaux de Claude Code
 .claude/settings.local.json
 

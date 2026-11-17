@@ -1,0 +1,51 @@
+import { browser } from './browser.ts';
+import { type Cli, UsageError, oneOf, parseArgs } from './cli.ts';
+import { doctor } from './doctor.ts';
+import { launch } from './launch.ts';
+import { db, http } from './requests.ts';
+import { evidence, stop, teardown } from './teardown.ts';
+import { COMMANDS, type Command } from './vocabulary.ts';
+
+const USAGE = `pnpm verify <command> [options]
+
+  launch                         empty database + every migration + production build + API + front + browser in Docker
+  doctor                         read-only health check of the launched instance (exit 1 with problems)
+  browser <action> [options]     one browser action, always with --feature <id>:
+      goto --url /               click|expect-visible --role button --name "…"   fill --role textbox --name "…" --value "…"
+      press --key Escape         expect-text|expect-no-text --text "…"           expect-url --url /…
+      expect-painted --role region --name "Carte de France" [--min-colors 24]
+      snapshot --path end.aria.txt   screenshot --path end.png    (--viewport 390x844 on any action)
+  http <GET|HEAD|OPTIONS> <path> [--service api|web] [--feature <id> --path name.json]
+  db "SELECT …" [--feature <id> --path name.json]   read-only SQL on the run's database
+  stop --service api|web         stop one server of the run (to see what a user sees when it is down)
+  evidence                       list the proof files of the run
+  teardown                       stop everything the run started, drop its database; evidence stays in .verify/<run>/evidence`;
+
+const HANDLERS: Record<Command, (cli: Cli) => Promise<void> | void> = {
+  launch,
+  doctor,
+  browser,
+  http,
+  db,
+  stop,
+  evidence,
+  teardown,
+};
+
+async function main(): Promise<void> {
+  const cli = parseArgs(process.argv.slice(2));
+  if (cli.positional[0] === undefined) {
+    process.stdout.write(`${USAGE}\n`);
+    return;
+  }
+  await HANDLERS[oneOf(cli.positional[0], COMMANDS, 'command')](cli);
+}
+
+try {
+  await main();
+} catch (error) {
+  process.stderr.write(
+    `${error instanceof Error ? error.message : String(error)}\n`,
+  );
+  process.exitCode = error instanceof UsageError ? 2 : 1;
+}

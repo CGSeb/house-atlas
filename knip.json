@@ -9,6 +9,10 @@
         "scripts/*.ts"
       ],
       "project": [".claude/hooks/**/*.ts", "scripts/**/*.ts"]
+    },
+    ".claude/skills/verify-house-atlas/helpers": {
+      "entry": ["verify.ts", "check-map.ts"],
+      "project": ["*.ts"]
     }
   }
 }

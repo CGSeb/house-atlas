@@ -1,0 +1,51 @@
+# House Atlas verification map
+
+This directory is the maintained source for verifying the user-facing behavior of House Atlas. Read this index before driving the app, then only the sheet of the feature you touch. It is the project's only feature map: sheets describe what a user sees and does, never file paths or internals (read those from the source). `pnpm verify:check` checks the sheets against the contract below and against the harness.
+
+`verify` stands for `pnpm -s verify` (the harness in `../helpers/`, see `../SKILL.md`).
+
+## Baseline preconditions
+
+- Docker is running (started by the user, never by the agent) and `pnpm db:up` has the compose Postgres up.
+- `verify launch` has reached `"ready": true`: an empty database with every migration and no data, the production build of the current checkout, the API, the front, and a Chromium in the official Playwright Docker image.
+- `verify doctor` reports `healthy: true` and its build matches `HEAD`.
+- The browser runs in Docker: it sees the front as `http://host.docker.internal:<port>`, which `verify launch` prints as `browserSees`. Pages are given as paths (`--url /`).
+- The browser locale is `fr-FR`; the interface is in French.
+- The map style comes from the IGN Géoplateforme (`data.geopf.fr`): the browser needs internet access.
+- Never drive an instance this run did not launch. One instance at a time.
+
+## Driving conventions
+
+- Start every recipe from the baseline state unless its preconditions say otherwise. Reset with `verify teardown` then `verify launch`.
+- Locate elements by ARIA role and accessible name (`--role button --name "Zoom in"`), or `--testid`; never CSS, XPath, coordinates or DOM position. A user action with no accessible name is a product gap, not a reason to use a selector.
+- Treat every command as literal. Keep quoted names exactly as the page shows them, accents and middle dots (`·`) included.
+- Pass `--feature <id>` on every call so proof lands in `.verify/<run>/evidence/<id>/`.
+- Each `verify browser` call opens a fresh page on the last URL with the run's cookies: state that lives only in the page (the map camera, an open menu) does not survive between calls.
+- Use `verify http` for status codes, headers and bodies a page does not show, and `verify db` for a read-only second view of stored data.
+
+## Proof and skip reporting
+
+- Capture the user action and the resulting state, not only the final screen.
+- UI proof: an ARIA snapshot and a screenshot of the end state, plus the `actions.log` lines.
+- Map proof: `verify browser expect-painted --role region --name "Carte de France" --path <name>.png`, which waits until the map is drawn and saves it from the same page. A separate `verify browser screenshot` is taken before the tiles draw and shows a blank map.
+- API proof: the `verify http` output saved with `--feature <id> --path <name>.json`.
+- Mutation proof: a read-only second view of the stored value (`verify db`, or a reopened page).
+- Report an unreachable path with the command attempted and the unmet precondition. Do not report a skipped entry point as verified through a different path.
+- A precondition the baseline cannot give makes the journey fail or be reported unreachable, and the reason goes in that sheet's `Gotchas`. Never weaken a journey to make it pass.
+
+## Feature sheet contract
+
+Each sheet starts with an H1 title and one paragraph describing the user-visible behavior. It then uses exactly four H2 sections in this order.
+
+1. `Sub-features` lists short ids with one line for each behavior.
+2. `How to get to it (user POV)` lists every user entry point.
+3. `Driving it with verify` starts with `Preconditions:`, then `States to exercise:` (loading, empty, error, disabled, as relevant), then labeled bullets that pair each user action with the exact command and the observable result.
+4. `Gotchas` lists traps that waste or invalidate a run, and every precondition the baseline cannot provide.
+
+Keep implementation details out of the sheets: only user paths, stable handles, required state, commands and observable proof.
+
+## Features
+
+- [Home page and map of France](./home-map.md) covers the header, the full-frame map, its drawing and its navigation controls.
+- [API status indicator](./api-status.md) covers the header indicator when the API and PostGIS are up, and when the API is down.
+- [API health endpoint](./api-health.md) covers `GET /health` for API clients and the PostGIS version it reports.

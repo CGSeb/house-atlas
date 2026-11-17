@@ -18,6 +18,8 @@
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
     "db:migrate": "pnpm --filter @house-atlas/api db:migrate",
+    "verify": "node .claude/skills/verify-house-atlas/helpers/verify.ts",
+    "verify:check": "node .claude/skills/verify-house-atlas/helpers/check-map.ts",
     "lint:root": "oxlint --type-aware --deny-warnings .claude scripts",
     "typecheck:root": "tsc --noEmit",
     "knip": "knip",
