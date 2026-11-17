@@ -1,0 +1,44 @@
+# House Atlas
+
+Un atlas des habitations françaises construit à partir des données publiques ouvertes : la fiche d'une habitation, la carte et les statistiques de quartier (énergie, prix, risques, services).
+
+## Organisation du dépôt
+
+| Dossier | Contenu |
+|---|---|
+| `apps/web` | Front [Next.js](https://nextjs.org/) : pages, fiches et carte [MapLibre](https://maplibre.org/) |
+| `apps/api` | API [NestJS](https://nestjs.com/) (adaptateur Node), base via [Drizzle](https://orm.drizzle.team/) |
+| `packages/shared` | Schémas [Zod](https://zod.dev/) et types partagés entre l'API et le front |
+| `research` | Recherche sur les sources de données : inventaire, clés de jointure et graphe interactif |
+
+Services locaux (Docker Compose) : PostgreSQL + PostGIS, et [Martin](https://martin.maplibre.org/) pour servir les tuiles vectorielles.
+
+## Démarrer
+
+Prérequis : Node.js 24 et Docker Desktop.
+
+```bash
+cp .env.example .env        # puis choisis un mot de passe pour la base
+pnpm install
+pnpm db:up               # PostGIS sur :5433, Martin sur :3001
+pnpm dev                 # front sur :3000, API sur :4000
+```
+
+- Front : <http://localhost:3000>
+- État de l'API et de la base : <http://localhost:4000/health>
+- Catalogue des tuiles : <http://localhost:3001/catalog>
+
+## Commandes
+
+| Commande | Effet |
+|---|---|
+| `pnpm dev` | Lance le front, l'API et le paquet partagé en mode développement |
+| `pnpm build` | Compile tous les paquets |
+| `pnpm lint` | Vérifie le code |
+| `pnpm typecheck` | Vérifie les types |
+| `pnpm test` | Lance les tests |
+| `pnpm db:up` / `pnpm db:down` | Démarre ou arrête PostGIS et Martin |
+
+## Recherche sur les données
+
+L'inventaire des sources (BDNB, DVF, DPE, BAN, RNB, IRIS…) avec leur licence, leur maille et leurs clés de jointure est dans [`research/docs/recherche-sources-de-donnees.md`](research/docs/recherche-sources-de-donnees.md). Le graphe interactif des sources s'ouvre avec `python -m http.server 8123 --directory research`, puis <http://localhost:8123/atlas/>.
