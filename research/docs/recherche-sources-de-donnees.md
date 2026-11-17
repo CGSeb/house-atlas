@@ -127,7 +127,7 @@ Ces points diffèrent de ce qui avait été listé de mémoire, ou imposent une 
 
 ## Jointures vérifiées
 
-Pour 12 sources centrales, les colonnes de jointure ont été lues le 16 novembre 2026 dans le schéma publié ou dans les premières lignes du fichier. Le détail, colonne par colonne, est dans `data/sources.yaml`.
+Pour 12 sources centrales, les colonnes de jointure ont été lues le 16 novembre 2026 dans le schéma publié ou dans les premières lignes du fichier. Le détail, colonne par colonne, est dans [`research/data/sources.yaml`](../data/sources.yaml).
 
 | Source | Adresse | Parcelle | Bâtiment (RNB) | Copropriété | IRIS | Lu dans |
 |---|---|---|---|---|---|---|
