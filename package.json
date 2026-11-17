@@ -1,0 +1,22 @@
+{
+  "name": "house-atlas",
+  "private": true,
+  "description": "Atlas des maisons : fiches d'habitation, carte et statistiques de quartier à partir des données publiques françaises.",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.11",
+    "typescript": "^6.0.3"
+  },
+  "packageManager": "pnpm@12.21.0"
+}

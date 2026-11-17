@@ -1,0 +1,37 @@
+# Services locaux : la base PostGIS et le serveur de tuiles vectorielles Martin.
+# Démarrage : pnpm db:up (lit les variables du fichier .env à la racine).
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-house_atlas}
+      POSTGRES_USER: ${POSTGRES_USER:-house_atlas}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Définis POSTGRES_PASSWORD dans .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./docker/postgres/init/20-house-atlas.sql:/docker-entrypoint-initdb.d/20-house-atlas.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Publie automatiquement en tuiles les tables et fonctions PostGIS.
+  # Catalogue : http://localhost:3001/catalog
+  tiles:
+    image: ghcr.io/maplibre/martin:latest
+    restart: unless-stopped
+    command: ["--listen-addresses", "0.0.0.0:3000"]
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-house_atlas}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-house_atlas}
+    ports:
+      - "127.0.0.1:${MARTIN_PORT:-3001}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
