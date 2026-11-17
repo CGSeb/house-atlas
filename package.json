@@ -5,13 +5,14 @@
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
-    "check": "pnpm format:check && turbo run lint typecheck test",
+    "check": "pnpm format:check && turbo run lint typecheck test test:e2e",
     "fix": "pnpm format && turbo run lint:fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "test:e2e": "turbo run test:e2e",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down"
   },

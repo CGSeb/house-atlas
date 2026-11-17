@@ -40,7 +40,10 @@ pnpm dev                 # front sur :3000, API sur :4000
 | `pnpm lint`                   | Vérifie le code avec oxlint (règles typées, avertissements bloquants) |
 | `pnpm typecheck`              | Vérifie les types                                                     |
 | `pnpm test`                   | Lance les tests                                                       |
+| `pnpm test:e2e`               | Lance les tests de bout en bout de l'API                              |
 | `pnpm db:up` / `pnpm db:down` | Démarre ou arrête PostGIS et Martin                                   |
+
+La CI (GitHub Actions) relance `pnpm check` et le build sur chaque pull request et sur `main`, et bloque les failles graves des dépendances de production (`pnpm audit --prod`). Dependabot propose chaque semaine les mises à jour des dépendances, des actions et des images Docker.
 
 ## Recherche sur les données
 
