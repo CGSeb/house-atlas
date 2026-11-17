@@ -27,7 +27,14 @@
       "dependsOn": ["^build"]
     },
     "//#lint:root": {},
-    "//#typecheck:root": {}
+    "//#typecheck:root": {},
+    "deps": {
+      "dependsOn": ["^build"]
+    },
+    "//#knip": {
+      "dependsOn": ["^build"],
+      "cache": false
+    }
   },
-  "globalDependencies": [".oxlintrc.json"]
+  "globalDependencies": [".oxlintrc.json", "dependency-cruiser.base.mjs"]
 }

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "includeEntryExports": true,
+  "workspaces": {
+    ".": {
+      "entry": [
+        ".claude/hooks/after-edit.ts",
+        ".claude/hooks/before-stop.ts",
+        "scripts/*.ts"
+      ],
+      "project": [".claude/hooks/**/*.ts", "scripts/**/*.ts"]
+    }
+  }
+}

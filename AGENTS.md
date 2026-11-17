@@ -17,13 +17,13 @@
 
 ## Commands
 
-| Command                                     | Use                                                                                |
-| ------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `pnpm check`                                | Everything CI checks except the build: format, lint, typecheck, unit and e2e tests |
-| `pnpm fix`                                  | Format everything and apply lint autofixes                                         |
-| `pnpm build`                                | Build all packages (CI runs it too)                                                |
-| `pnpm dev`                                  | Front on `:3000`, API on `:4000` (needs `pnpm db:up` for a live database)          |
-| `pnpm --filter @house-atlas/<pkg> <script>` | Run one package's script (`web`, `api`, `shared`)                                  |
+| Command                                     | Use                                                                                                                 |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `pnpm check`                                | Everything CI checks except the build: format, lint, typecheck, unit and e2e tests, architecture rules, unused code |
+| `pnpm fix`                                  | Format everything and apply lint autofixes                                                                          |
+| `pnpm build`                                | Build all packages (CI runs it too)                                                                                 |
+| `pnpm dev`                                  | Front on `:3000`, API on `:4000` (needs `pnpm db:up` for a live database)                                           |
+| `pnpm --filter @house-atlas/<pkg> <script>` | Run one package's script (`web`, `api`, `shared`)                                                                   |
 
 ## Definition of done
 
@@ -33,6 +33,18 @@ Before you commit, open a pull request or hand the work back:
 2. Fix every failure and run it again until it passes. Never commit, push or report the work as done while a check fails.
 3. Never skip, delete or loosen a test, a lint rule or a compiler flag to make a check pass: fix the code. Change a test or a rule only if it is wrong, and say why in your summary.
 4. In your summary, give the result (for example "`pnpm check` passes, 3 tests"). If you could not run a check, say so plainly instead of implying it passes.
+
+## Architecture rules
+
+`pnpm check` enforces them; each rule's `comment` in the config explains it.
+
+- **dependency-cruiser** (`dependency-cruiser.base.mjs`, extended by each package's `.dependency-cruiser.mjs`, run by `pnpm deps`): no circular imports, no orphan files, every import resolvable and declared in its own `package.json`, no devDependencies in production code, no test code in production code, apps never import each other.
+  - `packages/shared`: runs in the API and the browser, so no Node.js built-ins, no framework, and Zod as its only runtime dependency.
+  - `apps/api`: a feature folder (`src/<feature>/`) uses another feature only through its `*.module.ts` or `*.service.ts`; shared infrastructure lives in `src/db` or its own folder. No front code.
+  - `apps/web`: `src/components` never imports `src/app`. No database or Nest code: the front talks to the API over HTTP.
+- **knip** (`knip.json`, run by `pnpm knip`): no unused files, exports, dependencies or binaries, including exports of `packages/shared` that no app uses.
+
+When a rule blocks you, change the design, not the rule. If a rule is wrong, change it in the config with its reason in `comment`, and say so in your summary.
 
 ## Type safety
 
