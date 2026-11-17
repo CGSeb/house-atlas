@@ -12,7 +12,7 @@ async function fetchHealth(): Promise<Health | null> {
   }
 }
 
-/** Indique si l'API et sa base PostGIS répondent. Rendu à chaque requête. */
+/** Shows whether the API and its PostGIS database respond. Rendered on every request. */
 export async function ApiStatus() {
   const health = await fetchHealth();
 

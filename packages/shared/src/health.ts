@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** Réponse de GET /health : l'API répond et dit si la base est joignable. */
+/** Response of GET /health: the API answers and reports whether the database is reachable. */
 export const HealthSchema = z.object({
   status: z.enum(['ok', 'degraded']),
   database: z.enum(['up', 'down']),

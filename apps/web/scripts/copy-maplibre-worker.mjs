@@ -1,6 +1,5 @@
-// Copie le worker de MapLibre dans public/ : une fois empaqueté par Next.js,
-// MapLibre ne retrouve plus ce fichier à côté de son propre script.
-// Lancé avant `next dev` et `next build` ; la copie n'est pas versionnée.
+// Once bundled by Next.js, MapLibre can no longer find its worker next to its
+// own script, so it is copied into public/ (the copy is not versioned).
 import { copyFileSync, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";

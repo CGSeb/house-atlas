@@ -8,7 +8,7 @@ describe('GET /health (e2e)', () => {
   let app: NestNodeApplication;
 
   beforeEach(async () => {
-    // Le pool pg ne se connecte qu'à la première requête : une URL fictive suffit.
+    // The pg pool only connects on the first query, so a fake URL is enough.
     process.env.DATABASE_URL ??= 'postgres://user:pass@localhost:1/none';
 
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
