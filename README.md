@@ -31,19 +31,20 @@ pnpm dev                 # front sur :3000, API sur :4000
 
 ## Commandes
 
-| Commande                      | Effet                                                                                     |
-| ----------------------------- | ----------------------------------------------------------------------------------------- |
-| `pnpm dev`                    | Lance le front, l'API et le paquet partagé en mode développement                          |
-| `pnpm build`                  | Compile tous les paquets                                                                  |
-| `pnpm check`                  | Vérifie tout avant un commit : format, lint, types, tests, architecture et code inutilisé |
-| `pnpm fix`                    | Formate le code et corrige ce que le linter sait corriger                                 |
-| `pnpm lint`                   | Vérifie le code avec oxlint (règles typées, avertissements bloquants)                     |
-| `pnpm typecheck`              | Vérifie les types                                                                         |
-| `pnpm deps`                   | Vérifie les règles d'architecture (dependency-cruiser)                                    |
-| `pnpm knip`                   | Cherche les fichiers, exports et dépendances inutilisés                                   |
-| `pnpm test`                   | Lance les tests                                                                           |
-| `pnpm test:e2e`               | Lance les tests de bout en bout de l'API                                                  |
-| `pnpm db:up` / `pnpm db:down` | Démarre ou arrête PostGIS et Martin                                                       |
+| Commande                      | Effet                                                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `pnpm dev`                    | Lance le front, l'API et le paquet partagé en mode développement                                       |
+| `pnpm build`                  | Compile tous les paquets                                                                               |
+| `pnpm check`                  | Vérifie tout avant un commit : format, lint, types, tests, architecture et code inutilisé              |
+| `pnpm fix`                    | Formate le code et corrige ce que le linter sait corriger                                              |
+| `pnpm lint`                   | Vérifie le code avec oxlint (règles typées, avertissements bloquants)                                  |
+| `pnpm typecheck`              | Vérifie les types                                                                                      |
+| `pnpm deps`                   | Vérifie les règles d'architecture (dependency-cruiser)                                                 |
+| `pnpm knip`                   | Cherche les fichiers, exports et dépendances inutilisés                                                |
+| `pnpm structure`              | Vérifie l'organisation des dossiers (un module Nest par fonctionnalité, dossiers permis dans le front) |
+| `pnpm test`                   | Lance les tests                                                                                        |
+| `pnpm test:e2e`               | Lance les tests de bout en bout de l'API                                                               |
+| `pnpm db:up` / `pnpm db:down` | Démarre ou arrête PostGIS et Martin                                                                    |
 
 La CI (GitHub Actions) relance `pnpm check` (avec les scripts de `.claude/hooks` et `scripts/`) et le build sur chaque pull request et sur `main`, et bloque les failles graves des dépendances de production (`pnpm audit --prod`). Dependabot propose chaque semaine les mises à jour des dépendances, des actions et des images Docker.
 
