@@ -1,7 +1,7 @@
 # Atlas des données : sources, clés de jointure et liens.
 #
-# Ce fichier est la source de vérité du graphe affiché par atlas/index.html.
-# Détail et vérification de chaque source : docs/recherche-sources-de-donnees.md
+# Ce fichier est la source de vérité du graphe affiché par research/atlas/index.html.
+# Détail et vérification de chaque source : research/docs/recherche-sources-de-donnees.md
 #
 # Champs d'une source :
 #   id        identifiant court, unique
