@@ -43,7 +43,11 @@ pnpm dev                 # front sur :3000, API sur :4000
 | `pnpm test:e2e`               | Lance les tests de bout en bout de l'API                              |
 | `pnpm db:up` / `pnpm db:down` | Démarre ou arrête PostGIS et Martin                                   |
 
-La CI (GitHub Actions) relance `pnpm check` et le build sur chaque pull request et sur `main`, et bloque les failles graves des dépendances de production (`pnpm audit --prod`). Dependabot propose chaque semaine les mises à jour des dépendances, des actions et des images Docker.
+La CI (GitHub Actions) relance `pnpm check` (avec les scripts de `.claude/hooks` et `scripts/`) et le build sur chaque pull request et sur `main`, et bloque les failles graves des dépendances de production (`pnpm audit --prod`). Dependabot propose chaque semaine les mises à jour des dépendances, des actions et des images Docker.
+
+## Travailler avec des agents
+
+Les consignes des agents sont dans [`AGENTS.md`](AGENTS.md) (repris par `CLAUDE.md`). Claude Code formate et linte chaque fichier modifié, puis relance `pnpm check` avant de rendre la main (`.claude/settings.json`). Pour tout le monde, [lefthook](https://lefthook.dev/) formate et linte les fichiers indexés à chaque commit et vérifie le format du message (`type: :gitmoji: Subject`) ; il s’installe avec `pnpm install`.
 
 ## Recherche sur les données
 

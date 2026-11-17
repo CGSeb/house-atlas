@@ -1,0 +1,10 @@
+{
+  "extends": "@house-atlas/tsconfig/node-library.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "types": ["node"]
+  },
+  "include": [".claude/hooks/**/*.ts", "scripts/**/*.ts"]
+}
