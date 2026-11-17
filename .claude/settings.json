@@ -16,7 +16,9 @@
       "Bash(pnpm --filter @house-atlas/* typecheck)",
       "Bash(pnpm --filter @house-atlas/* test)",
       "Bash(pnpm --filter @house-atlas/* test:e2e)",
-      "Bash(pnpm --filter @house-atlas/* build)"
+      "Bash(pnpm --filter @house-atlas/* build)",
+      "Bash(pnpm db:up)",
+      "Bash(pnpm db:migrate)"
     ],
     "deny": ["Read(./.env)"]
   },

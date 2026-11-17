@@ -20,7 +20,9 @@
     "dev": "nest start --watch",
     "typecheck": "tsc --noEmit",
     "lint:fix": "oxlint --type-aware --fix",
-    "deps": "depcruise src test --config .dependency-cruiser.mjs"
+    "deps": "depcruise src test --config .dependency-cruiser.mjs",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
     "@house-atlas/shared": "workspace:*",

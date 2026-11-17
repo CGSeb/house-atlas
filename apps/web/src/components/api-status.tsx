@@ -1,10 +1,9 @@
 import { HealthSchema, type Health } from '@house-atlas/shared';
-
-const API_URL = process.env.API_URL ?? 'http://localhost:4000';
+import { serverEnv } from '@/lib/server-env';
 
 async function fetchHealth(): Promise<Health | null> {
   try {
-    const res = await fetch(`${API_URL}/health`);
+    const res = await fetch(`${serverEnv.API_URL}/health`);
     if (!res.ok) return null;
     return HealthSchema.parse(await res.json());
   } catch {

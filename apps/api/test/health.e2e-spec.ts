@@ -1,42 +1,33 @@
 import { Test } from '@nestjs/testing';
 import { type NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
 import { HealthSchema } from '@house-atlas/shared';
+import { inject } from 'vitest';
 import { AppModule } from '../src/app.module.js';
-import { HealthService } from '../src/health/health.service.js';
 
-describe('GET /health (e2e)', () => {
+describe('GET /health (e2e, real PostGIS)', () => {
   let app: NestNodeApplication;
 
-  beforeEach(async () => {
-    // The pg pool only connects on the first query, so a fake URL is enough.
-    process.env.DATABASE_URL ??= 'postgres://user:pass@localhost:1/none';
-
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-      .overrideProvider(HealthService)
-      .useValue({
-        check: () =>
-          Promise.resolve({ status: 'ok', database: 'up', postgis: '3.6.1' }),
-      })
-      .compile();
-
+  beforeAll(async () => {
+    process.env['DATABASE_URL'] = inject('databaseUrl');
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
     app = moduleRef.createNestApplication<NestNodeApplication>(
       new NodeAdapter(),
     );
     await app.init();
   });
 
-  afterEach(async () => {
+  afterAll(async () => {
     await app.close();
   });
 
-  it('returns a body that matches the shared schema', async () => {
+  it('reports the API, the database and PostGIS as up', async () => {
     const result = await app.inject({ method: 'GET', url: '/health' });
 
     expect(result.statusCode).toBe(200);
-    expect(HealthSchema.parse(result.json())).toEqual({
-      status: 'ok',
-      database: 'up',
-      postgis: '3.6.1',
-    });
+    const health = HealthSchema.parse(result.json());
+    expect(health).toMatchObject({ status: 'ok', database: 'up' });
+    expect(health.postgis).toMatch(/^3\.\d+\.\d+$/);
   });
 });

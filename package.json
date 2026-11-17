@@ -17,6 +17,7 @@
     "test:e2e": "turbo run test:e2e",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
+    "db:migrate": "pnpm --filter @house-atlas/api db:migrate",
     "lint:root": "oxlint --type-aware --deny-warnings .claude scripts",
     "typecheck:root": "tsc --noEmit",
     "knip": "knip",

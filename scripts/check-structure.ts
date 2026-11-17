@@ -16,7 +16,7 @@ export const SPECS: readonly StructureSpec[] = [
   {
     root: 'apps/api/src',
     rootFiles: ['main.ts', 'app.module.ts'],
-    infrastructureFolders: ['db'],
+    infrastructureFolders: ['config', 'db'],
     otherFoldersAreFeatureModules: true,
   },
   {

@@ -24,7 +24,9 @@
       "cache": false
     },
     "test:e2e": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build"],
+      "passThroughEnv": ["DATABASE_URL"],
+      "inputs": ["$TURBO_DEFAULT$", "drizzle/**"]
     },
     "//#lint:root": {},
     "//#typecheck:root": {},

@@ -7,10 +7,7 @@ import {
   setWorkerUrl,
 } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-
-const STYLE_URL =
-  process.env.NEXT_PUBLIC_MAP_STYLE_URL ??
-  'https://data.geopf.fr/annexes/ressources/vectorTiles/styles/PLAN.IGN/standard.json';
+import { publicEnv } from '@/lib/public-env';
 
 setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
 
@@ -22,7 +19,7 @@ export function FranceMap() {
     if (!container.current) return;
     const map = new MapLibreMap({
       container: container.current,
-      style: STYLE_URL,
+      style: publicEnv.NEXT_PUBLIC_MAP_STYLE_URL,
       center: [2.35, 46.6],
       zoom: 5,
       attributionControl: { compact: true },
