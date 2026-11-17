@@ -5,6 +5,13 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
+    ignore:
+      # Nest CLI needs the TypeScript compiler API, which returns in 7.1.
+      - dependency-name: typescript
+        versions: ['7.0.x']
+      # Major versions follow the Node.js runtime in .nvmrc, bumped by hand.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     groups:
       dev-dependencies:
         dependency-type: development
