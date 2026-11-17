@@ -7,6 +7,5 @@ export default defineConfig({
   dbCredentials: {
     url: process.env.DATABASE_URL ?? '',
   },
-  // Tables gérées par l'extension PostGIS, à ne jamais toucher dans les migrations.
   extensionsFilters: ['postgis'],
 });

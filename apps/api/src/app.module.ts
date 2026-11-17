@@ -8,7 +8,7 @@ import { HealthModule } from './health/health.module.js';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      // Le .env est à la racine du monorepo, partagé avec Docker Compose.
+      // The .env lives at the monorepo root, shared with Docker Compose.
       envFilePath: ['.env', '../../.env'],
     }),
     DrizzleModule.forRootAsync({

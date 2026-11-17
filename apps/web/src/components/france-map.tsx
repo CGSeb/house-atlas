@@ -10,7 +10,7 @@ const STYLE_URL =
 
 setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
 
-/** Carte plein cadre centrée sur la France métropolitaine. */
+/** Full-frame map centered on mainland France. */
 export function FranceMap() {
   const container = useRef<HTMLDivElement>(null);
 
@@ -27,8 +27,8 @@ export function FranceMap() {
     return () => map.remove();
   }, []);
 
-  // MapLibre impose `position: relative` à son conteneur : le positionnement
-  // plein cadre se fait donc sur un élément parent.
+  // MapLibre forces `position: relative` on its container, so the full-frame
+  // positioning is done on a parent element.
   return (
     <div className="absolute inset-0">
       <div
