@@ -16,7 +16,7 @@ Services locaux (Docker Compose) : PostgreSQL + PostGIS, et [Martin](https://mar
 
 ## Démarrer
 
-Prérequis : Node.js 24 et Docker Desktop.
+Prérequis : Node.js 26 et Docker Desktop.
 
 ```bash
 cp .env.example .env        # puis choisis un mot de passe pour la base

@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgis/postgis:17-3.5
+    image: postgis/postgis:18-3.6
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-house_atlas}
@@ -9,7 +9,7 @@ services:
     ports:
       - '127.0.0.1:${POSTGRES_PORT:-5433}:5432'
     volumes:
-      - db-data:/var/lib/postgresql/data
+      - db-data:/var/lib/postgresql
       - ./docker/postgres/init/20-house-atlas.sql:/docker-entrypoint-initdb.d/20-house-atlas.sql:ro
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
@@ -18,7 +18,7 @@ services:
       retries: 10
 
   tiles:
-    image: ghcr.io/maplibre/martin:latest
+    image: ghcr.io/maplibre/martin:1.16.1
     restart: unless-stopped
     command: ['--listen-addresses', '0.0.0.0:3000']
     environment:
