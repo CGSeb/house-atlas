@@ -4,16 +4,17 @@
 
 ## Repository map
 
-| Path                | Purpose                                                                                          |
-| ------------------- | ------------------------------------------------------------------------------------------------ |
-| `apps/web`          | Next.js front (App Router, MapLibre map). Read `apps/web/AGENTS.md` before touching it           |
-| `apps/api`          | NestJS API (Node adapter, ESM, Drizzle on PostGIS). Read `apps/api/AGENTS.md` before touching it |
-| `packages/shared`   | Zod schemas and types shared by the API and the front: the only contract between them            |
-| `packages/tsconfig` | Shared TypeScript configs (`base`, `node-library`, `nestjs`, `nextjs`)                           |
-| `research`          | Data sources research (inventory, join keys, interactive graph). Not linted or formatted         |
-| `docker/`           | Local services: PostgreSQL + PostGIS on `:5433`, Martin vector tiles on `:3001` (`pnpm db:up`)   |
-| `.claude/hooks`     | Claude Code hooks: format and lint after each edit, `pnpm check` before finishing                |
-| `scripts/`          | Repository tooling (commit message check)                                                        |
+| Path                                | Purpose                                                                                                                                |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web`                          | Next.js front (App Router, MapLibre map). Read `apps/web/AGENTS.md` before touching it                                                 |
+| `apps/api`                          | NestJS API (Node adapter, ESM, Drizzle on PostGIS). Read `apps/api/AGENTS.md` before touching it                                       |
+| `packages/shared`                   | Zod schemas and types shared by the API and the front: the only contract between them                                                  |
+| `packages/tsconfig`                 | Shared TypeScript configs (`base`, `node-library`, `nestjs`, `nextjs`)                                                                 |
+| `research`                          | Data sources research (inventory, join keys, interactive graph). Not linted or formatted                                               |
+| `docker/`                           | Local services: PostgreSQL + PostGIS on `:5433`, Martin vector tiles on `:3001` (`pnpm db:up`)                                         |
+| `.claude/hooks`                     | Claude Code hooks: format and lint after each edit, `pnpm check` before finishing                                                      |
+| `.claude/skills/verify-house-atlas` | Live verification skill: launches the app from an empty database, drives it in a real browser, and holds the feature map (`features/`) |
+| `scripts/`                          | Repository tooling (commit message check)                                                                                              |
 
 ## Commands
 
@@ -30,9 +31,10 @@
 Before you commit, open a pull request or hand the work back:
 
 1. Run `pnpm check` from the root (and `pnpm build` if you touched config, dependencies or `next.config.ts`). It needs the local Postgres (`pnpm db:up`), since the API e2e tests run against a real database.
-2. Fix every failure and run it again until it passes. Never commit, push or report the work as done while a check fails.
-3. Never skip, delete or loosen a test, a lint rule or a compiler flag to make a check pass: fix the code. Change a test or a rule only if it is wrong, and say why in your summary.
-4. In your summary, give the result (for example "`pnpm check` passes, 3 tests"). If you could not run a check, say so plainly instead of implying it passes.
+2. When the change alters what a user sees or does, prove it in the real app with the `verify-house-atlas` skill (`.claude/skills/verify-house-atlas/SKILL.md`): launch, doctor, drive the feature through its sheet, keep the evidence, teardown. Update the feature's sheet in `features/`, or add a sheet and its README line for a new feature, in the same change.
+3. Fix every failure and run it again until it passes. Never commit, push or report the work as done while a check fails.
+4. Never skip, delete or loosen a test, a lint rule or a compiler flag to make a check pass: fix the code. Change a test or a rule only if it is wrong, and say why in your summary.
+5. In your summary, give the result, and the `.verify/<run>` folder of a live proof (for example "`pnpm check` passes, 3 tests"). If you could not run a check, say so plainly instead of implying it passes.
 
 ## Code organization
 
@@ -60,6 +62,7 @@ Every rule below fails `pnpm check` (so CI and the Claude Code stop hook) and it
 | Small units: files ≤ 300 lines, functions ≤ 60 lines and 20 statements, complexity ≤ 12, nesting ≤ 3, ≤ 4 parameters, ≤ 3 nested callbacks (tests are exempt from the function limits) | oxlint `max-lines`, `max-lines-per-function`, `max-statements`, `complexity`, `max-depth`, `max-params`, `max-nested-callbacks`                                            |
 | No unused files, exports, dependencies or binaries, including `packages/shared` exports no app uses                                                                                    | knip (`pnpm knip`)                                                                                                                                                         |
 | Types: no `any`, no unsafe values, no non-null assertions, exhaustive switches, floating promises handled                                                                              | TypeScript strict flags and oxlint type-aware rules                                                                                                                        |
+| Feature sheets follow their contract and only use commands the harness has                                                                                                             | `pnpm verify:check`, tested in `pnpm check`                                                                                                                                |
 | Migrations match the Drizzle schema                                                                                                                                                    | CI runs `db:generate` and fails if it creates a file                                                                                                                       |
 | Environment variables are valid before the app starts                                                                                                                                  | Zod schemas in `config/env.ts`, `lib/server-env.ts`, `lib/public-env.ts`                                                                                                   |
 | Format and commit messages                                                                                                                                                             | Prettier; lefthook `commit-msg`                                                                                                                                            |

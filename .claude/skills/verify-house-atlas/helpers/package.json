@@ -1,0 +1,25 @@
+{
+  "name": "@house-atlas/verify",
+  "version": "0.0.1",
+  "description": "Harness of the verify-house-atlas skill: launches House Atlas from an empty database and drives it in a real browser",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "oxlint --type-aware --deny-warnings",
+    "lint:fix": "oxlint --type-aware --fix",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "pg": "^8.23.1",
+    "playwright-core": "1.65.1",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@house-atlas/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/pg": "^8.23.1",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
