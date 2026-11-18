@@ -21,7 +21,13 @@ pnpm -s next-spec
 gh.exe issue list --repo CGSeb/house-atlas --label spec --label agent:ready --state open --json number,title
 ```
 
-Take the first available spec whose issue (same `NNN` in its title) is `agent:ready`. Claim it at once, then read the issue again: if another agent commented first, take the next spec.
+Take the first available spec whose issue (same `NNN` in its title) is `agent:ready` and has no open blocker. GitHub's "blocked by" relationships mirror the `Dépend de` line of the specs:
+
+```bash
+gh.exe api repos/CGSeb/house-atlas/issues/<issue>/dependencies/blocked_by --jq '[.[] | select(.state == "open") | .number]'
+```
+
+Claim it at once, then read the issue again: if another agent commented first, take the next spec.
 
 ```bash
 gh.exe issue edit <issue> --repo CGSeb/house-atlas --remove-label agent:ready --add-label agent:working
