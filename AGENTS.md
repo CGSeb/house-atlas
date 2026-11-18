@@ -23,6 +23,7 @@
 | `pnpm check`                                | Everything CI checks except the build: format, lint, typecheck, unit and e2e tests, architecture rules, unused code |
 | `pnpm fix`                                  | Format everything and apply lint autofixes                                                                          |
 | `pnpm build`                                | Build all packages (CI runs it too)                                                                                 |
+| `pnpm agent:setup`                          | Prepare a git worktree: share the main checkout's `.env`, install dependencies, check that Postgres answers         |
 | `pnpm dev`                                  | Front on `:3000`, API on `:4000` (needs `pnpm db:up` for a live database)                                           |
 | `pnpm --filter @house-atlas/<pkg> <script>` | Run one package's script (`web`, `api`, `shared`)                                                                   |
 
@@ -106,3 +107,4 @@ The compiler and the linter are strict on purpose (`noUncheckedIndexedAccess`, `
 
 - Docker must already be running for `pnpm db:up` and anything that needs Postgres. Never start Docker Desktop yourself: if `docker info` fails, ask the user to start it.
 - Never read or print `.env`; `.env.example` lists the variables.
+- In a git worktree, run `pnpm agent:setup` first. All worktrees share the Postgres of the main checkout: run `pnpm db:up` only there, since Docker Compose names its project after the folder and a second stack would collide on the ports.

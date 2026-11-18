@@ -17,6 +17,7 @@ import {
   waitFor,
 } from './processes.ts';
 import {
+  MAP_WORKER_PATH,
   ROOT,
   type RunState,
   findCurrentState,
@@ -116,6 +117,11 @@ async function webIsUsable(state: RunState): Promise<boolean> {
   return response.ok && (await response.text()).includes('API ok');
 }
 
+async function mapWorkerIsServed(state: RunState): Promise<boolean> {
+  const response = await fetch(`${urls(state).web}${MAP_WORKER_PATH}`);
+  return response.ok;
+}
+
 async function browserIsUsable(state: RunState): Promise<boolean> {
   const browser = await connectBrowser(state);
   await browser.close();
@@ -141,6 +147,11 @@ async function waitUntilUsable(state: RunState): Promise<void> {
     () => webIsUsable(state),
     READY_TIMEOUT_MS,
     () => `the front never showed "API ok":\n${lastLines(state, 'web.log')}`,
+  );
+  await waitFor(
+    () => mapWorkerIsServed(state),
+    READY_TIMEOUT_MS,
+    () => `the front never served ${MAP_WORKER_PATH}: the map would stay blank`,
   );
   await waitFor(
     () =>

@@ -2,7 +2,12 @@ import { isBrowserServerRunning } from './browser-server.ts';
 import { out } from './cli.ts';
 import { readOnlyQuery } from './database.ts';
 import { git, isAlive } from './processes.ts';
-import { type RunState, readCurrentState, urls } from './state.ts';
+import {
+  MAP_WORKER_PATH,
+  type RunState,
+  readCurrentState,
+  urls,
+} from './state.ts';
 
 async function answers(
   url: string,
@@ -52,6 +57,7 @@ export async function doctor(): Promise<void> {
       : `HEAD moved since the build (${state.head.slice(0, 8)} -> ${head.slice(0, 8)}): relaunch to verify the current code`,
     await answers(`${urls(state).api}/health`, '"database":"up"'),
     await answers(urls(state).web, 'House Atlas'),
+    await answers(`${urls(state).web}${MAP_WORKER_PATH}`, 'MapLibre'),
     await migrationsApplied(state),
   ];
   const problems = checks.filter((problem) => problem !== undefined);
