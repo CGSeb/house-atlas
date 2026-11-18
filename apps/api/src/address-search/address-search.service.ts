@@ -17,16 +17,32 @@ const searchableText = sql`' ' || regexp_replace(
   '[^a-z0-9]+', ' ', 'g'
 )`;
 
-const ABBREVIATIONS: Record<string, string> = { st: 'saint', ste: 'sainte' };
+const EQUIVALENT_WORDS: Record<string, string> = {
+  chemin: 'che',
+  st: 'saint',
+  ste: 'sainte',
+};
 
 const startsAWord = (term: string) =>
   sql`${searchableText} like ${`% ${term}%`}`;
 
 function matchesTerm(term: string) {
-  const fullWord = ABBREVIATIONS[term];
-  return fullWord === undefined
+  const equivalent = EQUIVALENT_WORDS[term];
+  return equivalent === undefined
     ? startsAWord(term)
-    : or(startsAWord(term), startsAWord(fullWord));
+    : or(startsAWord(term), startsAWord(equivalent));
+}
+
+/** A leading number followed by other words is a house number: it must not match the postcode. */
+function searchConditions([first, ...others]: string[]) {
+  if (first === undefined) return [];
+  const isHouseNumber = others.length > 0 && /^\d{1,4}$/.test(first);
+  return [
+    isHouseNumber
+      ? sql`split_part(${address.number}, ' ', 1) = ${first}`
+      : matchesTerm(first),
+    ...others.map(matchesTerm),
+  ];
 }
 
 function searchTerms(query: string): string[] {
@@ -36,6 +52,7 @@ function searchTerms(query: string): string[] {
     .replaceAll('æ', 'ae')
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
+    .replace(/\b(\d+)([a-z]+)\b/g, '$1 $2')
     .split(/[^a-z0-9]+/)
     .filter((term) => term !== '');
 }
@@ -73,7 +90,7 @@ export class AddressSearchService {
         latitude: sql<number>`ST_Y(${address.geom})`.mapWith(Number),
       })
       .from(address)
-      .where(and(...terms.map(matchesTerm)))
+      .where(and(...searchConditions(terms)))
       .orderBy(
         sql`case when split_part(${address.number}, ' ', 1) in ${terms} then 0 else 1 end`,
         asc(address.street),

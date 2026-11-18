@@ -32,8 +32,13 @@ describe('GET /addresses/search (e2e, real PostGIS)', () => {
     });
   });
 
-  it('accepts an abbreviated word', async () => {
-    const result = await search('q=rue%20st%20jean');
+  it.each([
+    ['an abbreviated word', 'q=rue%20st%20jean'],
+    ['a house number', 'q=31%20rue%20floreal'],
+    ['a house number glued to its suffix', 'q=2bis%20rue%20floreal'],
+    ['a postcode followed by a city', 'q=31130%20balma'],
+  ])('accepts %s', async (_, query) => {
+    const result = await search(query);
 
     expect(result.statusCode).toBe(200);
     expect(result.json()).toEqual({ suggestions: [] });
