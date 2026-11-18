@@ -31,6 +31,7 @@
     "test:root": "vitest run --dir scripts",
     "structure": "node scripts/check-structure.ts",
     "product": "node scripts/check-product.ts",
+    "next-spec": "node scripts/next-spec.ts",
     "storybook": "pnpm --filter @house-atlas/web storybook",
     "coverage:changed": "node scripts/check-changed-coverage.ts"
   },
