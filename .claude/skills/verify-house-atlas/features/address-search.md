@@ -1,0 +1,47 @@
+# Address search
+
+A search field over the map finds the addresses of the loaded territory. From 3 characters it proposes up to 8 addresses, without regard to accents or capitals. Choosing one, with the keyboard or the mouse, centers the map on it and updates the position in the URL.
+
+## Sub-features
+
+- `search-field` shows the `Rechercher une adresse` search field on the home page.
+- `search-suggestions` proposes addresses from 3 characters, and none below.
+- `search-keyboard` walks through the suggestions with the arrow keys and chooses one with Enter.
+- `search-position` centers the map on the chosen address, at zoom 18, and writes it in the URL.
+- `search-no-result` says `Aucune adresse trouvée` when nothing matches.
+- `search-error` explains that the search is unavailable when the API fails, and leaves the map usable.
+
+## How to get to it (user POV)
+
+- Open the home page: the field sits at the top left of the map.
+- Press Tab from the top of the page to reach the field with the keyboard.
+
+## Driving it with verify
+
+Preconditions:
+
+- `verify launch --dataset pilot`. Add `--offline-basemap` to run without the IGN base map. The last recipe stops the API, so it stays last.
+
+States to exercise:
+
+- Fewer than 3 characters: no suggestion.
+- Suggestions, walked through with the keyboard.
+- No result.
+- Error: the API is stopped.
+- Loading: too short to catch in the real app, covered by the front tests.
+
+- **Suggestions from 3 characters.** Run `verify journey --feature address-search 'goto --url /' 'expect-visible --role searchbox --name "Rechercher une adresse"' 'fill --role searchbox --name "Rechercher une adresse" --value "aco"' 'expect-visible --role button --name "2 Rue des Açores, 31130 Balma"' 'expect-accessible' 'snapshot --path suggestions.aria.txt' 'screenshot --path suggestions.png' 'fill --role searchbox --name "Rechercher une adresse" --value "ac"' 'expect-no-text --text "Rue des Açores"'`. It passes: `aco` finds `Açores`, and the list goes away below 3 characters.
+- **Keyboard choice and position.** Run `verify journey --feature address-search 'goto --url /' 'fill --role searchbox --name "Rechercher une adresse" --value "aco"' 'expect-visible --role button --name "2 Rue des Açores, 31130 Balma"' 'press --key ArrowDown' 'press --key ArrowDown' 'press --key Enter' 'expect-url --url /#18/43.61037/1.49378' 'expect-map-idle --role region --name "Carte de France"' 'expect-no-text --text "1 Rue des Açores"' 'expect-painted --role region --name "Carte de France" --path chosen.png'`. It passes: the second suggestion is chosen and the URL holds its position.
+- **Second view of the position.** Run `verify db "SELECT round(ST_Y(geom)::numeric, 5) AS lat, round(ST_X(geom)::numeric, 5) AS lon FROM address WHERE id = '31044_0010_00002'" --expect-text '"lat":"43.61037","lon":"1.49378"' --feature address-search --path chosen.json`. It returns the position of the URL.
+- **Exact house number first.** Run `verify http GET '/addresses/search?q=12%20rue%20floreal' --service api --expect-status 200 --expect-text '"suggestions":[{"id":"31044_0329_00012","label":"12 Rue Floréal, 31130 Balma"' --feature address-search --path floreal.json`. It passes without the accent of `Floréal`.
+- **Query refused.** Run `verify http GET '/addresses/search?q=ab' --service api --expect-status 400 --feature address-search --path too-short.json`. The status is `400`.
+- **No result.** Run `verify journey --feature address-search 'goto --url /' 'fill --role searchbox --name "Rechercher une adresse" --value "zzzz introuvable"' 'expect-text --text "Aucune adresse trouvée"' 'expect-accessible' 'screenshot --path no-result.png'`. It passes.
+- **API down.** Run `verify stop --service api`, then `verify journey --feature address-search 'goto --url /#10/43.6/1.45' 'expect-map-idle --role region --name "Carte de France"' 'fill --role searchbox --name "Rechercher une adresse" --value "balma"' 'expect-text --text "est indisponible pour le moment"' 'expect-accessible' 'screenshot --path api-down.png' 'click --role button --name "Zoom in"' 'expect-map-idle --role region --name "Carte de France"' 'expect-map-view --min-zoom 10.9'`. It passes: the message shows and the map still zooms.
+
+## Gotchas
+
+- The suggestions live in the page: use `verify journey`, not separate `verify browser` calls.
+- `press` acts on the focused element: `fill` puts the focus in the field, the first `ArrowDown` moves it to the first suggestion.
+- Wait for a suggestion with `expect-visible` before pressing an arrow key: the search starts when the typing pauses.
+- Steps of a journey are wrapped in single quotes: avoid names holding an apostrophe, such as `Passage d'Aufrery`.
+- After `verify stop --service api`, `verify doctor` reports the API as not running: that is expected until the next launch.

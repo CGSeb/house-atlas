@@ -1,6 +1,6 @@
 # 001 · Recherche d'adresse
 
-Statut : prêt
+Statut : fait
 Dépend de : rien
 
 ## Objectif utilisateur
@@ -9,11 +9,11 @@ Je tape une adresse et j'arrive sur le bon endroit de la carte, sans connaître 
 
 ## Critères d'acceptation
 
-- [ ] Un champ de recherche accessible, nommé « Rechercher une adresse », est visible sur la page d'accueil.
-- [ ] Des suggestions apparaissent à partir de 3 caractères et se parcourent au clavier.
-- [ ] Choisir une suggestion centre la carte sur l'adresse et met à jour la position dans l'URL.
-- [ ] Une recherche sans résultat affiche « Aucune adresse trouvée ».
-- [ ] Une erreur de l'API affiche un message compréhensible et laisse la carte utilisable.
+- [x] Un champ de recherche accessible, nommé « Rechercher une adresse », est visible sur la page d'accueil.
+- [x] Des suggestions apparaissent à partir de 3 caractères et se parcourent au clavier.
+- [x] Choisir une suggestion centre la carte sur l'adresse et met à jour la position dans l'URL.
+- [x] Une recherche sans résultat affiche « Aucune adresse trouvée ».
+- [x] Une erreur de l'API affiche un message compréhensible et laisse la carte utilisable.
 
 ## Données
 

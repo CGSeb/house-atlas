@@ -15,6 +15,7 @@ const fake = vi.hoisted(() => ({
   features: [] as unknown[],
   sources: [] as unknown[],
   hashes: [] as string[],
+  jumps: [] as unknown[],
 }));
 
 vi.mock('maplibre-gl', () => ({
@@ -32,6 +33,9 @@ vi.mock('maplibre-gl', () => ({
     }
     on(event: string, handler: (event?: unknown) => void): void {
       fake.handlers.set(event, handler);
+    }
+    jumpTo(options: unknown): void {
+      fake.jumps.push(options);
     }
     queryRenderedFeatures(): unknown[] {
       return fake.features;
@@ -57,7 +61,39 @@ describe('FranceMap', () => {
     fake.features.length = 0;
     fake.sources.length = 0;
     fake.hashes.length = 0;
+    fake.jumps.length = 0;
+    vi.unstubAllGlobals();
     window.history.replaceState(null, '', '/');
+  });
+
+  it('centers the map on the chosen address and closes the building panel', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>().mockResolvedValue(
+        Response.json({
+          suggestions: [
+            {
+              id: '31044_0329_00012',
+              label: '12 Rue Floréal, 31130 Balma',
+              longitude: 1.5,
+              latitude: 43.6,
+            },
+          ],
+        }),
+      ),
+    );
+    fake.features.push({ properties: { rnb_id: 'ABC123' } });
+    render(<FranceMap />);
+    emit('click');
+    fireEvent.change(
+      screen.getByRole('searchbox', { name: 'Rechercher une adresse' }),
+      { target: { value: '12 rue' } },
+    );
+    fireEvent.click(await screen.findByRole('button', { name: /Rue Floréal/ }));
+    expect(fake.jumps).toEqual([{ center: [1.5, 43.6], zoom: 18 }]);
+    expect(
+      screen.queryByRole('region', { name: 'Bâtiment sélectionné' }),
+    ).toBeNull();
   });
 
   it('keeps the position in the URL', () => {

@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DrizzleModule } from '@nestjs/drizzle';
 import { drizzle } from 'drizzle-orm/node-postgres';
+import { AddressSearchModule } from './address-search/address-search.module.js';
 import { type Env, ROOT_ENV_FILE, validateEnv } from './config/env.js';
 import { HealthModule } from './health/health.module.js';
 
@@ -19,6 +20,7 @@ import { HealthModule } from './health/health.module.js';
         connection: config.get('DATABASE_URL', { infer: true }),
       }),
     }),
+    AddressSearchModule,
     HealthModule,
   ],
 })
