@@ -44,7 +44,7 @@
     "@nestjs/testing": "^12.0.1",
     "@types/node": "catalog:",
     "@types/pg": "^8.23.1",
-    "@vitest/coverage-v8": "^5.1.0",
+    "@vitest/coverage-v8": "catalog:",
     "drizzle-kit": "1.0.0-rc.5",
     "typescript": "catalog:",
     "vite": "^8.0.0",
