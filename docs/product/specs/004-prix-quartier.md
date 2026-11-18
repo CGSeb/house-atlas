@@ -9,8 +9,10 @@ Je connais l'ordre de grandeur des prix d'un quartier, sans voir les ventes de m
 
 ## Critères d'acceptation
 
-- [ ] La page de quartier montre le prix médian au m² par type de bien (maison, appartement) et par année.
-- [ ] Un groupe de moins de 11 ventes affiche « Données insuffisantes », sans aucun chiffre.
+- [ ] La page de quartier montre d'abord le prix médian au m² par type de bien (maison, appartement) sur les 5 dernières années disponibles, avec le nombre de ventes.
+- [ ] Un groupe de moins de 11 ventes affiche « Données insuffisantes », sans aucun chiffre ni nombre exact de ventes.
+- [ ] Le détail par année n'apparaît que pour les années d'au moins 11 ventes.
+- [ ] Si une seule année est masquée, au moins une autre l'est aussi, de sorte qu'aucune valeur masquée ne se déduise du total ou des autres années.
 - [ ] Aucune réponse de l'API ne contient de vente, de parcelle, de date exacte ou de coordonnée de vente.
 - [ ] La source DVF et sa période sont indiquées.
 - [ ] Le code qui lit les ventes reste dans `apps/api/src/neighbourhood-prices`.
@@ -21,7 +23,7 @@ Table `property_sale`, jointe à `parcel` et `iris_zone`, limitée aux ventes de
 
 ## Preuve attendue
 
-Une fiche `verify` avec un groupe affiché et un groupe sous le seuil, et un test e2e de l'API qui vérifie l'absence de donnée individuelle.
+Une fiche `verify` avec un groupe affiché et un groupe sous le seuil, et des tests e2e de l'API qui vérifient l'absence de donnée individuelle et le masquage complémentaire des années.
 
 ## Hors périmètre
 
