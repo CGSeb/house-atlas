@@ -29,4 +29,4 @@ Chercher une adresse, la retrouver sur la carte et ouvrir sa fiche. En dézooman
 
 ## Comment travailler une fonctionnalité
 
-Les specs sont dans `specs/`, numérotées dans l'ordre de réalisation. Un agent prend la première spec `prêt` dont les dépendances sont `fait`. Elle est terminée quand tous ses critères sont cochés, que `pnpm check` passe et que sa fiche `verify` est rejouée avec succès.
+La file de travail est celle des issues GitHub portant le label `spec`, numérotées dans leur titre et reliées par « bloqué par ». Chaque issue renvoie vers sa spec dans `specs/`, qui détaille le travail. Un agent prend la première issue `agent:ready` sans bloqueur ouvert. Elle est terminée quand tous ses critères sont cochés, que `pnpm check` passe et que sa fiche `verify` est rejouée avec succès.

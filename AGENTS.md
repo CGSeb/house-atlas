@@ -16,7 +16,7 @@
 | `research`                          | Data sources research (inventory, join keys, interactive graph). Not linted or formatted                                               |
 | `docker/`                           | Local services: PostgreSQL + PostGIS on `:5433`, Martin vector tiles on `:3001` (`pnpm db:up`)                                         |
 | `.claude/hooks`                     | Claude Code hooks: guard risky commands, format and lint after each edit, `pnpm check` before finishing                                |
-| `.claude/skills/build-feature`      | Agent loop: takes a ready spec to a verified and reviewed pull request                                                                 |
+| `.claude/skills/build-feature`      | Agent loop: takes a GitHub issue to a verified and reviewed pull request                                                               |
 | `.claude/skills/verify-house-atlas` | Live verification skill: launches the app from an empty database, drives it in a real browser, and holds the feature map (`features/`) |
 | `scripts/`                          | Repository tooling (commit message check)                                                                                              |
 
@@ -28,7 +28,6 @@
 | `pnpm fix`                                  | Format everything and apply lint autofixes                                                                           |
 | `pnpm build`                                | Build all packages (CI runs it too)                                                                                  |
 | `pnpm agent:setup`                          | Prepare a git worktree: share the main checkout's `.env`, install dependencies, check that Postgres answers          |
-| `pnpm next-spec`                            | List the specs an agent can start now, in order                                                                      |
 | `pnpm storybook`                            | Component library on `:6006`                                                                                         |
 | `pnpm dev`                                  | Front on `:3000`, API on `:4000` (needs `pnpm db:up` for a live database)                                            |
 | `pnpm data:load`, `pnpm data:validate`      | Load `data/pilot` into `DATABASE_URL` and check its joins; `pnpm data:extract` rebuilds the extract from the sources |
@@ -105,7 +104,7 @@ The compiler and the linter are strict on purpose (`noUncheckedIndexedAccess`, `
 ## Product and design
 
 - To build the next feature, follow the `build-feature` skill.
-- Read `docs/product/vision.md` before a feature, and work from its spec in `docs/product/specs/`: its acceptance criteria define done.
+- The work queue is the GitHub issues labelled `spec`. Each one links its spec in `docs/product/specs/`, whose acceptance criteria define done. Read `docs/product/vision.md` first.
 - Colors come from the tokens of `apps/web/src/app/globals.css` (`bg-surface-raised`, `text-muted`, `border-border`…), energy label colors from `src/lib/energy-labels.ts`. Reuse a component of `src/components` before writing one.
 
 ## Code conventions
