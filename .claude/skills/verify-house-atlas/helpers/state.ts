@@ -23,6 +23,7 @@ const RunStateSchema = z.object({
   webPort: z.number(),
   browserPort: z.number(),
   container: z.string(),
+  dataset: z.enum(['pilot']).optional(),
   apiPid: z.number().optional(),
   webPid: z.number().optional(),
 });

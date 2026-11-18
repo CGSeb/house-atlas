@@ -1,0 +1,30 @@
+{
+  "name": "@house-atlas/pipeline",
+  "version": "0.0.1",
+  "description": "Extrait les données publiques du territoire pilote, les charge dans PostGIS et contrôle leurs jointures",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "extract": "node src/cli.ts extract",
+    "load": "node src/cli.ts load",
+    "validate": "node src/cli.ts validate",
+    "lint": "oxlint --type-aware --deny-warnings",
+    "lint:fix": "oxlint --type-aware --fix",
+    "typecheck": "tsc --noEmit",
+    "deps": "depcruise src test --config .dependency-cruiser.mjs",
+    "test": "vitest run",
+    "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
+  },
+  "dependencies": {
+    "@duckdb/node-api": "2.0.0-r.1",
+    "pg": "^8.23.1",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@house-atlas/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/pg": "^8.23.1",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

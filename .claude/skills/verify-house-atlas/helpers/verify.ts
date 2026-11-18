@@ -8,7 +8,7 @@ import { COMMANDS, type Command } from './vocabulary.ts';
 
 const USAGE = `pnpm verify <command> [options]
 
-  launch                         empty database + every migration + production build + API + front + browser in Docker
+  launch [--dataset pilot]       migrated database (empty, or with the pilot territory) + production build + API + front + browser in Docker
   doctor                         read-only health check of the launched instance (exit 1 with problems)
   browser <action> [options]     one browser action, always with --feature <id>:
       goto --url /               click|expect-visible --role button --name "…"   fill --role textbox --name "…" --value "…"

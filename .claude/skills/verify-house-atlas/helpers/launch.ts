@@ -5,7 +5,7 @@ import {
   isBrowserServerRunning,
   startBrowserServer,
 } from './browser-server.ts';
-import { UsageError, out } from './cli.ts';
+import { type Cli, UsageError, oneOf, option, out } from './cli.ts';
 import { createDatabase, databaseUrl } from './database.ts';
 import { connectBrowser } from './browser-connection.ts';
 import {
@@ -28,6 +28,7 @@ import {
 } from './state.ts';
 
 const READY_TIMEOUT_MS = 90_000;
+const DATASETS = ['pilot'] as const;
 
 function refuseIfRunning(): void {
   const current = findCurrentState();
@@ -41,7 +42,7 @@ function refuseIfRunning(): void {
   }
 }
 
-async function newState(): Promise<RunState> {
+async function newState(dataset?: RunState['dataset']): Promise<RunState> {
   const runId = newRunId();
   const database = `house_atlas_verify_${runId.replaceAll('-', '_')}`;
   return {
@@ -54,6 +55,7 @@ async function newState(): Promise<RunState> {
     webPort: await freePort(),
     browserPort: await freePort(),
     container: `house-atlas-verify-${runId}`,
+    ...(dataset === undefined ? {} : { dataset }),
   };
 }
 
@@ -71,6 +73,19 @@ function step(state: RunState, { name, command, args, env }: Step): void {
     throw new Error(
       `${name} failed (log: .verify/${state.runId}/${name}.log):\n${result.output.split('\n').slice(-20).join('\n')}`,
     );
+  }
+}
+
+/** Loads the frozen territory through the real pipeline, and fails when its joins degrade. */
+function loadDataset(state: RunState): void {
+  const env = { ...process.env, DATABASE_URL: state.databaseUrl };
+  for (const name of ['load', 'validate']) {
+    step(state, {
+      name: `dataset-${name}`,
+      command: 'pnpm',
+      args: ['--filter', '@house-atlas/pipeline', name],
+      env,
+    });
   }
 }
 
@@ -164,10 +179,15 @@ async function waitUntilUsable(state: RunState): Promise<void> {
   );
 }
 
-/** Empty database with every migration, production build of the checkout, API, front and a browser in Docker. */
-export async function launch(): Promise<void> {
+/** Migrated database (empty, or with `--dataset pilot`), production build of the checkout, API, front and a browser in Docker. */
+export async function launch(cli: Cli): Promise<void> {
   refuseIfRunning();
-  const state = await newState();
+  const requested = option(cli, 'dataset');
+  const state = await newState(
+    requested === undefined
+      ? undefined
+      : oneOf(requested, DATASETS, '--dataset'),
+  );
   writeState(state);
   await createDatabase(state.database);
   step(state, {
@@ -176,6 +196,9 @@ export async function launch(): Promise<void> {
     args: ['--filter', '@house-atlas/api', 'db:migrate'],
     env: { ...process.env, DATABASE_URL: state.databaseUrl },
   });
+  if (state.dataset !== undefined) {
+    loadDataset(state);
+  }
   step(state, { name: 'build', command: 'pnpm', args: ['build'] });
   startServers(state);
   startBrowserServer(state.container, state.browserPort);
@@ -187,6 +210,7 @@ export async function launch(): Promise<void> {
     browserSees: urls(state).browser,
     api: urls(state).api,
     database: state.database,
+    dataset: state.dataset ?? 'empty',
     evidence: `.verify/${state.runId}/evidence`,
   });
 }

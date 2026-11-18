@@ -1,0 +1,73 @@
+import { spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import type pg from 'pg';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { REPOSITORY_ROOT, databaseUrl } from '../src/config.ts';
+import { load } from '../src/load.ts';
+import { readManifest } from '../src/manifest.ts';
+import { withPostgres } from '../src/postgres.ts';
+import { validate } from '../src/validate.ts';
+
+const name = `house_atlas_test_${Date.now()}_${randomBytes(4).toString('hex')}`;
+const server = databaseUrl();
+const url = new URL(server);
+url.pathname = `/${name}`;
+const testUrl = url.toString();
+
+const count = (client: pg.Client, sql: string): Promise<pg.QueryResult> =>
+  client.query(sql);
+
+describe('pilot territory (e2e, real PostGIS)', () => {
+  beforeAll(async () => {
+    await withPostgres(server, (client) =>
+      count(client, `CREATE DATABASE "${name}"`),
+    );
+    const migration = spawnSync(
+      'pnpm',
+      ['--filter', '@house-atlas/api', 'db:migrate'],
+      {
+        cwd: REPOSITORY_ROOT,
+        env: { ...process.env, DATABASE_URL: testUrl },
+        encoding: 'utf8',
+      },
+    );
+    if (migration.status !== 0) {
+      throw new Error(`${migration.stdout}${migration.stderr}`);
+    }
+  });
+
+  afterAll(async () => {
+    await withPostgres(server, (client) =>
+      count(client, `DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`),
+    );
+  });
+
+  it('loads every frozen table, twice with the same result', async () => {
+    const expected = Object.fromEntries(
+      readManifest().tables.map(({ table, rows }) => [table, rows]),
+    );
+    await expect(load(testUrl)).resolves.toEqual(expected);
+    await expect(load(testUrl)).resolves.toEqual(expected);
+  });
+
+  it('passes every join and geometry check', async () => {
+    const report = await validate(testUrl);
+    expect(report.checks.filter(({ passed }) => !passed)).toEqual([]);
+    expect(report.passed).toBe(true);
+  });
+
+  it('stores corrected parcel identifiers and no sale address', async () => {
+    await withPostgres(testUrl, async (client) => {
+      const malformed = await count(
+        client,
+        'SELECT 1 FROM (SELECT unnest(parcel_ids) AS id FROM address) a WHERE length(id) <> 14',
+      );
+      expect(malformed.rowCount).toBe(0);
+      const columns = await count(
+        client,
+        "SELECT column_name FROM information_schema.columns WHERE table_name = 'property_sale' AND column_name LIKE '%street%'",
+      );
+      expect(columns.rowCount).toBe(0);
+    });
+  });
+});

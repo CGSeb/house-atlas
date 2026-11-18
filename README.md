@@ -8,6 +8,8 @@ Un atlas des habitations françaises construit à partir des données publiques 
 | ------------------- | -------------------------------------------------------------------------------------------------- |
 | `apps/web`          | Front [Next.js](https://nextjs.org/) : pages, fiches et carte [MapLibre](https://maplibre.org/)    |
 | `apps/api`          | API [NestJS](https://nestjs.com/) (adaptateur Node), base via [Drizzle](https://orm.drizzle.team/) |
+| `apps/pipeline`     | Pipeline de données (DuckDB puis PostGIS) : extrait, charge et contrôle le territoire pilote       |
+| `data/pilot`        | Extrait figé du territoire pilote (Balma et Pechbusque), au format Parquet                         |
 | `packages/tsconfig` | Configurations TypeScript partagées (base stricte, Node, NestJS, Next.js)                          |
 | `packages/shared`   | Schémas [Zod](https://zod.dev/) et types partagés entre l'API et le front                          |
 | `research`          | Recherche sur les sources de données : inventaire, clés de jointure et graphe interactif           |
@@ -47,6 +49,7 @@ pnpm dev                 # front sur :3000, API sur :4000
 | `pnpm test:e2e`               | Lance les tests de bout en bout de l'API                                                                                                                                                         |
 | `pnpm agent:setup`            | Prépare un worktree git : partage le `.env` du dépôt principal, installe les dépendances et vérifie que Postgres répond                                                                          |
 | `pnpm coverage:changed`       | Vérifie qu'au moins 80 % des lignes modifiées du front et de l'API sont exécutées par un test                                                                                                    |
+| `pnpm data:load`              | Charge le territoire pilote dans la base (`pnpm data:validate` contrôle ses jointures, `pnpm data:extract` le reconstruit depuis les sources)                                                    |
 | `pnpm db:up` / `pnpm db:down` | Démarre ou arrête PostGIS et Martin                                                                                                                                                              |
 | `pnpm db:migrate`             | Applique les migrations Drizzle à la base locale                                                                                                                                                 |
 | `pnpm verify <commande>`      | Lance l'appli depuis une base vide et la pilote dans un vrai navigateur (Docker) pour prouver une fonctionnalité ; voir `.claude/skills/verify-house-atlas/SKILL.md`                             |

@@ -38,6 +38,23 @@ async function migrationsApplied(state: RunState): Promise<string | undefined> {
   }
 }
 
+async function datasetLoaded(state: RunState): Promise<string | undefined> {
+  if (state.dataset === undefined) {
+    return undefined;
+  }
+  try {
+    const rows = await readOnlyQuery(
+      state.databaseUrl,
+      'SELECT count(*)::int AS addresses FROM address',
+    );
+    return JSON.stringify(rows).includes('"addresses":0')
+      ? `dataset ${state.dataset} is not loaded`
+      : undefined;
+  } catch (error) {
+    return `dataset ${state.dataset} unreadable (${String(error)})`;
+  }
+}
+
 /** Read-only: says whether the instance this skill launched is worth driving. Never fixes anything. */
 export async function doctor(): Promise<void> {
   const state = readCurrentState();
@@ -59,6 +76,7 @@ export async function doctor(): Promise<void> {
     await answers(urls(state).web, 'House Atlas'),
     await answers(`${urls(state).web}${MAP_WORKER_PATH}`, 'MapLibre'),
     await migrationsApplied(state),
+    await datasetLoaded(state),
   ];
   const problems = checks.filter((problem) => problem !== undefined);
   const dirty =

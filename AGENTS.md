@@ -8,6 +8,8 @@
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `apps/web`                          | Next.js front (App Router, MapLibre map). Read `apps/web/AGENTS.md` before touching it                                                 |
 | `apps/api`                          | NestJS API (Node adapter, ESM, Drizzle on PostGIS). Read `apps/api/AGENTS.md` before touching it                                       |
+| `apps/pipeline`                     | Data pipeline (DuckDB, then PostGIS): extracts the pilot territory into `data/pilot`, loads it, checks its joins                       |
+| `data/pilot`                        | Frozen pilot extract (Parquet and manifest), committed. `data/raw` keeps the downloads and is not versioned                            |
 | `packages/shared`                   | Zod schemas and types shared by the API and the front: the only contract between them                                                  |
 | `packages/tsconfig`                 | Shared TypeScript configs (`base`, `node-library`, `nestjs`, `nextjs`)                                                                 |
 | `research`                          | Data sources research (inventory, join keys, interactive graph). Not linted or formatted                                               |
@@ -18,14 +20,15 @@
 
 ## Commands
 
-| Command                                     | Use                                                                                                                 |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `pnpm check`                                | Everything CI checks except the build: format, lint, typecheck, unit and e2e tests, architecture rules, unused code |
-| `pnpm fix`                                  | Format everything and apply lint autofixes                                                                          |
-| `pnpm build`                                | Build all packages (CI runs it too)                                                                                 |
-| `pnpm agent:setup`                          | Prepare a git worktree: share the main checkout's `.env`, install dependencies, check that Postgres answers         |
-| `pnpm dev`                                  | Front on `:3000`, API on `:4000` (needs `pnpm db:up` for a live database)                                           |
-| `pnpm --filter @house-atlas/<pkg> <script>` | Run one package's script (`web`, `api`, `shared`)                                                                   |
+| Command                                     | Use                                                                                                                  |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `pnpm check`                                | Everything CI checks except the build: format, lint, typecheck, unit and e2e tests, architecture rules, unused code  |
+| `pnpm fix`                                  | Format everything and apply lint autofixes                                                                           |
+| `pnpm build`                                | Build all packages (CI runs it too)                                                                                  |
+| `pnpm agent:setup`                          | Prepare a git worktree: share the main checkout's `.env`, install dependencies, check that Postgres answers          |
+| `pnpm dev`                                  | Front on `:3000`, API on `:4000` (needs `pnpm db:up` for a live database)                                            |
+| `pnpm data:load`, `pnpm data:validate`      | Load `data/pilot` into `DATABASE_URL` and check its joins; `pnpm data:extract` rebuilds the extract from the sources |
+| `pnpm --filter @house-atlas/<pkg> <script>` | Run one package's script (`web`, `api`, `pipeline`, `shared`)                                                        |
 
 ## Definition of done
 
@@ -89,6 +92,7 @@ The compiler and the linter are strict on purpose (`noUncheckedIndexedAccess`, `
 - **API e2e tests** (`*.e2e-spec.ts`, `pnpm test:e2e`): the real `AppModule` over HTTP (`app.inject`) against a real PostGIS. Vitest's global setup creates an empty database next to the one in `DATABASE_URL`, applies every migration, gives its URL through `inject('databaseUrl')`, and drops it afterwards. Never mock the database in an e2e test; test what a client of the API observes.
 - **Front tests** (`*.test.tsx`, `pnpm test` in `apps/web`): Testing Library on happy-dom; query by role or visible text and assert what the user sees. An async server component renders with `render(await Component())`; stub `fetch` with `vi.stubGlobal`.
 - **Schema changes**: edit `apps/api/src/db/schema.ts`, run `pnpm --filter @house-atlas/api db:generate` and commit the generated folder in `apps/api/drizzle/`; never edit a migration that is on `main`. SQL Drizzle cannot express (extensions, functions) goes in a custom migration: `drizzle-kit generate --custom --name <name>`. `pnpm db:migrate` applies migrations to the local database.
+- **Pilot data**: a feature that shows data is tested and verified on `data/pilot` (`verify launch --dataset pilot`), never on rows written by hand. The tables belong to the Drizzle schema; the pipeline only fills them. A join rate below its minimum in `apps/pipeline/src/checks.ts` is a data problem to fix, not a threshold to lower.
 - **Environment variables** are parsed with Zod at startup: `apps/api/src/config/env.ts` (read through `ConfigService<Env, true>`), `apps/web/src/lib/server-env.ts` (server only) and `apps/web/src/lib/public-env.ts` (`NEXT_PUBLIC_*`, read by full name). A new variable goes in its schema and in `.env.example`; never read `process.env` elsewhere.
 
 ## Code conventions

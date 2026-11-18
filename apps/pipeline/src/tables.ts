@@ -1,0 +1,158 @@
+export interface LoadTable {
+  table: string;
+  /** Columns of the frozen extract, with their PostgreSQL type. */
+  source: Record<string, string>;
+  /** Columns of the table, computed from the extract row `r`. */
+  target: Record<string, string>;
+}
+
+const POINT = 'ST_SetSRID(ST_MakePoint(r.lon, r.lat), 4326)';
+const SHAPE = (column: string): string =>
+  `ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON(r.${column}), 4326))`;
+const AREA = `ST_Multi(ST_CollectionExtract(${SHAPE('geojson')}, 3))`;
+
+const same = (...columns: string[]): Record<string, string> =>
+  Object.fromEntries(columns.map((column) => [column, `r.${column}`]));
+
+export const TABLES: readonly LoadTable[] = [
+  {
+    table: 'iris_zone',
+    source: {
+      code: 'text',
+      commune_code: 'text',
+      name: 'text',
+      kind: 'text',
+      geojson: 'text',
+    },
+    target: { ...same('code', 'commune_code', 'name', 'kind'), geom: AREA },
+  },
+  {
+    table: 'address',
+    source: {
+      id: 'text',
+      commune_code: 'text',
+      number: 'text',
+      street: 'text',
+      postcode: 'text',
+      city: 'text',
+      lon: 'double precision',
+      lat: 'double precision',
+      parcel_ids: 'text[]',
+    },
+    target: {
+      ...same(
+        'id',
+        'commune_code',
+        'number',
+        'street',
+        'postcode',
+        'city',
+        'parcel_ids',
+      ),
+      geom: POINT,
+    },
+  },
+  {
+    table: 'parcel',
+    source: {
+      id: 'text',
+      commune_code: 'text',
+      area: 'integer',
+      geojson: 'text',
+    },
+    target: { ...same('id', 'commune_code', 'area'), geom: AREA },
+  },
+  {
+    table: 'building',
+    source: {
+      rnb_id: 'text',
+      status: 'text',
+      lon: 'double precision',
+      lat: 'double precision',
+      footprint: 'text',
+    },
+    target: {
+      ...same('rnb_id', 'status'),
+      geom: POINT,
+      footprint: SHAPE('footprint'),
+    },
+  },
+  {
+    table: 'building_address',
+    source: { rnb_id: 'text', address_id: 'text' },
+    target: same('rnb_id', 'address_id'),
+  },
+  {
+    table: 'energy_diagnosis',
+    source: {
+      id: 'text',
+      commune_code: 'text',
+      issued_on: 'date',
+      energy_label: 'text',
+      climate_label: 'text',
+      building_type: 'text',
+      construction_year: 'integer',
+      living_area: 'double precision',
+      address_id: 'text',
+      rnb_id: 'text',
+    },
+    target: same(
+      'id',
+      'commune_code',
+      'issued_on',
+      'energy_label',
+      'climate_label',
+      'building_type',
+      'construction_year',
+      'living_area',
+      'address_id',
+      'rnb_id',
+    ),
+  },
+  {
+    table: 'property_sale',
+    source: {
+      mutation_id: 'text',
+      line: 'integer',
+      sold_on: 'date',
+      nature: 'text',
+      price: 'double precision',
+      commune_code: 'text',
+      parcel_id: 'text',
+      property_type: 'text',
+      built_area: 'double precision',
+      rooms: 'integer',
+      land_area: 'double precision',
+      lon: 'double precision',
+      lat: 'double precision',
+    },
+    target: {
+      ...same(
+        'mutation_id',
+        'line',
+        'sold_on',
+        'nature',
+        'price',
+        'commune_code',
+        'parcel_id',
+        'property_type',
+        'built_area',
+        'rooms',
+        'land_area',
+      ),
+      geom: POINT,
+    },
+  },
+];
+
+/** One INSERT for a batch of extract rows passed as a JSON array in `$1`. */
+export function insertSql({ table, source, target }: LoadTable): string {
+  const record = Object.entries(source)
+    .map(([name, type]) => `"${name}" ${type}`)
+    .join(', ');
+  const columns = Object.keys(target)
+    .map((name) => `"${name}"`)
+    .join(', ');
+  const values = Object.values(target).join(', ');
+  return `INSERT INTO "${table}" (${columns}) SELECT ${values} FROM json_to_recordset($1::json) AS r(${record})`;
+}

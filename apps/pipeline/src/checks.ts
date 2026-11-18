@@ -1,0 +1,122 @@
+export interface Check {
+  id: string;
+  /** Smallest accepted share of matching rows, from 0 to 1. */
+  minimum: number;
+  /** Returns one row with the integer columns `matched` and `total`. */
+  sql: string;
+}
+
+export interface CheckResult {
+  id: string;
+  matched: number;
+  total: number;
+  rate: number;
+  minimum: number;
+  passed: boolean;
+}
+
+const share = (from: string, condition: string): string =>
+  `SELECT count(*) FILTER (WHERE ${condition})::int AS matched, count(*)::int AS total FROM ${from}`;
+
+const exists = (table: string, condition: string): string =>
+  `EXISTS (SELECT 1 FROM ${table} WHERE ${condition})`;
+
+const validGeometry = (table: string, column: string, minimum = 1): Check => ({
+  id: `${table}.${column}-is-valid`,
+  minimum,
+  sql: share(
+    `${table} t WHERE t.${column} IS NOT NULL`,
+    `ST_IsValid(t.${column})`,
+  ),
+});
+
+const everyCommune = (table: string): Check => ({
+  id: `${table}-covers-every-commune`,
+  minimum: 1,
+  sql: `SELECT count(DISTINCT commune_code)::int AS matched, 2 AS total FROM ${table}`,
+});
+
+export const CHECKS: readonly Check[] = [
+  everyCommune('iris_zone'),
+  everyCommune('address'),
+  everyCommune('parcel'),
+  validGeometry('iris_zone', 'geom'),
+  validGeometry('parcel', 'geom'),
+  validGeometry('building', 'footprint'),
+  {
+    id: 'address-parcels-exist',
+    minimum: 0.97,
+    sql: share(
+      '(SELECT unnest(parcel_ids) AS id FROM address) a',
+      exists('parcel p', 'p.id = a.id'),
+    ),
+  },
+  {
+    id: 'address-lies-in-its-commune-iris',
+    minimum: 0.99,
+    sql: share(
+      'address a',
+      exists(
+        'iris_zone z',
+        'z.commune_code = a.commune_code AND ST_Intersects(z.geom, a.geom)',
+      ),
+    ),
+  },
+  {
+    id: 'building-lies-in-an-iris',
+    minimum: 0.99,
+    sql: share(
+      'building b',
+      exists('iris_zone z', 'ST_Intersects(z.geom, b.geom)'),
+    ),
+  },
+  {
+    id: 'building-address-exists',
+    minimum: 0.95,
+    sql: share(
+      'building_address l',
+      exists('address a', 'a.id = l.address_id'),
+    ),
+  },
+  {
+    id: 'diagnosis-address-exists',
+    minimum: 0.93,
+    sql: share(
+      'energy_diagnosis d WHERE d.address_id IS NOT NULL',
+      exists('address a', 'a.id = d.address_id'),
+    ),
+  },
+  {
+    id: 'diagnosis-has-an-address',
+    minimum: 0.99,
+    sql: share('energy_diagnosis d', 'd.address_id IS NOT NULL'),
+  },
+  {
+    id: 'diagnosis-building-exists',
+    minimum: 0.98,
+    sql: share(
+      'energy_diagnosis d WHERE d.rnb_id IS NOT NULL',
+      exists('building b', 'b.rnb_id = d.rnb_id'),
+    ),
+  },
+  {
+    id: 'sale-parcel-exists',
+    minimum: 0.96,
+    sql: share('property_sale s', exists('parcel p', 'p.id = s.parcel_id')),
+  },
+];
+
+export function evaluateCheck(
+  check: Pick<Check, 'id' | 'minimum'>,
+  { matched, total }: { matched: number; total: number },
+): CheckResult {
+  const rate = total === 0 ? 0 : matched / total;
+  return {
+    id: check.id,
+    matched,
+    total,
+    rate: Math.round(rate * 10_000) / 10_000,
+    minimum: check.minimum,
+    passed: total > 0 && rate >= check.minimum,
+  };
+}
