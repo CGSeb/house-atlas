@@ -5,7 +5,7 @@ description: Launch House Atlas (Next.js front, NestJS API, PostGIS) from an emp
 
 # Verify House Atlas
 
-This skill answers "does this feature work for a user?" with proof. A run is: a fresh PostgreSQL database with every Drizzle migration and no data, the production build of the checkout, the API and the front on free ports, and a headless Chromium (software WebGL, so MapLibre draws) in the official Playwright Docker image, driven through ARIA roles and accessible names. Its `features/` folder is the project's only feature map: one sheet per user-facing feature, written from the user's point of view, with no file paths or code structure (read those from the source).
+This skill answers "does this feature work for a user?" with proof. A run is: a fresh PostgreSQL database with every Drizzle migration, empty or holding the pilot territory (`--dataset pilot`), the production build of the checkout, the API and the front on free ports, and a headless Chromium (software WebGL, so MapLibre draws) in the official Playwright Docker image, driven through ARIA roles and accessible names. Its `features/` folder is the project's only feature map: one sheet per user-facing feature, written from the user's point of view, with no file paths or code structure (read those from the source).
 
 `verify` below is `pnpm -s verify` (it runs `helpers/verify.ts`; `pnpm verify` with no argument prints the usage).
 
@@ -19,7 +19,10 @@ This skill answers "does this feature work for a user?" with proof. A run is: a 
 
 ```bash
 verify launch
+verify launch --dataset pilot
 ```
+
+`--dataset pilot` loads the frozen extract of `data/pilot` (Balma and Pechbusque: addresses, parcels, buildings, energy diagnoses, sales, IRIS) through the real pipeline and fails if its join checks do not pass. Use it for any feature that shows data.
 
 Creates the database `house_atlas_verify_<run>` next to the compose one and runs `db:migrate` on it, runs `pnpm build` (turbo-cached), starts the API (`apps/api/dist/main.js`) and the front (`next start` on `0.0.0.0`) detached on free ports, and starts the browser container. **Ready means usable**: the API's `/health` reports its database up, the front's home page shows `API ok` and it serves the map worker, and a browser connects. Logs land in `.verify/<run>/` (`migrate.log`, `build.log`, `api.log`, `web.log`). It prints the URLs, including `browserSees` (`http://host.docker.internal:<port>`), the address the browser uses. One run at a time: `launch` refuses while one is up. If it fails halfway, run `verify teardown` before trying again.
 
@@ -80,16 +83,16 @@ Stops **only** the process groups and the container this run started (never anyt
 
 ## Helpers
 
-| Command                                   | Purpose                                                                           |
-| ----------------------------------------- | --------------------------------------------------------------------------------- |
-| `verify launch`                           | empty migrated database, build, API, front, browser container; waits until usable |
-| `verify doctor`                           | read-only health check                                                            |
-| `verify browser <action> …`               | one Playwright action (list above)                                                |
-| `verify http <GET\|HEAD\|OPTIONS> <path>` | request with status, headers and body                                             |
-| `verify db "<select …>"`                  | read-only SQL cross-check                                                         |
-| `verify stop --service api\|web`          | stop one server of the run                                                        |
-| `verify evidence`                         | list proof files                                                                  |
-| `verify teardown`                         | stop what the run started, keep proof                                             |
+| Command                                   | Purpose                                                                                                   |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `verify launch [--dataset pilot]`         | migrated database, empty or with the pilot data, build, API, front, browser container; waits until usable |
+| `verify doctor`                           | read-only health check                                                                                    |
+| `verify browser <action> …`               | one Playwright action (list above)                                                                        |
+| `verify http <GET\|HEAD\|OPTIONS> <path>` | request with status, headers and body                                                                     |
+| `verify db "<select …>"`                  | read-only SQL cross-check                                                                                 |
+| `verify stop --service api\|web`          | stop one server of the run                                                                                |
+| `verify evidence`                         | list proof files                                                                                          |
+| `verify teardown`                         | stop what the run started, keep proof                                                                     |
 
 `helpers/` is the workspace package `@house-atlas/verify` (TypeScript run by Node, checked by `pnpm check` like the rest of the code). `pnpm verify:check` (`helpers/check-map.ts`, tested by `helpers/check-map.test.ts`, both in `pnpm check`) checks the sheets without launching anything: README index and sheets in step, the four sections, `Preconditions:` and `States to exercise:`, unique sub-feature ids, and that every `verify` command and browser action a sheet uses exists in `helpers/vocabulary.ts`.
 

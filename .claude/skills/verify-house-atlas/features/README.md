@@ -7,7 +7,7 @@ This directory is the maintained source for verifying the user-facing behavior o
 ## Baseline preconditions
 
 - Docker is running (started by the user, never by the agent) and `pnpm db:up` has the compose Postgres up.
-- `verify launch` has reached `"ready": true`: an empty database with every migration and no data, the production build of the current checkout, the API, the front, and a Chromium in the official Playwright Docker image.
+- `verify launch` has reached `"ready": true`: a database with every migration, empty unless the sheet's preconditions ask for `verify launch --dataset pilot`, the production build of the current checkout, the API, the front, and a Chromium in the official Playwright Docker image.
 - `verify doctor` reports `healthy: true` and its build matches `HEAD`.
 - The browser runs in Docker: it sees the front as `http://host.docker.internal:<port>`, which `verify launch` prints as `browserSees`. Pages are given as paths (`--url /`).
 - The browser locale is `fr-FR`; the interface is in French.
