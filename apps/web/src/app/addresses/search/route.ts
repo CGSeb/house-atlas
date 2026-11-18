@@ -4,6 +4,8 @@ import {
 } from '@house-atlas/shared';
 import { serverEnv } from '@/lib/server-env';
 
+const API_TIMEOUT_MS = 5000;
+
 /** Serves address suggestions from the API, which the browser cannot reach directly. */
 export async function GET(request: Request) {
   const query = AddressSearchQuerySchema.safeParse({
@@ -15,7 +17,10 @@ export async function GET(request: Request) {
   const url = new URL('/addresses/search', serverEnv.API_URL);
   url.searchParams.set('q', query.data.q);
   try {
-    const response = await fetch(url, { cache: 'no-store' });
+    const response = await fetch(url, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(API_TIMEOUT_MS),
+    });
     if (!response.ok) {
       return new Response(null, { status: 502 });
     }

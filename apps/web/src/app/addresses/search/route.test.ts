@@ -28,7 +28,8 @@ describe('GET address suggestions', () => {
     expect(url).toBeInstanceOf(URL);
     expect(url).toHaveProperty('pathname', '/addresses/search');
     expect(url).toHaveProperty('search', '?q=12+rue+flor%C3%A9al');
-    expect(init).toEqual({ cache: 'no-store' });
+    expect(init).toMatchObject({ cache: 'no-store' });
+    expect(init?.signal).toBeInstanceOf(AbortSignal);
     expect(await response.json()).toEqual({ suggestions: [suggestion] });
   });
 

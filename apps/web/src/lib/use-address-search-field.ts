@@ -23,6 +23,22 @@ function focusSuggestion(list: HTMLUListElement | null, index: number): void {
   buttons.at(index % buttons.length)?.focus();
 }
 
+function moveFromSuggestion(
+  event: KeyboardEvent<HTMLButtonElement>,
+  index: number,
+  { fieldRef, listRef }: Omit<AddressSearchFieldOptions, 'onSelect'>,
+): void {
+  if (event.key === 'ArrowDown') {
+    event.preventDefault();
+    focusSuggestion(listRef.current, index + 1);
+  }
+  if (event.key === 'ArrowUp') {
+    event.preventDefault();
+    if (index === 0) fieldRef.current?.focus();
+    else focusSuggestion(listRef.current, index - 1);
+  }
+}
+
 /** State and keyboard behavior of the address field and of its suggestions. */
 export function useAddressSearchField({
   fieldRef,
@@ -32,35 +48,43 @@ export function useAddressSearchField({
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const state = useAddressSuggestions(open ? query : '');
+  const firstSuggestion =
+    state.status === 'ready' ? state.suggestions[0] : undefined;
 
   const backToField = (): void => {
     setOpen(false);
     fieldRef.current?.focus();
   };
 
+  const choose = (suggestion: AddressSuggestion): void => {
+    setQuery(suggestion.label);
+    backToField();
+    onSelect(suggestion);
+  };
+
   return {
     query,
     state,
+    choose,
     change: (value: string): void => {
       setQuery(value);
       setOpen(true);
     },
-    choose: (suggestion: AddressSuggestion): void => {
-      setQuery(suggestion.label);
-      backToField();
-      onSelect(suggestion);
-    },
+    reopen: (): void => setOpen(true),
     onBlur: ({ currentTarget, relatedTarget }: FocusEvent<HTMLElement>) => {
       const staysInside =
         relatedTarget instanceof Node && currentTarget.contains(relatedTarget);
-      if (!staysInside) setOpen(false);
+      // Switching window blurs the page too: the focus must find its suggestion on return.
+      if (!staysInside && document.hasFocus()) setOpen(false);
     },
     onFieldKeyDown: (event: KeyboardEvent<HTMLInputElement>): void => {
+      if (event.key === 'Enter' && firstSuggestion !== undefined) {
+        choose(firstSuggestion);
+      }
       if (event.key === 'Escape') {
         event.preventDefault();
         if (!open) setQuery('');
         setOpen(false);
-        return;
       }
       const index = FIRST_SUGGESTION_BY_KEY[event.key];
       if (index === undefined) return;
@@ -73,15 +97,7 @@ export function useAddressSearchField({
       index: number,
     ): void => {
       if (event.key === 'Escape') backToField();
-      if (event.key === 'ArrowDown') {
-        event.preventDefault();
-        focusSuggestion(listRef.current, index + 1);
-      }
-      if (event.key === 'ArrowUp') {
-        event.preventDefault();
-        if (index === 0) fieldRef.current?.focus();
-        else focusSuggestion(listRef.current, index - 1);
-      }
+      moveFromSuggestion(event, index, { fieldRef, listRef });
     },
   };
 }

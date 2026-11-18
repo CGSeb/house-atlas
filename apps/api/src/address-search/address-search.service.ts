@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import type { AddressSearchResponse } from '@house-atlas/shared';
-import { and, asc, sql } from 'drizzle-orm';
+import { and, asc, or, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { address } from '../db/schema.js';
 
@@ -16,6 +16,18 @@ const searchableText = sql`' ' || regexp_replace(
   ),
   '[^a-z0-9]+', ' ', 'g'
 )`;
+
+const ABBREVIATIONS: Record<string, string> = { st: 'saint', ste: 'sainte' };
+
+const startsAWord = (term: string) =>
+  sql`${searchableText} like ${`% ${term}%`}`;
+
+function matchesTerm(term: string) {
+  const fullWord = ABBREVIATIONS[term];
+  return fullWord === undefined
+    ? startsAWord(term)
+    : or(startsAWord(term), startsAWord(fullWord));
+}
 
 function searchTerms(query: string): string[] {
   return query
@@ -61,11 +73,7 @@ export class AddressSearchService {
         latitude: sql<number>`ST_Y(${address.geom})`.mapWith(Number),
       })
       .from(address)
-      .where(
-        and(
-          ...terms.map((term) => sql`${searchableText} like ${`% ${term}%`}`),
-        ),
-      )
+      .where(and(...terms.map(matchesTerm)))
       .orderBy(
         sql`case when split_part(${address.number}, ' ', 1) in ${terms} then 0 else 1 end`,
         asc(address.street),

@@ -139,6 +139,31 @@ describe('AddressSearch', () => {
     expect(list()).toBeNull();
   });
 
+  it('keeps the list and the focus when the window loses focus', async () => {
+    await renderWithSuggestions();
+    press('ArrowDown');
+    vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    fireEvent.blur(suggestion(floreal));
+    expect(list()).not.toBeNull();
+    expect(document.activeElement).toBe(suggestion(floreal));
+    vi.restoreAllMocks();
+  });
+
+  it('reopens the list when the field is clicked', async () => {
+    await renderWithSuggestions();
+    press('Escape');
+    fireEvent.click(field());
+    expect(
+      await screen.findByRole('button', { name: floreal.label }),
+    ).toBeDefined();
+  });
+
+  it('chooses the first suggestion with Enter in the field', async () => {
+    const { onSelect } = await renderWithSuggestions();
+    press('Enter');
+    expect(onSelect).toHaveBeenCalledWith(floreal);
+  });
+
   it('keeps the list while the focus moves to a suggestion', async () => {
     await renderWithSuggestions();
     fireEvent.blur(field(), { relatedTarget: suggestion(floreal) });

@@ -6,7 +6,8 @@ A search field over the map finds the addresses of the loaded territory. From 3 
 
 - `search-field` shows the `Rechercher une adresse` search field on the home page.
 - `search-suggestions` proposes addresses from 3 characters, and none below.
-- `search-keyboard` walks through the suggestions with the arrow keys and chooses one with Enter.
+- `search-abbreviation` reads `st` and `ste` as `saint` and `sainte`.
+- `search-keyboard` walks through the suggestions with the arrow keys and chooses one with Enter; Enter in the field chooses the first one.
 - `search-position` centers the map on the chosen address, at zoom 18, and writes it in the URL.
 - `search-no-result` says `Aucune adresse trouvée` when nothing matches.
 - `search-error` explains that the search is unavailable when the API fails, and leaves the map usable.
@@ -34,6 +35,7 @@ States to exercise:
 - **Keyboard choice and position.** Run `verify journey --feature address-search 'goto --url /' 'fill --role searchbox --name "Rechercher une adresse" --value "aco"' 'expect-visible --role button --name "2 Rue des Açores, 31130 Balma"' 'press --key ArrowDown' 'press --key ArrowDown' 'press --key Enter' 'expect-url --url /#18/43.61037/1.49378' 'expect-map-idle --role region --name "Carte de France"' 'expect-no-text --text "1 Rue des Açores"' 'expect-painted --role region --name "Carte de France" --path chosen.png'`. It passes: the second suggestion is chosen and the URL holds its position.
 - **Second view of the position.** Run `verify db "SELECT round(ST_Y(geom)::numeric, 5) AS lat, round(ST_X(geom)::numeric, 5) AS lon FROM address WHERE id = '31044_0010_00002'" --expect-text '"lat":"43.61037","lon":"1.49378"' --feature address-search --path chosen.json`. It returns the position of the URL.
 - **Exact house number first.** Run `verify http GET '/addresses/search?q=12%20rue%20floreal' --service api --expect-status 200 --expect-text '"suggestions":[{"id":"31044_0329_00012","label":"12 Rue Floréal, 31130 Balma"' --feature address-search --path floreal.json`. It passes without the accent of `Floréal`.
+- **Abbreviation.** Run `verify http GET '/addresses/search?q=rue%20st%20jean' --service api --expect-status 200 --expect-text 'Rue Saint-Jean' --feature address-search --path abbreviation.json`. `st` finds `Saint`.
 - **Query refused.** Run `verify http GET '/addresses/search?q=ab' --service api --expect-status 400 --feature address-search --path too-short.json`. The status is `400`.
 - **No result.** Run `verify journey --feature address-search 'goto --url /' 'fill --role searchbox --name "Rechercher une adresse" --value "zzzz introuvable"' 'expect-text --text "Aucune adresse trouvée"' 'expect-accessible' 'screenshot --path no-result.png'`. It passes.
 - **API down.** Run `verify stop --service api`, then `verify journey --feature address-search 'goto --url /#10/43.6/1.45' 'expect-map-idle --role region --name "Carte de France"' 'fill --role searchbox --name "Rechercher une adresse" --value "balma"' 'expect-text --text "est indisponible pour le moment"' 'expect-accessible' 'screenshot --path api-down.png' 'click --role button --name "Zoom in"' 'expect-map-idle --role region --name "Carte de France"' 'expect-map-view --min-zoom 10.9'`. It passes: the message shows and the map still zooms.

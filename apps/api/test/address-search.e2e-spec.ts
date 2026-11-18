@@ -1,14 +1,12 @@
 import { Test } from '@nestjs/testing';
 import { type NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
 import { AddressSearchResponseSchema } from '@house-atlas/shared';
-import { inject } from 'vitest';
 import { AppModule } from '../src/app.module.js';
 
 describe('GET /addresses/search (e2e, real PostGIS)', () => {
   let app: NestNodeApplication;
 
   beforeAll(async () => {
-    process.env['DATABASE_URL'] = inject('databaseUrl');
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
@@ -32,6 +30,13 @@ describe('GET /addresses/search (e2e, real PostGIS)', () => {
     expect(AddressSearchResponseSchema.parse(result.json())).toEqual({
       suggestions: [],
     });
+  });
+
+  it('accepts an abbreviated word', async () => {
+    const result = await search('q=rue%20st%20jean');
+
+    expect(result.statusCode).toBe(200);
+    expect(result.json()).toEqual({ suggestions: [] });
   });
 
   it('finds nothing when the query holds no word', async () => {

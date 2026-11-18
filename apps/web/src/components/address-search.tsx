@@ -37,6 +37,7 @@ export function AddressSearch({ onSelect }: AddressSearchProps) {
         placeholder="Rechercher une adresse"
         value={search.query}
         onChange={(event) => search.change(event.target.value)}
+        onClick={search.reopen}
         onKeyDown={search.onFieldKeyDown}
         className="w-full rounded-lg border border-muted bg-surface-raised px-3 py-2 text-sm text-foreground shadow-lg placeholder:text-muted"
       />
