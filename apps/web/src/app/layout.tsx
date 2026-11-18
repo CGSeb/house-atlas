@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
+import { siteMetadata } from '@/lib/site-metadata';
 import './globals.css';
 
 const geistSans = Geist({
@@ -12,11 +13,7 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
-export const metadata: Metadata = {
-  title: 'House Atlas',
-  description:
-    "Fiches d'habitation, carte et statistiques de quartier à partir des données publiques françaises.",
-};
+export const metadata: Metadata = siteMetadata;
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (

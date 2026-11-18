@@ -32,6 +32,10 @@
       "dependsOn": ["^build"],
       "outputs": ["coverage/**"]
     },
+    "build-storybook": {
+      "dependsOn": ["^build"],
+      "outputs": ["storybook-static/**"]
+    },
     "lint:fix": {
       "dependsOn": ["^build"],
       "cache": false
@@ -62,6 +66,9 @@
     },
     "//#test:root": {},
     "//#structure": {
+      "cache": false
+    },
+    "//#product": {
       "cache": false
     },
     "//#coverage:changed": {

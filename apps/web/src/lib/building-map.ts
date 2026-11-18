@@ -1,5 +1,6 @@
 import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl';
 import { z } from 'zod';
+import { ENERGY_COLORS, NO_LABEL_COLOR } from '@/lib/energy-labels';
 
 const SOURCE_ID = 'buildings';
 const SOURCE_LAYER = 'building_map';
@@ -34,20 +35,20 @@ function addBuildings(map: MapLibreMap, origin: string): void {
         'match',
         ['get', 'energy_label'],
         'A',
-        '#319834',
+        ENERGY_COLORS.A,
         'B',
-        '#33cc31',
+        ENERGY_COLORS.B,
         'C',
-        '#cbfc34',
+        ENERGY_COLORS.C,
         'D',
-        '#fbfe06',
+        ENERGY_COLORS.D,
         'E',
-        '#fbcc05',
+        ENERGY_COLORS.E,
         'F',
-        '#fc9935',
+        ENERGY_COLORS.F,
         'G',
-        '#fc0205',
-        '#b8bcc2',
+        ENERGY_COLORS.G,
+        NO_LABEL_COLOR,
       ],
     },
   });

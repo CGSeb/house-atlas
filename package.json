@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
-    "check": "pnpm format:check && turbo run lint typecheck test test:e2e deps lint:root typecheck:root test:root structure knip coverage:changed",
+    "check": "pnpm format:check && turbo run lint typecheck test test:e2e deps lint:root typecheck:root test:root structure product knip build-storybook coverage:changed",
     "fix": "pnpm format && turbo run lint:fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -30,6 +30,8 @@
     "prepare": "node scripts/install-git-hooks.ts",
     "test:root": "vitest run --dir scripts",
     "structure": "node scripts/check-structure.ts",
+    "product": "node scripts/check-product.ts",
+    "storybook": "pnpm --filter @house-atlas/web storybook",
     "coverage:changed": "node scripts/check-changed-coverage.ts"
   },
   "engines": {

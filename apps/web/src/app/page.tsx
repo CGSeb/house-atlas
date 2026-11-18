@@ -5,11 +5,11 @@ import { FranceMap } from '@/components/france-map';
 export default function Home() {
   return (
     <div className="flex h-dvh flex-col">
-      <header className="flex items-center justify-between gap-4 border-b border-black/10 px-4 py-3 dark:border-white/15">
+      <header className="flex items-center justify-between gap-4 border-b border-border px-4 py-3">
         <h1 className="text-lg font-semibold tracking-tight">House Atlas</h1>
         <Suspense
           fallback={
-            <span className="text-sm text-zinc-500">API : vérification…</span>
+            <span className="text-sm text-muted">API : vérification…</span>
           }
         >
           <ApiStatus />

@@ -5,3 +5,4 @@ apps/web/next-env.d.ts
 apps/web/public/maplibre/
 .claude/settings.local.json
 data/
+storybook-static/

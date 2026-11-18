@@ -28,7 +28,7 @@ const HUNK = /^@@ -\S+ \+(\d+)(?:,(\d+))? @@/;
 export function isCoveredSource(path: string): boolean {
   return (
     /^apps\/(api|web)\/src\/.+\.tsx?$/.test(path) &&
-    !/\.(test|spec|e2e-spec)\.tsx?$|\.d\.ts$/.test(path)
+    !/\.(test|spec|e2e-spec|stories)\.tsx?$|\.d\.ts$/.test(path)
   );
 }
 
