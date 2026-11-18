@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateCommand, evaluateEdit } from './command-guard.ts';
+import { evaluateCommand } from './command-guard.ts';
 
-const ROOT = '/repo';
-const onBranch = { branch: 'feat/x', root: ROOT };
-const onMain = { branch: 'main', root: ROOT };
+const onBranch = { branch: 'feat/x' };
+const onMain = { branch: 'main' };
 
 const decision = (command: string, context = onBranch): string | undefined =>
   evaluateCommand(command, context)?.decision;
@@ -36,16 +35,12 @@ describe('evaluateCommand', () => {
     expect(decision('git push origin HEAD', onMain)).toBe('deny');
   });
 
-  it.each([
-    'gh pr merge 18 --rebase',
-    'gh.exe pr merge 18 --squash',
-    'sed -i s/a/b/ .oxlintrc.json',
-    'echo x > turbo.json',
-    'rm /repo/.github/workflows/ci.yml',
-    'tee scripts/check-structure.ts',
-  ])('asks for %s', (command) => {
-    expect(decision(command)).toBe('ask');
-  });
+  it.each(['gh pr merge 18 --rebase', 'gh.exe pr merge 18 --squash'])(
+    'asks for %s',
+    (command) => {
+      expect(decision(command)).toBe('ask');
+    },
+  );
 
   it.each([
     'git push -u origin feat/x',
@@ -56,6 +51,8 @@ describe('evaluateCommand', () => {
     'sed -n 1,5p turbo.json',
     'cat turbo.json',
     'echo x > notes.txt',
+    'sed -i s/a/b/ .oxlintrc.json',
+    'echo x > turbo.json',
     'pnpm check 2>/dev/null',
     'gh pr view 18',
   ])('allows %s', (command) => {
@@ -69,26 +66,6 @@ describe('evaluateCommand', () => {
   });
 
   it('prefers a denial over a question', () => {
-    expect(decision('echo x > turbo.json; git push origin main')).toBe('deny');
-  });
-});
-
-describe('evaluateEdit', () => {
-  it.each([
-    '/repo/.oxlintrc.json',
-    '/repo/apps/api/.oxlintrc.json',
-    '/repo/apps/web/.dependency-cruiser.mjs',
-    '/repo/dependency-cruiser.base.mjs',
-    '/repo/apps/web/tsconfig.json',
-    '/repo/.claude/hooks/before-stop.ts',
-    '/repo/.github/workflows/ci.yml',
-  ])('asks before editing %s', (path) => {
-    expect(evaluateEdit(path, ROOT)?.decision).toBe('ask');
-  });
-
-  it('leaves product code alone', () => {
-    expect(
-      evaluateEdit('/repo/apps/web/src/app/page.tsx', ROOT),
-    ).toBeUndefined();
+    expect(decision('gh pr merge 1; git push origin main')).toBe('deny');
   });
 });

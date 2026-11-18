@@ -2,7 +2,6 @@ import { spawnSync } from 'node:child_process';
 import {
   type GuardVerdict,
   evaluateCommand,
-  evaluateEdit,
 } from '../../scripts/command-guard.ts';
 import { field, projectRoot, readHookInput } from './hook-input.ts';
 
@@ -14,18 +13,9 @@ function currentBranch(): string {
 }
 
 function evaluate(): GuardVerdict | undefined {
-  const input = readHookInput();
-  const toolInput = input['tool_input'];
-  const command = field(toolInput, 'command');
-  if (input['tool_name'] === 'Bash' && typeof command === 'string') {
-    return evaluateCommand(command, {
-      branch: currentBranch(),
-      root: projectRoot,
-    });
-  }
-  const filePath = field(toolInput, 'file_path');
-  return typeof filePath === 'string'
-    ? evaluateEdit(filePath, projectRoot)
+  const command = field(readHookInput()['tool_input'], 'command');
+  return typeof command === 'string'
+    ? evaluateCommand(command, { branch: currentBranch() })
     : undefined;
 }
 

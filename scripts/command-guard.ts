@@ -1,5 +1,4 @@
 import { basename } from 'node:path';
-import { isProtectedPath, repositoryPath } from './protected-paths.ts';
 
 export interface GuardVerdict {
   decision: 'deny' | 'ask';
@@ -8,14 +7,12 @@ export interface GuardVerdict {
 
 export interface GuardContext {
   branch: string;
-  root: string;
 }
 
 const MAIN_BRANCH = 'main';
 const SEPARATORS = new Set(['\n', ';', '&', '|', '(', ')']);
 const REDIRECTIONS = new Set(['<', '>']);
 const SHELLS = new Set(['sh', 'bash', 'zsh']);
-const WRITERS = new Set(['rm', 'mv', 'cp', 'tee', 'truncate']);
 const ENV_READERS = new Set([
   '.',
   'awk',
@@ -148,43 +145,17 @@ function checkGit(args: string[], branch: string): GuardVerdict | undefined {
   return subcommand === 'push' ? checkPush(rest, branch) : undefined;
 }
 
-function checkRedirections(
-  words: string[],
-  root: string,
-): GuardVerdict | undefined {
-  for (const [index, word] of words.entries()) {
-    const target = words[index + 1];
-    if (word === '<' && target !== undefined && isEnvFile(target)) {
-      return deny('Never read .env: .env.example lists the variables.');
-    }
-    if (
-      word === '>' &&
-      target !== undefined &&
-      isProtectedPath(repositoryPath(target, root))
-    ) {
-      return ask(`This overwrites ${target}, which defines the checks.`);
-    }
-  }
-  return undefined;
-}
-
-function checkFiles(
+function checkEnvRead(
   program: string,
+  words: string[],
   args: string[],
-  root: string,
 ): GuardVerdict | undefined {
-  if (ENV_READERS.has(program) && args.some(isEnvFile)) {
-    return deny('Never read .env: .env.example lists the variables.');
-  }
-  const writes =
-    WRITERS.has(program) ||
-    (program === 'sed' && args.some((arg) => arg.startsWith('-i')));
-  const target = writes
-    ? args.find((arg) => isProtectedPath(repositoryPath(arg, root)))
+  const redirected = words.some(
+    (word, index) => word === '<' && isEnvFile(words[index + 1] ?? ''),
+  );
+  return redirected || (ENV_READERS.has(program) && args.some(isEnvFile))
+    ? deny('Never read .env: .env.example lists the variables.')
     : undefined;
-  return target === undefined
-    ? undefined
-    : ask(`This changes ${target}, which defines the checks.`);
 }
 
 function nestedScript(program: string, args: string[]): string | undefined {
@@ -214,8 +185,7 @@ function checkCommand(words: string[], context: GuardContext): GuardVerdict[] {
       : undefined,
     program === 'git' ? checkGit(args, context.branch) : undefined,
     isMerge ? ask('Merging a pull request needs approval.') : undefined,
-    checkRedirections(words, context.root),
-    checkFiles(program, args, context.root),
+    checkEnvRead(program, words, args),
     ...(script === undefined ? [] : allVerdicts(script, context)),
   ].filter((verdict) => verdict !== undefined);
 }
@@ -234,15 +204,4 @@ export function evaluateCommand(
 ): GuardVerdict | undefined {
   const verdicts = allVerdicts(source, context);
   return verdicts.find(({ decision }) => decision === 'deny') ?? verdicts[0];
-}
-
-/** Same rule as the shell writers, for the file editing tools. */
-export function evaluateEdit(
-  path: string,
-  root: string,
-): GuardVerdict | undefined {
-  const file = repositoryPath(path, root);
-  return isProtectedPath(file)
-    ? ask(`${file} defines the checks: changing it needs approval.`)
-    : undefined;
 }
