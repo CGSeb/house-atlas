@@ -19,6 +19,13 @@ function save(cli: Cli, runId: string, result: unknown): string | undefined {
   return join(dir, name);
 }
 
+function expectText(cli: Cli, text: string): void {
+  const expected = option(cli, 'expect-text');
+  if (expected !== undefined && !text.includes(expected)) {
+    throw new Error(`expected ${expected} in: ${text.slice(0, 500)}`);
+  }
+}
+
 /** A plain request to the API or the front: status, headers and body, for what a page does not show. */
 export async function http(cli: Cli): Promise<void> {
   const state = readCurrentState();
@@ -30,6 +37,11 @@ export async function http(cli: Cli): Promise<void> {
   const service = oneOf(option(cli, 'service') ?? 'web', SERVICES, '--service');
   const response = await fetch(`${urls(state)[service]}${path}`, { method });
   const text = await response.text();
+  const status = option(cli, 'expect-status');
+  if (status !== undefined && String(response.status) !== status) {
+    throw new Error(`expected status ${status}, got ${response.status}`);
+  }
+  expectText(cli, text);
   const result = {
     status: response.status,
     headers: Object.fromEntries(response.headers),
@@ -49,5 +61,6 @@ export async function db(cli: Cli): Promise<void> {
     throw new UsageError('give the SQL: pnpm verify db "SELECT …"');
   }
   const rows = await readOnlyQuery(state.databaseUrl, sql);
+  expectText(cli, JSON.stringify(rows));
   out({ rows, saved: save(cli, state.runId, { sql, rows }) });
 }

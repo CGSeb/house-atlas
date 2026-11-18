@@ -28,7 +28,7 @@ States to exercise:
 - **Open the home page.** Run `verify browser goto --url / --feature home-map`. The output has `"ok": true` and the URL ends with `/`.
 - **Header.** Run `verify browser expect-visible --role heading --name "House Atlas" --feature home-map`. It passes.
 - **Map drawn.** Run `verify browser expect-painted --role region --name "Carte de France" --path map-painted.png --feature home-map`. It passes with several hundred colors or more, and `map-painted.png` shows France with Paris, Toulouse and the coastline.
-- **Controls.** Run `verify browser expect-visible --role button --name "Zoom in" --feature home-map`, then the same with `--name "Zoom out"`. Both pass.
+- **Controls.** Run `verify browser expect-visible --role button --name "Zoom in" --feature home-map`, then `verify browser expect-visible --role button --name "Zoom out" --feature home-map`. Both pass.
 - **Zoom in.** Run `verify journey --feature home-map 'goto --url /#10/43.6/1.45' 'expect-map-idle --role region --name "Carte de France"' 'click --role button --name "Zoom in"' 'expect-map-idle --role region --name "Carte de France"' 'expect-map-view --min-zoom 10.9'`. It passes and the URL ends with `#11/43.6/1.45`.
 - **Proof.** Run `verify browser snapshot --path home.aria.txt --feature home-map`. The snapshot lists a `banner` with the heading `House Atlas`, then a `main` holding the region `Carte de France`, the region `Map` and the three control buttons.
 
@@ -37,5 +37,5 @@ States to exercise:
 - The map draws after the page loads. Prove it with `expect-painted`, never with a separate `screenshot`, which captures a blank map.
 - `verify` drives the production build. React Strict Mode only runs under `pnpm dev`, so a double mount is covered by the front tests, not by these recipes.
 - A map interaction spans several actions on one page: use `verify journey`, not separate `verify browser` calls.
-- Without internet access the map region stays blank and `expect-painted` fails: that is a failed precondition, not a product bug.
+- Without internet access the IGN map stays blank and `expect-painted` fails, unless the run uses `--offline-basemap`, which draws a plain colored grid.
 - The control buttons are labeled in English by MapLibre, unlike the rest of the French interface.

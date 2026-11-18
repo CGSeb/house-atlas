@@ -28,6 +28,7 @@
 | `pnpm agent:setup`                          | Prepare a git worktree: share the main checkout's `.env`, install dependencies, check that Postgres answers          |
 | `pnpm dev`                                  | Front on `:3000`, API on `:4000` (needs `pnpm db:up` for a live database)                                            |
 | `pnpm data:load`, `pnpm data:validate`      | Load `data/pilot` into `DATABASE_URL` and check its joins; `pnpm data:extract` rebuilds the extract from the sources |
+| `pnpm verify replay [feature]`              | Replay the feature sheets in the real app, each on a fresh run (CI replays them all)                                 |
 | `pnpm --filter @house-atlas/<pkg> <script>` | Run one package's script (`web`, `api`, `pipeline`, `shared`)                                                        |
 
 ## Definition of done

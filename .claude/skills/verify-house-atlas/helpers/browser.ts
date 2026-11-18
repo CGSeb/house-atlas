@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { ACTIONS } from './browser-actions.ts';
 import { connectBrowser } from './browser-connection.ts';
 import { type Cli, UsageError, flag, oneOf, option, out } from './cli.ts';
+import { offlineStyle } from './offline-basemap.ts';
 import {
   type RunState,
   evidenceRoot,
@@ -81,23 +82,11 @@ function record(state: RunState, entry: Record<string, unknown>): void {
   );
 }
 
-const OFFLINE_STYLE = {
-  version: 8,
-  sources: {},
-  layers: [
-    {
-      id: 'background',
-      type: 'background',
-      paint: { 'background-color': '#eef1ee' },
-    },
-  ],
-};
-
 /** Replaces the IGN base map, so that a run does not depend on the network. */
 async function useOfflineBasemap(context: BrowserContext): Promise<void> {
   await context.route('https://data.geopf.fr/**', (route) =>
     route.request().url().endsWith('.json')
-      ? route.fulfill({ json: OFFLINE_STYLE })
+      ? route.fulfill({ json: offlineStyle() })
       : route.abort(),
   );
 }

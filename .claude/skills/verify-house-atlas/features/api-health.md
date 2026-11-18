@@ -21,9 +21,9 @@ States to exercise:
 
 - Up: the API reaches its migrated database.
 
-- **Health.** Run `verify http GET /health --service api --feature api-health --path health.json`. The status is `200` and the body is `{"status":"ok","database":"up","postgis":"3.6.4"}` or a later 3.x version.
-- **Version from a second view.** Run `verify db "SELECT postgis_lib_version() AS version" --feature api-health --path postgis.json`. The version equals `postgis` in the body.
-- **Migrations applied.** Run `verify db "SELECT count(*)::int AS applied FROM drizzle.__drizzle_migrations" --feature api-health`. `applied` is at least `1`.
+- **Health.** Run `verify http GET /health --service api --expect-status 200 --expect-text '"database":"up"' --feature api-health --path health.json`. The status is `200` and the body is `{"status":"ok","database":"up","postgis":"3.6.4"}` or a later 3.x version.
+- **Version from a second view.** Run `verify db "SELECT postgis_lib_version() AS version" --expect-text '"version":"3.' --feature api-health --path postgis.json`. The version equals `postgis` in the body.
+- **Migrations applied.** Run `verify db "SELECT count(*) >= 1 AS applied FROM drizzle.__drizzle_migrations" --expect-text '"applied":true' --feature api-health`. `applied` is `true`.
 
 ## Gotchas
 
