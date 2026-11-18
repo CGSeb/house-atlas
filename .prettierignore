@@ -4,5 +4,6 @@ apps/web/AGENTS.md
 apps/web/next-env.d.ts
 apps/web/public/maplibre/
 .claude/settings.local.json
+.claude/worktrees/
 data/
 storybook-static/
