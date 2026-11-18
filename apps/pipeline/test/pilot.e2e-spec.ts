@@ -56,6 +56,16 @@ describe('pilot territory (e2e, real PostGIS)', () => {
     expect(report.passed).toBe(true);
   });
 
+  it('publishes buildings with their energy label for the map', async () => {
+    await withPostgres(testUrl, async (client) => {
+      const labelled = await count(
+        client,
+        'SELECT 1 FROM building_map WHERE energy_label IS NOT NULL LIMIT 1',
+      );
+      expect(labelled.rowCount).toBe(1);
+    });
+  });
+
   it('stores corrected parcel identifiers and no sale address', async () => {
     await withPostgres(testUrl, async (client) => {
       const malformed = await count(

@@ -74,6 +74,7 @@ export async function doctor(): Promise<void> {
       : `HEAD moved since the build (${state.head.slice(0, 8)} -> ${head.slice(0, 8)}): relaunch to verify the current code`,
     await answers(`${urls(state).api}/health`, '"database":"up"'),
     await answers(urls(state).web, 'House Atlas'),
+    await answers(`${urls(state).tiles}/catalog`, 'building_map'),
     await answers(`${urls(state).web}${MAP_WORKER_PATH}`, 'MapLibre'),
     await migrationsApplied(state),
     await datasetLoaded(state),

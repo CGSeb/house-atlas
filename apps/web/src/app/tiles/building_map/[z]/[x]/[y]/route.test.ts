@@ -1,0 +1,66 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { GET } from './route';
+
+const request = new Request('http://localhost/tiles');
+
+const tile = (z: string, x = '1', y = '2'): Promise<Response> =>
+  GET(request, { params: Promise.resolve({ z, x, y }) });
+
+describe('GET building tile', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('returns the tile of the tile server', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response(new Uint8Array([1, 2])));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const response = await tile('16');
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringMatching(/\/building_map\/16\/1\/2$/),
+      { cache: 'no-store' },
+    );
+    expect(response.headers.get('content-type')).toBe('application/x-protobuf');
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(
+      new Uint8Array([1, 2]),
+    );
+  });
+
+  it('answers an empty tile without content', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(new Response(null, { status: 204 })),
+    );
+    expect((await tile('16')).status).toBe(204);
+  });
+
+  it('refuses coordinates that are not numbers', async () => {
+    const fetchMock = vi.fn<typeof fetch>();
+    vi.stubGlobal('fetch', fetchMock);
+    expect((await tile('../secret')).status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('reports a failing tile server', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(new Response(null, { status: 500 })),
+    );
+    expect((await tile('16')).status).toBe(502);
+  });
+
+  it('reports an unreachable tile server', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>().mockRejectedValue(new Error('down')),
+    );
+    expect((await tile('16')).status).toBe(502);
+  });
+});

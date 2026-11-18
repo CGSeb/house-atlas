@@ -20,7 +20,7 @@ This directory is the maintained source for verifying the user-facing behavior o
 - Locate elements by ARIA role and accessible name (`--role button --name "Zoom in"`), or `--testid`; never CSS, XPath, coordinates or DOM position. A user action with no accessible name is a product gap, not a reason to use a selector.
 - Treat every command as literal. Keep quoted names exactly as the page shows them, accents and middle dots (`·`) included.
 - Pass `--feature <id>` on every call so proof lands in `.verify/<run>/evidence/<id>/`.
-- Each `verify browser` call opens a fresh page on the last URL with the run's cookies: state that lives only in the page (the map camera, an open menu) does not survive between calls.
+- Each `verify browser` call opens a fresh page on the last URL with the run's cookies: state that lives only in the page (an open panel, a menu) does not survive between calls. Use `verify journey` for those paths. The map position is in the URL (`/#zoom/lat/lon`).
 - Use `verify http` for status codes, headers and bodies a page does not show, and `verify db` for a read-only second view of stored data.
 
 ## Proof and skip reporting
@@ -47,5 +47,6 @@ Keep implementation details out of the sheets: only user paths, stable handles, 
 ## Features
 
 - [Home page and map of France](./home-map.md) covers the header, the full-frame map, its drawing and its navigation controls.
+- [Buildings on the map](./building-map.md) covers the buildings colored by energy label, and the panel of the selected building.
 - [API status indicator](./api-status.md) covers the header indicator when the API and PostGIS are up, and when the API is down.
 - [API health endpoint](./api-health.md) covers `GET /health` for API clients and the PostGIS version it reports.

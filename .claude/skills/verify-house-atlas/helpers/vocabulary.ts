@@ -3,6 +3,7 @@ export const COMMANDS = [
   'launch',
   'doctor',
   'browser',
+  'journey',
   'http',
   'db',
   'stop',
@@ -21,6 +22,9 @@ export const BROWSER_ACTIONS = [
   'expect-visible',
   'expect-url',
   'expect-painted',
+  'expect-map-idle',
+  'expect-map-view',
+  'click-map',
   'snapshot',
   'screenshot',
 ] as const;

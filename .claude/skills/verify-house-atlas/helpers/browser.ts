@@ -6,7 +6,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import type { Locator, Page } from 'playwright-core';
+import type { BrowserContext, Locator, Page } from 'playwright-core';
 import { z } from 'zod';
 import { ACTIONS } from './browser-actions.ts';
 import { connectBrowser } from './browser-connection.ts';
@@ -81,14 +81,34 @@ function record(state: RunState, entry: Record<string, unknown>): void {
   );
 }
 
-async function openPage(
-  state: RunState,
-  cli: Cli,
-): Promise<{
+const OFFLINE_STYLE = {
+  version: 8,
+  sources: {},
+  layers: [
+    {
+      id: 'background',
+      type: 'background',
+      paint: { 'background-color': '#eef1ee' },
+    },
+  ],
+};
+
+/** Replaces the IGN base map, so that a run does not depend on the network. */
+async function useOfflineBasemap(context: BrowserContext): Promise<void> {
+  await context.route('https://data.geopf.fr/**', (route) =>
+    route.request().url().endsWith('.json')
+      ? route.fulfill({ json: OFFLINE_STYLE })
+      : route.abort(),
+  );
+}
+
+interface OpenPage {
   page: Page;
   save: () => Promise<void>;
   close: () => Promise<void>;
-}> {
+}
+
+export async function openPage(state: RunState, cli: Cli): Promise<OpenPage> {
   const storage = join(runDir(state.runId), 'browser-state.json');
   const connection = await connectBrowser(state);
   const context = await connection.newContext({
@@ -96,6 +116,9 @@ async function openPage(
     locale: 'fr-FR',
     ...(existsSync(storage) ? { storageState: storage } : {}),
   });
+  if (state.offlineBasemap === true) {
+    await useOfflineBasemap(context);
+  }
   const page = await context.newPage();
   const save = async (): Promise<void> => {
     writeFileSync(
@@ -107,20 +130,20 @@ async function openPage(
   return { page, save, close: () => connection.close() };
 }
 
-/** One user action in a fresh headless page that reuses the run's cookies and last URL. */
-export async function browser(cli: Cli): Promise<void> {
-  const state = readCurrentState();
+interface ActionRun {
+  state: RunState;
+  page: Page;
+  cli: Cli;
+  feature: string;
+  evidenceDir: string;
+}
+
+/** Runs one action on an open page and records it in the evidence log. */
+export async function runAction(run: ActionRun): Promise<unknown> {
+  const { state, page, cli, feature, evidenceDir } = run;
   const action = oneOf(cli.positional[1], BROWSER_ACTIONS, 'browser action');
-  const feature = option(cli, 'feature') ?? 'misc';
-  const evidenceDir = join(evidenceRoot(state.runId), feature);
-  mkdirSync(evidenceDir, { recursive: true });
-  const { page, save, close } = await openPage(state, cli);
   const entry = { feature, action, options: Object.fromEntries(cli.options) };
   try {
-    const { url } = readSession(state);
-    if (action !== 'goto' && url !== undefined) {
-      await page.goto(url);
-    }
     const detail = await ACTIONS[action]({
       page,
       cli,
@@ -128,19 +151,36 @@ export async function browser(cli: Cli): Promise<void> {
       evidenceDir,
       locate: locatorFor(page, cli),
     });
-    await save();
     record(state, { ...entry, ok: true, url: page.url() });
-    out({
+    return {
       ok: true,
       action,
       url: page.url(),
       ...(detail === undefined || detail === null ? {} : { detail }),
-    });
+    };
   } catch (error) {
     record(state, { ...entry, ok: false, error: String(error) });
     throw error instanceof UsageError
       ? error
       : new Error(`${action} failed on ${page.url()}: ${String(error)}`);
+  }
+}
+
+/** One user action in a fresh headless page that reuses the run's cookies and last URL. */
+export async function browser(cli: Cli): Promise<void> {
+  const state = readCurrentState();
+  const feature = option(cli, 'feature') ?? 'misc';
+  const evidenceDir = join(evidenceRoot(state.runId), feature);
+  mkdirSync(evidenceDir, { recursive: true });
+  const { page, save, close } = await openPage(state, cli);
+  try {
+    const { url } = readSession(state);
+    if (cli.positional[1] !== 'goto' && url !== undefined) {
+      await page.goto(url);
+    }
+    const result = await runAction({ state, page, cli, feature, evidenceDir });
+    await save();
+    out(result);
   } finally {
     await close();
   }

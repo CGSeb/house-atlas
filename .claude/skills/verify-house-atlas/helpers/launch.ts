@@ -5,8 +5,9 @@ import {
   isBrowserServerRunning,
   startBrowserServer,
 } from './browser-server.ts';
-import { type Cli, UsageError, oneOf, option, out } from './cli.ts';
+import { type Cli, UsageError, flag, oneOf, option, out } from './cli.ts';
 import { createDatabase, databaseUrl } from './database.ts';
+import { startTileServer } from './tile-server.ts';
 import { connectBrowser } from './browser-connection.ts';
 import {
   freePort,
@@ -42,7 +43,10 @@ function refuseIfRunning(): void {
   }
 }
 
-async function newState(dataset?: RunState['dataset']): Promise<RunState> {
+async function newState(
+  dataset: RunState['dataset'],
+  offlineBasemap: boolean,
+): Promise<RunState> {
   const runId = newRunId();
   const database = `house_atlas_verify_${runId.replaceAll('-', '_')}`;
   return {
@@ -54,8 +58,10 @@ async function newState(dataset?: RunState['dataset']): Promise<RunState> {
     apiPort: await freePort(),
     webPort: await freePort(),
     browserPort: await freePort(),
+    tilePort: await freePort(),
     container: `house-atlas-verify-${runId}`,
     ...(dataset === undefined ? {} : { dataset }),
+    ...(offlineBasemap ? { offlineBasemap } : {}),
   };
 }
 
@@ -114,7 +120,7 @@ function startServers(state: RunState): void {
     ],
     {
       cwd: join(ROOT, 'apps/web'),
-      env: { ...env, API_URL: urls(state).api },
+      env: { ...env, API_URL: urls(state).api, MARTIN_URL: urls(state).tiles },
       logFile: join(dir, 'web.log'),
     },
   );
@@ -135,6 +141,11 @@ async function webIsUsable(state: RunState): Promise<boolean> {
 async function mapWorkerIsServed(state: RunState): Promise<boolean> {
   const response = await fetch(`${urls(state).web}${MAP_WORKER_PATH}`);
   return response.ok;
+}
+
+async function tilesAreServed(state: RunState): Promise<boolean> {
+  const response = await fetch(`${urls(state).tiles}/catalog`);
+  return response.ok && (await response.text()).includes('building_map');
 }
 
 async function browserIsUsable(state: RunState): Promise<boolean> {
@@ -164,6 +175,11 @@ async function waitUntilUsable(state: RunState): Promise<void> {
     () => `the front never showed "API ok":\n${lastLines(state, 'web.log')}`,
   );
   await waitFor(
+    () => tilesAreServed(state),
+    READY_TIMEOUT_MS,
+    () => 'the tile server never published building_map',
+  );
+  await waitFor(
     () => mapWorkerIsServed(state),
     READY_TIMEOUT_MS,
     () => `the front never served ${MAP_WORKER_PATH}: the map would stay blank`,
@@ -187,6 +203,7 @@ export async function launch(cli: Cli): Promise<void> {
     requested === undefined
       ? undefined
       : oneOf(requested, DATASETS, '--dataset'),
+    flag(cli, 'offline-basemap'),
   );
   writeState(state);
   await createDatabase(state.database);
@@ -200,6 +217,7 @@ export async function launch(cli: Cli): Promise<void> {
     loadDataset(state);
   }
   step(state, { name: 'build', command: 'pnpm', args: ['build'] });
+  startTileServer(state);
   startServers(state);
   startBrowserServer(state.container, state.browserPort);
   await waitUntilUsable(state);
@@ -209,6 +227,7 @@ export async function launch(cli: Cli): Promise<void> {
     web: urls(state).web,
     browserSees: urls(state).browser,
     api: urls(state).api,
+    tiles: urls(state).tiles,
     database: state.database,
     dataset: state.dataset ?? 'empty',
     evidence: `.verify/${state.runId}/evidence`,

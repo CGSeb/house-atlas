@@ -65,6 +65,17 @@ describe('checkMap', () => {
     ]);
   });
 
+  it('rejects an unknown step in a journey', () => {
+    const sheet = SHEET.replace(
+      '## Gotchas',
+      "Run `verify journey --feature search 'goto --url /' 'hover --x 1'`.\n\n## Gotchas",
+    );
+
+    expect(checkMap(mapWith({ 'search.md': sheet }))).toEqual([
+      'search.md: `verify journey` step hover is not an action',
+    ]);
+  });
+
   it('requires the four sections, the preconditions and the states', () => {
     const sheet = SHEET.replace('## Gotchas\n\n- None.\n', '').replace(
       'States to exercise:',
