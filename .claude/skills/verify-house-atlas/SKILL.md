@@ -20,9 +20,10 @@ This skill answers "does this feature work for a user?" with proof. A run is: a 
 ```bash
 verify launch
 verify launch --dataset pilot
+verify launch --dataset pilot --offline-basemap
 ```
 
-`--dataset pilot` loads the frozen extract of `data/pilot` (Balma and Pechbusque: addresses, parcels, buildings, energy diagnoses, sales, IRIS) through the real pipeline and fails if its join checks do not pass. Use it for any feature that shows data.
+`--dataset pilot` loads the frozen extract of `data/pilot` (Balma and Pechbusque: addresses, parcels, buildings, energy diagnoses, sales, IRIS) through the real pipeline and fails if its join checks do not pass. Use it for any feature that shows data. Every run also has its own Martin tile server on its database. `--offline-basemap` replaces the IGN base map with a plain background, so the run needs no network.
 
 Creates the database `house_atlas_verify_<run>` next to the compose one and runs `db:migrate` on it, runs `pnpm build` (turbo-cached), starts the API (`apps/api/dist/main.js`) and the front (`next start` on `0.0.0.0`) detached on free ports, and starts the browser container. **Ready means usable**: the API's `/health` reports its database up, the front's home page shows `API ok` and it serves the map worker, and a browser connects. Logs land in `.verify/<run>/` (`migrate.log`, `build.log`, `api.log`, `web.log`). It prints the URLs, including `browserSees` (`http://host.docker.internal:<port>`), the address the browser uses. One run at a time: `launch` refuses while one is up. If it fails halfway, run `verify teardown` before trying again.
 
@@ -32,7 +33,7 @@ Creates the database `house_atlas_verify_<run>` next to the compose one and runs
 verify doctor
 ```
 
-Read-only. Exits 1 and lists `problems` when a process or the container is down, `/health`, the home page or the map worker does not answer as expected, no migration is applied, or `HEAD` moved since the build (relaunch to verify the current code). Run it before the first drive, after any failed drive, and whenever something looks off. It never fixes anything.
+Read-only. Exits 1 and lists `problems` when a process or the container is down, `/health`, the home page, the tile server or the map worker does not answer as expected, no migration is applied, or `HEAD` moved since the build (relaunch to verify the current code). Run it before the first drive, after any failed drive, and whenever something looks off. It never fixes anything.
 
 ## Drive
 
@@ -54,6 +55,13 @@ verify db "SELECT postgis_lib_version()" --feature api-health --path postgis.jso
 verify stop --service api
 ```
 
+- **Several actions in one page**: `verify journey --feature <id> '<action> …' '<action> …'` runs browser actions in a single page, and stops at the first failure. Use it for whatever only lives in the page: a map interaction, an open panel.
+
+```bash
+verify journey --feature building-map 'goto --url /#18/43.614343/1.495622' 'expect-map-idle --role region --name "Carte de France"' 'click-map --lon 1.495622 --lat 43.614343 --role region --name "Carte de France"' 'expect-text --text "1K3ZEF251TEQ"'
+```
+
+- **On the map**: `expect-map-idle` waits until the map has drawn (`aria-busy="false"`), `click-map --lon --lat` clicks a geographic position using the `#zoom/lat/lon` of the URL, and `expect-map-view --min-zoom` reads that position. Check the result through what the page shows.
 - Locators are **ARIA roles and accessible names** (`--role`, `--name`, `--exact`) or `--testid`. Never CSS selectors, XPath, coordinates or DOM position. If a user action has no accessible name, that is a product gap. The accepted roles are listed in `helpers/browser.ts` (`ROLES`); add one there when a sheet needs it.
 - `--viewport 390x844` on any action for a phone-sized page.
 - `expect-*` and a failed action exit 1: **a failed expectation fails the journey**. Do not retry with a looser check, and do not drive another way and call the original path verified.
@@ -88,6 +96,7 @@ Stops **only** the process groups and the container this run started (never anyt
 | `verify launch [--dataset pilot]`         | migrated database, empty or with the pilot data, build, API, front, browser container; waits until usable |
 | `verify doctor`                           | read-only health check                                                                                    |
 | `verify browser <action> …`               | one Playwright action (list above)                                                                        |
+| `verify journey --feature <id> '…' '…'`   | several browser actions in one page                                                                       |
 | `verify http <GET\|HEAD\|OPTIONS> <path>` | request with status, headers and body                                                                     |
 | `verify db "<select …>"`                  | read-only SQL cross-check                                                                                 |
 | `verify stop --service api\|web`          | stop one server of the run                                                                                |

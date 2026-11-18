@@ -22,8 +22,10 @@ const RunStateSchema = z.object({
   apiPort: z.number(),
   webPort: z.number(),
   browserPort: z.number(),
+  tilePort: z.number(),
   container: z.string(),
   dataset: z.enum(['pilot']).optional(),
+  offlineBasemap: z.boolean().optional(),
   apiPid: z.number().optional(),
   webPid: z.number().optional(),
 });
@@ -86,10 +88,12 @@ export function urls(state: RunState): {
   api: string;
   web: string;
   browser: string;
+  tiles: string;
 } {
   return {
     api: `http://127.0.0.1:${state.apiPort}`,
     web: `http://127.0.0.1:${state.webPort}`,
     browser: `http://host.docker.internal:${state.webPort}`,
+    tiles: `http://127.0.0.1:${state.tilePort}`,
   };
 }

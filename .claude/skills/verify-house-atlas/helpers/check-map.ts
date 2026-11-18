@@ -51,19 +51,29 @@ function checkCommands(text: string): string[] {
   if (uses.length === 0) {
     return ['no `verify` command'];
   }
-  return uses.flatMap(([, command = '', action]) => {
-    if (!commands.includes(command)) {
-      return [`\`verify ${command}\` is not a command of the harness`];
-    }
-    if (
-      command === 'browser' &&
-      action !== undefined &&
-      !actions.includes(action)
-    ) {
-      return [`\`verify browser ${action}\` is not an action of the harness`];
-    }
-    return [];
-  });
+  const journeySteps = [...text.matchAll(/`verify journey [^`]*`/g)].flatMap(
+    ([command]) => [...command.matchAll(/'([a-z-]+)[ ']/g)],
+  );
+  const unknownSteps = journeySteps
+    .map(([, action = '']) => action)
+    .filter((action) => !actions.includes(action))
+    .map((action) => `\`verify journey\` step ${action} is not an action`);
+  return [
+    ...unknownSteps,
+    ...uses.flatMap(([, command = '', action]) => {
+      if (!commands.includes(command)) {
+        return [`\`verify ${command}\` is not a command of the harness`];
+      }
+      if (
+        command === 'browser' &&
+        action !== undefined &&
+        !actions.includes(action)
+      ) {
+        return [`\`verify browser ${action}\` is not an action of the harness`];
+      }
+      return [];
+    }),
+  ];
 }
 
 function checkSheet(file: string, text: string): string[] {

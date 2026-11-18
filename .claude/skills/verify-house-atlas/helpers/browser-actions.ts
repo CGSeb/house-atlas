@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import type { Locator, Page } from 'playwright-core';
 import { type Cli, UsageError, option, requireOption } from './cli.ts';
+import { pagePoint, parseMapView } from './map-view.ts';
 import { waitFor } from './processes.ts';
 import type { BrowserAction } from './vocabulary.ts';
 
@@ -13,6 +14,7 @@ export interface ActionContext {
 }
 
 const TIMEOUT_MS = 10_000;
+const MAP_IDLE_TIMEOUT_MS = 30_000;
 
 /** Turns `--url /path` into a page of the launched front; any other site is refused. */
 function target(base: string, url: string): string {
@@ -88,6 +90,51 @@ async function expectPainted(context: ActionContext): Promise<unknown> {
   return { colors, minimum, saved: path };
 }
 
+async function clickMap({
+  page,
+  cli,
+  locate,
+}: ActionContext): Promise<unknown> {
+  const box = await locate().boundingBox();
+  if (box === null) {
+    throw new UsageError('the map is not on the page');
+  }
+  const point = pagePoint(parseMapView(page.url()), box, {
+    lon: Number(requireOption(cli, 'lon')),
+    lat: Number(requireOption(cli, 'lat')),
+  });
+  await page.mouse.click(point.x, point.y);
+  return point;
+}
+
+async function expectMapIdle({ locate }: ActionContext): Promise<void> {
+  let busy: string | null = null;
+  await waitFor(
+    async () => {
+      busy = await locate().getAttribute('aria-busy');
+      return busy === 'false';
+    },
+    MAP_IDLE_TIMEOUT_MS,
+    () => `the map is still drawing (aria-busy is ${String(busy)})`,
+  );
+}
+
+async function expectMapView({ page, cli }: ActionContext): Promise<unknown> {
+  const minimum = Number(requireOption(cli, 'min-zoom'));
+  await waitFor(
+    () => Promise.resolve(new URL(page.url()).hash !== ''),
+    TIMEOUT_MS,
+    () => `no map position in ${page.url()}`,
+  );
+  const view = parseMapView(page.url());
+  if (view.zoom < minimum) {
+    throw new Error(
+      `the map zoom is ${view.zoom}, expected at least ${minimum}`,
+    );
+  }
+  return view;
+}
+
 export const ACTIONS: Record<
   BrowserAction,
   (context: ActionContext) => Promise<unknown>
@@ -118,6 +165,9 @@ export const ACTIONS: Record<
       timeout: TIMEOUT_MS,
     }),
   'expect-painted': expectPainted,
+  'expect-map-idle': expectMapIdle,
+  'expect-map-view': expectMapView,
+  'click-map': clickMap,
   snapshot: async (context) => {
     const path = evidencePath(context);
     const { writeFileSync } = await import('node:fs');

@@ -3,6 +3,7 @@ import { join, relative } from 'node:path';
 import { stopBrowserServer } from './browser-server.ts';
 import { type Cli, oneOf, out, requireOption } from './cli.ts';
 import { dropDatabase } from './database.ts';
+import { stopTileServer } from './tile-server.ts';
 import { stopGroup } from './processes.ts';
 import {
   ROOT,
@@ -47,6 +48,7 @@ export async function teardown(): Promise<void> {
   stopGroup(state.apiPid);
   stopGroup(state.webPid);
   stopBrowserServer(state.container);
+  stopTileServer(state);
   await dropDatabase(state.database);
   for (const file of ['browser-state.json', 'browser-session.json']) {
     rmSync(join(runDir(state.runId), file), { force: true });
