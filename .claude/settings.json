@@ -18,6 +18,8 @@
       "Bash(pnpm --filter @house-atlas/* test:e2e)",
       "Bash(pnpm --filter @house-atlas/* build)",
       "Bash(pnpm agent:setup)",
+      "Bash(pnpm next-spec)",
+      "Bash(pnpm -s next-spec)",
       "Bash(pnpm db:up)",
       "Bash(pnpm db:migrate)",
       "Bash(pnpm verify *)",

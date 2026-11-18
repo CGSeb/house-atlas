@@ -21,14 +21,14 @@ export interface SpecFile {
   text: string;
 }
 
-function field(text: string, name: string): string | undefined {
+export function specField(text: string, name: string): string | undefined {
   return new RegExp(`^${name} : (.+)$`, 'm').exec(text)?.[1]?.trim();
 }
 
 function checkSpec({ file, text }: SpecFile, ids: string[]): string[] {
   const id = /^(\d{3})-[a-z0-9-]+\.md$/.exec(file)?.[1];
   const headings = [...text.matchAll(/^## (.+)$/gm)].map(([, name]) => name);
-  const dependencies = field(text, 'Dépend de') ?? '';
+  const dependencies = specField(text, 'Dépend de') ?? '';
   const unknown = dependencies
     .split(',')
     .map((value) => value.trim())
@@ -38,10 +38,10 @@ function checkSpec({ file, text }: SpecFile, ids: string[]): string[] {
     id !== undefined && text.startsWith(`# ${id} · `)
       ? undefined
       : 'the title must be `# NNN · Name`',
-    STATUSES.includes(field(text, 'Statut') ?? '')
+    STATUSES.includes(specField(text, 'Statut') ?? '')
       ? undefined
       : `\`Statut :\` must be one of ${STATUSES.join(', ')}`,
-    field(text, 'Dépend de') === undefined
+    specField(text, 'Dépend de') === undefined
       ? '`Dépend de :` is missing'
       : undefined,
     ...unknown.map((value) => `it depends on unknown spec ${value}`),
@@ -83,14 +83,19 @@ export function checkSaleUsage(root: string): string[] {
     );
 }
 
+export function readSpecs(root: string): SpecFile[] {
+  const directory = join(root, 'docs', 'product', 'specs');
+  return readdirSync(directory)
+    .sort()
+    .map((file) => ({
+      file,
+      text: readFileSync(join(directory, file), 'utf8'),
+    }));
+}
+
 if (import.meta.main) {
   const root = join(import.meta.dirname, '..');
-  const directory = join(root, 'docs', 'product', 'specs');
-  const specs = readdirSync(directory).map((file) => ({
-    file,
-    text: readFileSync(join(directory, file), 'utf8'),
-  }));
-  const problems = [...checkSpecs(specs), ...checkSaleUsage(root)];
+  const problems = [...checkSpecs(readSpecs(root)), ...checkSaleUsage(root)];
   if (problems.length > 0) {
     process.stderr.write(
       `Product rules:\n${problems.map((problem) => `  - ${problem}`).join('\n')}\n`,
