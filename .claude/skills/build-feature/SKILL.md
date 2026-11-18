@@ -1,33 +1,29 @@
 ---
 name: build-feature
-description: Build the next House Atlas feature from its spec, in an isolated worktree, up to a verified, independently reviewed pull request with green CI. Use when asked to build a feature or a spec, to take the next issue, or to work through the product queue. A person merges the result.
+description: Build the next House Atlas feature from its GitHub issue, in an isolated worktree, up to a verified, independently reviewed pull request with green CI. Use when asked to build a feature, to take the next issue, or to work through the product queue. A person merges the result.
 ---
 
 # Build a feature
 
-One run takes **one spec** from `docs/product/specs` to a pull request a person can merge. Several runs can work in parallel, up to 3, each in its own worktree. **Never merge the pull request.**
+One run takes **one GitHub issue** from the product queue to a pull request a person can merge. The issue says what to do next and links the spec that details it. Several runs can work in parallel, up to 3, each in its own worktree. **Never merge the pull request.**
 
 In WSL, `gh` is `gh.exe`: always pass `--repo CGSeb/house-atlas`.
 
-## 1. Take a spec
+## 1. Take an issue
 
-If the user named a spec, take it when its dependencies are done. Otherwise:
-
-```bash
-pnpm -s next-spec
-```
+If the user named an issue, take it when it has no open blocker. Otherwise list the queue, in the order of the numbers in the titles:
 
 ```bash
-gh.exe issue list --repo CGSeb/house-atlas --label spec --label agent:ready --state open --json number,title
+gh.exe issue list --repo CGSeb/house-atlas --label spec --label agent:ready --state open --json number,title --jq 'sort_by(.title)'
 ```
 
-Take the first available spec whose issue (same `NNN` in its title) is `agent:ready` and has no open blocker. GitHub's "blocked by" relationships mirror the `Dépend de` line of the specs:
+Take the first issue with no open blocker:
 
 ```bash
 gh.exe api repos/CGSeb/house-atlas/issues/<issue>/dependencies/blocked_by --jq '[.[] | select(.state == "open") | .number]'
 ```
 
-Claim it at once, then read the issue again: if another agent commented first, take the next spec.
+Claim it at once, then read the issue again: if another agent commented first, take the next one.
 
 ```bash
 gh.exe issue edit <issue> --repo CGSeb/house-atlas --remove-label agent:ready --add-label agent:working
@@ -41,11 +37,11 @@ Nothing available: report it and stop.
 
 ## 2. Prepare the worktree
 
-Work from an up-to-date `origin/main`, on `feat/spec-<NNN>-<short-name>`, in a new worktree (`EnterWorktree` when available, otherwise `git worktree add`). Then run `pnpm agent:setup`. Never run `pnpm db:up` from a worktree.
+Work from an up-to-date `origin/main`, on `feat/<NNN>-<short-name>`, in a new worktree (`EnterWorktree` when available, otherwise `git worktree add`). Then run `pnpm agent:setup`. Never run `pnpm db:up` from a worktree.
 
 ## 3. Understand before coding
 
-Read `docs/product/vision.md`, the spec, `AGENTS.md` and the `AGENTS.md` of each app you touch, then the code and the feature sheets nearby. Turn each acceptance criterion into something you can prove. If a criterion needs a product decision the spec does not settle, go to **Stop and ask**.
+Read the issue, the spec it links, `docs/product/vision.md`, `AGENTS.md` and the `AGENTS.md` of each app you touch, then the code and the feature sheets nearby. Turn each acceptance criterion into something you can prove. If a criterion needs a product decision the spec does not settle, go to **Stop and ask**.
 
 ## 4. Build in small steps
 
