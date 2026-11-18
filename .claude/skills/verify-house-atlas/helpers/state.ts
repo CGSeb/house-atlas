@@ -29,6 +29,9 @@ const RunStateSchema = z.object({
 
 export type RunState = z.infer<typeof RunStateSchema>;
 
+/** Without this file the front answers normally but the map stays blank. */
+export const MAP_WORKER_PATH = '/maplibre/maplibre-gl-worker.mjs';
+
 export function runDir(runId: string): string {
   return join(VERIFY_DIR, runId);
 }

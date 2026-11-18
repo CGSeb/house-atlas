@@ -21,7 +21,7 @@ This skill answers "does this feature work for a user?" with proof. A run is: a 
 verify launch
 ```
 
-Creates the database `house_atlas_verify_<run>` next to the compose one and runs `db:migrate` on it, runs `pnpm build` (turbo-cached), starts the API (`apps/api/dist/main.js`) and the front (`next start` on `0.0.0.0`) detached on free ports, and starts the browser container. **Ready means usable**: the API's `/health` reports its database up, the front's home page shows `API ok`, and a browser connects. Logs land in `.verify/<run>/` (`migrate.log`, `build.log`, `api.log`, `web.log`). It prints the URLs, including `browserSees` (`http://host.docker.internal:<port>`), the address the browser uses. One run at a time: `launch` refuses while one is up. If it fails halfway, run `verify teardown` before trying again.
+Creates the database `house_atlas_verify_<run>` next to the compose one and runs `db:migrate` on it, runs `pnpm build` (turbo-cached), starts the API (`apps/api/dist/main.js`) and the front (`next start` on `0.0.0.0`) detached on free ports, and starts the browser container. **Ready means usable**: the API's `/health` reports its database up, the front's home page shows `API ok` and it serves the map worker, and a browser connects. Logs land in `.verify/<run>/` (`migrate.log`, `build.log`, `api.log`, `web.log`). It prints the URLs, including `browserSees` (`http://host.docker.internal:<port>`), the address the browser uses. One run at a time: `launch` refuses while one is up. If it fails halfway, run `verify teardown` before trying again.
 
 ## Doctor
 
@@ -29,7 +29,7 @@ Creates the database `house_atlas_verify_<run>` next to the compose one and runs
 verify doctor
 ```
 
-Read-only. Exits 1 and lists `problems` when a process or the container is down, `/health` or the home page does not answer as expected, no migration is applied, or `HEAD` moved since the build (relaunch to verify the current code). Run it before the first drive, after any failed drive, and whenever something looks off. It never fixes anything.
+Read-only. Exits 1 and lists `problems` when a process or the container is down, `/health`, the home page or the map worker does not answer as expected, no migration is applied, or `HEAD` moved since the build (relaunch to verify the current code). Run it before the first drive, after any failed drive, and whenever something looks off. It never fixes anything.
 
 ## Drive
 
