@@ -17,6 +17,13 @@ describe('evaluateCommand', () => {
     'git push --force origin feat/x',
     'git push -f',
     'git push origin +feat/x',
+    'git push --force origin main',
+    'git push -f origin HEAD:main',
+    'git push origin +main',
+    'git push --force-with-lease origin main',
+    'git push origin --delete main',
+    'git push --all',
+    'git push --mirror',
     'git commit --no-verify -m "x"',
     'git commit -nm "x"',
     'git push --no-verify',
@@ -33,6 +40,7 @@ describe('evaluateCommand', () => {
   it('denies a plain push from main', () => {
     expect(decision('git push', onMain)).toBe('deny');
     expect(decision('git push origin HEAD', onMain)).toBe('deny');
+    expect(decision('git push --force', onMain)).toBe('deny');
   });
 
   it.each(['gh pr merge 18 --rebase', 'gh.exe pr merge 18 --squash'])(

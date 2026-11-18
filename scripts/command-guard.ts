@@ -107,23 +107,23 @@ function pushTarget(refspec: string, branch: string): string {
 }
 
 function checkPush(rest: string[], branch: string): GuardVerdict | undefined {
-  const positional = rest.filter((arg) => !arg.startsWith('-'));
-  const refspecs = positional.slice(1);
+  const refspecs = rest.filter((arg) => !arg.startsWith('-')).slice(1);
   const forced =
-    rest.some(
-      (arg) =>
-        arg === '--force' || arg === '--mirror' || hasShortFlag(arg, 'f'),
-    ) || refspecs.some((refspec) => refspec.startsWith('+'));
+    rest.some((arg) => arg === '--force' || hasShortFlag(arg, 'f')) ||
+    refspecs.some((refspec) => refspec.startsWith('+'));
   if (forced) {
     return deny(
-      'Force-pushing is not allowed: use --force-with-lease on your own branch.',
+      'Plain force-pushes are not allowed: use --force-with-lease on your own branch.',
     );
   }
   const targets =
     refspecs.length > 0
       ? refspecs.map((refspec) => pushTarget(refspec, branch))
       : [branch];
-  return targets.includes(MAIN_BRANCH)
+  const includesEveryBranch = rest.some(
+    (arg) => arg === '--all' || arg === '--mirror',
+  );
+  return includesEveryBranch || targets.includes(MAIN_BRANCH)
     ? deny('Never push to main: push a branch and open a pull request.')
     : undefined;
 }
