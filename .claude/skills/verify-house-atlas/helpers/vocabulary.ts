@@ -4,6 +4,7 @@ export const COMMANDS = [
   'doctor',
   'browser',
   'journey',
+  'replay',
   'http',
   'db',
   'stop',

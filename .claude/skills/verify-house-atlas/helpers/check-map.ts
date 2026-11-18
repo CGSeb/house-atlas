@@ -16,7 +16,7 @@ export interface FeatureMap {
   sheets: Record<string, string>;
 }
 
-function section(text: string, name: string): string {
+export function section(text: string, name: string): string {
   const start = text.indexOf(`\n## ${name}\n`);
   if (start === -1) {
     return '';

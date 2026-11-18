@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
+import { runPublishedContainer } from './docker-run.ts';
 import { run } from './processes.ts';
 import { ROOT, type RunState } from './state.ts';
 
@@ -42,35 +43,37 @@ function databaseContainer(port: string): { name: string; network: string } {
   return { name, network };
 }
 
-/** Starts Martin on the run's database; the password stays out of the command line. */
-export function startTileServer(state: RunState): void {
+/** Starts Martin on the run's database and returns its host port; the password stays out of the command line. */
+export async function startTileServer(state: RunState): Promise<number> {
   const url = new URL(state.databaseUrl);
   const { name, network } = databaseContainer(url.port);
   url.hostname = name;
   url.port = POSTGRES_PORT;
-  const result = run(
-    'docker',
-    [
-      'run',
+  const image = tileImage();
+  const published = await runPublishedContainer({
+    name: tileContainer(state),
+    port: state.tilePort,
+    env: { ...process.env, DATABASE_URL: url.toString() },
+    args: (candidate) => [
       '--detach',
       '--rm',
-      '--name',
-      tileContainer(state),
       '--network',
       network,
       '--publish',
-      `127.0.0.1:${state.tilePort}:${CONTAINER_PORT}`,
+      `127.0.0.1:${candidate}:${CONTAINER_PORT}`,
       '--env',
       'DATABASE_URL',
-      tileImage(),
+      image,
       '--listen-addresses',
       `0.0.0.0:${CONTAINER_PORT}`,
     ],
-    { env: { ...process.env, DATABASE_URL: url.toString() } },
-  );
-  if (result.status !== 0) {
-    throw new Error('could not start the tile server container');
+  });
+  if (published.result.status !== 0) {
+    throw new Error(
+      `could not start the tile server:\n${published.result.output}`,
+    );
   }
+  return published.port;
 }
 
 export function stopTileServer(state: RunState): void {

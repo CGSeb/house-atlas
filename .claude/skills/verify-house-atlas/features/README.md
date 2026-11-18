@@ -21,6 +21,7 @@ This directory is the maintained source for verifying the user-facing behavior o
 - Treat every command as literal. Keep quoted names exactly as the page shows them, accents and middle dots (`·`) included.
 - Pass `--feature <id>` on every call so proof lands in `.verify/<run>/evidence/<id>/`.
 - Each `verify browser` call opens a fresh page on the last URL with the run's cookies: state that lives only in the page (an open panel, a menu) does not survive between calls. Use `verify journey` for those paths. The map position is in the URL (`/#zoom/lat/lon`).
+- Recipes are executable: `verify replay` runs every `verify` command of the `- **…**` bullets, so each must work as written and assert its result (`expect-*`, `--expect-status`, `--expect-text`).
 - Use `verify http` for status codes, headers and bodies a page does not show, and `verify db` for a read-only second view of stored data.
 
 ## Proof and skip reporting

@@ -25,7 +25,7 @@ verify launch --dataset pilot --offline-basemap
 
 `--dataset pilot` loads the frozen extract of `data/pilot` (Balma and Pechbusque: addresses, parcels, buildings, energy diagnoses, sales, IRIS) through the real pipeline and fails if its join checks do not pass. Use it for any feature that shows data. Every run also has its own Martin tile server on its database. `--offline-basemap` replaces the IGN base map with a plain background, so the run needs no network.
 
-Creates the database `house_atlas_verify_<run>` next to the compose one and runs `db:migrate` on it, runs `pnpm build` (turbo-cached), starts the API (`apps/api/dist/main.js`) and the front (`next start` on `0.0.0.0`) detached on free ports, and starts the browser container. **Ready means usable**: the API's `/health` reports its database up, the front's home page shows `API ok` and it serves the map worker, and a browser connects. Logs land in `.verify/<run>/` (`migrate.log`, `build.log`, `api.log`, `web.log`). It prints the URLs, including `browserSees` (`http://host.docker.internal:<port>`), the address the browser uses. One run at a time: `launch` refuses while one is up. If it fails halfway, run `verify teardown` before trying again.
+Creates the database `house_atlas_verify_<run>` next to the compose one and runs `db:migrate` on it, runs `pnpm build` (turbo-cached), starts the API (`apps/api/dist/main.js`) and the front (`next start` on `0.0.0.0`) detached on free ports, and starts the browser container. **Ready means usable**: the API's `/health` reports its database up, the front's home page shows `API ok` and it serves the map worker, and the browser opens the front. Logs land in `.verify/<run>/` (`migrate.log`, `build.log`, `api.log`, `web.log`). It prints the URLs, including `browserSees` (`http://host.docker.internal:<port>`), the address the browser uses. One run at a time: `launch` refuses while one is up. If it fails halfway, run `verify teardown` before trying again.
 
 ## Doctor
 
@@ -71,6 +71,15 @@ verify journey --feature building-map 'goto --url /#18/43.614343/1.495622' 'expe
 - `verify stop --service api|web` stops one server of the run, to show what a user sees when it is down.
 - Use the real user path. No test-only endpoints, no rows written by hand to fake a state a user could not reach.
 
+## Replay
+
+```bash
+verify replay
+verify replay building-map --offline-basemap
+```
+
+Runs every command of a sheet's recipes (the `- **…**` bullets of `Driving it with verify`) on a fresh run launched as its preconditions ask, then tears it down. It stops a feature at its first failing command and writes `.verify/replay-report.json`. CI replays every sheet with `--offline-basemap` and keeps the evidence as an artifact. A replay only sees exit codes: **a result a recipe promises must be an `expect-*` action, or `--expect-status` / `--expect-text` on `verify http` and `verify db`**, not only a sentence.
+
 ## Evidence
 
 A proof is: **the action, the resulting state, and stored data checked from a second view**.
@@ -97,6 +106,7 @@ Stops **only** the process groups and the container this run started (never anyt
 | `verify doctor`                           | read-only health check                                                                                    |
 | `verify browser <action> …`               | one Playwright action (list above)                                                                        |
 | `verify journey --feature <id> '…' '…'`   | several browser actions in one page                                                                       |
+| `verify replay [feature …]`               | replays the recipes of the sheets, each on a fresh run                                                    |
 | `verify http <GET\|HEAD\|OPTIONS> <path>` | request with status, headers and body                                                                     |
 | `verify db "<select …>"`                  | read-only SQL cross-check                                                                                 |
 | `verify stop --service api\|web`          | stop one server of the run                                                                                |

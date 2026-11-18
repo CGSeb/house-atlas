@@ -25,7 +25,7 @@ States to exercise:
 - Database down: not drivable here (see Gotchas).
 
 - **Up.** Run `verify browser goto --url / --feature api-status`, then `verify browser expect-text --text "API ok · PostGIS" --feature api-status`. It passes.
-- **Second view of the version.** Run `verify db "SELECT extversion FROM pg_extension WHERE extname = 'postgis'" --feature api-status --path postgis.json`. The version equals the one shown in the header.
+- **Second view of the version.** Run `verify db "SELECT extversion FROM pg_extension WHERE extname = 'postgis'" --expect-text '"extversion":"3.' --feature api-status --path postgis.json`. The version equals the one shown in the header.
 - **API down.** Run `verify stop --service api`, then `verify browser goto --url / --feature api-status` and `verify browser expect-text --text "API injoignable" --feature api-status`. It passes; the rest of the page, map included, still loads.
 - **Proof.** Run `verify browser screenshot --path api-down.png --feature api-status`. The header shows a red dot and `API injoignable`.
 

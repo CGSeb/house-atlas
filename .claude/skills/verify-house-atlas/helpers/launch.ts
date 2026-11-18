@@ -148,10 +148,16 @@ async function tilesAreServed(state: RunState): Promise<boolean> {
   return response.ok && (await response.text()).includes('building_map');
 }
 
+/** The browser reaches the front through Docker, which can lag behind the server being up. */
 async function browserIsUsable(state: RunState): Promise<boolean> {
   const browser = await connectBrowser(state);
-  await browser.close();
-  return true;
+  try {
+    const page = await browser.newPage();
+    const response = await page.goto(urls(state).browser);
+    return response?.ok() === true;
+  } finally {
+    await browser.close();
+  }
 }
 
 function lastLines(state: RunState, file: string): string {
@@ -191,7 +197,7 @@ async function waitUntilUsable(state: RunState): Promise<void> {
       ),
     READY_TIMEOUT_MS,
     () =>
-      `the browser server never accepted a connection:\n${browserServerLogs(state.container)}`,
+      `the browser never reached the front:\n${browserServerLogs(state.container)}`,
   );
 }
 
@@ -217,9 +223,13 @@ export async function launch(cli: Cli): Promise<void> {
     loadDataset(state);
   }
   step(state, { name: 'build', command: 'pnpm', args: ['build'] });
-  startTileServer(state);
+  state.tilePort = await startTileServer(state);
   startServers(state);
-  startBrowserServer(state.container, state.browserPort);
+  state.browserPort = await startBrowserServer(
+    state.container,
+    state.browserPort,
+  );
+  writeState(state);
   await waitUntilUsable(state);
   out({
     ready: true,
