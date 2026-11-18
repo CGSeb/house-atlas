@@ -9,7 +9,7 @@ House Atlas rend lisible ce que les données publiques françaises disent d'une 
 
 ## Le parcours à construire d'abord
 
-Chercher une adresse, la retrouver sur la carte, ouvrir sa fiche, puis comprendre son quartier.
+Chercher une adresse, la retrouver sur la carte et ouvrir sa fiche. En dézoomant, la carte passe des bâtiments aux quartiers : un clic sur un quartier ouvre sa fiche.
 
 ## Principes
 
