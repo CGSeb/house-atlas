@@ -7,5 +7,12 @@ export default defineConfig({
     root: './',
     include: ['**/*.e2e-spec.ts'],
     globalSetup: ['./test/global-setup.ts'],
+    coverage: {
+      enabled: true,
+      provider: 'v8',
+      reporter: ['lcov'],
+      reportsDirectory: 'coverage/e2e',
+      include: ['src/**/*.ts'],
+    },
   },
 });

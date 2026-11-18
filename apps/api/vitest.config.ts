@@ -6,5 +6,12 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.spec.ts'],
+    coverage: {
+      enabled: true,
+      provider: 'v8',
+      reporter: ['lcov'],
+      reportsDirectory: 'coverage/unit',
+      include: ['src/**/*.ts'],
+    },
   },
 });

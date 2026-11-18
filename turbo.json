@@ -24,6 +24,14 @@
     "test": {
       "dependsOn": ["^build"]
     },
+    "@house-atlas/api#test": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"]
+    },
+    "@house-atlas/web#test": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"]
+    },
     "lint:fix": {
       "dependsOn": ["^build"],
       "cache": false
@@ -31,7 +39,8 @@
     "test:e2e": {
       "dependsOn": ["^build"],
       "passThroughEnv": ["DATABASE_URL"],
-      "inputs": ["$TURBO_DEFAULT$", "drizzle/**"]
+      "inputs": ["$TURBO_DEFAULT$", "drizzle/**"],
+      "outputs": ["coverage/**"]
     },
     "//#lint:root": {},
     "//#typecheck:root": {},
@@ -44,6 +53,14 @@
     },
     "//#test:root": {},
     "//#structure": {
+      "cache": false
+    },
+    "//#coverage:changed": {
+      "dependsOn": [
+        "@house-atlas/api#test",
+        "@house-atlas/api#test:e2e",
+        "@house-atlas/web#test"
+      ],
       "cache": false
     }
   },

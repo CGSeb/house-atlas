@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
-    "check": "pnpm format:check && turbo run lint typecheck test test:e2e deps lint:root typecheck:root test:root structure knip",
+    "check": "pnpm format:check && turbo run lint typecheck test test:e2e deps lint:root typecheck:root test:root structure knip coverage:changed",
     "fix": "pnpm format && turbo run lint:fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -26,7 +26,8 @@
     "knip": "knip",
     "prepare": "node scripts/install-git-hooks.ts",
     "test:root": "vitest run --dir scripts",
-    "structure": "node scripts/check-structure.ts"
+    "structure": "node scripts/check-structure.ts",
+    "coverage:changed": "node scripts/check-changed-coverage.ts"
   },
   "engines": {
     "node": ">=26"

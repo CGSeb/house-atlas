@@ -7,5 +7,11 @@ export default defineConfig({
   test: {
     environment: 'happy-dom',
     include: ['src/**/*.test.{ts,tsx}'],
+    coverage: {
+      enabled: true,
+      provider: 'v8',
+      reporter: ['lcov'],
+      include: ['src/**/*.{ts,tsx}'],
+    },
   },
 });
