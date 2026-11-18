@@ -61,17 +61,19 @@ Read the issue, the spec it links, `docs/product/vision.md`, `AGENTS.md` and the
 
 A criterion you could not prove stays unticked, and the spec stays `prêt`.
 
-## 6. Open the pull request
+## 6. Independent review
 
-Commit as `AGENTS.md` asks, push, and open a pull request whose body has `Closes #<issue>`, what changed, how each criterion was proven, the `.verify/<run>` folders and the known limits. Then:
+Commit as `AGENTS.md` asks, without pushing. Start a **fresh** sub-agent that receives only the worktree path, the branch name and the spec path, not your reasoning. Ask it to read the diff against `origin/main`, check each criterion and the vision's data rules, try to find bugs, and report only verified problems with `file:line`, without changing anything. Fix what is right, commit, and rerun the affected checks. At most 2 review rounds.
+
+**No pull request before the review has passed.** A verified problem still open after 2 rounds goes to **Stop and ask**. A finding you reject stays out of the code, and your reason goes in the pull request.
+
+## 7. Open the pull request
+
+Run `pnpm check` and `pnpm build` again if the review changed anything. Push, and open a pull request whose body has `Closes #<issue>`, what changed, how each criterion was proven, the `.verify/<run>` folders, the review result and the known limits. Then:
 
 ```bash
 gh.exe issue edit <issue> --repo CGSeb/house-atlas --remove-label agent:working --add-label agent:review
 ```
-
-## 7. Independent review
-
-Start a **fresh** sub-agent that receives only the pull request number and the spec path, not your reasoning. Ask it to read the diff against `main`, check each criterion and the vision's data rules, try to find bugs, and report only verified problems with `file:line`. Fix what is right, rerun the affected checks and push. At most 2 review rounds; anything still open goes in the pull request.
 
 ## 8. Get CI green
 
