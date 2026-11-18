@@ -1,4 +1,5 @@
 import { HealthSchema, type Health } from '@house-atlas/shared';
+import { StatusIndicator } from '@/components/status-indicator';
 import { serverEnv } from '@/lib/server-env';
 
 async function fetchHealth(): Promise<Health | null> {
@@ -22,16 +23,7 @@ export async function ApiStatus() {
         ? `API ok · PostGIS ${health.postgis}`
         : 'API ok · base injoignable';
   const tone =
-    health?.status === 'ok'
-      ? 'bg-emerald-500'
-      : health === null
-        ? 'bg-red-500'
-        : 'bg-amber-500';
+    health === null ? 'down' : health.status === 'ok' ? 'ok' : 'degraded';
 
-  return (
-    <span className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
-      <span className={`size-2 rounded-full ${tone}`} aria-hidden />
-      {label}
-    </span>
-  );
+  return <StatusIndicator tone={tone} label={label} />;
 }

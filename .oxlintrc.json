@@ -10,7 +10,8 @@
   "ignorePatterns": [
     "research/**",
     "**/next-env.d.ts",
-    "**/public/maplibre/**"
+    "**/public/maplibre/**",
+    "**/storybook-static/**"
   ],
   "rules": {
     "no-var": "error",

@@ -14,7 +14,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "lint:fix": "oxlint --type-aware --fix",
     "deps": "depcruise src --config .dependency-cruiser.mjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build --quiet -o storybook-static"
   },
   "dependencies": {
     "@house-atlas/shared": "workspace:*",
@@ -26,16 +28,22 @@
   },
   "devDependencies": {
     "@house-atlas/tsconfig": "workspace:*",
+    "@storybook/nextjs-vite": "10.6.7",
+    "@storybook/react": "10.6.7",
     "@tailwindcss/turbopack": "4.3.5",
+    "@tailwindcss/vite": "4.3.5",
     "@testing-library/react": "^16.3.3",
     "@types/node": "catalog:",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@vitest/coverage-v8": "catalog:",
     "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "catalog:",
+    "axe-core": "catalog:",
     "happy-dom": "^21.0.4",
+    "storybook": "10.6.7",
     "tailwindcss": "4.3.5",
     "typescript": "catalog:",
+    "vite": "^8.3.8",
     "vitest": "catalog:"
   }
 }

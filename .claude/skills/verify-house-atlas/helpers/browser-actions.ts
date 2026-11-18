@@ -1,5 +1,7 @@
 import { join } from 'node:path';
+import axe from 'axe-core';
 import type { Locator, Page } from 'playwright-core';
+import { z } from 'zod';
 import { type Cli, UsageError, option, requireOption } from './cli.ts';
 import { pagePoint, parseMapView } from './map-view.ts';
 import { waitFor } from './processes.ts';
@@ -90,6 +92,24 @@ async function expectPainted(context: ActionContext): Promise<unknown> {
   return { colors, minimum, saved: path };
 }
 
+const AxeResultSchema = z.array(
+  z.object({ id: z.string(), impact: z.string().nullish(), help: z.string() }),
+);
+
+/** Serious accessibility problems of the page as drawn, contrast included. */
+async function expectAccessible({ page }: ActionContext): Promise<unknown> {
+  await page.addScriptTag({ content: axe.source });
+  const violations = AxeResultSchema.parse(
+    await page.evaluate(
+      `axe.run(document, { exclude: [['canvas']] }).then((r) => r.violations.map(({ id, impact, help }) => ({ id, impact, help })))`,
+    ),
+  ).filter(({ impact }) => impact === 'serious' || impact === 'critical');
+  if (violations.length > 0) {
+    throw new Error(`accessibility problems: ${JSON.stringify(violations)}`);
+  }
+  return { violations: 0 };
+}
+
 async function clickMap({
   page,
   cli,
@@ -165,6 +185,7 @@ export const ACTIONS: Record<
       timeout: TIMEOUT_MS,
     }),
   'expect-painted': expectPainted,
+  'expect-accessible': expectAccessible,
   'expect-map-idle': expectMapIdle,
   'expect-map-view': expectMapView,
   'click-map': clickMap,

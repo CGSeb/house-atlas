@@ -12,6 +12,7 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['lcov'],
       include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.stories.tsx'],
     },
   },
 });

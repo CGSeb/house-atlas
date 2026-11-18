@@ -12,6 +12,7 @@
 | `data/pilot`                        | Frozen pilot extract (Parquet and manifest), committed. `data/raw` keeps the downloads and is not versioned                            |
 | `packages/shared`                   | Zod schemas and types shared by the API and the front: the only contract between them                                                  |
 | `packages/tsconfig`                 | Shared TypeScript configs (`base`, `node-library`, `nestjs`, `nextjs`)                                                                 |
+| `docs/product`                      | Product vision and ordered feature specs: what to build, and when it is done                                                           |
 | `research`                          | Data sources research (inventory, join keys, interactive graph). Not linted or formatted                                               |
 | `docker/`                           | Local services: PostgreSQL + PostGIS on `:5433`, Martin vector tiles on `:3001` (`pnpm db:up`)                                         |
 | `.claude/hooks`                     | Claude Code hooks: guard risky commands, format and lint after each edit, `pnpm check` before finishing                                |
@@ -26,6 +27,7 @@
 | `pnpm fix`                                  | Format everything and apply lint autofixes                                                                           |
 | `pnpm build`                                | Build all packages (CI runs it too)                                                                                  |
 | `pnpm agent:setup`                          | Prepare a git worktree: share the main checkout's `.env`, install dependencies, check that Postgres answers          |
+| `pnpm storybook`                            | Component library on `:6006`                                                                                         |
 | `pnpm dev`                                  | Front on `:3000`, API on `:4000` (needs `pnpm db:up` for a live database)                                            |
 | `pnpm data:load`, `pnpm data:validate`      | Load `data/pilot` into `DATABASE_URL` and check its joins; `pnpm data:extract` rebuilds the extract from the sources |
 | `pnpm verify replay [feature]`              | Replay the feature sheets in the real app, each on a fresh run (CI replays them all)                                 |
@@ -68,6 +70,8 @@ Every rule below fails `pnpm check` (so CI and the Claude Code stop hook) and it
 | No unused files, exports, dependencies or binaries, including `packages/shared` exports no app uses                                                                                    | knip (`pnpm knip`)                                                                                                                                                         |
 | Types: no `any`, no unsafe values, no non-null assertions, exhaustive switches, floating promises handled                                                                              | TypeScript strict flags and oxlint type-aware rules                                                                                                                        |
 | At least 80% of the executable lines changed in `apps/api/src` and `apps/web/src` since `origin/main` are run by a test                                                                | `scripts/check-changed-coverage.ts` (`pnpm coverage:changed`)                                                                                                              |
+| Every component of `apps/web/src/components` has a Storybook story, and its stories pass axe                                                                                           | `apps/web/src/components/stories.test.tsx`, `build-storybook`                                                                                                              |
+| Individual DVF sales stay out of the front and of the API, except the neighbourhood aggregates; specs follow their contract                                                            | `scripts/check-product.ts` (`pnpm product`)                                                                                                                                |
 | Feature sheets follow their contract and only use commands the harness has                                                                                                             | `pnpm verify:check`, tested in `pnpm check`                                                                                                                                |
 | Migrations match the Drizzle schema                                                                                                                                                    | CI runs `db:generate` and fails if it creates a file                                                                                                                       |
 | Environment variables are valid before the app starts                                                                                                                                  | Zod schemas in `config/env.ts`, `lib/server-env.ts`, `lib/public-env.ts`                                                                                                   |
@@ -95,6 +99,11 @@ The compiler and the linter are strict on purpose (`noUncheckedIndexedAccess`, `
 - **Schema changes**: edit `apps/api/src/db/schema.ts`, run `pnpm --filter @house-atlas/api db:generate` and commit the generated folder in `apps/api/drizzle/`; never edit a migration that is on `main`. SQL Drizzle cannot express (extensions, functions) goes in a custom migration: `drizzle-kit generate --custom --name <name>`. `pnpm db:migrate` applies migrations to the local database.
 - **Pilot data**: a feature that shows data is tested and verified on `data/pilot` (`verify launch --dataset pilot`), never on rows written by hand. The tables belong to the Drizzle schema; the pipeline only fills them. A join rate below its minimum in `apps/pipeline/src/checks.ts` is a data problem to fix, not a threshold to lower.
 - **Environment variables** are parsed with Zod at startup: `apps/api/src/config/env.ts` (read through `ConfigService<Env, true>`), `apps/web/src/lib/server-env.ts` (server only) and `apps/web/src/lib/public-env.ts` (`NEXT_PUBLIC_*`, read by full name). A new variable goes in its schema and in `.env.example`; never read `process.env` elsewhere.
+
+## Product and design
+
+- Read `docs/product/vision.md` before a feature, and work from its spec in `docs/product/specs/`: its acceptance criteria define done.
+- Colors come from the tokens of `apps/web/src/app/globals.css` (`bg-surface-raised`, `text-muted`, `border-border`…), energy label colors from `src/lib/energy-labels.ts`. Reuse a component of `src/components` before writing one.
 
 ## Code conventions
 

@@ -23,6 +23,7 @@ export const BROWSER_ACTIONS = [
   'expect-visible',
   'expect-url',
   'expect-painted',
+  'expect-accessible',
   'expect-map-idle',
   'expect-map-view',
   'click-map',

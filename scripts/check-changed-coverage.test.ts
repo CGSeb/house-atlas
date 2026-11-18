@@ -23,6 +23,7 @@ describe('isCoveredSource', () => {
     'apps/api/src/health/health.service.spec.ts',
     'apps/web/src/components/api-status.test.tsx',
     'apps/web/src/types.d.ts',
+    'apps/web/src/components/building-panel.stories.tsx',
     'apps/api/test/database.ts',
     'scripts/check-structure.ts',
   ])('skips %s', (path) => {

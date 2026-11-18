@@ -1,0 +1,30 @@
+# Vision produit
+
+House Atlas rend lisible ce que les données publiques françaises disent d'une habitation et de son quartier : énergie, construction, prix du secteur, risques et services.
+
+## Pour qui
+
+1. **Les particuliers d'abord** : acheteurs, propriétaires, locataires et curieux. Ils cherchent une adresse et veulent comprendre ce qu'ils voient, sans connaître les bases de données.
+2. **Les professionnels ensuite** : agents immobiliers, diagnostiqueurs, collectivités. Ils auront plus tard des comparaisons et des exports, sans alourdir l'interface grand public.
+
+## Le parcours à construire d'abord
+
+Chercher une adresse, la retrouver sur la carte, ouvrir sa fiche, puis comprendre son quartier.
+
+## Principes
+
+- **Dire d'où vient une donnée** : chaque information affichée nomme sa source et, quand c'est utile, sa date.
+- **Dire ce qu'on ne sait pas** : une donnée absente est annoncée comme absente, jamais remplacée par une valeur supposée.
+- **Parler simplement** : l'interface est en français courant et explique les sigles (DPE, IRIS).
+- **Être utilisable par tous** : tout se fait au clavier et ne repose jamais sur la seule couleur.
+
+## Règles sur les données
+
+- **Ventes DVF** : le site ne montre jamais une vente individuelle. Les prix sont agrégés au quartier ou à la commune, avec au moins 11 ventes par groupe ; en dessous, il indique que les données sont insuffisantes.
+- **Lecture des ventes** : seul le module `apps/api/src/neighbourhood-prices` lit la table `property_sale`. `pnpm product` le vérifie.
+- **Moteurs de recherche** : les pages ne sont pas indexées par défaut. Une page ne peut l'être que si elle ne concerne aucune adresse ni habitation identifiable.
+- **Personnes** : aucune donnée ne sert à identifier ou à retrouver un occupant ou un propriétaire.
+
+## Comment travailler une fonctionnalité
+
+Les specs sont dans `specs/`, numérotées dans l'ordre de réalisation. Un agent prend la première spec `prêt` dont les dépendances sont `fait`. Elle est terminée quand tous ses critères sont cochés, que `pnpm check` passe et que sa fiche `verify` est rejouée avec succès.

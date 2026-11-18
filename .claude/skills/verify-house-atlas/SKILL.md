@@ -61,6 +61,7 @@ verify stop --service api
 verify journey --feature building-map 'goto --url /#18/43.614343/1.495622' 'expect-map-idle --role region --name "Carte de France"' 'click-map --lon 1.495622 --lat 43.614343 --role region --name "Carte de France"' 'expect-text --text "1K3ZEF251TEQ"'
 ```
 
+- **Accessibility**: `expect-accessible` runs axe in the page as drawn, contrast included, and fails on serious or critical problems.
 - **On the map**: `expect-map-idle` waits until the map has drawn (`aria-busy="false"`), `click-map --lon --lat` clicks a geographic position using the `#zoom/lat/lon` of the URL, and `expect-map-view --min-zoom` reads that position. Check the result through what the page shows.
 - Locators are **ARIA roles and accessible names** (`--role`, `--name`, `--exact`) or `--testid`. Never CSS selectors, XPath, coordinates or DOM position. If a user action has no accessible name, that is a product gap. The accepted roles are listed in `helpers/browser.ts` (`ROLES`); add one there when a sheet needs it.
 - `--viewport 390x844` on any action for a phone-sized page.
