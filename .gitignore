@@ -34,5 +34,8 @@ npm-debug.log*
 # Réglages locaux de Claude Code
 .claude/settings.local.json
 
+# Worktrees des agents : chacun se vérifie depuis son propre dossier
+.claude/worktrees/
+
 # Copie du worker MapLibre, régénérée par apps/web/scripts/copy-maplibre-worker.ts
 apps/web/public/maplibre/
