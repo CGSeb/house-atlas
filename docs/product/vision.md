@@ -5,7 +5,7 @@ House Atlas rend lisible ce que les données publiques françaises disent d'une 
 ## Pour qui
 
 1. **Les particuliers d'abord** : acheteurs, propriétaires, locataires et curieux. Ils cherchent une adresse et veulent comprendre ce qu'ils voient, sans connaître les bases de données.
-2. **Les professionnels ensuite** : agents immobiliers, diagnostiqueurs, collectivités. Ils auront plus tard des comparaisons et des exports, sans alourdir l'interface grand public.
+2. **Les professionnels, bien plus tard** : aucune fonctionnalité dédiée n'est prévue tant que le site grand public n'est pas abouti.
 
 ## Le parcours à construire d'abord
 
