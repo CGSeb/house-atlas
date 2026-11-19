@@ -11,19 +11,29 @@ const zone = {
   buildings: 953,
 };
 
-function serviceFinding(zones: unknown[], groups: unknown[]) {
+interface Group {
+  energyLabel: string | null;
+  constructionYear: number | null;
+  diagnoses: number;
+}
+
+function serviceFinding(zones: unknown[], groups: Group[]) {
   const where = vi.fn<() => Promise<unknown[]>>().mockResolvedValue(zones);
-  const groupBy = vi.fn<() => Promise<unknown[]>>().mockResolvedValue(groups);
-  const innerJoin = vi.fn<() => unknown>().mockReturnValue({ groupBy });
-  const secondLeftJoin = vi.fn<() => unknown>().mockReturnValue({ innerJoin });
-  const leftJoin = vi
-    .fn<() => unknown>()
-    .mockReturnValue({ leftJoin: secondLeftJoin });
-  const from = vi.fn<() => unknown>().mockReturnValue({ where, leftJoin });
-  const db = { select: vi.fn<() => unknown>().mockReturnValue({ from }) };
+  const from = vi.fn<() => unknown>().mockReturnValue({ where });
+  const execute = vi.fn<() => Promise<unknown>>().mockResolvedValue({
+    rows: groups.map((group) => ({
+      energy_label: group.energyLabel,
+      construction_year: group.constructionYear,
+      diagnoses: String(group.diagnoses),
+    })),
+  });
+  const db = {
+    select: vi.fn<() => unknown>().mockReturnValue({ from }),
+    execute,
+  };
   return {
     service: new NeighbourhoodsService(db as unknown as NodePgDatabase),
-    groupBy,
+    execute,
   };
 }
 
@@ -79,11 +89,11 @@ describe('NeighbourhoodsService', () => {
   });
 
   it('reports an unknown neighbourhood without counting its diagnoses', async () => {
-    const { service, groupBy } = serviceFinding([], []);
+    const { service, execute } = serviceFinding([], []);
 
     await expect(service.findOne('310449999')).rejects.toBeInstanceOf(
       NotFoundException,
     );
-    expect(groupBy).not.toHaveBeenCalled();
+    expect(execute).not.toHaveBeenCalled();
   });
 });

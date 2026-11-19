@@ -37,7 +37,7 @@ function NeighbourhoodFacts({
         </span>{' '}
         <span className="text-muted">selon le RNB</span>
       </p>
-      {energyLabels.diagnoses === 0 ? (
+      {energyLabels.diagnoses === 0 && constructionPeriods.diagnoses === 0 ? (
         <p className="mt-3 font-medium">
           Aucun DPE publié dans ce quartier : sa performance énergétique et
           l’âge de ses logements sont inconnus.
@@ -53,7 +53,7 @@ function NeighbourhoodFacts({
               count,
               color: energyColor(label),
             }))}
-            emptyMessage="Aucun DPE publié dans ce quartier."
+            emptyMessage="Aucun DPE de ce quartier n’indique d’étiquette énergie."
           />
           <DistributionChart
             title="Période de construction"
@@ -82,6 +82,12 @@ function SelectionBody({ selection }: { selection: NeighbourhoodSelection }) {
       return (
         <output className="mt-2 block text-muted">
           Chargement du quartier…
+        </output>
+      );
+    case 'not-found':
+      return (
+        <output className="mt-2 block">
+          Ce quartier ne fait pas partie du territoire chargé.
         </output>
       );
     case 'error':

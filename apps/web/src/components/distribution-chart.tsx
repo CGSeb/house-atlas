@@ -18,6 +18,12 @@ interface DistributionChartProps {
 const percentOf = (count: number, total: number): number =>
   Math.round((count / total) * 100);
 
+/** Exact width, at least one percent, so that a small share still shows a bar. */
+function barWidth(count: number, total: number): string {
+  if (count === 0) return '0%';
+  return `${Math.max((count / total) * 100, 1)}%`;
+}
+
 function shareOf(count: number, total: number): string {
   const percent = percentOf(count, total);
   return count > 0 && percent === 0 ? '< 1 %' : `${percent} %`;
@@ -63,7 +69,7 @@ export function DistributionChart({
               <div
                 className={`h-3 rounded-sm ${color === undefined ? 'bg-accent' : ''}`}
                 style={{
-                  width: `${percentOf(count, total)}%`,
+                  width: barWidth(count, total),
                   backgroundColor: color,
                 }}
               />

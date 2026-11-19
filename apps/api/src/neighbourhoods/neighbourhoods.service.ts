@@ -5,7 +5,7 @@ import {
   ENERGY_LABELS,
   type Neighbourhood,
 } from '@house-atlas/shared';
-import { and, count, eq, sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { address, building, energyDiagnosis, irisZone } from '../db/schema.js';
 
@@ -89,24 +89,43 @@ export class NeighbourhoodsService {
     };
   }
 
-  /** A diagnosis lies where its building stands, or else at its address. */
-  private diagnosisGroups(code: string): Promise<DiagnosisGroup[]> {
-    return this.db
-      .select({
-        energyLabel: energyDiagnosis.energyLabel,
-        constructionYear: energyDiagnosis.constructionYear,
-        diagnoses: count(),
-      })
-      .from(energyDiagnosis)
-      .leftJoin(building, eq(building.rnbId, energyDiagnosis.rnbId))
-      .leftJoin(address, eq(address.id, energyDiagnosis.addressId))
-      .innerJoin(
-        irisZone,
-        and(
-          eq(irisZone.code, code),
-          sql`ST_Intersects(${irisZone.geom}, COALESCE(${building.geom}, ${address.geom}))`,
-        ),
+  /**
+   * A diagnosis lies where its building stands, or else at its address. Each
+   * branch starts from the zone, so the spatial indexes of building and
+   * address serve it.
+   */
+  private async diagnosisGroups(code: string): Promise<DiagnosisGroup[]> {
+    const { rows } = await this.db.execute<{
+      energy_label: string | null;
+      construction_year: number | null;
+      diagnoses: string;
+    }>(sql`
+      WITH zone AS (
+        SELECT ${irisZone.geom} AS geom FROM ${irisZone}
+        WHERE ${irisZone.code} = ${code}
+      ),
+      located AS (
+        SELECT e.energy_label, e.construction_year
+        FROM zone z
+        JOIN ${building} b ON ST_Intersects(z.geom, b.geom)
+        JOIN ${energyDiagnosis} e ON e.rnb_id = b.rnb_id
+        UNION ALL
+        SELECT e.energy_label, e.construction_year
+        FROM zone z
+        JOIN ${address} a ON ST_Intersects(z.geom, a.geom)
+        JOIN ${energyDiagnosis} e ON e.address_id = a.id
+        WHERE NOT EXISTS (
+          SELECT 1 FROM ${building} b WHERE b.rnb_id = e.rnb_id
+        )
       )
-      .groupBy(energyDiagnosis.energyLabel, energyDiagnosis.constructionYear);
+      SELECT energy_label, construction_year, count(*) AS diagnoses
+      FROM located
+      GROUP BY energy_label, construction_year
+    `);
+    return rows.map((row) => ({
+      energyLabel: row.energy_label,
+      constructionYear: row.construction_year,
+      diagnoses: Number(row.diagnoses),
+    }));
   }
 }

@@ -14,18 +14,21 @@ import {
 export type NeighbourhoodSelection =
   | { status: 'loading'; code: string }
   | { status: 'ready'; neighbourhood: Neighbourhood }
+  | { status: 'not-found'; code: string }
   | { status: 'error'; code: string };
 
 /** Search parameter that holds the selected neighbourhood, so that a link reopens it. */
 const URL_PARAM = 'quartier';
 
+/** The neighbourhood, or null when the loaded territory has no such IRIS zone. */
 async function fetchNeighbourhood(
   code: string,
   signal: AbortSignal,
-): Promise<Neighbourhood> {
+): Promise<Neighbourhood | null> {
   const response = await fetch(`/neighbourhoods/${encodeURIComponent(code)}`, {
     signal,
   });
+  if (response.status === 404) return null;
   if (!response.ok) {
     throw new Error(`Neighbourhood ${code} answered ${response.status}`);
   }
@@ -89,7 +92,12 @@ export function useNeighbourhoodSelection(onPick: () => void) {
       pending.current = controller;
       setSelection({ status: 'loading', code });
       fetchNeighbourhood(code, controller.signal).then(
-        (neighbourhood) => setSelection({ status: 'ready', neighbourhood }),
+        (neighbourhood) =>
+          setSelection(
+            neighbourhood === null
+              ? { status: 'not-found', code }
+              : { status: 'ready', neighbourhood },
+          ),
         () => {
           if (!controller.signal.aborted) {
             setSelection({ status: 'error', code });

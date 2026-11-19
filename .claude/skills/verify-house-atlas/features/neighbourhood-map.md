@@ -8,7 +8,8 @@ From zoom 10 to below 14, the map draws the outlines of the neighbourhoods (IRIS
 - `neighbourhoods-listed` lists the neighbourhoods in view under `Quartiers visibles`, as buttons reachable with Tab from the search field.
 - `neighbourhood-selected` highlights the clicked or chosen neighbourhood and opens the `Quartier sélectionné` sheet, without leaving the page.
 - `neighbourhood-facts` shows the name, `<commune> · IRIS <code>`, `<n> bâtiments` (RNB), and two tables: `Étiquettes DPE (sur <n> DPE)` and `Période de construction (sur <n> DPE indiquant l’année)`, each row with its count and share, the bars repeating the table.
-- `neighbourhood-no-diagnosis` says `Aucun DPE publié dans ce quartier` instead of the tables.
+- `neighbourhood-no-diagnosis` says `Aucun DPE publié dans ce quartier` instead of the tables; a table whose diagnoses lack its value says so in its place.
+- `neighbourhood-not-found` says `Ce quartier ne fait pas partie du territoire chargé.` for a link to an IRIS code the territory does not hold.
 - `neighbourhood-url` writes `?quartier=<code>` in the URL; reloading it reopens the sheet, closing it removes it.
 - `neighbourhood-unavailable` says the neighbourhood is unavailable when the API fails.
 - `neighbourhood-closed` closes the sheet with `Fermer`, or when the click lands outside any neighbourhood.
@@ -32,6 +33,7 @@ States to exercise:
 - Chosen with the keyboard from the `Quartiers visibles` list.
 - Reloaded from its link.
 - A neighbourhood without diagnosis: every IRIS of the pilot has some, covered by the API and front tests.
+- A link to an IRIS code the territory does not hold.
 - Error: the API is stopped.
 
 - **Zoom out to the neighbourhoods and click one.** Run `verify journey --feature neighbourhood-map 'goto --url /#14.5/43.6123/1.4948' 'expect-map-idle --role region --name "Carte de France"' 'expect-no-text --text "Quartiers visibles"' 'click --role button --name "Zoom out"' 'expect-map-idle --role region --name "Carte de France"' 'expect-visible --role navigation --name "Quartiers visibles"' 'expect-visible --role button --name "Centre Ancien"' 'expect-painted --role region --name "Carte de France" --path neighbourhoods.png' 'click-map --lon 1.494766 --lat 43.612348 --role region --name "Carte de France"' 'expect-visible --role region --name "Quartier sélectionné"' 'expect-visible --role heading --name "Centre Ancien"' 'expect-text --text "Balma · IRIS 310440103"' 'expect-text --text "953 bâtiments"' 'expect-text --text "(sur 417 DPE)"' 'expect-text --text "208 (50 %)"' 'expect-text --text "(sur 260 DPE indiquant l’année)"' 'expect-text --text "Avant 1949"' 'expect-painted --role region --name "Carte de France" --path selected.png' 'snapshot --path selected.aria.txt' 'expect-accessible'`. It passes, and `selected.png` shows the outlines with Centre Ancien highlighted.
@@ -44,6 +46,7 @@ States to exercise:
 - **Back to the buildings from zoom 14.** Run `verify journey --feature neighbourhood-map 'goto --url /#13.5/43.614343/1.495622' 'expect-map-idle --role region --name "Carte de France"' 'expect-visible --role navigation --name "Quartiers visibles"' 'click --role button --name "Zoom in"' 'expect-map-idle --role region --name "Carte de France"' 'expect-no-text --text "Quartiers visibles"' 'click-map --lon 1.495622 --lat 43.614343 --role region --name "Carte de France"' 'expect-text --text "1K3ZEF251TEQ"'`. It passes: from zoom 14 the buildings are drawn and clickable again.
 - **Tiles.** Run `verify http GET /tiles/iris_zone/12/2065/1495 --expect-status 200 --feature neighbourhood-map --path tile.json`, then `verify http GET /tiles/property_sale/12/2065/1495 --expect-status 404 --feature neighbourhood-map --path refused-tile.json`. The outlines are served; the other tables of the tile server are not.
 - **Code refused.** Run `verify http GET /neighbourhoods/abc --service api --expect-status 400 --feature neighbourhood-map --path refused.json`. The status is `400`.
+- **Unknown neighbourhood in a link.** Run `verify journey --feature neighbourhood-map 'goto --url /?quartier=310449999#13/43.61/1.5' 'expect-visible --role region --name "Quartier sélectionné"' 'expect-text --text "Ce quartier ne fait pas partie du territoire chargé."' 'expect-no-text --text "indisponibles pour le moment"' 'expect-accessible'`. It passes: the link names no zone of the loaded territory.
 - **API down.** Run `verify stop --service api`, then `verify journey --feature neighbourhood-map 'goto --url /#13/43.61/1.5' 'expect-map-idle --role region --name "Carte de France"' 'click --role button --name "Centre Ancien"' 'expect-text --text "Les informations de ce quartier sont indisponibles pour le moment."' 'expect-accessible'`. It passes. It stops the API, so it stays last.
 
 ## Gotchas

@@ -124,6 +124,10 @@ describe('FranceMap neighbourhoods', () => {
     expect(within(labels).getByRole('rowheader', { name: 'C' })).toBeDefined();
     expect(labels.textContent).toContain('250 (60 %)');
     expect(labels.textContent).toContain('2 (< 1 %)');
+    const smallBar = within(labels)
+      .getByRole('row', { name: /^G/ })
+      .querySelector('div');
+    expect(smallBar?.style.width).toBe('1%');
     const periods = sheet.getByRole('table', {
       name: /Période de construction/,
     });
@@ -213,6 +217,38 @@ describe('FranceMap neighbourhoods', () => {
         .getByRole('button', { name: 'Centre Ancien' })
         .getAttribute('aria-pressed'),
     ).toBe('true');
+  });
+
+  it('keeps the periods of diagnoses that have no energy label', async () => {
+    stubApi(
+      Response.json({
+        ...centreAncien,
+        energyLabels: { diagnoses: 0, counts: [] },
+      }),
+    );
+    render(<FranceMap />);
+    await clickCentreAncien();
+    expect(
+      screen.getByText(
+        'Aucun DPE de ce quartier n’indique d’étiquette énergie.',
+      ),
+    ).toBeDefined();
+    expect(
+      screen.getByRole('table', { name: /Période de construction/ }),
+    ).toBeDefined();
+    expect(screen.queryByText(/Aucun DPE publié dans ce quartier/)).toBeNull();
+  });
+
+  it('says that a linked neighbourhood is not in the loaded territory', async () => {
+    window.history.replaceState(null, '', '/?quartier=310449999');
+    stubApi(new Response(null, { status: 404 }));
+    render(<FranceMap />);
+    expect(
+      await screen.findByText(
+        'Ce quartier ne fait pas partie du territoire chargé.',
+      ),
+    ).toBeDefined();
+    expect(screen.queryByText(/indisponibles pour le moment/)).toBeNull();
   });
 
   it('explains that a neighbourhood is unavailable when the API fails', async () => {

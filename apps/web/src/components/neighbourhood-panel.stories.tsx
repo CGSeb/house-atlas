@@ -83,3 +83,7 @@ export const Loading: Story = {
 export const Unavailable: Story = {
   args: { selection: { status: 'error', code: '310440103' } },
 };
+
+export const NotInTerritory: Story = {
+  args: { selection: { status: 'not-found', code: '310449999' } },
+};
