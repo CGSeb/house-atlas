@@ -26,8 +26,6 @@ const ConstructionPeriodSchema = z.object({
   count: countSchema,
 });
 
-export type ConstructionPeriodCount = z.infer<typeof ConstructionPeriodSchema>;
-
 /**
  * Response of GET /neighbourhoods/:code. Each distribution gives the number of
  * energy diagnoses (DPE) it rests on: one per diagnosed dwelling or building.

@@ -7,6 +7,8 @@ type Handler = (event?: unknown) => void;
 export const fake = {
   handlers: new Map<string, Handler[]>(),
   layers: [] as string[],
+  layerFilters: new Map<string, unknown>(),
+  zoom: 16,
   filters: [] as unknown[],
   options: [] as unknown[],
   features: [] as unknown[],
@@ -17,6 +19,8 @@ export const fake = {
 
 export function resetFake(): void {
   fake.handlers.clear();
+  fake.layerFilters.clear();
+  fake.zoom = 16;
   for (const list of [
     fake.layers,
     fake.filters,
@@ -50,8 +54,9 @@ class FakeMap {
     fake.hashes.push(window.location.hash);
   }
   addControl(): void {}
-  addLayer({ id }: { id: string }): void {
+  addLayer({ id, filter }: { id: string; filter?: unknown }): void {
     fake.layers.push(id);
+    if (filter !== undefined) fake.layerFilters.set(id, filter);
   }
   getLayer(id: string): unknown {
     return fake.layers.includes(id) ? { id } : undefined;
@@ -64,6 +69,9 @@ class FakeMap {
   }
   on(event: string, handler: Handler): void {
     fake.handlers.set(event, [...(fake.handlers.get(event) ?? []), handler]);
+  }
+  getZoom(): number {
+    return fake.zoom;
   }
   jumpTo(options: unknown): void {
     fake.jumps.push(options);
