@@ -8,6 +8,7 @@ import {
 import { StrictMode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { emit, fake, resetFake } from '../../test/maplibre-fake';
+import { layerFilter, readFilters } from '@/lib/map-filters';
 import { FranceMap } from './france-map';
 
 vi.mock('maplibre-gl', () => import('../../test/maplibre-fake'));
@@ -195,7 +196,7 @@ describe('FranceMap', () => {
     emit('click');
     expect(await screen.findByText('Aucune adresse')).toBeDefined();
     expect(screen.getByText('Aucun DPE publié')).toBeDefined();
-    expect(screen.getByText('Année inconnue')).toBeDefined();
+    expect(panelRegion()?.textContent).toContain('Année inconnue');
     expect(screen.queryByRole('link', { name: 'Ouvrir la fiche' })).toBeNull();
     expect(field()).toHaveProperty('value', '');
   });
@@ -223,5 +224,50 @@ describe('FranceMap', () => {
     expect(
       screen.queryByRole('region', { name: 'Bâtiment sélectionné' }),
     ).toBeNull();
+  });
+
+  it('keeps the filters in the URL, next to the map position, and draws only the kept buildings', () => {
+    window.history.replaceState(null, '', '/#17/43.6/1.49');
+    render(<FranceMap />);
+    emit('load');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'D' }));
+    expect(window.location.search).toBe('?dpe=A,B,C,E,F,G,aucun');
+    expect(window.location.hash).toBe('#17/43.6/1.49');
+    expect(fake.filters.at(-1)).toEqual({
+      id: 'buildings-fill',
+      filter: layerFilter(readFilters('?dpe=A,B,C,E,F,G,aucun')),
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Tout afficher' }));
+    expect(window.location.search).toBe('');
+    expect(window.location.hash).toBe('#17/43.6/1.49');
+  });
+
+  it('applies the filters of the URL when the page opens', () => {
+    window.history.replaceState(null, '', '/?periode=inconnue#17/43.6/1.49');
+    render(<FranceMap />);
+    emit('load');
+    expect(screen.getByRole('checkbox', { name: 'Avant 1949' })).toHaveProperty(
+      'checked',
+      false,
+    );
+    expect(
+      screen.getByRole('checkbox', { name: 'Année inconnue' }),
+    ).toHaveProperty('checked', true);
+    expect(fake.layerFilters.get('buildings-fill')).toContainEqual(
+      expect.arrayContaining([['literal', ['inconnue']]]),
+    );
+  });
+
+  it('says that the buildings show again once zoomed in, while the map shows neighbourhoods', () => {
+    const hint = /Zoomez pour voir les bâtiments/;
+    render(<FranceMap />);
+    emit('load');
+    expect(screen.queryByText(hint)).toBeNull();
+    fake.zoom = 12;
+    emit('zoomend');
+    expect(screen.getByText(hint)).toBeDefined();
+    fake.zoom = 14;
+    emit('zoomend');
+    expect(screen.queryByText(hint)).toBeNull();
   });
 });

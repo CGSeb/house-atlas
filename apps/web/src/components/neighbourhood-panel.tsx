@@ -1,20 +1,12 @@
-import type {
-  ConstructionPeriodCount,
-  Neighbourhood,
-} from '@house-atlas/shared';
+import type { Neighbourhood } from '@house-atlas/shared';
 import { DistributionChart } from '@/components/distribution-chart';
+import { periodLabel } from '@/lib/construction-periods';
 import { energyColor } from '@/lib/energy-labels';
 import type { NeighbourhoodSelection } from '@/lib/use-neighbourhood-selection';
 
 interface NeighbourhoodPanelProps {
   selection: NeighbourhoodSelection;
   onClose: () => void;
-}
-
-function periodLabel({ from, to }: ConstructionPeriodCount): string {
-  if (from === null) return `Avant ${to === null ? '' : to + 1}`;
-  if (to === null) return `${from} et après`;
-  return `${from} à ${to}`;
 }
 
 const formatCount = (count: number): string => count.toLocaleString('fr-FR');

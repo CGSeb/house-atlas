@@ -47,7 +47,7 @@ export function VisibleNeighbourhoods({
   return (
     <nav
       aria-label="Quartiers visibles"
-      className="absolute top-28 right-2 z-10 max-h-[40%] w-56 overflow-y-auto rounded-lg border border-border bg-surface-raised p-3 text-sm text-foreground shadow-lg"
+      className="shrink overflow-y-auto rounded-lg border border-border bg-surface-raised p-3 text-sm text-foreground shadow-lg"
     >
       <h2 className="font-semibold">Quartiers visibles</h2>
       <p className="text-xs text-muted">Flèches haut et bas pour parcourir.</p>

@@ -52,5 +52,6 @@ Keep implementation details out of the sheets: only user paths, stable handles, 
 - [Buildings on the map](./building-map.md) covers the buildings colored by energy label, and the panel of the selected building.
 - [Dwelling sheet](./dwelling-sheet.md) covers the page of an address, opened from the search or the map: its DPE (its own or its building's), its blocks and their dated sources, missing data, IRIS kinds, the phone layout, the unknown address, the API outage and the absence of indexing.
 - [Neighbourhoods on the map](./neighbourhood-map.md) covers the IRIS outlines from zoom 10 to 14, the `Quartiers visibles` list, the `Quartier sélectionné` sheet, and its link.
+- [Legend and filters of the map](./map-filters.md) covers the legend of the building colors, the filters by energy label and construction period, their place in the address, and their keyboard use.
 - [API status indicator](./api-status.md) covers the header indicator when the API and PostGIS are up, and when the API is down.
 - [API health endpoint](./api-health.md) covers `GET /health` for API clients and the PostGIS version it reports.
