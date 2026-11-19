@@ -7,6 +7,7 @@ import { BuildingsModule } from './buildings/buildings.module.js';
 import { type Env, ROOT_ENV_FILE, validateEnv } from './config/env.js';
 import { DwellingsModule } from './dwellings/dwellings.module.js';
 import { HealthModule } from './health/health.module.js';
+import { NeighbourhoodsModule } from './neighbourhoods/neighbourhoods.module.js';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { HealthModule } from './health/health.module.js';
     BuildingsModule,
     DwellingsModule,
     HealthModule,
+    NeighbourhoodsModule,
   ],
 })
 export class AppModule {}

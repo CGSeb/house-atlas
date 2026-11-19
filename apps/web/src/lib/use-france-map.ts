@@ -1,0 +1,44 @@
+import { type RefObject, useEffect, useRef, useState } from 'react';
+import { Map as MapLibreMap, NavigationControl } from 'maplibre-gl';
+import { publicEnv } from '@/lib/public-env';
+
+/**
+ * Creates the map of France in `container`, keeps its position in the URL, and
+ * hands it to `connect` to add its layers. `busy` is true while it draws.
+ */
+export function useFranceMap(
+  container: RefObject<HTMLElement | null>,
+  connect: (map: MapLibreMap) => void,
+) {
+  const mapRef = useRef<MapLibreMap | null>(null);
+  const initialPosition = useRef<string | null>(null);
+  const [busy, setBusy] = useState(true);
+
+  useEffect(() => {
+    if (!container.current) return;
+    // Removing a map erases the URL position, and Strict Mode mounts it twice.
+    initialPosition.current ??= window.location.hash;
+    if (window.location.hash === '' && initialPosition.current !== '') {
+      window.history.replaceState(null, '', initialPosition.current);
+    }
+    const map = new MapLibreMap({
+      container: container.current,
+      style: publicEnv.NEXT_PUBLIC_MAP_STYLE_URL,
+      center: [2.35, 46.6],
+      zoom: 5,
+      hash: true,
+      attributionControl: { compact: true },
+    });
+    map.addControl(new NavigationControl(), 'top-right');
+    map.on('movestart', () => setBusy(true));
+    map.on('idle', () => setBusy(false));
+    connect(map);
+    mapRef.current = map;
+    return () => {
+      mapRef.current = null;
+      map.remove();
+    };
+  }, [container, connect]);
+
+  return { mapRef, busy };
+}

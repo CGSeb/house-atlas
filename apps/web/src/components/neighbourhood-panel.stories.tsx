@@ -1,0 +1,89 @@
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import type { Neighbourhood } from '@house-atlas/shared';
+import { NeighbourhoodPanel } from './neighbourhood-panel';
+
+const meta: Meta<typeof NeighbourhoodPanel> = {
+  component: NeighbourhoodPanel,
+  args: { onClose: () => undefined },
+  decorators: [
+    (Story) => (
+      <div className="relative h-160 w-88">
+        <Story />
+      </div>
+    ),
+  ],
+};
+
+export default meta;
+
+type Story = StoryObj<typeof NeighbourhoodPanel>;
+
+const centreAncien: Neighbourhood = {
+  code: '310440103',
+  name: 'Centre Ancien',
+  communeCode: '31044',
+  communeName: 'Balma',
+  buildings: 953,
+  energyLabels: {
+    diagnoses: 417,
+    counts: [
+      { label: 'A', count: 12 },
+      { label: 'B', count: 48 },
+      { label: 'C', count: 230 },
+      { label: 'D', count: 80 },
+      { label: 'E', count: 30 },
+      { label: 'F', count: 12 },
+      { label: 'G', count: 5 },
+    ],
+  },
+  constructionPeriods: {
+    diagnoses: 260,
+    counts: [
+      { from: null, to: 1948, count: 20 },
+      { from: 1949, to: 1974, count: 60 },
+      { from: 1975, to: 2000, count: 90 },
+      { from: 2001, to: 2012, count: 50 },
+      { from: 2013, to: null, count: 40 },
+    ],
+  },
+};
+
+const withoutDiagnosis: Neighbourhood = {
+  ...centreAncien,
+  code: '310440107',
+  name: 'Zone d’Activités Sud',
+  energyLabels: {
+    diagnoses: 0,
+    counts: centreAncien.energyLabels.counts.map(({ label }) => ({
+      label,
+      count: 0,
+    })),
+  },
+  constructionPeriods: {
+    diagnoses: 0,
+    counts: centreAncien.constructionPeriods.counts.map((period) => ({
+      ...period,
+      count: 0,
+    })),
+  },
+};
+
+export const WithDiagnoses: Story = {
+  args: { selection: { status: 'ready', neighbourhood: centreAncien } },
+};
+
+export const WithoutDiagnosis: Story = {
+  args: { selection: { status: 'ready', neighbourhood: withoutDiagnosis } },
+};
+
+export const Loading: Story = {
+  args: { selection: { status: 'loading', code: '310440103' } },
+};
+
+export const Unavailable: Story = {
+  args: { selection: { status: 'error', code: '310440103' } },
+};
+
+export const NotInTerritory: Story = {
+  args: { selection: { status: 'not-found', code: '310449999' } },
+};
