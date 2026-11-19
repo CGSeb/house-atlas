@@ -1,11 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import type {
   Dwelling,
   DwellingIris,
   DwellingParcel,
 } from '@house-atlas/shared';
-import { type SQL, asc, eq, sql } from 'drizzle-orm';
+import { type SQL, and, asc, eq, isNotNull, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { AddressSearchService } from '../address-search/address-search.service.js';
 import {
@@ -19,7 +19,7 @@ import {
 const addressParcel = sql<string>`address_parcel.id`;
 
 /** Insee IRIS types: H housing, A activity, D various (parks, woods…), Z a commune not split into IRIS. */
-const IRIS_KINDS: Record<string, DwellingIris['kind']> = {
+const IRIS_KINDS: Record<string, NonNullable<DwellingIris['kind']>> = {
   H: 'housing',
   A: 'activity',
   D: 'various',
@@ -32,6 +32,8 @@ const NO_DIAGNOSIS: Retained = { diagnosis: null, constructionYear: null };
 
 @Injectable()
 export class DwellingsService {
+  private readonly logger = new Logger(DwellingsService.name);
+
   constructor(
     @InjectDrizzle() private readonly db: NodePgDatabase,
     private readonly addressSearchService: AddressSearchService,
@@ -52,7 +54,7 @@ export class DwellingsService {
     return { address: found, ...retained, parcels, iris, retrievedOn };
   }
 
-  /** The diagnoses of the address, else those of its building, as the map panel shows it. */
+  /** The diagnoses of the address, else the labelled ones of its building, as the map panel shows it. */
   private async retainedDiagnosis(
     addressId: string,
     rnbId: string | null,
@@ -65,7 +67,10 @@ export class DwellingsService {
     return (
       (await this.latestDiagnosis(
         'building',
-        eq(energyDiagnosis.rnbId, rnbId),
+        and(
+          eq(energyDiagnosis.rnbId, rnbId),
+          isNotNull(energyDiagnosis.energyLabel),
+        ),
       )) ?? NO_DIAGNOSIS
     );
   }
@@ -73,7 +78,7 @@ export class DwellingsService {
   /** The latest labelled diagnosis matching `where`, the count of the others and the most recent construction year they give. */
   private async latestDiagnosis(
     scope: 'address' | 'building',
-    where: SQL,
+    where: SQL | undefined,
   ): Promise<Retained | null> {
     const [latest] = await this.db
       .select({
@@ -132,7 +137,11 @@ export class DwellingsService {
       .orderBy(irisZone.code)
       .limit(1);
     if (zone === undefined) return null;
-    return { ...zone, kind: IRIS_KINDS[zone.kind] ?? 'housing' };
+    const kind = IRIS_KINDS[zone.kind] ?? null;
+    if (kind === null) {
+      this.logger.warn(`IRIS ${zone.code} has an unknown type ${zone.kind}`);
+    }
+    return { ...zone, kind };
   }
 
   private async retrievedOn(): Promise<string | null> {

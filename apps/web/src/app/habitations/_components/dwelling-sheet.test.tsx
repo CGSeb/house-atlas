@@ -196,4 +196,24 @@ describe('DwellingSheet', () => {
 
     expect(block('Quartier IRIS').textContent).toContain(text);
   });
+
+  it('presents an IRIS zone of an unknown kind by its name only', () => {
+    render(
+      <DwellingSheet
+        dwelling={{
+          ...complete,
+          iris: {
+            code: '310440104',
+            name: 'Le Château',
+            kind: null,
+            commune: 'Balma',
+          },
+        }}
+      />,
+    );
+
+    const iris = block('Quartier IRIS').textContent;
+    expect(iris).toContain('Le Château');
+    expect(iris).not.toContain('Ce quartier est');
+  });
 });

@@ -80,6 +80,7 @@ export function ParcelBlock({
 function irisKindLabel({ kind, commune }: DwellingIris): string | null {
   switch (kind) {
     case 'housing':
+    case null:
       return null;
     case 'activity':
       return 'Ce quartier est une zone d’activités : il accueille surtout des entreprises et compte peu d’habitants.';

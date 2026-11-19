@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { Logger, NotFoundException } from '@nestjs/common';
 import { type AddressSuggestion, DwellingSchema } from '@house-atlas/shared';
 import type { SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
@@ -133,7 +133,7 @@ describe('DwellingsService', () => {
     });
     expect(dwelling.constructionYear).toBe(2000);
     expect(rendered(calls.wheres.at(-1))).toBe(
-      '"energy_diagnosis"."rnb_id" = $1',
+      '(("energy_diagnosis"."rnb_id" = $1) and (("energy_diagnosis"."energy_label" is not null)))',
     );
   });
 
@@ -173,6 +173,19 @@ describe('DwellingsService', () => {
     expect((await service.findOne('31044_0329_00018')).iris?.kind).toBe(
       expected,
     );
+  });
+
+  it('reports an IRIS type Insee does not define instead of guessing one', async () => {
+    const warn = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+    const { service } = serviceFinding(address, {
+      zones: [{ ...zone, kind: 'X' }],
+    });
+
+    expect((await service.findOne('31044_0329_00018')).iris?.kind).toBeNull();
+    expect(warn).toHaveBeenCalledWith('IRIS 310440104 has an unknown type X');
+    warn.mockRestore();
   });
 
   it('reports an unknown address without reading anything else', async () => {

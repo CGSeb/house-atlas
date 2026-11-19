@@ -37,12 +37,12 @@ export type DwellingParcel = z.infer<typeof DwellingParcelSchema>;
 /**
  * The IRIS zone, the Insee neighbourhood, an address lies in. Its kind tells a
  * housing zone from an activity zone, a large sparsely inhabited one, or a
- * commune Insee does not split.
+ * commune Insee does not split; null for a type Insee does not define.
  */
 const DwellingIrisSchema = z.object({
   code: z.string(),
   name: z.string(),
-  kind: z.enum(['housing', 'activity', 'various', 'wholeCommune']),
+  kind: z.enum(['housing', 'activity', 'various', 'wholeCommune']).nullable(),
   commune: z.string(),
 });
 
