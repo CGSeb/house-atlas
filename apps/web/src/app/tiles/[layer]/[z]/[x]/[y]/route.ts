@@ -1,26 +1,28 @@
 import { z } from 'zod';
 import { serverEnv } from '@/lib/server-env';
 
+/** Tile sources of the map; the tile server publishes others that must stay out of reach. */
 const TileSchema = z.object({
+  layer: z.enum(['building_map', 'iris_zone']),
   z: z.string().regex(/^\d{1,2}$/),
   x: z.string().regex(/^\d{1,8}$/),
   y: z.string().regex(/^\d{1,8}$/),
 });
 
 interface TileContext {
-  params: Promise<{ z: string; x: string; y: string }>;
+  params: Promise<{ layer: string; z: string; x: string; y: string }>;
 }
 
-/** Serves building tiles from the tile server, which the browser cannot reach directly. */
+/** Serves building and neighbourhood tiles from the tile server, which the browser cannot reach directly. */
 export async function GET(_request: Request, { params }: TileContext) {
   const tile = TileSchema.safeParse(await params);
   if (!tile.success) {
     return new Response(null, { status: 404 });
   }
-  const { z: zoom, x, y } = tile.data;
+  const { layer, z: zoom, x, y } = tile.data;
   try {
     const response = await fetch(
-      `${serverEnv.MARTIN_URL}/building_map/${zoom}/${x}/${y}`,
+      `${serverEnv.MARTIN_URL}/${layer}/${zoom}/${x}/${y}`,
       { cache: 'no-store' },
     );
     if (response.status === 204 || response.status === 404) {

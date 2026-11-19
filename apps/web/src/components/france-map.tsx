@@ -1,21 +1,23 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import {
-  Map as MapLibreMap,
-  NavigationControl,
-  setWorkerUrl,
-} from 'maplibre-gl';
+import { useCallback, useRef } from 'react';
+import { type Map as MapLibreMap, setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { AddressSuggestion } from '@house-atlas/shared';
 import { AddressPanel } from '@/components/address-panel';
 import { AddressSearch } from '@/components/address-search';
 import { BuildingPanel } from '@/components/building-panel';
+import { NeighbourhoodPanel } from '@/components/neighbourhood-panel';
+import { VisibleNeighbourhoods } from '@/components/visible-neighbourhoods';
 import { connectBuildings } from '@/lib/building-map';
-import { publicEnv } from '@/lib/public-env';
 import { useSearchPrefill } from '@/lib/use-address-search-field';
 import type { BuildingSelection } from '@/lib/use-building-selection';
+import { useFranceMap } from '@/lib/use-france-map';
 import { useMapSelection } from '@/lib/use-map-selection';
+import {
+  selectedCode,
+  useNeighbourhoodSelection,
+} from '@/lib/use-neighbourhood-selection';
 
 setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
 
@@ -44,39 +46,23 @@ function SelectedPanel({
 /** Full-frame map centered on mainland France; its position is kept in the URL. */
 export function FranceMap() {
   const container = useRef<HTMLElement>(null);
-  const mapRef = useRef<MapLibreMap | null>(null);
-  const initialPosition = useRef<string | null>(null);
-  const [busy, setBusy] = useState(true);
   const search = useSearchPrefill();
   const { panel, pick, choose } = useMapSelection(search.showAddresses);
+  const closeBuilding = useCallback(() => pick(null), [pick]);
+  const neighbourhoods = useNeighbourhoodSelection(closeBuilding);
+  const { connect } = neighbourhoods;
 
-  useEffect(() => {
-    if (!container.current) return;
-    // Removing a map erases the URL position, and Strict Mode mounts it twice.
-    initialPosition.current ??= window.location.hash;
-    if (window.location.hash === '' && initialPosition.current !== '') {
-      window.history.replaceState(null, '', initialPosition.current);
-    }
-    const map = new MapLibreMap({
-      container: container.current,
-      style: publicEnv.NEXT_PUBLIC_MAP_STYLE_URL,
-      center: [2.35, 46.6],
-      zoom: 5,
-      hash: true,
-      attributionControl: { compact: true },
-    });
-    map.addControl(new NavigationControl(), 'top-right');
-    map.on('movestart', () => setBusy(true));
-    map.on('idle', () => setBusy(false));
-    connectBuildings(map, window.location.origin, pick);
-    mapRef.current = map;
-    return () => {
-      mapRef.current = null;
-      map.remove();
-    };
-  }, [pick]);
+  const connectLayers = useCallback(
+    (map: MapLibreMap): void => {
+      connectBuildings(map, window.location.origin, pick);
+      connect(map, window.location.origin);
+    },
+    [pick, connect],
+  );
+  const { mapRef, busy } = useFranceMap(container, connectLayers);
 
   const showAddress = (suggestion: AddressSuggestion): void => {
+    neighbourhoods.select(null);
     choose(suggestion);
     mapRef.current?.jumpTo({
       center: [suggestion.longitude, suggestion.latitude],
@@ -93,6 +79,11 @@ export function FranceMap() {
         prefill={search.prefill}
         onSelect={showAddress}
       />
+      <VisibleNeighbourhoods
+        neighbourhoods={neighbourhoods.visible}
+        selectedCode={selectedCode(neighbourhoods.selection)}
+        onSelect={neighbourhoods.select}
+      />
       <section
         ref={container}
         className="size-full"
@@ -100,6 +91,12 @@ export function FranceMap() {
         aria-busy={busy}
       />
       <SelectedPanel {...panel} />
+      {neighbourhoods.selection === null ? null : (
+        <NeighbourhoodPanel
+          selection={neighbourhoods.selection}
+          onClose={() => neighbourhoods.select(null)}
+        />
+      )}
     </div>
   );
 }

@@ -1,5 +1,4 @@
 import {
-  act,
   cleanup,
   fireEvent,
   render,
@@ -8,48 +7,10 @@ import {
 } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { emit, fake, resetFake } from '../../test/maplibre-fake';
 import { FranceMap } from './france-map';
 
-const fake = vi.hoisted(() => ({
-  handlers: new Map<string, (event?: unknown) => void>(),
-  options: [] as unknown[],
-  features: [] as unknown[],
-  sources: [] as unknown[],
-  hashes: [] as string[],
-  jumps: [] as unknown[],
-}));
-
-vi.mock('maplibre-gl', () => ({
-  setWorkerUrl: vi.fn<() => void>(),
-  NavigationControl: class {},
-  Map: class {
-    constructor(options: unknown) {
-      fake.options.push(options);
-      fake.hashes.push(window.location.hash);
-    }
-    addControl(): void {}
-    addLayer(): void {}
-    addSource(id: string, source: unknown): void {
-      fake.sources.push({ id, source });
-    }
-    on(event: string, handler: (event?: unknown) => void): void {
-      fake.handlers.set(event, handler);
-    }
-    jumpTo(options: unknown): void {
-      fake.jumps.push(options);
-    }
-    queryRenderedFeatures(): unknown[] {
-      return fake.features;
-    }
-    remove(): void {
-      window.history.replaceState(null, '', window.location.pathname);
-    }
-  },
-}));
-
-const emit = (event: string): void => {
-  act(() => fake.handlers.get(event)?.({ point: { x: 1, y: 2 } }));
-};
+vi.mock('maplibre-gl', () => import('../../test/maplibre-fake'));
 
 const floreal = {
   id: '31044_0329_00012',
@@ -108,12 +69,7 @@ const mapRegion = (): HTMLElement =>
 describe('FranceMap', () => {
   afterEach(() => {
     cleanup();
-    fake.handlers.clear();
-    fake.options.length = 0;
-    fake.features.length = 0;
-    fake.sources.length = 0;
-    fake.hashes.length = 0;
-    fake.jumps.length = 0;
+    resetFake();
     vi.unstubAllGlobals();
     window.history.replaceState(null, '', '/');
   });

@@ -1,6 +1,6 @@
 # 003 · Vue quartier sur la carte
 
-Statut : prêt
+Statut : fait
 Dépend de : rien
 
 ## Objectif utilisateur
@@ -9,12 +9,12 @@ En dézoomant, je passe des bâtiments aux quartiers. Je clique sur un quartier 
 
 ## Critères d'acceptation
 
-- [ ] De la vue quartier (zoom 10 à moins de 14), la carte dessine les contours des zones IRIS chargées ; à partir du zoom 14, elle revient aux bâtiments.
-- [ ] Cliquer sur un quartier le met en évidence et ouvre la fiche « Quartier sélectionné » sur la carte, sans changer de page.
-- [ ] La fiche montre le nom du quartier, sa commune, le nombre de bâtiments, la répartition des étiquettes DPE et la répartition par période de construction.
-- [ ] Chaque chiffre indique le nombre de DPE sur lequel il repose, et un quartier sans DPE l'annonce clairement.
-- [ ] Le quartier sélectionné est dans l'URL : recharger ou partager le lien rouvre la même fiche.
-- [ ] Les quartiers visibles sont aussi accessibles au clavier, et les graphiques ont une alternative textuelle.
+- [x] De la vue quartier (zoom 10 à moins de 14), la carte dessine les contours des zones IRIS chargées ; à partir du zoom 14, elle revient aux bâtiments.
+- [x] Cliquer sur un quartier le met en évidence et ouvre la fiche « Quartier sélectionné » sur la carte, sans changer de page.
+- [x] La fiche montre le nom du quartier, sa commune, le nombre de bâtiments, la répartition des étiquettes DPE et la répartition par période de construction.
+- [x] Chaque chiffre indique le nombre de DPE sur lequel il repose, et un quartier sans DPE l'annonce clairement.
+- [x] Le quartier sélectionné est dans l'URL : recharger ou partager le lien rouvre la même fiche.
+- [x] Les quartiers visibles sont aussi accessibles au clavier, et les graphiques ont une alternative textuelle.
 
 ## Données
 
