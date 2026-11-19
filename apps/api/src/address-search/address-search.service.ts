@@ -135,6 +135,16 @@ export class AddressSearchService {
     return { suggestions: rows.map(toSuggestion) };
   }
 
+  /** One address with the building it belongs to, the nearest one when several do; null when the territory does not hold it. */
+  async findOne(id: string): Promise<AddressSuggestion | null> {
+    const [row] = await this.db
+      .select({ ...addressColumns, rnbId: nearestBuilding })
+      .from(address)
+      .where(eq(address.id, id));
+
+    return row === undefined ? null : toSuggestion(row);
+  }
+
   /** Every address of a building, in reading order. */
   async ofBuilding(rnbId: string): Promise<AddressSuggestion[]> {
     const rows = await this.db

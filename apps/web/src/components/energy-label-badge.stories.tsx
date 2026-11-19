@@ -11,3 +11,8 @@ export const Efficient: Story = { args: { label: 'A' } };
 export const Average: Story = { args: { label: 'D' } };
 export const Poor: Story = { args: { label: 'G' } };
 export const NoDiagnosis: Story = { args: { label: null } };
+export const ClimateLight: Story = { args: { label: 'B', scale: 'climate' } };
+export const ClimateDark: Story = { args: { label: 'G', scale: 'climate' } };
+export const MissingValue: Story = {
+  args: { label: null, missing: 'Non renseignée' },
+};

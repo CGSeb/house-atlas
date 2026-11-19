@@ -1,6 +1,6 @@
 # Buildings on the map
 
-From zoom 14, the map draws each building of the loaded territory, colored by the energy label of its latest published diagnosis (grey without one). Clicking a building opens a panel with its address, energy label, construction year and national building identifier, and writes its first address in the search field.
+From zoom 14, the map draws each building of the loaded territory, colored by the energy label of its latest published diagnosis (grey without one). Clicking a building opens a panel with its address, energy label, construction year and national building identifier, and a link to the sheet of its first address, and writes that address in the search field.
 
 ## Sub-features
 
@@ -10,6 +10,7 @@ From zoom 14, the map draws each building of the loaded territory, colored by th
 - `building-no-address` says `Aucune adresse` and empties the search field for a building without address.
 - `building-unavailable` says the building is unavailable when the API fails, and keeps the map usable.
 - `building-no-diagnosis` says `Aucun DPE publié` and `Année inconnue` for a building without diagnosis.
+- `building-sheet` leads to the sheet of the building's first address with `Ouvrir la fiche` (see the dwelling sheet).
 - `building-closed` closes the panel with `Fermer`, or when the click lands outside any building.
 
 ## How to get to it (user POV)

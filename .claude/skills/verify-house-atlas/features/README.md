@@ -50,5 +50,6 @@ Keep implementation details out of the sheets: only user paths, stable handles, 
 - [Home page and map of France](./home-map.md) covers the header, the full-frame map, its drawing and its navigation controls.
 - [Address search](./address-search.md) covers the search field over the map, its suggestions, the keyboard choice, and the no-result and error messages.
 - [Buildings on the map](./building-map.md) covers the buildings colored by energy label, and the panel of the selected building.
+- [Dwelling sheet](./dwelling-sheet.md) covers the page of an address, opened from the search or the map: its blocks and their sources, missing data, the unknown address and the absence of indexing.
 - [API status indicator](./api-status.md) covers the header indicator when the API and PostGIS are up, and when the API is down.
 - [API health endpoint](./api-health.md) covers `GET /health` for API clients and the PostGIS version it reports.

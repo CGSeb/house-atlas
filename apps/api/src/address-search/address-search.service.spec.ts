@@ -104,4 +104,38 @@ describe('AddressSearchService', () => {
       },
     ]);
   });
+
+  it.each([
+    [
+      'gives one address with its building',
+      [
+        {
+          id: '31044_0329_00014',
+          number: '14',
+          street: 'Rue Floréal',
+          postcode: '31130',
+          city: 'Balma',
+          rnbId: '1K3ZEF251TEQ',
+          longitude: 1.49534,
+          latitude: 43.61425,
+        },
+      ],
+      {
+        id: '31044_0329_00014',
+        label: '14 Rue Floréal, 31130 Balma',
+        rnbId: '1K3ZEF251TEQ',
+        longitude: 1.49534,
+        latitude: 43.61425,
+      },
+    ],
+    ['gives nothing for an unknown address', [], null],
+  ])('%s', async (_, rows, expected) => {
+    const where = vi.fn<() => Promise<unknown[]>>().mockResolvedValue(rows);
+    const from = vi.fn<() => unknown>().mockReturnValue({ where });
+    const service = new AddressSearchService({
+      select: vi.fn<() => unknown>().mockReturnValue({ from }),
+    } as unknown as NodePgDatabase);
+
+    expect(await service.findOne('31044_0329_00014')).toEqual(expected);
+  });
 });

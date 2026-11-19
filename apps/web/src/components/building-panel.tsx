@@ -1,4 +1,5 @@
 import type { Building } from '@house-atlas/shared';
+import { DwellingLink } from '@/components/dwelling-link';
 import { EnergyLabelBadge } from '@/components/energy-label-badge';
 import {
   type BuildingSelection,
@@ -18,6 +19,16 @@ function addressSummary({ addresses }: Building): string {
 }
 
 function BuildingFacts({ building }: { building: Building }) {
+  const [first] = building.addresses;
+  return (
+    <>
+      <BuildingFactList building={building} />
+      {first === undefined ? null : <DwellingLink addressId={first.id} />}
+    </>
+  );
+}
+
+function BuildingFactList({ building }: { building: Building }) {
   return (
     <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
       <dt className="text-muted">Adresse</dt>
