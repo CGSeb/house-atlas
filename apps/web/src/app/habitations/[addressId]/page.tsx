@@ -4,7 +4,10 @@ import { DwellingContent } from '../_components/dwelling-content';
 import { SheetLoading } from '../_components/sheet-page';
 import { fetchDwelling } from '../_lib/fetch-dwelling';
 
-type DwellingPageProps = PageProps<'/habitations/[addressId]'>;
+/** Declared here rather than through the generated `PageProps`, so lint does not depend on `next typegen` having run. */
+interface DwellingPageProps {
+  params: Promise<{ addressId: string }>;
+}
 
 /** A sheet names an address: it must never be indexed. */
 const NOT_INDEXED: Metadata['robots'] = { index: false, follow: false };
