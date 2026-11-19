@@ -47,6 +47,7 @@ Keep each worker's id with its issue: you will send it review findings and rebas
 
 ## 3. When a worker reports
 
+- `needs-spec`: the spec leaves product choices open. The worker has asked its questions on the issue, labelled it `agent:needs-spec` and assigned it to the person; it wrote no code. Tell the user which questions wait, remove its worktree, then start the next buildable issue if any. The issue returns to the queue when the person sets it back to `agent:ready`.
 - `blocked`: the worker has labelled and commented the issue. Tell the user, then start the next buildable issue if any.
 - `reviewable`: its work is committed on its local branch, proven and checked, **not pushed**. Review it (step 4).
 - `ready`: its pull request is open with green CI. Score it (step 5).
@@ -60,7 +61,7 @@ The review runs locally, so CI only runs on work that passed it. Start a **fresh
 Give it nothing else: not the worker's report, not your reasoning.
 
 - **No finding**: tell the worker with `SendMessage` to open its pull request (see [worker.md](worker.md), « Open the pull request »). It reports `ready` once CI is green.
-- **Findings**: send them to the worker, verbatim. It fixes what is right, explains what it rejects, reruns the checks, commits and reports `reviewable` again. Then start a new fresh reviewer. **At most 2 review rounds**: if a verified problem is still open after the second, the worker opens the pull request anyway with that problem in its body, and you hand it to the person (step 5, score 0).
+- **Findings**: send them to the worker, verbatim. It fixes what is right, explains what it rejects, reruns the checks, commits and reports `reviewable` again. Then start a new fresh reviewer. **At most 2 review rounds**. After the second, the worker opens the pull request anyway and lists every finding still open in its body, with its position on each. A `blocker` or `major` finding still open hands the pull request to the person (step 5, score 0). `minor` findings still open only cost points (step 5).
 
 ## 5. Serenity score
 
@@ -76,15 +77,16 @@ Then start at **100** and subtract, using the worker's reports, the reviews and 
 
 | Signal                                                                                                | Points    |
 | ----------------------------------------------------------------------------------------------------- | --------- |
-| Each finding fixed after the first review                                                             | −5        |
+| Each finding fixed after the first review                                                             | −2        |
 | A second review round was needed                                                                      | −15       |
 | Each finding the worker rejected (even if you agree)                                                  | −10       |
+| Each `minor` finding still open after the second review (not already counted as rejected)             | −2        |
 | Reviewer confidence `medium` / `low`                                                                  | −10 / −30 |
 | Each product choice the spec did not settle (`spec_decisions`)                                        | −10       |
 | Each known limit or criterion proven only partly                                                      | −5        |
 | Each CI failure fixed after the pull request opened                                                   | −5        |
 | A flaky check needed a rerun                                                                          | −10       |
-| `changedLines` above 600 / above 1200                                                                 | −10 / −25 |
+| `changedLines` above 2000 / above 4000                                                                | −10 / −25 |
 | A migration added                                                                                     | −10       |
 | A `package.json` changed (new dependency)                                                             | −10       |
 | Changes to code other features rely on (`packages/shared` exports, `src/components`, layout, the map) | −5 to −15 |
@@ -124,7 +126,7 @@ Merge one pull request at a time.
 
 ## 7. Finish
 
-When no worker is running and nothing is buildable, report a table: issue, pull request, score, outcome (merged, waiting for a person and why, blocked and why), and the `.verify/<run>` folders. Name first what a person should look at.
+When no worker is running and nothing is buildable, report a table: issue, pull request, score, outcome (merged, waiting for a person and why, waiting for its spec and the questions asked, blocked and why), and the `.verify/<run>` folders. Name first what a person should look at.
 
 ## Rules
 

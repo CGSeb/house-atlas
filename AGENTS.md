@@ -4,21 +4,22 @@
 
 ## Repository map
 
-| Path                                | Purpose                                                                                                                                |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/web`                          | Next.js front (App Router, MapLibre map). Read `apps/web/AGENTS.md` before touching it                                                 |
-| `apps/api`                          | NestJS API (Node adapter, ESM, Drizzle on PostGIS). Read `apps/api/AGENTS.md` before touching it                                       |
-| `apps/pipeline`                     | Data pipeline (DuckDB, then PostGIS): extracts the pilot territory into `data/pilot`, loads it, checks its joins                       |
-| `data/pilot`                        | Frozen pilot extract (Parquet and manifest), committed. `data/raw` keeps the downloads and is not versioned                            |
-| `packages/shared`                   | Zod schemas and types shared by the API and the front: the only contract between them                                                  |
-| `packages/tsconfig`                 | Shared TypeScript configs (`base`, `node-library`, `nestjs`, `nextjs`)                                                                 |
-| `docs/product`                      | Product vision and ordered feature specs: what to build, and when it is done                                                           |
-| `research`                          | Data sources research (inventory, join keys, interactive graph). Not linted or formatted                                               |
-| `docker/`                           | Local services: PostgreSQL + PostGIS on `:5433`, Martin vector tiles on `:3001` (`pnpm db:up`)                                         |
-| `.claude/hooks`                     | Claude Code hooks: guard risky commands, format and lint after each edit, `pnpm check` before finishing                                |
-| `.claude/skills/build-feature`      | Agent loop: builds every buildable GitHub issue in parallel workers, reviews each branch before its push, merges it when safe          |
-| `.claude/skills/verify-house-atlas` | Live verification skill: launches the app from an empty database, drives it in a real browser, and holds the feature map (`features/`) |
-| `scripts/`                          | Repository tooling (commit message check)                                                                                              |
+| Path                                | Purpose                                                                                                                                  |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web`                          | Next.js front (App Router, MapLibre map). Read `apps/web/AGENTS.md` before touching it                                                   |
+| `apps/api`                          | NestJS API (Node adapter, ESM, Drizzle on PostGIS). Read `apps/api/AGENTS.md` before touching it                                         |
+| `apps/pipeline`                     | Data pipeline (DuckDB, then PostGIS): extracts the pilot territory into `data/pilot`, loads it, checks its joins                         |
+| `data/pilot`                        | Frozen pilot extract (Parquet and manifest), committed. `data/raw` keeps the downloads and is not versioned                              |
+| `packages/shared`                   | Zod schemas and types shared by the API and the front: the only contract between them                                                    |
+| `packages/tsconfig`                 | Shared TypeScript configs (`base`, `node-library`, `nestjs`, `nextjs`)                                                                   |
+| `docs/product`                      | Product vision and ordered feature specs: what to build, and when it is done                                                             |
+| `research`                          | Data sources research (inventory, join keys, interactive graph). Not linted or formatted                                                 |
+| `docker/`                           | Local services: PostgreSQL + PostGIS on `:5433`, Martin vector tiles on `:3001` (`pnpm db:up`)                                           |
+| `.claude/hooks`                     | Claude Code hooks: guard risky commands, format and lint after each edit, `pnpm check` before finishing                                  |
+| `.claude/skills/build-feature`      | Agent loop: builds every buildable GitHub issue in parallel workers, reviews each branch before its push, merges it when safe            |
+| `.claude/skills/check-spec`         | Spec check: lists the product choices a spec leaves open, asks the person, writes the answers into the spec (also a worker's first step) |
+| `.claude/skills/verify-house-atlas` | Live verification skill: launches the app from an empty database, drives it in a real browser, and holds the feature map (`features/`)   |
+| `scripts/`                          | Repository tooling (commit message check)                                                                                                |
 
 ## Commands
 
@@ -105,6 +106,7 @@ The compiler and the linter are strict on purpose (`noUncheckedIndexedAccess`, `
 ## Product and design
 
 - To build the next features, follow the `build-feature` skill.
+- Before a spec goes to `agent:ready`, run the `check-spec` skill on it: a worker that finds an open product choice asks on the issue (`agent:needs-spec`) and stops.
 - The work queue is the GitHub issues labelled `spec`. Each one links its spec in `docs/product/specs/`, whose acceptance criteria define done. Read `docs/product/vision.md` first.
 - Colors come from the tokens of `apps/web/src/app/globals.css` (`bg-surface-raised`, `text-muted`, `border-border`…), energy label colors from `src/lib/energy-labels.ts`. Reuse a component of `src/components` before writing one.
 
