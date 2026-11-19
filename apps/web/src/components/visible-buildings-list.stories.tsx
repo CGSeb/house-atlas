@@ -3,10 +3,10 @@ import { VisibleBuildingsList } from './visible-buildings-list';
 
 const meta: Meta<typeof VisibleBuildingsList> = {
   component: VisibleBuildingsList,
-  args: { onChoose: () => undefined, selectedRnbId: null, defaultOpen: true },
+  args: { onChoose: () => undefined, selectedRnbId: null },
   decorators: [
     (Story) => (
-      <div className="w-80">
+      <div className="w-64">
         <Story />
       </div>
     ),
@@ -38,6 +38,4 @@ export const AtTheLimit: Story = {
   },
 };
 
-export const Empty: Story = { args: { buildings: [] } };
-
-export const Closed: Story = { args: { buildings, defaultOpen: false } };
+export const One: Story = { args: { buildings: buildings.slice(0, 1) } };

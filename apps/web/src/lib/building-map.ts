@@ -1,15 +1,17 @@
 import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl';
 import { z } from 'zod';
 import { ENERGY_COLORS, NO_LABEL_COLOR } from '@/lib/energy-labels';
+import { type MapFilters, layerFilter } from '@/lib/map-filters';
 
 const SOURCE_ID = 'buildings';
 const SOURCE_LAYER = 'building_map';
 export const BUILDINGS_LAYER_ID = 'buildings-fill';
+/** Buildings are drawn from this zoom; below it, the map shows neighbourhoods. */
+export const BUILDINGS_MIN_ZOOM = 14;
 const HIGHLIGHT_LAYERS = [
   { id: 'buildings-selected-casing', color: '#ffffff', width: 7 },
   { id: 'buildings-selected', color: '#111827', width: 3.5 },
 ] as const;
-const MIN_ZOOM = 14;
 
 const BuildingFeatureSchema = z.object({ rnb_id: z.string() });
 
@@ -31,18 +33,22 @@ function addHighlight(map: MapLibreMap, rnbId: string | null): void {
       type: 'line',
       source: SOURCE_ID,
       'source-layer': SOURCE_LAYER,
-      minzoom: MIN_ZOOM,
+      minzoom: BUILDINGS_MIN_ZOOM,
       filter: selectedFilter(rnbId),
       paint: { 'line-color': color, 'line-width': width },
     });
   }
 }
 
-function addBuildings(map: MapLibreMap, origin: string): void {
+function addBuildings(
+  map: MapLibreMap,
+  origin: string,
+  filters: () => MapFilters,
+): void {
   map.addSource(SOURCE_ID, {
     type: 'vector',
     tiles: [`${origin}/tiles/${SOURCE_LAYER}/{z}/{x}/{y}`],
-    minzoom: MIN_ZOOM,
+    minzoom: BUILDINGS_MIN_ZOOM,
     maxzoom: 18,
   });
   map.addLayer({
@@ -50,7 +56,8 @@ function addBuildings(map: MapLibreMap, origin: string): void {
     type: 'fill',
     source: SOURCE_ID,
     'source-layer': SOURCE_LAYER,
-    minzoom: MIN_ZOOM,
+    minzoom: BUILDINGS_MIN_ZOOM,
+    filter: layerFilter(filters()),
     paint: {
       'fill-opacity': 0.8,
       'fill-outline-color': '#4b5563',
@@ -77,15 +84,18 @@ function addBuildings(map: MapLibreMap, origin: string): void {
   });
 }
 
-/** Draws the buildings once the map is ready, and reports the identifier of the one under each click. */
+/**
+ * Draws the buildings that `filters` keep once the map is ready, and reports
+ * the identifier of the one under each click.
+ */
 export function connectBuildings(
   map: MapLibreMap,
-  origin: string,
+  { origin, filters }: { origin: string; filters: () => MapFilters },
   onSelect: (rnbId: string | null) => void,
 ): BuildingLayers {
   let selected: string | null = null;
   map.on('load', () => {
-    addBuildings(map, origin);
+    addBuildings(map, origin, filters);
     addHighlight(map, selected);
   });
   map.on('click', (event: MapMouseEvent) => {
@@ -105,4 +115,10 @@ export function connectBuildings(
       }
     },
   };
+}
+
+/** Draws only the buildings these filters keep; a building no longer drawn can no longer be clicked. */
+export function filterBuildings(map: MapLibreMap, filters: MapFilters): void {
+  if (map.getLayer(BUILDINGS_LAYER_ID) === undefined) return;
+  map.setFilter(BUILDINGS_LAYER_ID, layerFilter(filters));
 }

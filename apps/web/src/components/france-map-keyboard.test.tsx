@@ -1,5 +1,4 @@
 import {
-  act,
   cleanup,
   fireEvent,
   render,
@@ -7,55 +6,11 @@ import {
   within,
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
+import { emit, fake, resetFake } from '../../test/maplibre-fake';
 import { FranceMap } from './france-map';
 
-const fake = vi.hoisted(() => ({
-  handlers: new Map<string, (event?: unknown) => void>(),
-  features: [] as unknown[],
-  layers: new Map<string, unknown>(),
-  filters: [] as { id: string; filter: unknown }[],
-  zoom: 16,
-  canvas: null as HTMLElement | null,
-}));
-
-vi.mock('maplibre-gl', () => ({
-  setWorkerUrl: vi.fn<() => void>(),
-  NavigationControl: class {},
-  Map: class {
-    addControl(): void {}
-    addSource(): void {}
-    addLayer(layer: { id: string }): void {
-      fake.layers.set(layer.id, layer);
-    }
-    getLayer(id: string): unknown {
-      return fake.layers.get(id);
-    }
-    setFilter(id: string, filter: unknown): void {
-      fake.filters.push({ id, filter });
-    }
-    getZoom(): number {
-      return fake.zoom;
-    }
-    getCenter(): { lng: number; lat: number } {
-      return { lng: 1.5, lat: 43.6 };
-    }
-    on(event: string, handler: (event?: unknown) => void): void {
-      fake.handlers.set(event, handler);
-    }
-    jumpTo(): void {}
-    queryRenderedFeatures(): unknown[] {
-      return fake.features;
-    }
-    getCanvas(): HTMLElement | null {
-      return fake.canvas;
-    }
-    remove(): void {}
-  },
-}));
-
-const emit = (event: string): void => {
-  act(() => fake.handlers.get(event)?.({ point: { x: 1, y: 2 } }));
-};
+vi.mock('maplibre-gl', () => import('../../test/maplibre-fake'));
 
 const square = (lon: number, lat: number): number[][][] => [
   [
@@ -86,19 +41,23 @@ const building = (rnbId: string) => ({
 const list = (): HTMLElement =>
   screen.getByRole('navigation', { name: 'Bâtiments visibles' });
 
-const openList = (): void => {
-  fireEvent.click(
-    within(list()).getByRole('button', {
-      name: 'Lister les bâtiments visibles',
-      expanded: false,
-    }),
-  );
-};
+const names = (): (string | null)[] =>
+  within(list())
+    .getAllByRole('button')
+    .map((button) => button.textContent);
 
 const panel = (): HTMLElement | null =>
   screen.queryByRole('region', { name: 'Bâtiment sélectionné' });
 
-const highlighted = (): unknown => fake.filters.at(-1)?.filter;
+const OutlineFilterSchema = z.object({
+  id: z.literal('buildings-selected'),
+  filter: z.unknown(),
+});
+
+const highlighted = (): unknown =>
+  fake.filters
+    .map((entry) => OutlineFilterSchema.safeParse(entry))
+    .findLast((parsed) => parsed.success)?.data?.filter;
 
 describe('FranceMap keyboard list', () => {
   beforeEach(() => {
@@ -120,12 +79,7 @@ describe('FranceMap keyboard list', () => {
 
   afterEach(() => {
     cleanup();
-    fake.handlers.clear();
-    fake.features.length = 0;
-    fake.layers.clear();
-    fake.filters.length = 0;
-    fake.zoom = 16;
-    fake.canvas = null;
+    resetFake();
     vi.unstubAllGlobals();
   });
 
@@ -148,16 +102,12 @@ describe('FranceMap keyboard list', () => {
     );
     render(<FranceMap />);
     emit('idle');
-    openList();
-    const names = within(list())
-      .getAllByRole('button', { name: /^Bâtiment / })
-      .map((button) => button.textContent);
-    expect(names).toEqual([
+    expect(names()).toEqual([
       'Bâtiment NEAR, étiquette énergie D',
       'Bâtiment FAR, aucun DPE publié',
     ]);
     expect(
-      within(list()).getByText('2 bâtiments visibles sur la carte.'),
+      within(list()).getByText(/^2 bâtiments visibles sur la carte\./),
     ).toBeDefined();
   });
 
@@ -168,25 +118,19 @@ describe('FranceMap keyboard list', () => {
     );
     render(<FranceMap />);
     emit('idle');
-    openList();
-    const names = within(list())
-      .getAllByRole('button', { name: /^Bâtiment / })
-      .map((button) => button.textContent);
-    expect(names).toEqual([
+    expect(names()).toEqual([
       'Bâtiment EAST, étiquette énergie D',
       'Bâtiment NORTH, étiquette énergie D',
     ]);
   });
 
   it('gives the focus to the map when the list is gone on close', async () => {
-    const canvas = document.createElement('canvas');
+    const { canvas } = fake;
     canvas.tabIndex = 0;
     document.body.append(canvas);
-    fake.canvas = canvas;
     fake.features.push(drawn('NEAR', 1.5));
     render(<FranceMap />);
     emit('idle');
-    openList();
     const choice = within(list()).getByRole('button', { name: /NEAR/ });
     choice.focus();
     fireEvent.click(choice);
@@ -204,24 +148,20 @@ describe('FranceMap keyboard list', () => {
     }
     render(<FranceMap />);
     emit('idle');
-    openList();
-    expect(
-      within(list()).getAllByRole('button', { name: /^Bâtiment / }),
-    ).toHaveLength(20);
+    expect(names()).toHaveLength(20);
     expect(
       within(list()).getByText(
-        '20 bâtiments visibles sur la carte, les plus proches du centre.',
+        /^20 bâtiments visibles sur la carte, les plus proches du centre\./,
       ),
     ).toBeDefined();
   });
 
-  it('says when no building is drawn', () => {
+  it('shows no list when no building is drawn', () => {
     render(<FranceMap />);
     emit('idle');
-    openList();
     expect(
-      within(list()).getByText('Aucun bâtiment visible sur la carte.'),
-    ).toBeDefined();
+      screen.queryByRole('navigation', { name: 'Bâtiments visibles' }),
+    ).toBeNull();
   });
 
   it('opens and outlines the chosen building, then gives the focus back on close', async () => {
@@ -229,16 +169,13 @@ describe('FranceMap keyboard list', () => {
     render(<FranceMap />);
     emit('load');
     emit('idle');
-    openList();
     const choice = within(list()).getByRole('button', { name: /FAR/ });
     choice.focus();
     fireEvent.click(choice);
     expect(document.activeElement).toBe(panel());
     expect(await screen.findByText('FAR')).toBeDefined();
     expect(highlighted()).toEqual(['==', ['get', 'rnb_id'], 'FAR']);
-    expect(choice.textContent).toBe(
-      'Bâtiment FAR, étiquette énergie D, sélectionné',
-    );
+    expect(choice.getAttribute('aria-current')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
     expect(panel()).toBeNull();
     expect(document.activeElement).toBe(choice);
@@ -257,12 +194,11 @@ describe('FranceMap keyboard list', () => {
     });
     expect(document.activeElement).not.toBe(panel());
     emit('idle');
-    openList();
     expect(
-      within(list()).getByRole('button', {
-        name: 'Bâtiment CLICKED, étiquette énergie D, sélectionné',
-      }),
-    ).toBeDefined();
+      within(list())
+        .getByRole('button', { name: /CLICKED/ })
+        .getAttribute('aria-current'),
+    ).toBe('true');
   });
 
   it('outlines a building selected before the map is ready', async () => {
@@ -272,8 +208,54 @@ describe('FranceMap keyboard list', () => {
     expect(await screen.findByText('EARLY')).toBeDefined();
     expect(fake.filters).toEqual([]);
     emit('load');
-    expect(fake.layers.get('buildings-selected')).toMatchObject({
-      filter: ['==', ['get', 'rnb_id'], 'EARLY'],
-    });
+    expect(fake.layerFilters.get('buildings-selected')).toEqual([
+      '==',
+      ['get', 'rnb_id'],
+      'EARLY',
+    ]);
+  });
+
+  it('gives the focus to the map when the list leaves while holding it', () => {
+    const { canvas } = fake;
+    canvas.tabIndex = 0;
+    document.body.append(canvas);
+    fake.features.push(drawn('NEAR', 1.5));
+    render(<FranceMap />);
+    emit('idle');
+    within(list()).getByRole('button', { name: /NEAR/ }).focus();
+    fake.zoom = 15;
+    emit('idle');
+    expect(document.activeElement).toBe(canvas);
+    canvas.remove();
+  });
+
+  it('gives the focus back to the panel when its building is chosen again', async () => {
+    fake.features.push(drawn('NEAR', 1.5));
+    render(<FranceMap />);
+    emit('idle');
+    const choice = within(list()).getByRole('button', { name: /NEAR/ });
+    fireEvent.click(choice);
+    expect(await screen.findByText('NEAR')).toBeDefined();
+    choice.focus();
+    fireEvent.click(choice);
+    expect(document.activeElement).toBe(panel());
+  });
+
+  it('closes the panel with Escape and gives the focus back', async () => {
+    fake.features.push(drawn('NEAR', 1.5));
+    render(<FranceMap />);
+    emit('idle');
+    const choice = within(list()).getByRole('button', { name: /NEAR/ });
+    choice.focus();
+    fireEvent.click(choice);
+    expect(await screen.findByText('NEAR')).toBeDefined();
+    const close = screen.getByRole('button', { name: 'Fermer' });
+    choice.focus();
+    fireEvent.keyDown(choice, { key: 'Escape' });
+    expect(panel()).not.toBeNull();
+    close.focus();
+    fireEvent.keyDown(close, { key: 'Escape' });
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(choice);
   });
 });

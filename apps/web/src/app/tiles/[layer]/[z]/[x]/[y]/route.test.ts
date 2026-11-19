@@ -3,10 +3,15 @@ import { GET } from './route';
 
 const request = new Request('http://localhost/tiles');
 
-const tile = (z: string, x = '1', y = '2'): Promise<Response> =>
-  GET(request, { params: Promise.resolve({ z, x, y }) });
+const tile = (
+  z: string,
+  layer = 'building_map',
+  x = '1',
+  y = '2',
+): Promise<Response> =>
+  GET(request, { params: Promise.resolve({ layer, z, x, y }) });
 
-describe('GET building tile', () => {
+describe('GET map tile', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -27,6 +32,26 @@ describe('GET building tile', () => {
     expect(new Uint8Array(await response.arrayBuffer())).toEqual(
       new Uint8Array([1, 2]),
     );
+  });
+
+  it('returns the neighbourhood tiles', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response(new Uint8Array([3])));
+    vi.stubGlobal('fetch', fetchMock);
+
+    expect((await tile('12', 'iris_map')).status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringMatching(/\/iris_map\/12\/1\/2$/),
+      { cache: 'no-store' },
+    );
+  });
+
+  it('refuses a source the map does not draw', async () => {
+    const fetchMock = vi.fn<typeof fetch>();
+    vi.stubGlobal('fetch', fetchMock);
+    expect((await tile('16', 'parcel')).status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('answers an empty tile without content', async () => {

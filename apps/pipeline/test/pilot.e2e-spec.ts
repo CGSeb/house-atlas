@@ -66,6 +66,18 @@ describe('pilot territory (e2e, real PostGIS)', () => {
     });
   });
 
+  it('records when the extract was retrieved, once', async () => {
+    await withPostgres(testUrl, async (client) => {
+      const extract = await count(
+        client,
+        "SELECT to_char(retrieved_on, 'YYYY-MM-DD') AS retrieved_on FROM data_extract",
+      );
+      expect(extract.rows).toEqual([
+        { retrieved_on: readManifest().retrievedOn },
+      ]);
+    });
+  });
+
   it('stores corrected parcel identifiers and no sale address', async () => {
     await withPostgres(testUrl, async (client) => {
       const malformed = await count(

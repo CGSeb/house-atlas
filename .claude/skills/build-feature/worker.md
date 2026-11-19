@@ -1,26 +1,33 @@
 # Build-feature worker
 
-You build **one GitHub issue**, already claimed for you, up to a reviewed pull request with green CI. You run in the background in your own git worktree; the orchestrator that started you reviews your pull request, scores it and decides whether it merges. **Never merge it yourself.**
+You build **one GitHub issue**, already claimed for you, up to a reviewed local branch. You run in the background in your own git worktree; the orchestrator reviews your branch, then a lighter **shipper** agent pushes it, opens the pull request and watches CI ([shipper.md](shipper.md)). You come back only when something needs code: review findings, a CI failure, a rebase conflict. **Never merge.**
 
 In WSL, `gh` is `gh.exe`: always pass `--repo CGSeb/house-atlas`.
+
+## Spend few tokens
+
+Every call you make re-reads your whole context, and a worker makes over a hundred of them. Most of what fills that context is file reading. So:
+
+- **One message, several calls**: when reads, searches or commands do not depend on each other, send them together in one message.
+- **One shell call, several commands**: chain what always goes together (`git add … && git commit … && git log --oneline -1`).
+- **Read what you need**: `AGENTS.md` is already in your context through `CLAUDE.md`; do not read it again. Find with `grep -n` first, then read the lines around the match (`sed -n '40,90p'` or `Read` with `offset` and `limit`), not the whole file. Never re-read a file you just wrote or edited.
+- **Keep long output out of your context**: send `pnpm check`, `pnpm build`, test and replay output to a log in your scratchpad and read only its end or its failures (`… > "$log" 2>&1; tail -30 "$log"`, `grep -n -E 'FAIL|Error|✗' "$log"`).
+- **Run the narrowest check while building**: one test file (`pnpm --filter @house-atlas/web exec vitest run <file>`), one feature (`pnpm verify replay <feature> --offline-basemap`). The full `pnpm check`, full replay and `pnpm build` run once, at the end (section 4).
+- **Look only at the screenshots that prove your criteria**, once each.
 
 ## 1. Prepare the worktree
 
 You already are in a fresh worktree. Start your branch from an up-to-date `main`, then set up:
 
 ```bash
-git fetch origin main && git switch -c feat/<NNN>-<short-name> origin/main
-```
-
-```bash
-pnpm agent:setup
+git fetch origin main && git switch -c feat/<NNN>-<short-name> origin/main && pnpm agent:setup
 ```
 
 Never run `pnpm db:up` from a worktree.
 
 ## 2. Understand before coding
 
-Read the issue, the spec it links, `docs/product/vision.md`, `AGENTS.md` and the `AGENTS.md` of each app you touch, then the code and the feature sheets nearby. Turn each acceptance criterion into something you can prove. If a criterion needs a product decision the spec does not settle and no reasonable default exists, go to **Blocked**. When you choose a reasonable default, write it down: it goes in your report as a `spec_decisions` entry.
+Read the issue, the spec it links, `docs/product/vision.md` and the `AGENTS.md` of each app you touch, then the code and the feature sheets nearby. Turn each acceptance criterion into something you can prove. The orchestrator checked the spec before starting you. A product choice it still leaves open (something a user would see, or that changes what a figure means) is not yours: push your branch if it holds useful work, ask in one comment on the issue (in French, numbered, with the options and the one you recommend), label it `agent:needs-spec` instead of `agent:working`, assign it with `--add-assignee @me`, and report `needs-spec` with the questions in `blocked_reason`. Implementation choices a user never sees (a table, a query, a component split) stay yours; write a notable one down in `implementation_notes`, for the reviewer: it costs nothing. If you still had to settle a choice a user sees, because asking was not possible, write it in `product_choices` with the spec sentence you read and why it was not enough: each one costs the score 10 points.
 
 ## 3. Build in small steps
 
@@ -34,46 +41,34 @@ Read the issue, the spec it links, `docs/product/vision.md`, `AGENTS.md` and the
 ## 4. Prove it
 
 1. Add or update the sheet in `.claude/skills/verify-house-atlas/features`, with its README line. Each result a recipe promises must be asserted by a command.
-2. Run `pnpm verify replay <feature> --offline-basemap`, then look at the screenshots it saved.
-3. Run `pnpm verify replay --offline-basemap` to catch regressions in the other features.
-4. Run `pnpm check` and `pnpm build`.
-5. In the spec, tick every criterion you proved and set `Statut : fait`.
+2. Run `pnpm verify replay <feature> --offline-basemap`, then look at the screenshots that prove your criteria.
+3. Once your feature passes, run the end checks once, on a clean tree: the full `pnpm verify replay --offline-basemap`, `pnpm check` and `pnpm build`.
+4. In the spec, tick every criterion you proved and set `Statut : fait`.
 
 A criterion you could not prove stays unticked, and the spec stays `prêt`.
 
-## 5. Commit and hand over for review
+## 5. Commit, write the pull request body, hand over
 
-Commit as `AGENTS.md` asks. **Do not push yet**: the orchestrator reviews your local branch first, so CI only runs on reviewed work. Report with `"status": "reviewable"` (section 8) and wait.
+Commit as `AGENTS.md` asks (`feat` with `:sparkles:`, `fix` with `:bug:`, `refactor` with `:recycle:`, `test` with `:white_check_mark:`, `docs` with `:memo:`). **Do not push**: the orchestrator reviews your local branch first, so CI only runs on reviewed work.
 
-## 6. Open the pull request
+Write the pull request body, in French, to `.verify/pr-body.md` in your worktree (ignored by git): `Closes #<issue>`, what changed, how each criterion was proven, the `.verify/<run>` folders, the product choices you made, the findings you rejected and why, and the known limits. The shipper publishes it as it is, so keep it current each time you report.
 
-Only when the orchestrator tells you the review passed. Push, and open a pull request whose body has `Closes #<issue>`, what changed, how each criterion was proven, the `.verify/<run>` folders, the review result, the product choices you made, the findings you rejected and why, and the known limits. Then:
+Report with `"status": "reviewable"` (section 6) and wait.
 
-```bash
-gh.exe issue edit <issue> --repo CGSeb/house-atlas --remove-label agent:working --add-label agent:review
-```
+## 6. Report
 
-## 7. Get CI green
-
-```bash
-gh.exe pr checks <pr> --repo CGSeb/house-atlas --watch
-```
-
-Fix each failure, push, and watch again. Count the rounds. Then report with `"status": "ready"`.
-
-## 8. Report
-
-End each report with this block, and nothing after it (`pr` is `null` before section 6):
+End each report with this block, and nothing after it (`pr` is `null` until the shipper opens it):
 
 ```json
 {
-  "status": "reviewable | ready | blocked",
+  "status": "needs-spec | reviewable | fixed | blocked",
   "issue": 26,
   "pr": 41,
   "branch": "feat/002-fiche-habitation",
   "worktree": "/abs/path/to/worktree",
   "criteria": [{ "text": "…", "proven_by": "sheet recipe / test name" }],
-  "spec_decisions": ["…"],
+  "product_choices": ["…"],
+  "implementation_notes": ["…"],
   "known_limits": ["…"],
   "ci_fix_rounds": 0,
   "flaky_reruns": 0,
@@ -88,12 +83,14 @@ End each report with this block, and nothing after it (`pr` is `null` before sec
 
 You stay addressable after your report.
 
-- **Review findings**: fix what is right. A finding you reject stays out of the code; give your reason in the pull request and in `rejected_findings`. Rerun the checks of section 4 that the fix touches (always `pnpm check`), commit without pushing, and report `reviewable` again.
-- **Rebase**: `git fetch origin main && git rebase origin/main`. Resolve conflicts keeping both features' intent; regenerate a migration that collides (`pnpm --filter @house-atlas/api db:generate`) instead of editing one. Rerun `pnpm check`, and `pnpm verify replay --offline-basemap` if a conflict touched code. Without conflicts, push with `git push --force-with-lease`, get CI green and report `ready`. With conflicts, list them in `rebase_conflicts` and report `reviewable` without pushing: the orchestrator reviews the resolution first, then tells you to push.
+- **Review findings**: fix what is right. A finding you reject stays out of the code; give your reason in `.verify/pr-body.md` and in `rejected_findings`. Rerun the checks of section 4 that the fix touches (always `pnpm check`), commit without pushing, and report `reviewable` again.
+- **Findings left open after the last review**: change no code. Add a section « Problèmes ouverts après 2 relectures » to `.verify/pr-body.md`, with each finding and your position on it, and report `reviewable`.
+- **CI failure** (the shipper's log excerpt): fix the cause, rerun the check that failed locally and `pnpm check`, commit without pushing, count the round in `ci_fix_rounds`, and report `fixed`.
+- **Rebase conflict** (the shipper stopped on it): `git fetch origin main && git rebase origin/main`. Resolve keeping both features' intent; regenerate a migration that collides (`pnpm --filter @house-atlas/api db:generate`) instead of editing one. Rerun `pnpm check`, and the full replay if a conflict touched code. List the conflicts in `rebase_conflicts` and report `reviewable` without pushing: the orchestrator reviews the resolution first.
 
 ## Blocked
 
-Stop when the spec needs a product decision, data is missing, a check could only pass by loosening it, or **the same failure survives 3 fix attempts**. Push the branch if it holds useful work, then:
+An open product choice is not a block: it goes through `needs-spec` (section 2). Stop when data is missing, a check could only pass by loosening it, or **the same failure survives 3 fix attempts**. Push the branch if it holds useful work, then:
 
 ```bash
 gh.exe issue edit <issue> --repo CGSeb/house-atlas --remove-label agent:working --add-label agent:blocked

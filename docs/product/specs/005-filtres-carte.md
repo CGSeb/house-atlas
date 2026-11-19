@@ -1,6 +1,6 @@
 # 005 · Filtres de la carte
 
-Statut : prêt
+Statut : fait
 Dépend de : rien
 
 ## Objectif utilisateur
@@ -9,10 +9,10 @@ Je repère sur la carte les bâtiments qui m'intéressent selon leur énergie ou
 
 ## Critères d'acceptation
 
-- [ ] Une légende explique les couleurs des étiquettes DPE et le gris des bâtiments sans DPE.
-- [ ] Je peux filtrer par étiquette et par période de construction.
-- [ ] Les filtres actifs sont dans l'URL et survivent au rechargement.
-- [ ] Les filtres et la légende se pilotent au clavier.
+- [x] Une légende explique les couleurs des étiquettes DPE et le gris des bâtiments sans DPE.
+- [x] Je peux filtrer par étiquette et par période de construction.
+- [x] Les filtres actifs sont dans l'URL et survivent au rechargement.
+- [x] Les filtres et la légende se pilotent au clavier.
 
 ## Données
 

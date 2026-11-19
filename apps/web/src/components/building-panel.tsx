@@ -1,6 +1,8 @@
 import type { Building } from '@house-atlas/shared';
-import { useEffect, useRef } from 'react';
+import { type RefObject, useEffect, useRef } from 'react';
+import { DwellingLink } from '@/components/dwelling-link';
 import { EnergyLabelBadge } from '@/components/energy-label-badge';
+import { MISSING } from '@/lib/missing-data';
 import {
   type BuildingSelection,
   otherAddresses,
@@ -9,7 +11,7 @@ import {
 interface BuildingPanelProps {
   selection: BuildingSelection;
   onClose: () => void;
-  focusOnOpen?: boolean;
+  focusRequest?: number | null;
 }
 
 function addressSummary({ addresses }: Building): string {
@@ -20,6 +22,16 @@ function addressSummary({ addresses }: Building): string {
 }
 
 function BuildingFacts({ building }: { building: Building }) {
+  const [first] = building.addresses;
+  return (
+    <>
+      <BuildingFactList building={building} />
+      {first === undefined ? null : <DwellingLink addressId={first.id} />}
+    </>
+  );
+}
+
+function BuildingFactList({ building }: { building: Building }) {
   return (
     <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
       <dt className="text-muted">Adresse</dt>
@@ -29,7 +41,7 @@ function BuildingFacts({ building }: { building: Building }) {
         <EnergyLabelBadge label={building.energyLabel} />
       </dd>
       <dt className="text-muted">Construction</dt>
-      <dd>{building.constructionYear ?? 'Année inconnue'}</dd>
+      <dd>{building.constructionYear ?? MISSING.year}</dd>
       <dt className="text-muted">Identifiant RNB</dt>
       <dd>{building.rnbId}</dd>
     </dl>
@@ -55,20 +67,36 @@ function SelectionBody({ selection }: { selection: BuildingSelection }) {
   }
 }
 
+function useEscapeToClose(
+  panel: RefObject<HTMLElement | null>,
+  onClose: () => void,
+): void {
+  useEffect(() => {
+    const close = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape') return;
+      if (panel.current?.contains(document.activeElement)) onClose();
+    };
+    document.addEventListener('keydown', close);
+    return () => document.removeEventListener('keydown', close);
+  }, [panel, onClose]);
+}
+
 /**
  * What the open data says about the building selected on the map or through one of its addresses.
- * With `focusOnOpen`, the panel takes the focus when it opens.
+ * The panel takes the focus each time `focusRequest` changes to a number, and
+ * Escape closes it while it holds the focus.
  */
 export function BuildingPanel({
   selection,
   onClose,
-  focusOnOpen = false,
+  focusRequest = null,
 }: BuildingPanelProps) {
   const panel = useRef<HTMLElement>(null);
+  useEscapeToClose(panel, onClose);
 
   useEffect(() => {
-    if (focusOnOpen) panel.current?.focus();
-  }, [focusOnOpen]);
+    if (focusRequest !== null) panel.current?.focus();
+  }, [focusRequest]);
 
   return (
     <section

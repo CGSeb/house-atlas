@@ -9,8 +9,49 @@ export const ENERGY_COLORS = {
   G: '#fc0205',
 } as const;
 
+/** Colors of the official climate (greenhouse gas) label scale of the DPE. */
+const CLIMATE_COLORS = {
+  A: '#a3dbfc',
+  B: '#8ab5d2',
+  C: '#7692b1',
+  D: '#5d6d8c',
+  E: '#4c5271',
+  F: '#3a3450',
+  G: '#281b36',
+} as const;
+
 export const NO_LABEL_COLOR = '#b8bcc2';
 
+export type LabelScale = 'energy' | 'climate';
+
+const DARK_TEXT = '#000000';
+const LIGHT_TEXT = '#ffffff';
+
+/** Labels whose background is too dark for black text to keep a 4.5:1 contrast. */
+const ON_DARK = { energy: [], climate: ['D', 'E', 'F', 'G'] } as const;
+
+function colorOf(
+  colors: Record<string, string>,
+  label: string,
+): string | undefined {
+  return Object.entries(colors).find(([key]) => key === label)?.[1];
+}
+
 export function energyColor(label: string): string | undefined {
-  return Object.entries(ENERGY_COLORS).find(([key]) => key === label)?.[1];
+  return colorOf(ENERGY_COLORS, label);
+}
+
+/** Background and text colors of a label on its scale, or undefined for a value the scale does not hold. */
+export function labelColors(
+  label: string,
+  scale: LabelScale,
+): { background: string; text: string } | undefined {
+  const background =
+    scale === 'energy' ? energyColor(label) : colorOf(CLIMATE_COLORS, label);
+  if (background === undefined) return undefined;
+  const onDark: readonly string[] = ON_DARK[scale];
+  return {
+    background,
+    text: onDark.includes(label) ? LIGHT_TEXT : DARK_TEXT,
+  };
 }

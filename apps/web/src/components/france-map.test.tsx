@@ -1,5 +1,4 @@
 import {
-  act,
   cleanup,
   fireEvent,
   render,
@@ -8,68 +7,11 @@ import {
 } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { emit, fake, resetFake } from '../../test/maplibre-fake';
+import { layerFilter, readFilters } from '@/lib/map-filters';
 import { FranceMap } from './france-map';
 
-const fake = vi.hoisted(() => ({
-  handlers: new Map<string, (event?: unknown) => void>(),
-  options: [] as unknown[],
-  features: [] as unknown[],
-  sources: [] as unknown[],
-  hashes: [] as string[],
-  jumps: [] as unknown[],
-  layers: new Map<string, unknown>(),
-  filters: [] as unknown[],
-  zoom: 5,
-}));
-
-vi.mock('maplibre-gl', () => ({
-  setWorkerUrl: vi.fn<() => void>(),
-  NavigationControl: class {},
-  Map: class {
-    constructor(options: unknown) {
-      fake.options.push(options);
-      fake.hashes.push(window.location.hash);
-    }
-    addControl(): void {}
-    addLayer(layer: { id: string }): void {
-      fake.layers.set(layer.id, layer);
-    }
-    getLayer(id: string): unknown {
-      return fake.layers.get(id);
-    }
-    setFilter(id: string, filter: unknown): void {
-      fake.filters.push({ id, filter });
-    }
-    getZoom(): number {
-      return fake.zoom;
-    }
-    getCenter(): { lng: number; lat: number } {
-      return { lng: 1.5, lat: 43.6 };
-    }
-    addSource(id: string, source: unknown): void {
-      fake.sources.push({ id, source });
-    }
-    on(event: string, handler: (event?: unknown) => void): void {
-      fake.handlers.set(event, handler);
-    }
-    jumpTo(options: unknown): void {
-      fake.jumps.push(options);
-    }
-    queryRenderedFeatures(): unknown[] {
-      return fake.features;
-    }
-    getCanvas(): undefined {
-      return undefined;
-    }
-    remove(): void {
-      window.history.replaceState(null, '', window.location.pathname);
-    }
-  },
-}));
-
-const emit = (event: string): void => {
-  act(() => fake.handlers.get(event)?.({ point: { x: 1, y: 2 } }));
-};
+vi.mock('maplibre-gl', () => import('../../test/maplibre-fake'));
 
 const floreal = {
   id: '31044_0329_00012',
@@ -128,15 +70,7 @@ const mapRegion = (): HTMLElement =>
 describe('FranceMap', () => {
   afterEach(() => {
     cleanup();
-    fake.handlers.clear();
-    fake.options.length = 0;
-    fake.features.length = 0;
-    fake.sources.length = 0;
-    fake.hashes.length = 0;
-    fake.jumps.length = 0;
-    fake.layers.clear();
-    fake.filters.length = 0;
-    fake.zoom = 5;
+    resetFake();
     vi.unstubAllGlobals();
     window.history.replaceState(null, '', '/');
   });
@@ -163,6 +97,28 @@ describe('FranceMap', () => {
     search('12 rue');
     fireEvent.click(await screen.findByRole('button', { name: /Rue Floréal/ }));
     expect(panelRegion()).toBeNull();
+    const addressPanel = screen.getByRole('region', {
+      name: 'Adresse sélectionnée',
+    });
+    expect(addressPanel.textContent).toContain(floreal.label);
+    expect(
+      screen
+        .getByRole('link', { name: 'Ouvrir la fiche' })
+        .getAttribute('href'),
+    ).toBe('/habitations/31044_0329_00012');
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+    expect(
+      screen.queryByRole('region', { name: 'Adresse sélectionnée' }),
+    ).toBeNull();
+  });
+
+  it('links the building panel to the sheet of the chosen address', async () => {
+    stubApi({ suggestions: [building.addresses[1]] });
+    render(<FranceMap />);
+    search('14 rue');
+    fireEvent.click(await screen.findByRole('button', { name: /Rue Floréal/ }));
+    const link = await screen.findByRole('link', { name: 'Ouvrir la fiche' });
+    expect(link.getAttribute('href')).toBe('/habitations/31044_0329_00014');
   });
 
   it('keeps the position in the URL', () => {
@@ -240,7 +196,8 @@ describe('FranceMap', () => {
     emit('click');
     expect(await screen.findByText('Aucune adresse')).toBeDefined();
     expect(screen.getByText('Aucun DPE publié')).toBeDefined();
-    expect(screen.getByText('Année inconnue')).toBeDefined();
+    expect(panelRegion()?.textContent).toContain('Année inconnue');
+    expect(screen.queryByRole('link', { name: 'Ouvrir la fiche' })).toBeNull();
     expect(field()).toHaveProperty('value', '');
   });
 
@@ -267,5 +224,50 @@ describe('FranceMap', () => {
     expect(
       screen.queryByRole('region', { name: 'Bâtiment sélectionné' }),
     ).toBeNull();
+  });
+
+  it('keeps the filters in the URL, next to the map position, and draws only the kept buildings', () => {
+    window.history.replaceState(null, '', '/#17/43.6/1.49');
+    render(<FranceMap />);
+    emit('load');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'D' }));
+    expect(window.location.search).toBe('?dpe=A,B,C,E,F,G,aucun');
+    expect(window.location.hash).toBe('#17/43.6/1.49');
+    expect(fake.filters.at(-1)).toEqual({
+      id: 'buildings-fill',
+      filter: layerFilter(readFilters('?dpe=A,B,C,E,F,G,aucun')),
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Tout afficher' }));
+    expect(window.location.search).toBe('');
+    expect(window.location.hash).toBe('#17/43.6/1.49');
+  });
+
+  it('applies the filters of the URL when the page opens', () => {
+    window.history.replaceState(null, '', '/?periode=inconnue#17/43.6/1.49');
+    render(<FranceMap />);
+    emit('load');
+    expect(screen.getByRole('checkbox', { name: 'Avant 1949' })).toHaveProperty(
+      'checked',
+      false,
+    );
+    expect(
+      screen.getByRole('checkbox', { name: 'Année inconnue' }),
+    ).toHaveProperty('checked', true);
+    expect(fake.layerFilters.get('buildings-fill')).toContainEqual(
+      expect.arrayContaining([['literal', ['inconnue']]]),
+    );
+  });
+
+  it('says that the buildings show again once zoomed in, while the map shows neighbourhoods', () => {
+    const hint = /Zoomez pour voir les bâtiments/;
+    render(<FranceMap />);
+    emit('load');
+    expect(screen.queryByText(hint)).toBeNull();
+    fake.zoom = 12;
+    emit('zoomend');
+    expect(screen.getByText(hint)).toBeDefined();
+    fake.zoom = 14;
+    emit('zoomend');
+    expect(screen.queryByText(hint)).toBeNull();
   });
 });

@@ -5,7 +5,7 @@ description: Build House Atlas features from their GitHub issues. Takes every is
 
 # Build features
 
-You are the **orchestrator**. You never write feature code: you plan, start one worker per issue, review what they deliver, score it and merge it or hand it to a person. Workers follow [worker.md](worker.md); reviewers follow [reviewer.md](reviewer.md).
+You are the **orchestrator**. You never write feature code: you plan, start one worker per issue, review what they deliver, score it and merge it or hand it to a person. Workers follow [worker.md](worker.md); reviewers follow [reviewer.md](reviewer.md); shippers, on Haiku, follow [shipper.md](shipper.md).
 
 In WSL, `gh` is `gh.exe`: always pass `--repo CGSeb/house-atlas`. Stay on an up-to-date `main` in the main checkout, and never edit files there.
 
@@ -37,19 +37,31 @@ gh.exe issue comment <issue> --repo CGSeb/house-atlas --body "Pris en charge par
 
 Tell the user the plan in a short table: the issues started, the ones waiting (and on what), and the ones left for later by the cap. Nothing buildable: say why and stop.
 
+## 1b. Check each spec before building
+
+A spec with a `Vérifiée :` line was checked with the person: start its worker. Otherwise, check it first, on Opus whatever model the worker uses, so that the questions do not depend on the builder's model: one `Agent` per issue, all in the same message, `subagent_type: "general-purpose"`, `model: "opus"`, `run_in_background: true`, `description: "Check spec #<issue>"`, and this prompt:
+
+> Check the spec `<spec path>` of House Atlas, issue #<issue>. Read `.claude/skills/check-spec/SKILL.md` and follow its sections 1, 2 and « Before a build » exactly.
+
+- `open: none`: start the worker (step 2).
+- Questions posted: the issue is now `agent:needs-spec` and assigned to the person. Tell the user which questions wait, and take the next buildable issue if any. The issue returns to the queue when the person sets it back to `agent:ready`.
+
 ## 2. Start the workers
 
 One `Agent` call per issue, all in the same message: `subagent_type: "general-purpose"`, `isolation: "worktree"`, `run_in_background: true`, `description: "Build #<issue>"`, and this prompt:
 
 > You are a build-feature worker for House Atlas. Build GitHub issue #<issue> (« <title> »), spec `<spec path>`, on branch `feat/<NNN>-<short-name>`. Read `.claude/skills/build-feature/worker.md` and follow it exactly. The issue is already claimed. Finish with the report it describes.
 
-Keep each worker's id with its issue: you will send it review findings and rebase requests with `SendMessage`. While workers run, do not poll them; you are notified when one reports.
+Keep each worker's id with its issue: you will send it review findings, CI failures and rebase conflicts with `SendMessage`. While workers run, do not poll them; you are notified when one reports.
+
+A worker's context grows to hundreds of thousands of tokens, and every call it makes re-reads it. Resume a worker only for work that needs code; everything mechanical (rebase without conflict, push, pull request, labels, CI watch) goes to a fresh **shipper** on Haiku (step 4b).
 
 ## 3. When a worker reports
 
+- `needs-spec`: while building, the worker found a product choice the check missed. It asked on the issue, labelled it `agent:needs-spec`, assigned it to the person and pushed any useful work. Tell the user which questions wait, keep its worktree for the follow-up, then start the next buildable issue if any.
 - `blocked`: the worker has labelled and commented the issue. Tell the user, then start the next buildable issue if any.
-- `reviewable`: its work is committed on its local branch, proven and checked, **not pushed**. Review it (step 4).
-- `ready`: its pull request is open with green CI. Score it (step 5).
+- `reviewable`: its work is committed on its local branch, proven and checked, **not pushed**, with its pull request body in `.verify/pr-body.md`. Review it (step 4), unless it only added the open findings after the last review: then ship it (step 4b).
+- `fixed`: it fixed a CI failure or a failed check the shipper reported. Ship it again (step 4b), without a new review.
 
 ## 4. Independent review, before any push
 
@@ -59,8 +71,20 @@ The review runs locally, so CI only runs on work that passed it. Start a **fresh
 
 Give it nothing else: not the worker's report, not your reasoning.
 
-- **No finding**: tell the worker with `SendMessage` to open its pull request (see [worker.md](worker.md), « Open the pull request »). It reports `ready` once CI is green.
-- **Findings**: send them to the worker, verbatim. It fixes what is right, explains what it rejects, reruns the checks, commits and reports `reviewable` again. Then start a new fresh reviewer. **At most 2 review rounds**: if a verified problem is still open after the second, the worker opens the pull request anyway with that problem in its body, and you hand it to the person (step 5, score 0).
+- **No finding**: ship it (step 4b).
+- **Findings**: send them to the worker, verbatim. It fixes what is right, explains what it rejects, reruns the checks, commits and reports `reviewable` again. Then start a new fresh reviewer. **At most 2 review rounds**. After the second, send the findings still open to the worker: it adds them to its pull request body with its position on each, changes no code, and reports `reviewable`; then ship it. A `blocker` or `major` finding still open hands the pull request to the person (step 5, score 0). `minor` findings still open only cost points (step 5).
+
+## 4b. Ship
+
+Start a fresh shipper, never the worker: `Agent` with `subagent_type: "general-purpose"`, `model: "haiku"`, `run_in_background: true`, `description: "Ship #<issue>"`, and this prompt:
+
+> Ship the branch `<branch>` of House Atlas, worktree `<worktree>`, for issue #<issue>. Task: <« push and open the pull request titled `<title>` » | « push and update pull request #<pr> » | « rebase, push and update pull request #<pr> »>. Read `.claude/skills/build-feature/shipper.md` and follow it exactly.
+
+The title is the squash-merge commit message: `feat: :sparkles: <Subject>`, from the worker's main commit.
+
+- `green`: score it (step 5). A check the shipper reran counts as flaky.
+- `ci-failed` or `check-failed`: send the failed check and the log excerpt to the worker, verbatim. It reports `fixed`; ship again.
+- `conflict`: send the conflicting files to the worker as a rebase conflict (see [worker.md](worker.md)). It reports `reviewable`; review the resolution (one round, step 4), then ship with « push and update ».
 
 ## 5. Serenity score
 
@@ -76,20 +100,23 @@ Then start at **100** and subtract, using the worker's reports, the reviews and 
 
 | Signal                                                                                                | Points    |
 | ----------------------------------------------------------------------------------------------------- | --------- |
-| Each finding fixed after the first review                                                             | −5        |
-| A second review round was needed                                                                      | −15       |
+| Each finding fixed after the first review                                                             | −2        |
+| A second review round was needed: the first found a `blocker` or `major` / only `minor` findings      | −15 / −5  |
 | Each finding the worker rejected (even if you agree)                                                  | −10       |
+| Each `minor` finding still open after the second review (not already counted as rejected)             | −2        |
 | Reviewer confidence `medium` / `low`                                                                  | −10 / −30 |
-| Each product choice the spec did not settle (`spec_decisions`)                                        | −10       |
+| Each product choice the spec did not settle (`product_choices`, see below)                            | −10       |
 | Each known limit or criterion proven only partly                                                      | −5        |
 | Each CI failure fixed after the pull request opened                                                   | −5        |
 | A flaky check needed a rerun                                                                          | −10       |
-| `changedLines` above 600 / above 1200                                                                 | −10 / −25 |
-| A migration added                                                                                     | −10       |
+| `changedLines` above 2000 / above 4000                                                                | −10 / −25 |
+| Migrations added (once, whatever the count): only new tables or columns / anything else               | −5 / −10  |
 | A `package.json` changed (new dependency)                                                             | −10       |
 | Changes to code other features rely on (`packages/shared` exports, `src/components`, layout, the map) | −5 to −15 |
 | Rebased on top of another merge with conflicts to resolve                                             | −10       |
 | Anything else that would make you want a person to look (say what)                                    | your call |
+
+Before you count a `product_choices` entry, look for the spec sentence that settles it: if the spec already says it, do not count it, and say so in the breakdown. `implementation_notes` cost nothing. A destructive migration (drop, rename, truncate, type change) needs no points: the gates already hand it to the person. A constraint, an index or a data update counts as « anything else ».
 
 Write the breakdown to a file in your scratchpad, in French, for the person reading the pull request:
 
@@ -118,13 +145,13 @@ Merge one pull request at a time.
 ## 6. After a merge
 
 1. `git pull --ff-only` in the main checkout.
-2. Every other worker branch is now behind `main`: send its worker a rebase request (see [worker.md](worker.md), « Rebase »). A rebase with conflicts gets one new local review round on the conflict resolution before the push. Then score the pull request again.
+2. Every other branch with a pull request is now behind `main`: start a shipper with « rebase, push and update » (step 4b). A conflict goes to the worker and gets one local review round on its resolution before the push. Then score the pull request again.
 3. Remove the merged worker's worktree with `git worktree remove <path>` and delete its local branch.
 4. Plan again (step 1): issues unblocked by this merge can start now, within the cap.
 
 ## 7. Finish
 
-When no worker is running and nothing is buildable, report a table: issue, pull request, score, outcome (merged, waiting for a person and why, blocked and why), and the `.verify/<run>` folders. Name first what a person should look at.
+When no worker is running and nothing is buildable, report a table: issue, pull request, score, outcome (merged, waiting for a person and why, waiting for its spec and the questions asked, blocked and why), and the `.verify/<run>` folders. Name first what a person should look at.
 
 ## Rules
 

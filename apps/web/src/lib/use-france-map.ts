@@ -1,39 +1,18 @@
-import {
-  Map as MapLibreMap,
-  NavigationControl,
-  setWorkerUrl,
-} from 'maplibre-gl';
 import { type RefObject, useEffect, useRef, useState } from 'react';
-import { type BuildingLayers, connectBuildings } from '@/lib/building-map';
+import { Map as MapLibreMap, NavigationControl } from 'maplibre-gl';
 import { publicEnv } from '@/lib/public-env';
-import {
-  type VisibleBuilding,
-  sameBuildings,
-  visibleBuildings,
-} from '@/lib/visible-buildings';
-
-setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
-
-interface FranceMapOptions {
-  container: RefObject<HTMLElement | null>;
-  selectedRnbId: string | null;
-  onPick: (rnbId: string | null) => void;
-}
 
 /**
- * A MapLibre map of mainland France in `container`, its position kept in the URL.
- * It outlines the selected building, reports clicked ones to `onPick`, and lists the buildings it draws.
+ * Creates the map of France in `container`, keeps its position in the URL, and
+ * hands it to `connect` to add its layers. `busy` is true while it draws.
  */
-export function useFranceMap({
-  container,
-  selectedRnbId,
-  onPick,
-}: FranceMapOptions) {
+export function useFranceMap(
+  container: RefObject<HTMLElement | null>,
+  connect: (map: MapLibreMap) => void,
+) {
   const mapRef = useRef<MapLibreMap | null>(null);
-  const layers = useRef<BuildingLayers | null>(null);
   const initialPosition = useRef<string | null>(null);
   const [busy, setBusy] = useState(true);
-  const [buildings, setBuildings] = useState<VisibleBuilding[] | null>(null);
 
   useEffect(() => {
     if (!container.current) return;
@@ -52,25 +31,14 @@ export function useFranceMap({
     });
     map.addControl(new NavigationControl(), 'top-right');
     map.on('movestart', () => setBusy(true));
-    map.on('idle', () => {
-      setBusy(false);
-      const next = visibleBuildings(map);
-      setBuildings((current) =>
-        sameBuildings(current, next) ? current : next,
-      );
-    });
-    layers.current = connectBuildings(map, window.location.origin, onPick);
+    map.on('idle', () => setBusy(false));
+    connect(map);
     mapRef.current = map;
     return () => {
       mapRef.current = null;
-      layers.current = null;
       map.remove();
     };
-  }, [container, onPick]);
+  }, [container, connect]);
 
-  useEffect(() => {
-    layers.current?.highlight(selectedRnbId);
-  }, [selectedRnbId]);
-
-  return { mapRef, busy, buildings };
+  return { mapRef, busy };
 }

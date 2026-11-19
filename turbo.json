@@ -15,11 +15,14 @@
       "cache": false,
       "persistent": true
     },
+    "typegen": {
+      "outputs": [".next/types/**", "next-env.d.ts"]
+    },
     "lint": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build", "typegen"]
     },
     "typecheck": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build", "typegen"]
     },
     "test": {
       "dependsOn": ["^build"]
@@ -37,7 +40,7 @@
       "outputs": ["storybook-static/**"]
     },
     "lint:fix": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "typegen"],
       "cache": false
     },
     "test:e2e": {
