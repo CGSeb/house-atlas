@@ -184,7 +184,11 @@ function checkCommand(words: string[], context: GuardContext): GuardVerdict[] {
       ? deny('Git hooks must run: do not disable lefthook.')
       : undefined,
     program === 'git' ? checkGit(args, context.branch) : undefined,
-    isMerge ? ask('Merging a pull request needs approval.') : undefined,
+    isMerge
+      ? ask(
+          'Merging a pull request needs approval: agents merge through `pnpm agent:merge`, which checks the gates.',
+        )
+      : undefined,
     checkEnvRead(program, words, args),
     ...(script === undefined ? [] : allVerdicts(script, context)),
   ].filter((verdict) => verdict !== undefined);
