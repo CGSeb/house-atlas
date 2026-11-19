@@ -1,6 +1,6 @@
 # 002 · Fiche habitation
 
-Statut : prêt
+Statut : fait
 Dépend de : 001
 
 ## Objectif utilisateur
@@ -9,15 +9,15 @@ Depuis une adresse, je comprends en une page ce que les données publiques disen
 
 ## Critères d'acceptation
 
-- [ ] La fiche est une page à part, à l'URL partageable `/habitations/<identifiant BAN de l'adresse>`, lisible sur une seule colonne sur téléphone. Un lien « Voir sur la carte » rouvre la carte centrée sur l'adresse.
-- [ ] Choisir une adresse dans la recherche centre la carte et ouvre le panneau comme le dit la spec 001 ; le panneau donne un lien « Ouvrir la fiche ». Une adresse choisie sans bâtiment ouvre un panneau « Adresse sélectionnée » avec le même lien.
-- [ ] Le panneau d'un bâtiment cliqué sur la carte ouvre la fiche de l'adresse choisie, sinon de sa première adresse dans l'ordre de lecture. Un bâtiment sans adresse n'a pas de lien.
-- [ ] Le bloc DPE montre la date du DPE (« DPE du 12/03/2024 »), le type de logement diagnostiqué (« Type de logement » : maison, appartement, immeuble), la surface arrondie au m² et les étiquettes énergie et climat. L'étiquette climat suit l'échelle officielle GES ; chaque étiquette montre sa lettre écrite, pas seulement sa couleur.
-- [ ] Quand le DPE vient du bâtiment et non de l'adresse, la fiche l'écrit (« DPE du bâtiment »). Quand l'adresse a plusieurs DPE, la fiche ajoute « N autres DPE publiés à cette adresse ».
-- [ ] La fiche montre l'année de construction, le bâtiment (son identifiant RNB), chaque parcelle de l'adresse (« Section AB, n° 123 », avec sa surface en m²) et le quartier IRIS (son nom, sa commune, et ce qu'est un IRIS en une phrase). Un IRIS d'activités ou une commune non découpée est présenté comme tel.
-- [ ] Chaque bloc nomme sa source en clair avec sa date de récupération : « Base Adresse Nationale », « Référentiel national des bâtiments », « DPE – ADEME », « Cadastre (Etalab) », « IRIS – Insee ». Une donnée absente est annoncée par une formule propre au champ, la même que dans le panneau de la carte (« Aucun DPE publié », « Année inconnue », « Surface non renseignée », « Aucun bâtiment rattaché », « Parcelle inconnue », « Quartier inconnu »).
-- [ ] Une adresse inconnue affiche une page « Adresse introuvable ». Si l'API ne répond pas, la fiche affiche « Informations indisponibles pour le moment » avec un retour à la carte, distinct de « Adresse introuvable ».
-- [ ] La page n'est pas indexée et ne montre aucune vente individuelle.
+- [x] La fiche est une page à part, à l'URL partageable `/habitations/<identifiant BAN de l'adresse>`, lisible sur une seule colonne sur téléphone. Un lien « Voir sur la carte » rouvre la carte centrée sur l'adresse.
+- [x] Choisir une adresse dans la recherche centre la carte et ouvre le panneau comme le dit la spec 001 ; le panneau donne un lien « Ouvrir la fiche ». Une adresse choisie sans bâtiment ouvre un panneau « Adresse sélectionnée » avec le même lien.
+- [x] Le panneau d'un bâtiment cliqué sur la carte ouvre la fiche de l'adresse choisie, sinon de sa première adresse dans l'ordre de lecture. Un bâtiment sans adresse n'a pas de lien.
+- [x] Le bloc DPE montre la date du DPE (« DPE du 12/03/2024 »), le type de logement diagnostiqué (« Type de logement » : maison, appartement, immeuble), la surface arrondie au m² et les étiquettes énergie et climat. L'étiquette climat suit l'échelle officielle GES ; chaque étiquette montre sa lettre écrite, pas seulement sa couleur.
+- [x] Quand le DPE vient du bâtiment et non de l'adresse, la fiche l'écrit (« DPE du bâtiment »). Quand l'adresse a plusieurs DPE, la fiche ajoute « N autres DPE publiés à cette adresse ».
+- [x] La fiche montre l'année de construction, le bâtiment (son identifiant RNB), chaque parcelle de l'adresse (« Section AB, n° 123 », avec sa surface en m²) et le quartier IRIS (son nom, sa commune, et ce qu'est un IRIS en une phrase). Un IRIS d'activités ou une commune non découpée est présenté comme tel.
+- [x] Chaque bloc nomme sa source en clair avec sa date de récupération : « Base Adresse Nationale », « Référentiel national des bâtiments », « DPE – ADEME », « Cadastre (Etalab) », « IRIS – Insee ». Une donnée absente est annoncée par une formule propre au champ, la même que dans le panneau de la carte (« Aucun DPE publié », « Année inconnue », « Surface non renseignée », « Aucun bâtiment rattaché », « Parcelle inconnue », « Quartier inconnu »).
+- [x] Une adresse inconnue affiche une page « Adresse introuvable ». Si l'API ne répond pas, la fiche affiche « Informations indisponibles pour le moment » avec un retour à la carte, distinct de « Adresse introuvable ».
+- [x] La page n'est pas indexée et ne montre aucune vente individuelle.
 
 ## Données
 
