@@ -58,6 +58,9 @@ vi.mock('maplibre-gl', () => ({
     queryRenderedFeatures(): unknown[] {
       return fake.features;
     }
+    getCanvas(): undefined {
+      return undefined;
+    }
     remove(): void {
       window.history.replaceState(null, '', window.location.pathname);
     }

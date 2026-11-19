@@ -35,7 +35,9 @@ function distanceFrom(center: Position, coordinates: unknown): number {
   const mean = (axis: 0 | 1): number =>
     positions.reduce((sum, position) => sum + position[axis], 0) /
     positions.length;
-  return Math.hypot(mean(0) - center[0], mean(1) - center[1]);
+  // A degree of longitude shrinks with the cosine of the latitude.
+  const east = (mean(0) - center[0]) * Math.cos((center[1] * Math.PI) / 180);
+  return Math.hypot(east, mean(1) - center[1]);
 }
 
 /**

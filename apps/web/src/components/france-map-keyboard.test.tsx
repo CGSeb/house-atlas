@@ -15,6 +15,7 @@ const fake = vi.hoisted(() => ({
   layers: new Map<string, unknown>(),
   filters: [] as { id: string; filter: unknown }[],
   zoom: 16,
+  canvas: null as HTMLElement | null,
 }));
 
 vi.mock('maplibre-gl', () => ({
@@ -45,6 +46,9 @@ vi.mock('maplibre-gl', () => ({
     queryRenderedFeatures(): unknown[] {
       return fake.features;
     }
+    getCanvas(): HTMLElement | null {
+      return fake.canvas;
+    }
     remove(): void {}
   },
 }));
@@ -66,9 +70,10 @@ const drawn = (
   rnbId: string,
   lon: number,
   energyLabel: string | null = 'D',
+  lat = 43.6,
 ): unknown => ({
   properties: { rnb_id: rnbId, energy_label: energyLabel },
-  geometry: { type: 'Polygon', coordinates: square(lon, 43.6) },
+  geometry: { type: 'Polygon', coordinates: square(lon, lat) },
 });
 
 const building = (rnbId: string) => ({
@@ -120,6 +125,7 @@ describe('FranceMap keyboard list', () => {
     fake.layers.clear();
     fake.filters.length = 0;
     fake.zoom = 16;
+    fake.canvas = null;
     vi.unstubAllGlobals();
   });
 
@@ -153,6 +159,43 @@ describe('FranceMap keyboard list', () => {
     expect(
       within(list()).getByText('2 bâtiments visibles sur la carte.'),
     ).toBeDefined();
+  });
+
+  it('measures distances on the ground, not in degrees', () => {
+    fake.features.push(
+      drawn('NORTH', 1.5, 'D', 43.6012),
+      drawn('EAST', 1.5014, 'D', 43.6),
+    );
+    render(<FranceMap />);
+    emit('idle');
+    openList();
+    const names = within(list())
+      .getAllByRole('button', { name: /^Bâtiment / })
+      .map((button) => button.textContent);
+    expect(names).toEqual([
+      'Bâtiment EAST, étiquette énergie D',
+      'Bâtiment NORTH, étiquette énergie D',
+    ]);
+  });
+
+  it('gives the focus to the map when the list is gone on close', async () => {
+    const canvas = document.createElement('canvas');
+    canvas.tabIndex = 0;
+    document.body.append(canvas);
+    fake.canvas = canvas;
+    fake.features.push(drawn('NEAR', 1.5));
+    render(<FranceMap />);
+    emit('idle');
+    openList();
+    const choice = within(list()).getByRole('button', { name: /NEAR/ });
+    choice.focus();
+    fireEvent.click(choice);
+    expect(await screen.findByText('NEAR')).toBeDefined();
+    fake.zoom = 15;
+    emit('idle');
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+    expect(document.activeElement).toBe(canvas);
+    canvas.remove();
   });
 
   it('lists at most 20 buildings', () => {

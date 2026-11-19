@@ -31,9 +31,9 @@ function useSelectionFocus() {
     },
     [remember, select],
   );
-  const close = (): void => {
+  const close = (fallback?: HTMLElement): void => {
     select(null);
-    restore();
+    restore(fallback);
   };
 
   return { search, selection, fromList, open, close };
@@ -68,7 +68,7 @@ export function FranceMap() {
         onSelect={showAddress}
       />
       {buildings === null ? null : (
-        <div className="absolute right-4 bottom-10 z-20 w-80 max-w-[calc(100%-2rem)]">
+        <div className="absolute top-28 right-4 left-4 z-[5] md:top-auto md:bottom-10 md:left-auto md:w-80">
           <VisibleBuildingsList
             buildings={buildings}
             selectedRnbId={selected}
@@ -87,7 +87,7 @@ export function FranceMap() {
           key={selected}
           selection={selection}
           focusOnOpen={fromList}
-          onClose={close}
+          onClose={() => close(mapRef.current?.getCanvas())}
         />
       )}
     </div>
