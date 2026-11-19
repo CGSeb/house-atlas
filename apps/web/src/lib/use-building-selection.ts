@@ -79,3 +79,13 @@ export function useBuildingSelection(
 
   return { selection, select };
 }
+
+/** The identifier of the selected building, known before its data loads. */
+export function selectedRnbId(
+  selection: BuildingSelection | null,
+): string | null {
+  if (selection === null) return null;
+  return selection.status === 'ready'
+    ? selection.building.rnbId
+    : selection.rnbId;
+}

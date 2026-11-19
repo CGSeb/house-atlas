@@ -15,12 +15,14 @@ export const fake = {
   sources: [] as unknown[],
   hashes: [] as string[],
   jumps: [] as unknown[],
+  canvas: document.createElement('canvas'),
 };
 
 export function resetFake(): void {
   fake.handlers.clear();
   fake.layerFilters.clear();
   fake.zoom = 16;
+  fake.canvas = document.createElement('canvas');
   for (const list of [
     fake.layers,
     fake.filters,
@@ -72,6 +74,12 @@ class FakeMap {
   }
   getZoom(): number {
     return fake.zoom;
+  }
+  getCenter(): { lng: number; lat: number } {
+    return { lng: 1.5, lat: 43.6 };
+  }
+  getCanvas(): HTMLCanvasElement {
+    return fake.canvas;
   }
   jumpTo(options: unknown): void {
     fake.jumps.push(options);

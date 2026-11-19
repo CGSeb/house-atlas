@@ -5,11 +5,40 @@ import { type MapFilters, layerFilter } from '@/lib/map-filters';
 
 const SOURCE_ID = 'buildings';
 const SOURCE_LAYER = 'building_map';
-const LAYER_ID = 'buildings-fill';
+export const BUILDINGS_LAYER_ID = 'buildings-fill';
 /** Buildings are drawn from this zoom; below it, the map shows neighbourhoods. */
 export const BUILDINGS_MIN_ZOOM = 14;
+const HIGHLIGHT_LAYERS = [
+  { id: 'buildings-selected-casing', color: '#ffffff', width: 7 },
+  { id: 'buildings-selected', color: '#111827', width: 3.5 },
+] as const;
 
 const BuildingFeatureSchema = z.object({ rnb_id: z.string() });
+
+/** Draws the selected building with a thick outline, so it stands out without relying on color. */
+export interface BuildingLayers {
+  highlight: (rnbId: string | null) => void;
+}
+
+type BuildingFilter = NonNullable<Parameters<MapLibreMap['setFilter']>[1]>;
+
+function selectedFilter(rnbId: string | null): BuildingFilter {
+  return ['==', ['get', 'rnb_id'], rnbId ?? ''];
+}
+
+function addHighlight(map: MapLibreMap, rnbId: string | null): void {
+  for (const { id, color, width } of HIGHLIGHT_LAYERS) {
+    map.addLayer({
+      id,
+      type: 'line',
+      source: SOURCE_ID,
+      'source-layer': SOURCE_LAYER,
+      minzoom: BUILDINGS_MIN_ZOOM,
+      filter: selectedFilter(rnbId),
+      paint: { 'line-color': color, 'line-width': width },
+    });
+  }
+}
 
 function addBuildings(
   map: MapLibreMap,
@@ -23,7 +52,7 @@ function addBuildings(
     maxzoom: 18,
   });
   map.addLayer({
-    id: LAYER_ID,
+    id: BUILDINGS_LAYER_ID,
     type: 'fill',
     source: SOURCE_ID,
     'source-layer': SOURCE_LAYER,
@@ -63,19 +92,33 @@ export function connectBuildings(
   map: MapLibreMap,
   { origin, filters }: { origin: string; filters: () => MapFilters },
   onSelect: (rnbId: string | null) => void,
-): void {
-  map.on('load', () => addBuildings(map, origin, filters));
+): BuildingLayers {
+  let selected: string | null = null;
+  map.on('load', () => {
+    addBuildings(map, origin, filters);
+    addHighlight(map, selected);
+  });
   map.on('click', (event: MapMouseEvent) => {
     const [feature] = map.queryRenderedFeatures(event.point, {
-      layers: [LAYER_ID],
+      layers: [BUILDINGS_LAYER_ID],
     });
     const building = BuildingFeatureSchema.safeParse(feature?.properties);
     onSelect(building.success ? building.data.rnb_id : null);
   });
+  return {
+    highlight: (rnbId) => {
+      selected = rnbId;
+      for (const { id } of HIGHLIGHT_LAYERS) {
+        if (map.getLayer(id) !== undefined) {
+          map.setFilter(id, selectedFilter(rnbId));
+        }
+      }
+    },
+  };
 }
 
 /** Draws only the buildings these filters keep; a building no longer drawn can no longer be clicked. */
 export function filterBuildings(map: MapLibreMap, filters: MapFilters): void {
-  if (map.getLayer(LAYER_ID) === undefined) return;
-  map.setFilter(LAYER_ID, layerFilter(filters));
+  if (map.getLayer(BUILDINGS_LAYER_ID) === undefined) return;
+  map.setFilter(BUILDINGS_LAYER_ID, layerFilter(filters));
 }

@@ -1,4 +1,5 @@
 import type { Building } from '@house-atlas/shared';
+import { type RefObject, useEffect, useRef } from 'react';
 import { DwellingLink } from '@/components/dwelling-link';
 import { EnergyLabelBadge } from '@/components/energy-label-badge';
 import { MISSING } from '@/lib/missing-data';
@@ -10,6 +11,7 @@ import {
 interface BuildingPanelProps {
   selection: BuildingSelection;
   onClose: () => void;
+  focusRequest?: number | null;
 }
 
 function addressSummary({ addresses }: Building): string {
@@ -65,10 +67,41 @@ function SelectionBody({ selection }: { selection: BuildingSelection }) {
   }
 }
 
-/** What the open data says about the building selected on the map or through one of its addresses. */
-export function BuildingPanel({ selection, onClose }: BuildingPanelProps) {
+function useEscapeToClose(
+  panel: RefObject<HTMLElement | null>,
+  onClose: () => void,
+): void {
+  useEffect(() => {
+    const close = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape') return;
+      if (panel.current?.contains(document.activeElement)) onClose();
+    };
+    document.addEventListener('keydown', close);
+    return () => document.removeEventListener('keydown', close);
+  }, [panel, onClose]);
+}
+
+/**
+ * What the open data says about the building selected on the map or through one of its addresses.
+ * The panel takes the focus each time `focusRequest` changes to a number, and
+ * Escape closes it while it holds the focus.
+ */
+export function BuildingPanel({
+  selection,
+  onClose,
+  focusRequest = null,
+}: BuildingPanelProps) {
+  const panel = useRef<HTMLElement>(null);
+  useEscapeToClose(panel, onClose);
+
+  useEffect(() => {
+    if (focusRequest !== null) panel.current?.focus();
+  }, [focusRequest]);
+
   return (
     <section
+      ref={panel}
+      tabIndex={-1}
       aria-label="Bâtiment sélectionné"
       className="absolute bottom-4 left-4 z-10 w-80 rounded-lg border border-border bg-surface-raised p-4 text-sm text-foreground shadow-lg"
     >

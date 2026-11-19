@@ -50,6 +50,7 @@ Keep implementation details out of the sheets: only user paths, stable handles, 
 - [Home page and map of France](./home-map.md) covers the header, the full-frame map, its drawing and its navigation controls.
 - [Address search](./address-search.md) covers the search field over the map, its suggestions, the keyboard choice, and the no-result and error messages.
 - [Buildings on the map](./building-map.md) covers the buildings colored by energy label, and the panel of the selected building.
+- [Keyboard building selection](./keyboard-selection.md) covers the list of visible buildings reached with Tab, the outline of the selected building, and the focus given back when its panel closes.
 - [Dwelling sheet](./dwelling-sheet.md) covers the page of an address, opened from the search or the map: its DPE (its own or its building's), its blocks and their dated sources, missing data, IRIS kinds, the phone layout, the unknown address, the API outage and the absence of indexing.
 - [Neighbourhoods on the map](./neighbourhood-map.md) covers the IRIS outlines from zoom 10 to 14, the `Quartiers visibles` list, the `Quartier sélectionné` sheet, and its link.
 - [Legend and filters of the map](./map-filters.md) covers the legend of the building colors, the filters by energy label and construction period, their place in the address, and their keyboard use.
