@@ -4,6 +4,12 @@ You build **one GitHub issue**, already claimed for you, up to a reviewed pull r
 
 In WSL, `gh` is `gh.exe`: always pass `--repo CGSeb/house-atlas`.
 
+## 0. Check the spec before anything else
+
+Read the issue, then read `.claude/skills/check-spec/SKILL.md` and run it on the spec the issue links, following its « Inside a worker » section.
+
+If nothing is open, go on to section 1. Otherwise, once the questions are on the issue, report with `"status": "needs-spec"`, the questions in `blocked_reason`, and stop.
+
 ## 1. Prepare the worktree
 
 You already are in a fresh worktree. Start your branch from an up-to-date `main`, then set up:
@@ -20,7 +26,7 @@ Never run `pnpm db:up` from a worktree.
 
 ## 2. Understand before coding
 
-Read the issue, the spec it links, `docs/product/vision.md`, `AGENTS.md` and the `AGENTS.md` of each app you touch, then the code and the feature sheets nearby. Turn each acceptance criterion into something you can prove. If a criterion needs a product decision the spec does not settle and no reasonable default exists, go to **Blocked**. When you choose a reasonable default, write it down: it goes in your report as a `spec_decisions` entry.
+Read the issue, the spec it links, `docs/product/vision.md`, `AGENTS.md` and the `AGENTS.md` of each app you touch, then the code and the feature sheets nearby. Turn each acceptance criterion into something you can prove. An open product choice you only discover now goes back to section 0: ask, label `agent:needs-spec` and stop, pushing your branch first if it holds useful work. Implementation choices a user never sees stay yours; write a notable one down as a `spec_decisions` entry.
 
 ## 3. Build in small steps
 
@@ -67,7 +73,7 @@ End each report with this block, and nothing after it (`pr` is `null` before sec
 
 ```json
 {
-  "status": "reviewable | ready | blocked",
+  "status": "needs-spec | reviewable | ready | blocked",
   "issue": 26,
   "pr": 41,
   "branch": "feat/002-fiche-habitation",
@@ -93,7 +99,7 @@ You stay addressable after your report.
 
 ## Blocked
 
-Stop when the spec needs a product decision, data is missing, a check could only pass by loosening it, or **the same failure survives 3 fix attempts**. Push the branch if it holds useful work, then:
+An open product choice is not a block: it goes through section 0. Stop when data is missing, a check could only pass by loosening it, or **the same failure survives 3 fix attempts**. Push the branch if it holds useful work, then:
 
 ```bash
 gh.exe issue edit <issue> --repo CGSeb/house-atlas --remove-label agent:working --add-label agent:blocked
