@@ -8,16 +8,38 @@ import {
 } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { AddressSuggestion } from '@house-atlas/shared';
+import { AddressPanel } from '@/components/address-panel';
 import { AddressSearch } from '@/components/address-search';
 import { BuildingPanel } from '@/components/building-panel';
 import { connectBuildings } from '@/lib/building-map';
 import { publicEnv } from '@/lib/public-env';
 import { useSearchPrefill } from '@/lib/use-address-search-field';
-import { useBuildingSelection } from '@/lib/use-building-selection';
+import type { BuildingSelection } from '@/lib/use-building-selection';
+import { useMapSelection } from '@/lib/use-map-selection';
 
 setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
 
 const ADDRESS_ZOOM = 18;
+
+interface SelectedPanelProps {
+  selection: BuildingSelection | null;
+  addressOnly: AddressSuggestion | null;
+  onClose: () => void;
+}
+
+function SelectedPanel({
+  selection,
+  addressOnly,
+  onClose,
+}: SelectedPanelProps) {
+  if (selection !== null) {
+    return <BuildingPanel selection={selection} onClose={onClose} />;
+  }
+  if (addressOnly !== null) {
+    return <AddressPanel address={addressOnly} onClose={onClose} />;
+  }
+  return null;
+}
 
 /** Full-frame map centered on mainland France; its position is kept in the URL. */
 export function FranceMap() {
@@ -26,7 +48,7 @@ export function FranceMap() {
   const initialPosition = useRef<string | null>(null);
   const [busy, setBusy] = useState(true);
   const search = useSearchPrefill();
-  const { selection, select } = useBuildingSelection(search.showAddresses);
+  const { panel, pick, choose } = useMapSelection(search.showAddresses);
 
   useEffect(() => {
     if (!container.current) return;
@@ -46,16 +68,16 @@ export function FranceMap() {
     map.addControl(new NavigationControl(), 'top-right');
     map.on('movestart', () => setBusy(true));
     map.on('idle', () => setBusy(false));
-    connectBuildings(map, window.location.origin, (rnbId) => select(rnbId));
+    connectBuildings(map, window.location.origin, pick);
     mapRef.current = map;
     return () => {
       mapRef.current = null;
       map.remove();
     };
-  }, [select]);
+  }, [pick]);
 
   const showAddress = (suggestion: AddressSuggestion): void => {
-    select(suggestion.rnbId, suggestion.id);
+    choose(suggestion);
     mapRef.current?.jumpTo({
       center: [suggestion.longitude, suggestion.latitude],
       zoom: ADDRESS_ZOOM,
@@ -77,9 +99,7 @@ export function FranceMap() {
         aria-label="Carte de France"
         aria-busy={busy}
       />
-      {selection === null ? null : (
-        <BuildingPanel selection={selection} onClose={() => select(null)} />
-      )}
+      <SelectedPanel {...panel} />
     </div>
   );
 }

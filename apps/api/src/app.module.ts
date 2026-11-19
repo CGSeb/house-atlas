@@ -5,6 +5,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { AddressSearchModule } from './address-search/address-search.module.js';
 import { BuildingsModule } from './buildings/buildings.module.js';
 import { type Env, ROOT_ENV_FILE, validateEnv } from './config/env.js';
+import { DwellingsModule } from './dwellings/dwellings.module.js';
 import { HealthModule } from './health/health.module.js';
 
 @Module({
@@ -23,6 +24,7 @@ import { HealthModule } from './health/health.module.js';
     }),
     AddressSearchModule,
     BuildingsModule,
+    DwellingsModule,
     HealthModule,
   ],
 })

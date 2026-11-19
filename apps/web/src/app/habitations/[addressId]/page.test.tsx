@@ -1,0 +1,133 @@
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import NotFound from './not-found';
+import { DwellingContent } from '../_components/dwelling-content';
+import { SheetLoading } from '../_components/sheet-page';
+import DwellingPage, { generateMetadata } from './page';
+
+const address = {
+  id: '31044_0329_00018',
+  label: '18 Rue Floréal, 31130 Balma',
+  rnbId: '1K3ZEF251TEQ',
+  longitude: 1.49534,
+  latitude: 43.61425,
+};
+
+const complete = {
+  address,
+  diagnosis: null,
+  constructionYear: null,
+  parcels: [],
+  iris: null,
+  retrievedOn: '2026-11-18',
+};
+
+const NOT_FOUND = 'NEXT_HTTP_ERROR_FALLBACK;404';
+
+const props = (addressId: string) => ({
+  params: Promise.resolve({ addressId }),
+  searchParams: Promise.resolve({}),
+});
+
+function answering(response: Response | Error) {
+  const fetchMock =
+    response instanceof Error
+      ? vi.fn<typeof fetch>().mockRejectedValue(response)
+      : vi.fn<typeof fetch>().mockResolvedValue(response);
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
+
+describe('the dwelling sheet', () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it('reads the sheet of the address from the API', async () => {
+    const fetchMock = answering(Response.json(complete));
+
+    render(await DwellingContent(props('31044_0329_00018')));
+
+    const [url] = fetchMock.mock.calls[0] ?? [];
+    expect(url).toHaveProperty('pathname', '/dwellings/31044_0329_00018');
+    expect(
+      screen.getByRole('heading', { level: 1, name: address.label }),
+    ).toBeDefined();
+  });
+
+  it('is not found for an unknown address', async () => {
+    answering(new Response(null, { status: 404 }));
+
+    await expect(DwellingContent(props('x_1'))).rejects.toHaveProperty(
+      'digest',
+      NOT_FOUND,
+    );
+  });
+
+  it('is not found for an identifier the API would refuse, without calling it', async () => {
+    const fetchMock = answering(Response.json(complete));
+
+    await expect(DwellingContent(props('a-b'))).rejects.toHaveProperty(
+      'digest',
+      NOT_FOUND,
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['a failing API', new Response(null, { status: 500 })],
+    ['an unreachable API', new Error('down')],
+    ['an answer that breaks the contract', Response.json({ address: 1 })],
+  ])('explains that the sheet is unavailable with %s', async (_, answer) => {
+    answering(answer);
+
+    render(await DwellingContent(props('31044_0329_00018')));
+
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'Informations indisponibles pour le moment',
+      }),
+    ).toBeDefined();
+    expect(screen.getByRole('alert')).toBeDefined();
+    expect(
+      screen.getByRole('link', { name: 'Revenir à la carte' }),
+    ).toHaveProperty('pathname', '/');
+    expect(screen.queryByText('Adresse introuvable')).toBeNull();
+  });
+
+  it('names the address in the title and keeps search engines away', async () => {
+    answering(Response.json(complete));
+
+    expect(await generateMetadata(props('31044_0329_00018'))).toEqual({
+      title: '18 Rue Floréal, 31130 Balma · House Atlas',
+      robots: { index: false, follow: false },
+    });
+  });
+
+  it('keeps search engines away from a missing address too', async () => {
+    answering(new Response(null, { status: 404 }));
+
+    expect(await generateMetadata(props('x_2'))).toMatchObject({
+      title: 'Fiche habitation · House Atlas',
+      robots: { index: false },
+    });
+  });
+
+  it('reads the sheet at request time, behind a loading message', () => {
+    expect(DwellingPage(props('31044_0329_00018'))).toBeDefined();
+
+    render(<SheetLoading />);
+
+    expect(screen.getByText('Chargement de la fiche…')).toBeDefined();
+  });
+
+  it('says that an unknown address cannot be found', () => {
+    render(<NotFound />);
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Adresse introuvable' }),
+    ).toBeDefined();
+  });
+});

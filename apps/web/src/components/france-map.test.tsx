@@ -140,6 +140,28 @@ describe('FranceMap', () => {
     search('12 rue');
     fireEvent.click(await screen.findByRole('button', { name: /Rue Floréal/ }));
     expect(panelRegion()).toBeNull();
+    const addressPanel = screen.getByRole('region', {
+      name: 'Adresse sélectionnée',
+    });
+    expect(addressPanel.textContent).toContain(floreal.label);
+    expect(
+      screen
+        .getByRole('link', { name: 'Ouvrir la fiche' })
+        .getAttribute('href'),
+    ).toBe('/habitations/31044_0329_00012');
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+    expect(
+      screen.queryByRole('region', { name: 'Adresse sélectionnée' }),
+    ).toBeNull();
+  });
+
+  it('links the building panel to the sheet of the chosen address', async () => {
+    stubApi({ suggestions: [building.addresses[1]] });
+    render(<FranceMap />);
+    search('14 rue');
+    fireEvent.click(await screen.findByRole('button', { name: /Rue Floréal/ }));
+    const link = await screen.findByRole('link', { name: 'Ouvrir la fiche' });
+    expect(link.getAttribute('href')).toBe('/habitations/31044_0329_00014');
   });
 
   it('keeps the position in the URL', () => {
@@ -218,6 +240,7 @@ describe('FranceMap', () => {
     expect(await screen.findByText('Aucune adresse')).toBeDefined();
     expect(screen.getByText('Aucun DPE publié')).toBeDefined();
     expect(screen.getByText('Année inconnue')).toBeDefined();
+    expect(screen.queryByRole('link', { name: 'Ouvrir la fiche' })).toBeNull();
     expect(field()).toHaveProperty('value', '');
   });
 
