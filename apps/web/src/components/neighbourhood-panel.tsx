@@ -85,11 +85,7 @@ function SelectionBody({ selection }: { selection: NeighbourhoodSelection }) {
         </output>
       );
     case 'not-found':
-      return (
-        <output className="mt-2 block">
-          Ce quartier ne fait pas partie du territoire chargé.
-        </output>
-      );
+      return <output className="mt-2 block">Quartier introuvable</output>;
     case 'error':
       return (
         <output className="mt-2 block">

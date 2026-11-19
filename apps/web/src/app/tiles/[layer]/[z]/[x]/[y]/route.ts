@@ -3,7 +3,7 @@ import { serverEnv } from '@/lib/server-env';
 
 /** Tile sources of the map; the tile server publishes others that must stay out of reach. */
 const TileSchema = z.object({
-  layer: z.enum(['building_map', 'iris_zone']),
+  layer: z.enum(['building_map', 'iris_map']),
   z: z.string().regex(/^\d{1,2}$/),
   x: z.string().regex(/^\d{1,8}$/),
   y: z.string().regex(/^\d{1,8}$/),

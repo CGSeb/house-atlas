@@ -40,9 +40,9 @@ describe('GET map tile', () => {
       .mockResolvedValue(new Response(new Uint8Array([3])));
     vi.stubGlobal('fetch', fetchMock);
 
-    expect((await tile('12', 'iris_zone')).status).toBe(200);
+    expect((await tile('12', 'iris_map')).status).toBe(200);
     expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringMatching(/\/iris_zone\/12\/1\/2$/),
+      expect.stringMatching(/\/iris_map\/12\/1\/2$/),
       { cache: 'no-store' },
     );
   });

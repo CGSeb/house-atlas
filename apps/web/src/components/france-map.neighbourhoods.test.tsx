@@ -79,7 +79,7 @@ const highlighted = (): unknown => fake.filters.at(-1);
 
 async function clickCentreAncien(): Promise<HTMLElement> {
   fake.features.push({
-    properties: { code: '310440103', name: 'Centre Ancien' },
+    properties: { code: '310440103', name: 'Centre Ancien', commune: 'Balma' },
   });
   emit('load');
   emit('click');
@@ -100,7 +100,7 @@ describe('FranceMap neighbourhoods', () => {
     expect(fake.sources[1]).toMatchObject({
       id: 'neighbourhoods',
       source: {
-        tiles: [`${window.location.origin}/tiles/iris_zone/{z}/{x}/{y}`],
+        tiles: [`${window.location.origin}/tiles/iris_map/{z}/{x}/{y}`],
         minzoom: 10,
       },
     });
@@ -195,27 +195,41 @@ describe('FranceMap neighbourhoods', () => {
       screen.queryByRole('navigation', { name: 'Quartiers visibles' }),
     ).toBeNull();
     fake.features.push(
-      { properties: { code: '310440104', name: 'Le Château' } },
-      { properties: { code: '310440103', name: 'Centre Ancien' } },
-      { properties: { code: '310440103', name: 'Centre Ancien' } },
+      {
+        properties: { code: '310440104', name: 'Le Château', commune: 'Balma' },
+      },
+      {
+        properties: {
+          code: '310440103',
+          name: 'Centre Ancien',
+          commune: 'Balma',
+        },
+      },
+      {
+        properties: {
+          code: '310440103',
+          name: 'Centre Ancien',
+          commune: 'Balma',
+        },
+      },
     );
     emit('idle');
     const list = screen.getByRole('navigation', { name: 'Quartiers visibles' });
     const buttons = within(list).getAllByRole('button');
     expect(buttons.map((button) => button.textContent)).toEqual([
-      'Centre Ancien',
-      'Le Château',
+      'Centre Ancien – Balma',
+      'Le Château – Balma',
     ]);
     fireEvent.click(
-      within(list).getByRole('button', { name: 'Centre Ancien' }),
+      within(list).getByRole('button', { name: 'Centre Ancien – Balma' }),
     );
     expect(
       await screen.findByRole('heading', { name: 'Centre Ancien' }),
     ).toBeDefined();
     expect(
       within(list)
-        .getByRole('button', { name: 'Centre Ancien' })
-        .getAttribute('aria-pressed'),
+        .getByRole('button', { name: 'Centre Ancien – Balma' })
+        .getAttribute('aria-current'),
     ).toBe('true');
   });
 
@@ -239,15 +253,11 @@ describe('FranceMap neighbourhoods', () => {
     expect(screen.queryByText(/Aucun DPE publié dans ce quartier/)).toBeNull();
   });
 
-  it('says that a linked neighbourhood is not in the loaded territory', async () => {
+  it('says that a linked neighbourhood cannot be found', async () => {
     window.history.replaceState(null, '', '/?quartier=310449999');
     stubApi(new Response(null, { status: 404 }));
     render(<FranceMap />);
-    expect(
-      await screen.findByText(
-        'Ce quartier ne fait pas partie du territoire chargé.',
-      ),
-    ).toBeDefined();
+    expect(await screen.findByText('Quartier introuvable')).toBeDefined();
     expect(screen.queryByText(/indisponibles pour le moment/)).toBeNull();
   });
 
@@ -255,7 +265,11 @@ describe('FranceMap neighbourhoods', () => {
     stubApi(null);
     render(<FranceMap />);
     fake.features.push({
-      properties: { code: '310440103', name: 'Centre Ancien' },
+      properties: {
+        code: '310440103',
+        name: 'Centre Ancien',
+        commune: 'Balma',
+      },
     });
     emit('click');
     expect(

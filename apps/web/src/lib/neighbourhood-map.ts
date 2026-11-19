@@ -2,7 +2,7 @@ import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl';
 import { z } from 'zod';
 
 const SOURCE_ID = 'neighbourhoods';
-const SOURCE_LAYER = 'iris_zone';
+const SOURCE_LAYER = 'iris_map';
 const FILL_LAYER_ID = 'neighbourhoods-fill';
 const OUTLINE_LAYER_ID = 'neighbourhoods-outline';
 const SELECTED_LAYER_ID = 'neighbourhoods-selected';
@@ -14,6 +14,7 @@ const OUTLINE_COLOR = '#1d4ed8';
 const NeighbourhoodFeatureSchema = z.object({
   code: z.string(),
   name: z.string(),
+  commune: z.string(),
 });
 
 export type VisibleNeighbourhood = z.infer<typeof NeighbourhoodFeatureSchema>;

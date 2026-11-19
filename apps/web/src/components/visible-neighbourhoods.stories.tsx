@@ -18,9 +18,9 @@ export default meta;
 type Story = StoryObj<typeof VisibleNeighbourhoods>;
 
 const balma = [
-  { code: '310440101', name: 'Centre' },
-  { code: '310440103', name: 'Centre Ancien' },
-  { code: '310440104', name: 'Le Château' },
+  { code: '310440101', name: 'Centre', commune: 'Balma' },
+  { code: '310440103', name: 'Centre Ancien', commune: 'Balma' },
+  { code: '310440104', name: 'Le Château', commune: 'Balma' },
 ];
 
 export const InView: Story = {
@@ -31,11 +31,12 @@ export const OneSelected: Story = {
   args: { neighbourhoods: balma, selectedCode: '310440103' },
 };
 
-export const TooManyToList: Story = {
+export const ManyInView: Story = {
   args: {
-    neighbourhoods: Array.from({ length: 34 }, (_, index) => ({
+    neighbourhoods: Array.from({ length: 80 }, (_, index) => ({
       code: String(310440100 + index),
       name: `Quartier ${index + 1}`,
+      commune: 'Toulouse',
     })),
   },
 };
