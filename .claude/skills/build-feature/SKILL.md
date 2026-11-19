@@ -1,29 +1,31 @@
 ---
 name: build-feature
-description: Build the next House Atlas feature from its GitHub issue, in an isolated worktree, up to a verified, independently reviewed pull request with green CI. Use when asked to build a feature, to take the next issue, or to work through the product queue. A person merges the result.
+description: Build House Atlas features from their GitHub issues. Takes every issue of the product queue that can be built now, starts one background worker per issue in its own worktree, reviews each pull request independently, scores how safe it is to merge, and merges it when the score and the gates allow. Use when asked to build a feature, to take the next issues, or to work through the product queue.
 ---
 
-# Build a feature
+# Build features
 
-One run takes **one GitHub issue** from the product queue to a pull request a person can merge. The issue says what to do next and links the spec that details it. Several runs can work in parallel, up to 3, each in its own worktree. **Never merge the pull request.**
+You are the **orchestrator**. You never write feature code: you plan, start one worker per issue, review what they deliver, score it and merge it or hand it to a person. Workers follow [worker.md](worker.md); reviewers follow [reviewer.md](reviewer.md).
 
-In WSL, `gh` is `gh.exe`: always pass `--repo CGSeb/house-atlas`.
+In WSL, `gh` is `gh.exe`: always pass `--repo CGSeb/house-atlas`. Stay on an up-to-date `main` in the main checkout, and never edit files there.
 
-## 1. Take an issue
+## 1. Plan the batch
 
-If the user named an issue, take it when it has no open blocker. Otherwise list the queue, in the order of the numbers in the titles:
+If the user named issues, take those. Otherwise list the queue:
 
 ```bash
 gh.exe issue list --repo CGSeb/house-atlas --label spec --label agent:ready --state open --json number,title --jq 'sort_by(.title)'
 ```
 
-Take the first issue with no open blocker:
+An issue is **buildable** when none of its blockers is open:
 
 ```bash
 gh.exe api repos/CGSeb/house-atlas/issues/<issue>/dependencies/blocked_by --jq '[.[] | select(.state == "open") | .number]'
 ```
 
-Claim it at once, then read the issue again: if another agent commented first, take the next one.
+A blocker is open until its pull request is merged: an issue whose blocker is being built in this batch waits for that merge. Read the `Dépend de` line of each spec too; a dependency there that GitHub does not record counts the same, and tell the user it is missing.
+
+Take the buildable issues in title order, **at most 3 workers at a time** (each one builds, runs Postgres e2e tests and drives a browser). Claim each at once:
 
 ```bash
 gh.exe issue edit <issue> --repo CGSeb/house-atlas --remove-label agent:ready --add-label agent:working
@@ -33,72 +35,99 @@ gh.exe issue edit <issue> --repo CGSeb/house-atlas --remove-label agent:ready --
 gh.exe issue comment <issue> --repo CGSeb/house-atlas --body "Pris en charge par un agent."
 ```
 
-Nothing available: report it and stop.
+Tell the user the plan in a short table: the issues started, the ones waiting (and on what), and the ones left for later by the cap. Nothing buildable: say why and stop.
 
-## 2. Prepare the worktree
+## 2. Start the workers
 
-Work from an up-to-date `origin/main`, on `feat/<NNN>-<short-name>`, in a new worktree (`EnterWorktree` when available, otherwise `git worktree add`). Then run `pnpm agent:setup`. Never run `pnpm db:up` from a worktree.
+One `Agent` call per issue, all in the same message: `subagent_type: "general-purpose"`, `isolation: "worktree"`, `run_in_background: true`, `description: "Build #<issue>"`, and this prompt:
 
-## 3. Understand before coding
+> You are a build-feature worker for House Atlas. Build GitHub issue #<issue> (« <title> »), spec `<spec path>`, on branch `feat/<NNN>-<short-name>`. Read `.claude/skills/build-feature/worker.md` and follow it exactly. The issue is already claimed. Finish with the report it describes.
 
-Read the issue, the spec it links, `docs/product/vision.md`, `AGENTS.md` and the `AGENTS.md` of each app you touch, then the code and the feature sheets nearby. Turn each acceptance criterion into something you can prove. If a criterion needs a product decision the spec does not settle, go to **Stop and ask**.
+Keep each worker's id with its issue: you will send it review findings and rebase requests with `SendMessage`. While workers run, do not poll them; you are notified when one reports.
 
-## 4. Build in small steps
+## 3. When a worker reports
 
-1. Write the failing tests for one criterion, then the code that passes them.
-2. Reuse the components of `apps/web/src/components` and the design tokens. A new component gets its stories.
-3. Shapes crossing the API and the front go in `packages/shared`. Schema changes go through Drizzle migrations.
-4. Respect the data rules of the vision, above all for DVF sales.
-5. Stay inside the spec: note anything else in the pull request instead of building it.
+- `blocked`: the worker has labelled and commented the issue. Tell the user, then start the next buildable issue if any.
+- `reviewable`: its work is committed on its local branch, proven and checked, **not pushed**. Review it (step 4).
+- `ready`: its pull request is open with green CI. Score it (step 5).
 
-## 5. Prove it
+## 4. Independent review, before any push
 
-1. Add or update the sheet in `.claude/skills/verify-house-atlas/features`, with its README line. Each result a recipe promises must be asserted by a command.
-2. Run `pnpm verify replay <feature> --offline-basemap`, then look at the screenshots it saved.
-3. Run `pnpm verify replay --offline-basemap` to catch regressions in the other features.
-4. Run `pnpm check` and `pnpm build`.
-5. In the spec, tick every criterion you proved and set `Statut : fait`.
+The review runs locally, so CI only runs on work that passed it. Start a **fresh** reviewer, never the worker: `Agent` with `subagent_type: "general-purpose"`, `description: "Review #<issue>"`, and this prompt:
 
-A criterion you could not prove stays unticked, and the spec stays `prêt`.
+> Review the local branch `<branch>` of House Atlas, worktree `<worktree>`, which builds issue #<issue> (spec `<spec path>`). Read `.claude/skills/build-feature/reviewer.md` and follow it exactly.
 
-## 6. Independent review
+Give it nothing else: not the worker's report, not your reasoning.
 
-Commit as `AGENTS.md` asks, without pushing. Start a **fresh** sub-agent that receives only the worktree path, the branch name and the spec path, not your reasoning. Ask it to read the diff against `origin/main`, check each criterion and the vision's data rules, try to find bugs, and report only verified problems with `file:line`, without changing anything. Fix what is right, commit, and rerun the affected checks. At most 2 review rounds.
+- **No finding**: tell the worker with `SendMessage` to open its pull request (see [worker.md](worker.md), « Open the pull request »). It reports `ready` once CI is green.
+- **Findings**: send them to the worker, verbatim. It fixes what is right, explains what it rejects, reruns the checks, commits and reports `reviewable` again. Then start a new fresh reviewer. **At most 2 review rounds**: if a verified problem is still open after the second, the worker opens the pull request anyway with that problem in its body, and you hand it to the person (step 5, score 0).
 
-**No pull request before the review has passed.** A verified problem still open after 2 rounds goes to **Stop and ask**. A finding you reject stays out of the code, and your reason goes in the pull request.
+## 5. Serenity score
 
-## 7. Open the pull request
-
-Run `pnpm check` and `pnpm build` again if the review changed anything. Push, and open a pull request whose body has `Closes #<issue>`, what changed, how each criterion was proven, the `.verify/<run>` folders, the review result and the known limits. Then:
+The score says how calm you would be merging this pull request without a person reading it. Start from the gates:
 
 ```bash
-gh.exe issue edit <issue> --repo CGSeb/house-atlas --remove-label agent:working --add-label agent:review
+pnpm agent:merge <pr>
 ```
 
-## 8. Get CI green
+It prints `gates` (`pass`, or the reasons a person must decide, whatever the score: CI not green, branch behind `main`, spec not `fait` or a criterion unticked, project rules or tooling touched, a suppression added, an existing or destructive migration…) and the measures of the diff. A failed gate means no merge; still write the score so the person knows where it stands.
 
-Turn on Auto-fix if `set_monitor` is available. Otherwise watch the checks in the background, without blocking the user, and fix failures:
+Then start at **100** and subtract, using the worker's reports, the reviews and the diff:
+
+| Signal                                                                                                | Points    |
+| ----------------------------------------------------------------------------------------------------- | --------- |
+| Each finding fixed after the first review                                                             | −5        |
+| A second review round was needed                                                                      | −15       |
+| Each finding the worker rejected (even if you agree)                                                  | −10       |
+| Reviewer confidence `medium` / `low`                                                                  | −10 / −30 |
+| Each product choice the spec did not settle (`spec_decisions`)                                        | −10       |
+| Each known limit or criterion proven only partly                                                      | −5        |
+| Each CI failure fixed after the pull request opened                                                   | −5        |
+| A flaky check needed a rerun                                                                          | −10       |
+| `changedLines` above 600 / above 1200                                                                 | −10 / −25 |
+| A migration added                                                                                     | −10       |
+| A `package.json` changed (new dependency)                                                             | −10       |
+| Changes to code other features rely on (`packages/shared` exports, `src/components`, layout, the map) | −5 to −15 |
+| Rebased on top of another merge with conflicts to resolve                                             | −10       |
+| Anything else that would make you want a person to look (say what)                                    | your call |
+
+Write the breakdown to a file in your scratchpad, in French, for the person reading the pull request:
+
+```markdown
+## Sérénité : 85/100 (seuil 80)
+
+- −5 : 1 problème de revue corrigé (…)
+- −10 : choix non tranché par la spec (…)
+
+Portes : toutes passées. Revue : 1 tour, confiance haute.
+```
+
+Then let the script decide:
 
 ```bash
-gh.exe pr checks <pr> --repo CGSeb/house-atlas --watch
+pnpm agent:merge <pr> --score <score> --report <file>
 ```
 
-Finish with the pull request link, the CI result, the proof folders and what a person should look at first.
+- **Gates pass and score ≥ 80**: it posts the breakdown on the pull request and squash-merges it with its title.
+- **Otherwise**: it posts the breakdown with the reasons the merge was refused and **assigns the pull request to the person** (`@me`, the account the agents use: GitHub does not let an author request its own review, so the person finds these pull requests under « Assigned to you »). The issue stays `agent:review`; the worker's worktree stays for follow-up.
 
-## Stop and ask
+Never merge with `gh pr merge` yourself.
 
-Stop when the spec needs a product decision, data is missing, a check could only pass by loosening it, or **the same failure survives 3 fix attempts**. Push the branch if it holds useful work, then:
+Merge one pull request at a time.
 
-```bash
-gh.exe issue edit <issue> --repo CGSeb/house-atlas --remove-label agent:working --add-label agent:blocked
-```
+## 6. After a merge
 
-```bash
-gh.exe issue comment <issue> --repo CGSeb/house-atlas --body "<what blocks, what was tried, the decision needed>"
-```
+1. `git pull --ff-only` in the main checkout.
+2. Every other worker branch is now behind `main`: send its worker a rebase request (see [worker.md](worker.md), « Rebase »). A rebase with conflicts gets one new local review round on the conflict resolution before the push. Then score the pull request again.
+3. Remove the merged worker's worktree with `git worktree remove <path>` and delete its local branch.
+4. Plan again (step 1): issues unblocked by this merge can start now, within the cap.
 
-Never weaken a test, a rule or a journey to finish.
+## 7. Finish
 
-## Working in parallel
+When no worker is running and nothing is buildable, report a table: issue, pull request, score, outcome (merged, waiting for a person and why, blocked and why), and the `.verify/<run>` folders. Name first what a person should look at.
 
-Each agent owns its branch and its issue. If two branches add a migration, the second rebases on `main`, regenerates its migration and pushes with `--force-with-lease`.
+## Rules
+
+- Never weaken a test, a rule, a gate or the threshold to merge. The threshold and the gates live in `scripts/merge-gate.ts`; only a person changes them.
+- A worker stuck or silent after its fix attempts is blocked: label it `agent:blocked` and comment the issue if it did not.
+- Two workers never share a branch or an issue. Two branches that both add a migration: the second to merge rebases and regenerates its migration.
