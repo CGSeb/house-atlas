@@ -240,6 +240,7 @@ describe('FranceMap', () => {
     expect(await screen.findByText('Aucune adresse')).toBeDefined();
     expect(screen.getByText('Aucun DPE publié')).toBeDefined();
     expect(screen.getByText('Année inconnue')).toBeDefined();
+    expect(screen.queryByRole('link', { name: 'Ouvrir la fiche' })).toBeNull();
     expect(field()).toHaveProperty('value', '');
   });
 
