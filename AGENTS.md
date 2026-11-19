@@ -17,7 +17,7 @@
 | `docker/`                           | Local services: PostgreSQL + PostGIS on `:5433`, Martin vector tiles on `:3001` (`pnpm db:up`)                                           |
 | `.claude/hooks`                     | Claude Code hooks: guard risky commands, format and lint after each edit, `pnpm check` before finishing                                  |
 | `.claude/skills/build-feature`      | Agent loop: builds every buildable GitHub issue in parallel workers, reviews each branch before its push, merges it when safe            |
-| `.claude/skills/check-spec`         | Spec check: lists the product choices a spec leaves open, asks the person, writes the answers into the spec (also a worker's first step) |
+| `.claude/skills/check-spec`         | Spec check: lists the product choices a spec leaves open, asks the person, writes the answers into the spec (also run before each build) |
 | `.claude/skills/verify-house-atlas` | Live verification skill: launches the app from an empty database, drives it in a real browser, and holds the feature map (`features/`)   |
 | `scripts/`                          | Repository tooling (commit message check)                                                                                                |
 
@@ -106,7 +106,7 @@ The compiler and the linter are strict on purpose (`noUncheckedIndexedAccess`, `
 ## Product and design
 
 - To build the next features, follow the `build-feature` skill.
-- Before a spec goes to `agent:ready`, run the `check-spec` skill on it: a worker that finds an open product choice asks on the issue (`agent:needs-spec`) and stops.
+- Before a spec goes to `agent:ready`, run the `check-spec` skill on it with the person; it marks the spec `Vérifiée :`. Otherwise `build-feature` checks it before building, and an open product choice is asked on the issue (`agent:needs-spec`) instead of being built.
 - The work queue is the GitHub issues labelled `spec`. Each one links its spec in `docs/product/specs/`, whose acceptance criteria define done. Read `docs/product/vision.md` first.
 - Colors come from the tokens of `apps/web/src/app/globals.css` (`bg-surface-raised`, `text-muted`, `border-border`…), energy label colors from `src/lib/energy-labels.ts`. Reuse a component of `src/components` before writing one.
 

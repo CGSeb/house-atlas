@@ -1,6 +1,6 @@
 ---
 name: check-spec
-description: Check a House Atlas spec for product choices it leaves open, before anyone builds it. Lists every choice a user would see or another feature would depend on, asks the person, and writes the answers into the spec. Use at the end of writing a spec, when asked to check, validate or complete a spec, and as the first step of a build-feature worker.
+description: Check a House Atlas spec for product choices it leaves open, before anyone builds it. Lists every choice a user would see or another feature would depend on, asks the person, and writes the answers into the spec. Use at the end of writing a spec, when asked to check, validate or complete a spec, and by the build-feature orchestrator before it starts a worker.
 ---
 
 # Check a spec
@@ -10,7 +10,7 @@ A spec is ready to build when an agent can build it without inventing anything a
 It runs in two ways:
 
 - **With the person**, in a session where they invoked it (often right after writing a spec): ask the questions directly and complete the spec.
-- **Inside a build-feature worker**: the person is not there. Ask on the GitHub issue and stop (see « Inside a worker »).
+- **Before a build**, started by the build-feature orchestrator: the person is not there. Ask on the GitHub issue and stop (see « Before a build »).
 
 ## 1. Read
 
@@ -39,13 +39,13 @@ Ask the questions directly, in French, a few at a time, recommended option first
 - A rule on the data (which records, buckets, thresholds) goes in **Données**.
 - Something deliberately not built goes in **Hors périmètre**.
 
-Keep the spec's tone: short sentences, in French. Run `pnpm product` after editing it. Then show the person what changed in the spec.
+Keep the spec's tone: short sentences, in French. Once nothing is left open, add the line `Vérifiée : <AAAA-MM-JJ>` right under `Dépend de :` (or update it): the orchestrator then skips the check before building. Run `pnpm product` after editing it. Then show the person what changed in the spec.
 
 If the person leaves a question open on purpose, write it in **Hors périmètre** or as a criterion that names the default, so a builder does not ask it again.
 
-## Inside a worker
+## Before a build
 
-The person is not there and nothing has been built yet. Do not create a branch or write code. Write every question in **one** comment, in French, one numbered question per choice, each with its options and the one you recommend:
+The person is not there and nothing has been built yet. Change no file. Write every question in **one** comment, in French, one numbered question per choice, each with its options and the one you recommend:
 
 ```bash
 gh.exe issue comment <issue> --repo CGSeb/house-atlas --body-file <file>
@@ -56,3 +56,5 @@ gh.exe issue edit <issue> --repo CGSeb/house-atlas --remove-label agent:working 
 ```
 
 The person answers by completing the spec (they can run this skill with you to do it), then sets the issue back to `agent:ready`.
+
+End with one line: `open: none`, or `open: <n> questions posted on #<issue>`.
