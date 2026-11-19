@@ -7,13 +7,7 @@ const SOURCE_LAYER = 'building_map';
 const LAYER_ID = 'buildings-fill';
 const MIN_ZOOM = 14;
 
-const BuildingSchema = z.object({
-  rnb_id: z.string(),
-  energy_label: z.string().nullish(),
-  construction_year: z.number().nullish(),
-});
-
-export type Building = z.infer<typeof BuildingSchema>;
+const BuildingFeatureSchema = z.object({ rnb_id: z.string() });
 
 function addBuildings(map: MapLibreMap, origin: string): void {
   map.addSource(SOURCE_ID, {
@@ -54,18 +48,18 @@ function addBuildings(map: MapLibreMap, origin: string): void {
   });
 }
 
-/** Draws the buildings once the map is ready, and reports the one under each click. */
+/** Draws the buildings once the map is ready, and reports the identifier of the one under each click. */
 export function connectBuildings(
   map: MapLibreMap,
   origin: string,
-  onSelect: (building: Building | null) => void,
+  onSelect: (rnbId: string | null) => void,
 ): void {
   map.on('load', () => addBuildings(map, origin));
   map.on('click', (event: MapMouseEvent) => {
     const [feature] = map.queryRenderedFeatures(event.point, {
       layers: [LAYER_ID],
     });
-    const building = BuildingSchema.safeParse(feature?.properties);
-    onSelect(building.success ? building.data : null);
+    const building = BuildingFeatureSchema.safeParse(feature?.properties);
+    onSelect(building.success ? building.data.rnb_id : null);
   });
 }

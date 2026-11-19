@@ -25,6 +25,7 @@ describe('AddressSearchService', () => {
         street: 'Rue Floréal',
         postcode: '31130',
         city: 'Balma',
+        rnbId: '1K3ZEF251TEQ',
         longitude: 1.5,
         latitude: 43.6,
       },
@@ -37,6 +38,7 @@ describe('AddressSearchService', () => {
         {
           id: '31044_0329_00012',
           label: '12 Rue Floréal, 31130 Balma',
+          rnbId: '1K3ZEF251TEQ',
           longitude: 1.5,
           latitude: 43.6,
         },
@@ -54,6 +56,7 @@ describe('AddressSearchService', () => {
         street: 'Lieu-dit Le Bourg',
         postcode: null,
         city: 'Pechbusque',
+        rnbId: null,
         longitude: 1.4,
         latitude: 43.5,
       },
@@ -69,5 +72,36 @@ describe('AddressSearchService', () => {
 
     expect(await service.search('---')).toEqual({ suggestions: [] });
     expect(select).not.toHaveBeenCalled();
+  });
+
+  it('lists the addresses of a building, in the order the database gives', async () => {
+    const orderBy = vi.fn<() => Promise<unknown[]>>().mockResolvedValue([
+      {
+        id: '31044_0329_00014',
+        number: '14',
+        street: 'Rue Floréal',
+        postcode: '31130',
+        city: 'Balma',
+        rnbId: '1K3ZEF251TEQ',
+        longitude: 1.49534,
+        latitude: 43.61425,
+      },
+    ]);
+    const where = vi.fn<() => unknown>().mockReturnValue({ orderBy });
+    const innerJoin = vi.fn<() => unknown>().mockReturnValue({ where });
+    const from = vi.fn<() => unknown>().mockReturnValue({ innerJoin });
+    const service = new AddressSearchService({
+      select: vi.fn<() => unknown>().mockReturnValue({ from }),
+    } as unknown as NodePgDatabase);
+
+    expect(await service.ofBuilding('1K3ZEF251TEQ')).toEqual([
+      {
+        id: '31044_0329_00014',
+        label: '14 Rue Floréal, 31130 Balma',
+        rnbId: '1K3ZEF251TEQ',
+        longitude: 1.49534,
+        latitude: 43.61425,
+      },
+    ]);
   });
 });

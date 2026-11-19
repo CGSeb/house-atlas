@@ -3,11 +3,20 @@ import {
   type FocusEvent,
   type KeyboardEvent,
   type RefObject,
+  useCallback,
   useState,
 } from 'react';
 import { useAddressSuggestions } from '@/lib/use-address-suggestions';
+import { otherAddresses } from '@/lib/use-building-selection';
+
+/** What the map writes in the field when a building is clicked. */
+export interface AddressSearchPrefill {
+  query: string;
+  hint: string | null;
+}
 
 interface AddressSearchFieldOptions {
+  prefill?: AddressSearchPrefill | undefined;
   fieldRef: RefObject<HTMLInputElement | null>;
   listRef: RefObject<HTMLUListElement | null>;
   onSelect: (suggestion: AddressSuggestion) => void;
@@ -26,7 +35,10 @@ function focusSuggestion(list: HTMLUListElement | null, index: number): void {
 function moveFromSuggestion(
   event: KeyboardEvent<HTMLButtonElement>,
   index: number,
-  { fieldRef, listRef }: Omit<AddressSearchFieldOptions, 'onSelect'>,
+  {
+    fieldRef,
+    listRef,
+  }: Pick<AddressSearchFieldOptions, 'fieldRef' | 'listRef'>,
 ): void {
   if (event.key === 'ArrowDown') {
     event.preventDefault();
@@ -39,13 +51,44 @@ function moveFromSuggestion(
   }
 }
 
+function useFieldText(prefill: AddressSearchPrefill | undefined) {
+  const [query, setQuery] = useState(prefill?.query ?? '');
+  const [hint, setHint] = useState(prefill?.hint ?? null);
+  const write = (value: string): void => {
+    setQuery(value);
+    setHint(null);
+  };
+  return { query, hint, write };
+}
+
+/**
+ * The addresses of the building last picked on the map, as the search field
+ * shows them. `key` changes with each pick, so that the field, given it as its
+ * React key, starts again from `prefill`.
+ */
+export function useSearchPrefill() {
+  const [written, setWritten] = useState<{
+    key: number;
+    prefill?: AddressSearchPrefill;
+  }>({ key: 0 });
+  const showAddresses = useCallback((addresses: AddressSuggestion[]): void => {
+    const prefill = {
+      query: addresses[0]?.label ?? '',
+      hint: otherAddresses(addresses),
+    };
+    setWritten(({ key }) => ({ key: key + 1, prefill }));
+  }, []);
+  return { ...written, showAddresses };
+}
+
 /** State and keyboard behavior of the address field and of its suggestions. */
 export function useAddressSearchField({
+  prefill,
   fieldRef,
   listRef,
   onSelect,
 }: AddressSearchFieldOptions) {
-  const [query, setQuery] = useState('');
+  const { query, hint, write } = useFieldText(prefill);
   const [open, setOpen] = useState(false);
   const state = useAddressSuggestions(open ? query : '');
   const firstSuggestion =
@@ -57,17 +100,18 @@ export function useAddressSearchField({
   };
 
   const choose = (suggestion: AddressSuggestion): void => {
-    setQuery(suggestion.label);
+    write(suggestion.label);
     backToField();
     onSelect(suggestion);
   };
 
   return {
     query,
+    hint,
     state,
     choose,
     change: (value: string): void => {
-      setQuery(value);
+      write(value);
       setOpen(true);
     },
     reopen: (): void => setOpen(true),
@@ -83,7 +127,7 @@ export function useAddressSearchField({
       }
       if (event.key === 'Escape') {
         event.preventDefault();
-        if (!open) setQuery('');
+        if (!open) write('');
         setOpen(false);
       }
       const index = FIRST_SUGGESTION_BY_KEY[event.key];

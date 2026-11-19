@@ -5,12 +5,14 @@ const suggestions = [
   {
     id: '31044_0329_00012',
     label: '12 Rue Floréal, 31130 Balma',
+    rnbId: '1K3ZEF251TEQ',
     longitude: 1.5,
     latitude: 43.6,
   },
   {
     id: '31044_0092_00012',
     label: "12 Passage d'Aufrery, 31130 Balma",
+    rnbId: null,
     longitude: 1.49,
     latitude: 43.61,
   },

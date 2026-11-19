@@ -10,8 +10,10 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import type { AddressSuggestion } from '@house-atlas/shared';
 import { AddressSearch } from '@/components/address-search';
 import { BuildingPanel } from '@/components/building-panel';
-import { type Building, connectBuildings } from '@/lib/building-map';
+import { connectBuildings } from '@/lib/building-map';
 import { publicEnv } from '@/lib/public-env';
+import { useSearchPrefill } from '@/lib/use-address-search-field';
+import { useBuildingSelection } from '@/lib/use-building-selection';
 
 setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
 
@@ -23,7 +25,8 @@ export function FranceMap() {
   const mapRef = useRef<MapLibreMap | null>(null);
   const initialPosition = useRef<string | null>(null);
   const [busy, setBusy] = useState(true);
-  const [building, setBuilding] = useState<Building | null>(null);
+  const search = useSearchPrefill();
+  const { selection, select } = useBuildingSelection(search.showAddresses);
 
   useEffect(() => {
     if (!container.current) return;
@@ -43,18 +46,18 @@ export function FranceMap() {
     map.addControl(new NavigationControl(), 'top-right');
     map.on('movestart', () => setBusy(true));
     map.on('idle', () => setBusy(false));
-    connectBuildings(map, window.location.origin, setBuilding);
+    connectBuildings(map, window.location.origin, (rnbId) => select(rnbId));
     mapRef.current = map;
     return () => {
       mapRef.current = null;
       map.remove();
     };
-  }, []);
+  }, [select]);
 
-  const showAddress = ({ longitude, latitude }: AddressSuggestion): void => {
-    setBuilding(null);
+  const showAddress = (suggestion: AddressSuggestion): void => {
+    select(suggestion.rnbId, suggestion.id);
     mapRef.current?.jumpTo({
-      center: [longitude, latitude],
+      center: [suggestion.longitude, suggestion.latitude],
       zoom: ADDRESS_ZOOM,
     });
   };
@@ -63,15 +66,19 @@ export function FranceMap() {
   // positioning is done on a parent element.
   return (
     <div className="absolute inset-0">
-      <AddressSearch onSelect={showAddress} />
+      <AddressSearch
+        key={search.key}
+        prefill={search.prefill}
+        onSelect={showAddress}
+      />
       <section
         ref={container}
         className="size-full"
         aria-label="Carte de France"
         aria-busy={busy}
       />
-      {building === null ? null : (
-        <BuildingPanel building={building} onClose={() => setBuilding(null)} />
+      {selection === null ? null : (
+        <BuildingPanel selection={selection} onClose={() => select(null)} />
       )}
     </div>
   );

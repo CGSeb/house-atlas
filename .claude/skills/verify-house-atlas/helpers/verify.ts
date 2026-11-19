@@ -16,6 +16,7 @@ const USAGE = `pnpm verify <command> [options]
   browser <action> [options]     one browser action, always with --feature <id>:
       goto --url /               click|expect-visible --role button --name "…"   fill --role textbox --name "…" --value "…"
       press --key Escape         expect-text|expect-no-text --text "…"           expect-url --url /…
+      expect-value --role searchbox --name "…" --value "…"   (what a field holds)
       expect-painted --role region --name "Carte de France" [--min-colors 24]
       snapshot --path end.aria.txt   screenshot --path end.png    (--viewport 390x844 on any action)
   journey --feature <id> '<action> …' '<action> …'   several browser actions in one page (map position, open panels)

@@ -1,3 +1,4 @@
+import type { AddressSuggestion } from '@house-atlas/shared';
 import {
   cleanup,
   fireEvent,
@@ -11,12 +12,14 @@ import { AddressSearch } from './address-search';
 const floreal = {
   id: '31044_0329_00012',
   label: '12 Rue Floréal, 31130 Balma',
+  rnbId: '1K3ZEF251TEQ',
   longitude: 1.5,
   latitude: 43.6,
 };
 const aufrery = {
   id: '31044_0092_00012',
   label: "12 Passage d'Aufrery, 31130 Balma",
+  rnbId: null,
   longitude: 1.49,
   latitude: 43.61,
 };
@@ -54,7 +57,7 @@ function stubSuggestions(): ReturnType<typeof vi.fn<typeof fetch>> {
 
 async function renderWithSuggestions() {
   const fetchMock = stubSuggestions();
-  const onSelect = vi.fn<(chosen: typeof floreal) => void>();
+  const onSelect = vi.fn<(chosen: AddressSuggestion) => void>();
   render(<AddressSearch onSelect={onSelect} />);
   field().focus();
   type('12 rue');
@@ -210,5 +213,21 @@ describe('AddressSearch', () => {
         'La carte reste utilisable',
       );
     });
+  });
+
+  it('starts from the addresses the map wrote, until the user types', () => {
+    stubSuggestions();
+    render(
+      <AddressSearch
+        onSelect={ignore}
+        prefill={{ query: floreal.label, hint: '+2 adresses' }}
+      />,
+    );
+    expect(field()).toHaveProperty('value', floreal.label);
+    expect(field().getAttribute('aria-describedby')).not.toBeNull();
+    expect(screen.getByText('(+2 adresses)')).toBeDefined();
+    type('12 rue');
+    expect(screen.queryByText('(+2 adresses)')).toBeNull();
+    expect(field().getAttribute('aria-describedby')).toBeNull();
   });
 });

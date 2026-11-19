@@ -14,9 +14,11 @@ export const AddressSearchQuerySchema = z.object({
 
 export type AddressSearchQuery = z.infer<typeof AddressSearchQuerySchema>;
 
-const AddressSuggestionSchema = z.object({
+/** An address of the loaded territory, with the building it belongs to, the nearest one when several do. */
+export const AddressSuggestionSchema = z.object({
   id: z.string(),
   label: z.string(),
+  rnbId: z.string().nullable(),
   longitude: z.number().min(-180).max(180),
   latitude: z.number().min(-90).max(90),
 });

@@ -1,9 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import type { AddressSearchResponse } from '@house-atlas/shared';
-import { and, asc, or, sql } from 'drizzle-orm';
+import type {
+  AddressSearchResponse,
+  AddressSuggestion,
+} from '@house-atlas/shared';
+import { and, asc, eq, or, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { address } from '../db/schema.js';
+import { address, building, buildingAddress } from '../db/schema.js';
 
 const MAX_SUGGESTIONS = 8;
 
@@ -57,18 +60,58 @@ function searchTerms(query: string): string[] {
     .filter((term) => term !== '');
 }
 
-interface AddressParts {
+interface AddressRow {
+  id: string;
   number: string | null;
   street: string;
   postcode: string | null;
   city: string;
+  rnbId: string | null;
+  longitude: number;
+  latitude: number;
 }
 
-function addressLabel({ number, street, postcode, city }: AddressParts) {
-  const place = [postcode, city].filter((part) => part !== null).join(' ');
-  const way = [number, street].filter((part) => part !== null).join(' ');
-  return `${way}, ${place}`;
+function toSuggestion(row: AddressRow): AddressSuggestion {
+  const place = [row.postcode, row.city]
+    .filter((part) => part !== null)
+    .join(' ');
+  const way = [row.number, row.street]
+    .filter((part) => part !== null)
+    .join(' ');
+  return {
+    id: row.id,
+    label: `${way}, ${place}`,
+    rnbId: row.rnbId,
+    longitude: row.longitude,
+    latitude: row.latitude,
+  };
 }
+
+const nearestBuilding = sql<string | null>`(
+  SELECT ${buildingAddress.rnbId}
+  FROM ${buildingAddress}
+  JOIN ${building} ON ${building.rnbId} = ${buildingAddress.rnbId}
+  WHERE ${buildingAddress.addressId} = ${address.id}
+  ORDER BY ${building.geom} <-> ${address.geom}, ${buildingAddress.rnbId}
+  LIMIT 1
+)`;
+
+const addressColumns = {
+  id: address.id,
+  number: address.number,
+  street: address.street,
+  postcode: address.postcode,
+  city: address.city,
+  longitude: sql<number>`ST_X(${address.geom})`.mapWith(Number),
+  latitude: sql<number>`ST_Y(${address.geom})`.mapWith(Number),
+};
+
+const readingOrder = [
+  asc(address.street),
+  sql`substring(${address.number} from '^[0-9]+')::numeric`,
+  asc(address.number),
+  asc(address.id),
+];
 
 @Injectable()
 export class AddressSearchService {
@@ -80,33 +123,27 @@ export class AddressSearchService {
     if (terms.length === 0) return { suggestions: [] };
 
     const rows = await this.db
-      .select({
-        id: address.id,
-        number: address.number,
-        street: address.street,
-        postcode: address.postcode,
-        city: address.city,
-        longitude: sql<number>`ST_X(${address.geom})`.mapWith(Number),
-        latitude: sql<number>`ST_Y(${address.geom})`.mapWith(Number),
-      })
+      .select({ ...addressColumns, rnbId: nearestBuilding })
       .from(address)
       .where(and(...searchConditions(terms)))
       .orderBy(
         sql`case when split_part(${address.number}, ' ', 1) in ${terms} then 0 else 1 end`,
-        asc(address.street),
-        sql`substring(${address.number} from '^[0-9]+')::numeric`,
-        asc(address.number),
-        asc(address.id),
+        ...readingOrder,
       )
       .limit(MAX_SUGGESTIONS);
 
-    return {
-      suggestions: rows.map((row) => ({
-        id: row.id,
-        label: addressLabel(row),
-        longitude: row.longitude,
-        latitude: row.latitude,
-      })),
-    };
+    return { suggestions: rows.map(toSuggestion) };
+  }
+
+  /** Every address of a building, in reading order. */
+  async ofBuilding(rnbId: string): Promise<AddressSuggestion[]> {
+    const rows = await this.db
+      .select({ ...addressColumns, rnbId: buildingAddress.rnbId })
+      .from(address)
+      .innerJoin(buildingAddress, eq(buildingAddress.addressId, address.id))
+      .where(eq(buildingAddress.rnbId, rnbId))
+      .orderBy(...readingOrder);
+
+    return rows.map(toSuggestion);
   }
 }

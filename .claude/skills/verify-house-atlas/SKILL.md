@@ -46,6 +46,7 @@ verify browser expect-text --text "API ok · PostGIS" --feature api-status
 verify browser click --role button --name "Zoom in" --feature home-map
 verify browser fill --role searchbox --name "…" --value "…" --feature <id>
 verify browser press --key Escape --feature <id>
+verify browser expect-value --role searchbox --name "…" --value "…" --feature <id>
 verify browser expect-url --url /… --feature <id>
 verify browser expect-painted --role region --name "Carte de France" --path map-painted.png --feature home-map
 verify browser snapshot --path home.aria.txt --feature home-map

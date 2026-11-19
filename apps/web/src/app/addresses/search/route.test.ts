@@ -7,6 +7,7 @@ const search = (query: string): Promise<Response> =>
 const suggestion = {
   id: '31044_0329_00012',
   label: '12 Rue Floréal, 31130 Balma',
+  rnbId: '1K3ZEF251TEQ',
   longitude: 1.5,
   latitude: 43.6,
 };
