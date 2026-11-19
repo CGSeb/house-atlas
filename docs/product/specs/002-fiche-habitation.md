@@ -14,8 +14,8 @@ Depuis une adresse, je comprends en une page ce que les données publiques disen
 - [x] Le panneau d'un bâtiment cliqué sur la carte ouvre la fiche de l'adresse choisie, sinon de sa première adresse dans l'ordre de lecture. Un bâtiment sans adresse n'a pas de lien.
 - [x] Le bloc DPE montre la date du DPE (« DPE du 12/03/2024 »), le type de logement diagnostiqué (« Type de logement » : maison, appartement, immeuble), la surface arrondie au m² et les étiquettes énergie et climat. L'étiquette climat suit l'échelle officielle GES ; chaque étiquette montre sa lettre écrite, pas seulement sa couleur.
 - [x] Quand le DPE vient du bâtiment et non de l'adresse, la fiche l'écrit (« DPE du bâtiment »). Quand l'adresse a plusieurs DPE, la fiche ajoute « N autres DPE publiés à cette adresse ».
-- [x] La fiche montre l'année de construction, le bâtiment (son identifiant RNB), chaque parcelle de l'adresse (« Section AB, n° 123 », avec sa surface en m²) et le quartier IRIS (son nom, sa commune, et ce qu'est un IRIS en une phrase). Un IRIS d'activités ou une commune non découpée est présenté comme tel.
-- [x] Chaque bloc nomme sa source en clair avec sa date de récupération : « Base Adresse Nationale », « Référentiel national des bâtiments », « DPE – ADEME », « Cadastre (Etalab) », « IRIS – Insee ». Une donnée absente est annoncée par une formule propre au champ, la même que dans le panneau de la carte (« Aucun DPE publié », « Année inconnue », « Surface non renseignée », « Aucun bâtiment rattaché », « Parcelle inconnue », « Quartier inconnu »).
+- [x] La fiche montre l'année de construction, le bâtiment (son identifiant RNB), chaque parcelle de l'adresse (« Section AB, n° 123 », avec sa surface en m²) et le quartier IRIS (son nom, sa commune, et ce qu'est un IRIS en une phrase). Un IRIS d'activités ou une commune non découpée est présenté comme tel ; un IRIS divers (type D) est présenté comme « une grande zone peu habitée (parc, bois, zone portuaire…) ».
+- [x] Chaque bloc nomme sa source en clair avec sa date de récupération : « Base Adresse Nationale », « Référentiel national des bâtiments », « DPE – ADEME », « Cadastre (Etalab) », « IRIS – Insee », sous la forme « Source : DPE – ADEME, données récupérées le 18/11/2026 ». Une donnée absente est annoncée par une formule propre au champ, la même que dans le panneau de la carte (« Aucun DPE publié », « Année inconnue », « Surface non renseignée », « Aucun bâtiment rattaché », « Parcelle inconnue », « Quartier inconnu », « Étiquette non renseignée », « Type non renseigné », « DPE non daté »).
 - [x] Une adresse inconnue affiche une page « Adresse introuvable ». Si l'API ne répond pas, la fiche affiche « Informations indisponibles pour le moment » avec un retour à la carte, distinct de « Adresse introuvable ».
 - [x] La page n'est pas indexée et ne montre aucune vente individuelle.
 
@@ -24,10 +24,10 @@ Depuis une adresse, je comprends en une page ce que les données publiques disen
 Tables `address`, `building`, `building_address`, `energy_diagnosis`, `parcel` et `iris_zone`.
 
 - **Bâtiment de l'adresse** : le plus proche de l'adresse, comme dans la spec 001.
-- **DPE affiché** : le dernier DPE publié pour l'adresse (`energy_diagnosis.address_id`), le plus récent d'abord. Sans DPE à l'adresse, le dernier DPE de son bâtiment (`rnb_id`), celui que montre le panneau de la carte.
-- **Année de construction** : la plus récente indiquée parmi les DPE retenus (ceux de l'adresse, sinon ceux du bâtiment), même si le dernier DPE n'en donne pas.
+- **DPE affiché** : le dernier DPE publié pour l'adresse (`energy_diagnosis.address_id`) qui a une étiquette énergie, sinon le dernier DPE de l'adresse ; un DPE étiqueté passe donc avant un DPE plus récent sans étiquette, comme sur la carte. Sans DPE à l'adresse, le dernier DPE étiqueté de son bâtiment (`rnb_id`), celui que montre le panneau de la carte.
+- **Année de construction** : l'année la plus haute indiquée parmi les DPE retenus (ceux de l'adresse, sinon ceux du bâtiment), même si le dernier DPE n'en donne pas.
 - **Parcelles** : toutes celles que l'adresse cite ; une parcelle absente de l'extrait du cadastre est listée sans surface.
-- **Quartier** : la zone IRIS qui contient le point de l'adresse.
+- **Quartier** : la zone IRIS qui contient le point de l'adresse. Sa commune affichée est la ville de l'adresse dans la Base Adresse Nationale.
 - **Date des sources** : la date de récupération de l'extrait (`retrievedOn` du manifeste).
 
 ## Preuve attendue
