@@ -58,7 +58,11 @@ export async function load(
       const loaded: Record<string, number> = {};
       await client.query('BEGIN');
       try {
-        await client.query(`TRUNCATE ${names}`);
+        await client.query(`TRUNCATE ${names}, "data_extract"`);
+        await client.query(
+          'INSERT INTO "data_extract" ("retrieved_on") VALUES ($1)',
+          [manifest.retrievedOn],
+        );
         for (const [index, table] of TABLES.entries()) {
           const rows = await loadTable(duckdb, client, table);
           if (rows !== expected[index]?.rows) {

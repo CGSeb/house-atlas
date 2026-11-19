@@ -1,6 +1,7 @@
 import type { Building } from '@house-atlas/shared';
 import { DwellingLink } from '@/components/dwelling-link';
 import { EnergyLabelBadge } from '@/components/energy-label-badge';
+import { MISSING } from '@/lib/missing-data';
 import {
   type BuildingSelection,
   otherAddresses,
@@ -38,7 +39,7 @@ function BuildingFactList({ building }: { building: Building }) {
         <EnergyLabelBadge label={building.energyLabel} />
       </dd>
       <dt className="text-muted">Construction</dt>
-      <dd>{building.constructionYear ?? 'Année inconnue'}</dd>
+      <dd>{building.constructionYear ?? MISSING.year}</dd>
       <dt className="text-muted">Identifiant RNB</dt>
       <dd>{building.rnbId}</dd>
     </dl>

@@ -1,4 +1,5 @@
 import { type LabelScale, labelColors } from '@/lib/energy-labels';
+import { MISSING } from '@/lib/missing-data';
 
 interface EnergyLabelBadgeProps {
   label: string | null | undefined;
@@ -10,7 +11,7 @@ interface EnergyLabelBadgeProps {
 export function EnergyLabelBadge({
   label,
   scale = 'energy',
-  missing = 'Aucun DPE publié',
+  missing = MISSING.diagnosis,
 }: EnergyLabelBadgeProps) {
   const colors =
     label === null || label === undefined

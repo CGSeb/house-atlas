@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { fetchDwelling } from '../_lib/fetch-dwelling';
 import { DwellingSheet } from './dwelling-sheet';
@@ -13,10 +14,15 @@ export async function DwellingContent({ params }: DwellingContentProps) {
   if (result.status === 'missing') notFound();
   if (result.status === 'unavailable') {
     return (
-      <SheetPage title="Fiche indisponible">
+      <SheetPage title="Informations indisponibles pour le moment">
         <p role="alert">
-          Les informations de cette adresse sont indisponibles pour le moment.
-          Réessayez plus tard.
+          Les informations de cette adresse ne peuvent pas être lues pour le
+          moment. Réessayez plus tard.
+        </p>
+        <p>
+          <Link href="/" className="text-accent underline">
+            Revenir à la carte
+          </Link>
         </p>
       </SheetPage>
     );

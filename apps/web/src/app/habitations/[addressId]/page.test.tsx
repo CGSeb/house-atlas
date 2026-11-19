@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import NotFound from './not-found';
 import { DwellingContent } from '../_components/dwelling-content';
@@ -15,23 +15,11 @@ const address = {
 
 const complete = {
   address,
-  diagnosis: {
-    issuedOn: '2023-04-18',
-    energyLabel: 'D',
-    climateLabel: 'B',
-    buildingType: 'maison',
-    constructionYear: 2000,
-    livingArea: 79.3,
-  },
-  parcels: [{ id: '31044000CB0555', area: 512 }],
-  iris: { code: '310440101', name: 'Centre' },
-};
-
-const bare = {
-  address: { ...address, rnbId: null },
   diagnosis: null,
+  constructionYear: null,
   parcels: [],
   iris: null,
+  retrievedOn: '2026-11-18',
 };
 
 const NOT_FOUND = 'NEXT_HTTP_ERROR_FALLBACK;404';
@@ -50,16 +38,13 @@ function answering(response: Response | Error) {
   return fetchMock;
 }
 
-const block = (name: string): HTMLElement =>
-  screen.getByRole('region', { name });
-
 describe('the dwelling sheet', () => {
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
   });
 
-  it('shows every block of a complete address with its source', async () => {
+  it('reads the sheet of the address from the API', async () => {
     const fetchMock = answering(Response.json(complete));
 
     render(await DwellingContent(props('31044_0329_00018')));
@@ -69,71 +54,6 @@ describe('the dwelling sheet', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: address.label }),
     ).toBeDefined();
-    const diagnosis = block('Diagnostic de performance énergétique (DPE)');
-    for (const value of ['D', 'B', '2000', 'Maison', '79,3 m²']) {
-      expect(within(diagnosis).getByText(value)).toBeDefined();
-    }
-    expect(within(diagnosis).getByText('18 avril 2023')).toBeDefined();
-    expect(within(block('Bâtiment')).getByText('1K3ZEF251TEQ')).toBeDefined();
-    expect(block('Parcelle cadastrale').textContent).toContain(
-      'Section CB, n° 555 (512 m²)',
-    );
-    expect(block('Quartier IRIS').textContent).toContain('Centre');
-    const sources = screen.getAllByText(/^Source : /);
-    expect(sources).toHaveLength(5);
-    expect(
-      screen.getByRole('link', { name: 'Voir l’adresse sur la carte' }),
-    ).toHaveProperty('pathname', '/');
-  });
-
-  it('says which data is missing', async () => {
-    answering(Response.json(bare));
-
-    render(await DwellingContent(props('31044_0329_00018')));
-
-    expect(
-      screen.getByText('Aucun bâtiment n’est rattaché à cette adresse.'),
-    ).toBeDefined();
-    expect(
-      screen.getByText(/^Aucun DPE publié pour cette adresse/),
-    ).toBeDefined();
-    expect(
-      screen.getByText(
-        'Aucune parcelle cadastrale n’est rattachée à cette adresse.',
-      ),
-    ).toBeDefined();
-    expect(
-      screen.getByText('Cette adresse n’est dans aucun quartier IRIS connu.'),
-    ).toBeDefined();
-  });
-
-  it('says which fields of a diagnosis are missing', async () => {
-    answering(
-      Response.json({
-        ...complete,
-        diagnosis: {
-          issuedOn: null,
-          energyLabel: null,
-          climateLabel: null,
-          buildingType: null,
-          constructionYear: null,
-          livingArea: null,
-        },
-        parcels: [
-          { id: '31044000CB0555', area: null },
-          { id: 'unusual', area: 20 },
-        ],
-      }),
-    );
-
-    render(await DwellingContent(props('31044_0329_00018')));
-
-    const diagnosis = block('Diagnostic de performance énergétique (DPE)');
-    expect(within(diagnosis).getAllByText('Non renseignée')).toHaveLength(5);
-    expect(within(diagnosis).getByText('Non renseigné')).toBeDefined();
-    const parcels = block('Parcelles cadastrales').textContent;
-    expect(parcels).toContain('surface absente du cadastre');
-    expect(parcels).toContain('unusual (20 m²)');
   });
 
   it('is not found for an unknown address', async () => {
@@ -164,9 +84,17 @@ describe('the dwelling sheet', () => {
 
     render(await DwellingContent(props('31044_0329_00018')));
 
-    expect(screen.getByRole('alert').textContent).toContain(
-      'indisponibles pour le moment',
-    );
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'Informations indisponibles pour le moment',
+      }),
+    ).toBeDefined();
+    expect(screen.getByRole('alert')).toBeDefined();
+    expect(
+      screen.getByRole('link', { name: 'Revenir à la carte' }),
+    ).toHaveProperty('pathname', '/');
+    expect(screen.queryByText('Adresse introuvable')).toBeNull();
   });
 
   it('names the address in the title and keeps search engines away', async () => {

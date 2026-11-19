@@ -1,5 +1,6 @@
 import type { AddressSuggestion } from '@house-atlas/shared';
 import { DwellingLink } from '@/components/dwelling-link';
+import { MISSING } from '@/lib/missing-data';
 
 interface AddressPanelProps {
   address: AddressSuggestion;
@@ -20,9 +21,7 @@ export function AddressPanel({ address, onClose }: AddressPanelProps) {
         </button>
       </div>
       <p className="mt-2">{address.label}</p>
-      <p className="mt-1 text-muted">
-        Aucun bâtiment n’est rattaché à cette adresse.
-      </p>
+      <p className="mt-1 text-muted">{MISSING.building}</p>
       <DwellingLink addressId={address.id} />
     </section>
   );

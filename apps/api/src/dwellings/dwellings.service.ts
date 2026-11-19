@@ -2,15 +2,33 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import type {
   Dwelling,
-  DwellingDiagnosis,
+  DwellingIris,
   DwellingParcel,
 } from '@house-atlas/shared';
-import { asc, eq, sql } from 'drizzle-orm';
+import { type SQL, asc, eq, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { AddressSearchService } from '../address-search/address-search.service.js';
-import { address, energyDiagnosis, irisZone, parcel } from '../db/schema.js';
+import {
+  address,
+  dataExtract,
+  energyDiagnosis,
+  irisZone,
+  parcel,
+} from '../db/schema.js';
 
 const addressParcel = sql<string>`address_parcel.id`;
+
+/** Insee IRIS types: H housing, A activity, D various (parks, woods…), Z a commune not split into IRIS. */
+const IRIS_KINDS: Record<string, DwellingIris['kind']> = {
+  H: 'housing',
+  A: 'activity',
+  D: 'various',
+  Z: 'wholeCommune',
+};
+
+type Retained = Pick<Dwelling, 'diagnosis' | 'constructionYear'>;
+
+const NO_DIAGNOSIS: Retained = { diagnosis: null, constructionYear: null };
 
 @Injectable()
 export class DwellingsService {
@@ -19,42 +37,71 @@ export class DwellingsService {
     private readonly addressSearchService: AddressSearchService,
   ) {}
 
-  /** What the open data says about an address: its building, latest diagnosis, parcels and IRIS zone. */
+  /** What the open data says about an address: its building, diagnosis, parcels and IRIS zone. */
   async findOne(addressId: string): Promise<Dwelling> {
     const found = await this.addressSearchService.findOne(addressId);
     if (found === null) {
       throw new NotFoundException(`No address ${addressId}`);
     }
-    const [diagnosis, parcels, iris] = await Promise.all([
-      this.latestDiagnosis(addressId),
+    const [retained, parcels, iris, retrievedOn] = await Promise.all([
+      this.retainedDiagnosis(addressId, found.rnbId),
       this.parcels(addressId),
       this.iris(addressId),
+      this.retrievedOn(),
     ]);
-    return { address: found, diagnosis, parcels, iris };
+    return { address: found, ...retained, parcels, iris, retrievedOn };
   }
 
-  /** The latest diagnosis with an energy label, as the map colors buildings; a label-less one only when no other exists. */
-  private async latestDiagnosis(
+  /** The diagnoses of the address, else those of its building, as the map panel shows it. */
+  private async retainedDiagnosis(
     addressId: string,
-  ): Promise<DwellingDiagnosis | null> {
+    rnbId: string | null,
+  ): Promise<Retained> {
+    const ofAddress = await this.latestDiagnosis(
+      'address',
+      eq(energyDiagnosis.addressId, addressId),
+    );
+    if (ofAddress !== null || rnbId === null) return ofAddress ?? NO_DIAGNOSIS;
+    return (
+      (await this.latestDiagnosis(
+        'building',
+        eq(energyDiagnosis.rnbId, rnbId),
+      )) ?? NO_DIAGNOSIS
+    );
+  }
+
+  /** The latest labelled diagnosis matching `where`, the count of the others and the most recent construction year they give. */
+  private async latestDiagnosis(
+    scope: 'address' | 'building',
+    where: SQL,
+  ): Promise<Retained | null> {
     const [latest] = await this.db
       .select({
         issuedOn: energyDiagnosis.issuedOn,
         energyLabel: energyDiagnosis.energyLabel,
         climateLabel: energyDiagnosis.climateLabel,
         buildingType: energyDiagnosis.buildingType,
-        constructionYear: energyDiagnosis.constructionYear,
         livingArea: energyDiagnosis.livingArea,
+        total: sql<number>`count(*) OVER ()`.mapWith(Number),
+        constructionYear: sql<
+          number | null
+        >`max(${energyDiagnosis.constructionYear}) OVER ()`,
       })
       .from(energyDiagnosis)
-      .where(eq(energyDiagnosis.addressId, addressId))
+      .where(where)
       .orderBy(
         sql`${energyDiagnosis.energyLabel} IS NULL`,
         sql`${energyDiagnosis.issuedOn} DESC NULLS LAST`,
         asc(energyDiagnosis.id),
       )
       .limit(1);
-    return latest ?? null;
+    if (latest === undefined) return null;
+    const { total, constructionYear, ...diagnosis } = latest;
+    const othersAtAddress = scope === 'address' ? total - 1 : 0;
+    return {
+      diagnosis: { scope, ...diagnosis, othersAtAddress },
+      constructionYear,
+    };
   }
 
   /** Every parcel the address names, even one the cadastre extract does not hold. */
@@ -71,14 +118,29 @@ export class DwellingsService {
       .orderBy(addressParcel);
   }
 
-  private async iris(addressId: string): Promise<Dwelling['iris']> {
+  private async iris(addressId: string): Promise<DwellingIris | null> {
     const [zone] = await this.db
-      .select({ code: irisZone.code, name: irisZone.name })
+      .select({
+        code: irisZone.code,
+        name: irisZone.name,
+        kind: irisZone.kind,
+        commune: address.city,
+      })
       .from(irisZone)
       .innerJoin(address, sql`ST_Covers(${irisZone.geom}, ${address.geom})`)
       .where(eq(address.id, addressId))
       .orderBy(irisZone.code)
       .limit(1);
-    return zone ?? null;
+    if (zone === undefined) return null;
+    return { ...zone, kind: IRIS_KINDS[zone.kind] ?? 'housing' };
+  }
+
+  private async retrievedOn(): Promise<string | null> {
+    const [extract] = await this.db
+      .select({ retrievedOn: dataExtract.retrievedOn })
+      .from(dataExtract)
+      .orderBy(sql`${dataExtract.retrievedOn} DESC`)
+      .limit(1);
+    return extract?.retrievedOn ?? null;
   }
 }

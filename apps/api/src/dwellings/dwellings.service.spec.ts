@@ -14,25 +14,35 @@ const address = {
   latitude: 43.61425,
 };
 
-const diagnosis = {
+const latest = {
   issuedOn: '2023-04-18',
   energyLabel: 'D',
   climateLabel: 'D',
   buildingType: 'maison',
-  constructionYear: 2000,
   livingArea: 79.3,
 };
 
+const parcels = [{ id: '31044000CB0555', area: 3021 }];
+const zone = { code: '310440104', name: 'Le Château', commune: 'Balma' };
+
+interface Calls {
+  wheres: SQL[];
+  orders: SQL[][];
+}
+
 /** A query builder whose every step can also be awaited, as Drizzle's are. */
-function query(rows: unknown[], orders: SQL[][] = []): unknown {
+function query(rows: unknown[], calls: Calls): unknown {
   const step = (): unknown =>
     Object.assign(Promise.resolve(rows), {
       from: step,
       innerJoin: step,
       leftJoin: step,
-      where: step,
+      where: (where: SQL) => {
+        calls.wheres.push(where);
+        return step();
+      },
       orderBy: (...order: SQL[]) => {
-        orders.push(order);
+        calls.orders.push(order);
         return step();
       },
       limit: step,
@@ -40,16 +50,27 @@ function query(rows: unknown[], orders: SQL[][] = []): unknown {
   return step();
 }
 
-function serviceFinding(
-  found: AddressSuggestion | null,
-  [diagnoses, parcels, zones]: unknown[][],
-) {
-  const diagnosisOrder: SQL[][] = [];
-  const select = vi
-    .fn<() => unknown>()
-    .mockReturnValueOnce(query(diagnoses ?? [], diagnosisOrder))
-    .mockReturnValueOnce(query(parcels ?? []))
-    .mockReturnValueOnce(query(zones ?? []));
+interface Tables {
+  ofAddress?: unknown[];
+  ofBuilding?: unknown[];
+  parcels?: unknown[];
+  zones?: unknown[];
+  extracts?: unknown[];
+}
+
+/** Queries come in this order: the address's diagnoses, parcels, IRIS, extract, then the building's diagnoses. */
+function serviceFinding(found: AddressSuggestion | null, tables: Tables) {
+  const calls: Calls = { wheres: [], orders: [] };
+  const select = vi.fn<() => unknown>();
+  for (const rows of [
+    tables.ofAddress,
+    tables.parcels,
+    tables.zones,
+    tables.extracts,
+    tables.ofBuilding,
+  ]) {
+    select.mockReturnValueOnce(query(rows ?? [], calls));
+  }
   const findOne = vi
     .fn<AddressSearchService['findOne']>()
     .mockResolvedValue(found);
@@ -57,46 +78,105 @@ function serviceFinding(
     { select } as unknown as NodePgDatabase,
     { findOne } as unknown as AddressSearchService,
   );
-  return { service, select, findOne, diagnosisOrder };
+  return { service, select, findOne, calls };
 }
 
+const rendered = (fragment: SQL | undefined): string =>
+  fragment === undefined ? '' : new PgDialect().sqlToQuery(fragment).sql;
+
 describe('DwellingsService', () => {
-  it('gives an address with its latest diagnosis, its parcels and its IRIS zone', async () => {
-    const { service, findOne } = serviceFinding(address, [
-      [diagnosis],
-      [{ id: '31044000CB0555', area: 512 }],
-      [{ code: '310440101', name: 'Centre' }],
-    ]);
+  it('gives an address with its latest diagnosis, its parcels, its IRIS zone and the extract date', async () => {
+    const { service, select, findOne } = serviceFinding(address, {
+      ofAddress: [{ ...latest, total: 1, constructionYear: 2000 }],
+      parcels,
+      zones: [{ ...zone, kind: 'H' }],
+      extracts: [{ retrievedOn: '2026-11-18' }],
+    });
 
     const dwelling = await service.findOne('31044_0329_00018');
 
     expect(dwelling).toEqual({
       address,
-      diagnosis,
-      parcels: [{ id: '31044000CB0555', area: 512 }],
-      iris: { code: '310440101', name: 'Centre' },
+      diagnosis: { scope: 'address', ...latest, othersAtAddress: 0 },
+      constructionYear: 2000,
+      parcels,
+      iris: { ...zone, kind: 'housing' },
+      retrievedOn: '2026-11-18',
     });
     expect(DwellingSchema.parse(dwelling)).toEqual(dwelling);
     expect(findOne).toHaveBeenCalledWith('31044_0329_00018');
+    expect(select).toHaveBeenCalledTimes(4);
   });
 
-  it('says what the data does not hold', async () => {
-    const { service } = serviceFinding({ ...address, rnbId: null }, [
-      [],
-      [],
-      [],
-    ]);
+  it('counts the other diagnoses of the address and keeps the most recent construction year they give', async () => {
+    const { service } = serviceFinding(address, {
+      ofAddress: [{ ...latest, total: 3, constructionYear: 1979 }],
+    });
 
-    expect(await service.findOne('31044_0329_00018')).toEqual({
+    const dwelling = await service.findOne('31044_0329_00018');
+
+    expect(dwelling.diagnosis?.othersAtAddress).toBe(2);
+    expect(dwelling.constructionYear).toBe(1979);
+  });
+
+  it('falls back on the latest diagnosis of the building when the address has none', async () => {
+    const { service, calls } = serviceFinding(address, {
+      ofBuilding: [{ ...latest, total: 4, constructionYear: 2000 }],
+    });
+
+    const dwelling = await service.findOne('31044_0329_00014');
+
+    expect(dwelling.diagnosis).toEqual({
+      scope: 'building',
+      ...latest,
+      othersAtAddress: 0,
+    });
+    expect(dwelling.constructionYear).toBe(2000);
+    expect(rendered(calls.wheres.at(-1))).toBe(
+      '"energy_diagnosis"."rnb_id" = $1',
+    );
+  });
+
+  it('says what the data does not hold, without looking for a building it does not have', async () => {
+    const { service, select } = serviceFinding({ ...address, rnbId: null }, {});
+
+    expect(await service.findOne('31044_0418_00004')).toEqual({
       address: { ...address, rnbId: null },
       diagnosis: null,
+      constructionYear: null,
       parcels: [],
       iris: null,
+      retrievedOn: null,
     });
+    expect(select).toHaveBeenCalledTimes(4);
+  });
+
+  it('has no diagnosis when neither the address nor its building has one', async () => {
+    const { service, select } = serviceFinding(address, {});
+
+    const dwelling = await service.findOne('31044_0329_00014');
+
+    expect(dwelling.diagnosis).toBeNull();
+    expect(dwelling.constructionYear).toBeNull();
+    expect(select).toHaveBeenCalledTimes(5);
+  });
+
+  it.each([
+    ['A', 'activity'],
+    ['D', 'various'],
+    ['Z', 'wholeCommune'],
+  ])('names an IRIS zone of Insee type %s', async (kind, expected) => {
+    const { service } = serviceFinding(address, {
+      zones: [{ ...zone, kind }],
+    });
+
+    expect((await service.findOne('31044_0329_00018')).iris?.kind).toBe(
+      expected,
+    );
   });
 
   it('reports an unknown address without reading anything else', async () => {
-    const { service, select } = serviceFinding(null, []);
+    const { service, select } = serviceFinding(null, {});
 
     await expect(service.findOne('31044_9999_99999')).rejects.toBeInstanceOf(
       NotFoundException,
@@ -105,14 +185,16 @@ describe('DwellingsService', () => {
   });
 
   it('prefers the latest diagnosis with an energy label, as the map does', async () => {
-    const { service, diagnosisOrder } = serviceFinding(address, [[], [], []]);
+    const { service, calls } = serviceFinding(address, {});
 
     await service.findOne('31044_0329_00018');
 
-    const [first] = diagnosisOrder[0] ?? [];
-    expect(first).toBeDefined();
-    const rendered =
-      first === undefined ? '' : new PgDialect().sqlToQuery(first).sql;
-    expect(rendered).toBe('"energy_diagnosis"."energy_label" IS NULL');
+    const [labelled, newest] = calls.orders[0] ?? [];
+    expect(rendered(labelled)).toBe(
+      '"energy_diagnosis"."energy_label" IS NULL',
+    );
+    expect(rendered(newest)).toBe(
+      '"energy_diagnosis"."issued_on" DESC NULLS LAST',
+    );
   });
 });
