@@ -1,6 +1,8 @@
 import { NotFoundException } from '@nestjs/common';
 import { type AddressSuggestion, DwellingSchema } from '@house-atlas/shared';
+import type { SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { PgDialect } from 'drizzle-orm/pg-core';
 import type { AddressSearchService } from '../address-search/address-search.service.js';
 import { DwellingsService } from './dwellings.service.js';
 
@@ -22,14 +24,17 @@ const diagnosis = {
 };
 
 /** A query builder whose every step can also be awaited, as Drizzle's are. */
-function query(rows: unknown[]): unknown {
+function query(rows: unknown[], orders: SQL[][] = []): unknown {
   const step = (): unknown =>
     Object.assign(Promise.resolve(rows), {
       from: step,
       innerJoin: step,
       leftJoin: step,
       where: step,
-      orderBy: step,
+      orderBy: (...order: SQL[]) => {
+        orders.push(order);
+        return step();
+      },
       limit: step,
     });
   return step();
@@ -39,9 +44,10 @@ function serviceFinding(
   found: AddressSuggestion | null,
   [diagnoses, parcels, zones]: unknown[][],
 ) {
+  const diagnosisOrder: SQL[][] = [];
   const select = vi
     .fn<() => unknown>()
-    .mockReturnValueOnce(query(diagnoses ?? []))
+    .mockReturnValueOnce(query(diagnoses ?? [], diagnosisOrder))
     .mockReturnValueOnce(query(parcels ?? []))
     .mockReturnValueOnce(query(zones ?? []));
   const findOne = vi
@@ -51,7 +57,7 @@ function serviceFinding(
     { select } as unknown as NodePgDatabase,
     { findOne } as unknown as AddressSearchService,
   );
-  return { service, select, findOne };
+  return { service, select, findOne, diagnosisOrder };
 }
 
 describe('DwellingsService', () => {
@@ -96,5 +102,17 @@ describe('DwellingsService', () => {
       NotFoundException,
     );
     expect(select).not.toHaveBeenCalled();
+  });
+
+  it('prefers the latest diagnosis with an energy label, as the map does', async () => {
+    const { service, diagnosisOrder } = serviceFinding(address, [[], [], []]);
+
+    await service.findOne('31044_0329_00018');
+
+    const [first] = diagnosisOrder[0] ?? [];
+    expect(first).toBeDefined();
+    const rendered =
+      first === undefined ? '' : new PgDialect().sqlToQuery(first).sql;
+    expect(rendered).toBe('"energy_diagnosis"."energy_label" IS NULL');
   });
 });

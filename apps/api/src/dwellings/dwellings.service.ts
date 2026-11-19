@@ -33,6 +33,7 @@ export class DwellingsService {
     return { address: found, diagnosis, parcels, iris };
   }
 
+  /** The latest diagnosis with an energy label, as the map colors buildings; a label-less one only when no other exists. */
   private async latestDiagnosis(
     addressId: string,
   ): Promise<DwellingDiagnosis | null> {
@@ -48,6 +49,7 @@ export class DwellingsService {
       .from(energyDiagnosis)
       .where(eq(energyDiagnosis.addressId, addressId))
       .orderBy(
+        sql`${energyDiagnosis.energyLabel} IS NULL`,
         sql`${energyDiagnosis.issuedOn} DESC NULLS LAST`,
         asc(energyDiagnosis.id),
       )
