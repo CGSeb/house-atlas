@@ -77,10 +77,10 @@ Then start at **100** and subtract, using the worker's reports, the reviews and 
 
 | Signal                                                                                                | Points    |
 | ----------------------------------------------------------------------------------------------------- | --------- |
-| Each finding fixed after the first review                                                             | −5        |
+| Each finding fixed after the first review                                                             | −2        |
 | A second review round was needed                                                                      | −15       |
 | Each finding the worker rejected (even if you agree)                                                  | −10       |
-| Each `minor` finding still open after the second review (not already counted as rejected)             | −5        |
+| Each `minor` finding still open after the second review (not already counted as rejected)             | −2        |
 | Reviewer confidence `medium` / `low`                                                                  | −10 / −30 |
 | Each product choice the spec did not settle (`spec_decisions`)                                        | −10       |
 | Each known limit or criterion proven only partly                                                      | −5        |
