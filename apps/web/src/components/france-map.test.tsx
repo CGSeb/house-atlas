@@ -17,6 +17,9 @@ const fake = vi.hoisted(() => ({
   sources: [] as unknown[],
   hashes: [] as string[],
   jumps: [] as unknown[],
+  layers: new Map<string, unknown>(),
+  filters: [] as unknown[],
+  zoom: 5,
 }));
 
 vi.mock('maplibre-gl', () => ({
@@ -28,7 +31,21 @@ vi.mock('maplibre-gl', () => ({
       fake.hashes.push(window.location.hash);
     }
     addControl(): void {}
-    addLayer(): void {}
+    addLayer(layer: { id: string }): void {
+      fake.layers.set(layer.id, layer);
+    }
+    getLayer(id: string): unknown {
+      return fake.layers.get(id);
+    }
+    setFilter(id: string, filter: unknown): void {
+      fake.filters.push({ id, filter });
+    }
+    getZoom(): number {
+      return fake.zoom;
+    }
+    getCenter(): { lng: number; lat: number } {
+      return { lng: 1.5, lat: 43.6 };
+    }
     addSource(id: string, source: unknown): void {
       fake.sources.push({ id, source });
     }
@@ -114,6 +131,9 @@ describe('FranceMap', () => {
     fake.sources.length = 0;
     fake.hashes.length = 0;
     fake.jumps.length = 0;
+    fake.layers.clear();
+    fake.filters.length = 0;
+    fake.zoom = 5;
     vi.unstubAllGlobals();
     window.history.replaceState(null, '', '/');
   });

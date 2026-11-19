@@ -4,10 +4,39 @@ import { ENERGY_COLORS, NO_LABEL_COLOR } from '@/lib/energy-labels';
 
 const SOURCE_ID = 'buildings';
 const SOURCE_LAYER = 'building_map';
-const LAYER_ID = 'buildings-fill';
+export const BUILDINGS_LAYER_ID = 'buildings-fill';
+const HIGHLIGHT_LAYERS = [
+  { id: 'buildings-selected-casing', color: '#ffffff', width: 7 },
+  { id: 'buildings-selected', color: '#111827', width: 3.5 },
+] as const;
 const MIN_ZOOM = 14;
 
 const BuildingFeatureSchema = z.object({ rnb_id: z.string() });
+
+/** Draws the selected building with a thick outline, so it stands out without relying on color. */
+export interface BuildingLayers {
+  highlight: (rnbId: string | null) => void;
+}
+
+type BuildingFilter = NonNullable<Parameters<MapLibreMap['setFilter']>[1]>;
+
+function selectedFilter(rnbId: string | null): BuildingFilter {
+  return ['==', ['get', 'rnb_id'], rnbId ?? ''];
+}
+
+function addHighlight(map: MapLibreMap, rnbId: string | null): void {
+  for (const { id, color, width } of HIGHLIGHT_LAYERS) {
+    map.addLayer({
+      id,
+      type: 'line',
+      source: SOURCE_ID,
+      'source-layer': SOURCE_LAYER,
+      minzoom: MIN_ZOOM,
+      filter: selectedFilter(rnbId),
+      paint: { 'line-color': color, 'line-width': width },
+    });
+  }
+}
 
 function addBuildings(map: MapLibreMap, origin: string): void {
   map.addSource(SOURCE_ID, {
@@ -17,7 +46,7 @@ function addBuildings(map: MapLibreMap, origin: string): void {
     maxzoom: 18,
   });
   map.addLayer({
-    id: LAYER_ID,
+    id: BUILDINGS_LAYER_ID,
     type: 'fill',
     source: SOURCE_ID,
     'source-layer': SOURCE_LAYER,
@@ -53,13 +82,27 @@ export function connectBuildings(
   map: MapLibreMap,
   origin: string,
   onSelect: (rnbId: string | null) => void,
-): void {
-  map.on('load', () => addBuildings(map, origin));
+): BuildingLayers {
+  let selected: string | null = null;
+  map.on('load', () => {
+    addBuildings(map, origin);
+    addHighlight(map, selected);
+  });
   map.on('click', (event: MapMouseEvent) => {
     const [feature] = map.queryRenderedFeatures(event.point, {
-      layers: [LAYER_ID],
+      layers: [BUILDINGS_LAYER_ID],
     });
     const building = BuildingFeatureSchema.safeParse(feature?.properties);
     onSelect(building.success ? building.data.rnb_id : null);
   });
+  return {
+    highlight: (rnbId) => {
+      selected = rnbId;
+      for (const { id } of HIGHLIGHT_LAYERS) {
+        if (map.getLayer(id) !== undefined) {
+          map.setFilter(id, selectedFilter(rnbId));
+        }
+      }
+    },
+  };
 }

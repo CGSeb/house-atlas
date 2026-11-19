@@ -1,4 +1,5 @@
 import type { Building } from '@house-atlas/shared';
+import { useEffect, useRef } from 'react';
 import { EnergyLabelBadge } from '@/components/energy-label-badge';
 import {
   type BuildingSelection,
@@ -8,6 +9,7 @@ import {
 interface BuildingPanelProps {
   selection: BuildingSelection;
   onClose: () => void;
+  focusOnOpen?: boolean;
 }
 
 function addressSummary({ addresses }: Building): string {
@@ -53,10 +55,25 @@ function SelectionBody({ selection }: { selection: BuildingSelection }) {
   }
 }
 
-/** What the open data says about the building selected on the map or through one of its addresses. */
-export function BuildingPanel({ selection, onClose }: BuildingPanelProps) {
+/**
+ * What the open data says about the building selected on the map or through one of its addresses.
+ * With `focusOnOpen`, the panel takes the focus when it opens.
+ */
+export function BuildingPanel({
+  selection,
+  onClose,
+  focusOnOpen = false,
+}: BuildingPanelProps) {
+  const panel = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (focusOnOpen) panel.current?.focus();
+  }, [focusOnOpen]);
+
   return (
     <section
+      ref={panel}
+      tabIndex={-1}
       aria-label="Bâtiment sélectionné"
       className="absolute bottom-4 left-4 z-10 w-80 rounded-lg border border-border bg-surface-raised p-4 text-sm text-foreground shadow-lg"
     >

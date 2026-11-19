@@ -1,11 +1,11 @@
 # Buildings on the map
 
-From zoom 14, the map draws each building of the loaded territory, colored by the energy label of its latest published diagnosis (grey without one). Clicking a building opens a panel with its address, energy label, construction year and national building identifier, and writes its first address in the search field.
+From zoom 14, the map draws each building of the loaded territory, colored by the energy label of its latest published diagnosis (grey without one). Clicking a building outlines it and opens a panel with its address, energy label, construction year and national building identifier, and writes its first address in the search field.
 
 ## Sub-features
 
 - `buildings-drawn` draws the buildings from zoom 14, colored from A (green) to G (red).
-- `building-selected` opens the `Bâtiment sélectionné` panel for the clicked building.
+- `building-selected` opens the `Bâtiment sélectionné` panel for the clicked building and outlines it on the map.
 - `building-address` writes the building's first address in the search field, followed by the count of its other addresses (`(+3 adresses)`), and shows the same in the panel.
 - `building-no-address` says `Aucune adresse` and empties the search field for a building without address.
 - `building-unavailable` says the building is unavailable when the API fails, and keeps the map usable.
@@ -46,6 +46,6 @@ States to exercise:
 - Run `expect-map-idle` before `click-map`: a click before the tiles arrive selects nothing.
 - `click-map` needs the position in the URL, an unrotated map, and a point inside the visible map.
 - Buildings are drawn from zoom 14 only.
-- A building cannot be selected with the keyboard yet: that is a product gap.
+- To select a building with the keyboard, see the keyboard selection sheet.
 - The panel loads its data from the API after the click: wait with `expect-text`, not a screenshot.
 - After `verify stop --service api`, `verify doctor` reports the API as not running: that is expected until the next launch.

@@ -1,61 +1,57 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import {
-  Map as MapLibreMap,
-  NavigationControl,
-  setWorkerUrl,
-} from 'maplibre-gl';
+import { useCallback, useRef, useState } from 'react';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { AddressSuggestion } from '@house-atlas/shared';
 import { AddressSearch } from '@/components/address-search';
 import { BuildingPanel } from '@/components/building-panel';
-import { connectBuildings } from '@/lib/building-map';
-import { publicEnv } from '@/lib/public-env';
+import { VisibleBuildingsList } from '@/components/visible-buildings-list';
 import { useSearchPrefill } from '@/lib/use-address-search-field';
-import { useBuildingSelection } from '@/lib/use-building-selection';
-
-setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
+import {
+  selectedRnbId,
+  useBuildingSelection,
+} from '@/lib/use-building-selection';
+import { useFocusOrigin } from '@/lib/use-focus-origin';
+import { useFranceMap } from '@/lib/use-france-map';
 
 const ADDRESS_ZOOM = 18;
+
+/** The building selection, opened from the map, an address or the keyboard list. */
+function useSelectionFocus() {
+  const search = useSearchPrefill();
+  const { selection, select } = useBuildingSelection(search.showAddresses);
+  const { remember, restore } = useFocusOrigin();
+  const [fromList, setFromList] = useState(false);
+
+  const open = useCallback(
+    (rnbId: string | null, addressId?: string, list = false): void => {
+      remember();
+      setFromList(list);
+      select(rnbId, addressId);
+    },
+    [remember, select],
+  );
+  const close = (): void => {
+    select(null);
+    restore();
+  };
+
+  return { search, selection, fromList, open, close };
+}
 
 /** Full-frame map centered on mainland France; its position is kept in the URL. */
 export function FranceMap() {
   const container = useRef<HTMLElement>(null);
-  const mapRef = useRef<MapLibreMap | null>(null);
-  const initialPosition = useRef<string | null>(null);
-  const [busy, setBusy] = useState(true);
-  const search = useSearchPrefill();
-  const { selection, select } = useBuildingSelection(search.showAddresses);
-
-  useEffect(() => {
-    if (!container.current) return;
-    // Removing a map erases the URL position, and Strict Mode mounts it twice.
-    initialPosition.current ??= window.location.hash;
-    if (window.location.hash === '' && initialPosition.current !== '') {
-      window.history.replaceState(null, '', initialPosition.current);
-    }
-    const map = new MapLibreMap({
-      container: container.current,
-      style: publicEnv.NEXT_PUBLIC_MAP_STYLE_URL,
-      center: [2.35, 46.6],
-      zoom: 5,
-      hash: true,
-      attributionControl: { compact: true },
-    });
-    map.addControl(new NavigationControl(), 'top-right');
-    map.on('movestart', () => setBusy(true));
-    map.on('idle', () => setBusy(false));
-    connectBuildings(map, window.location.origin, (rnbId) => select(rnbId));
-    mapRef.current = map;
-    return () => {
-      mapRef.current = null;
-      map.remove();
-    };
-  }, [select]);
+  const { search, selection, fromList, open, close } = useSelectionFocus();
+  const selected = selectedRnbId(selection);
+  const { mapRef, busy, buildings } = useFranceMap({
+    container,
+    selectedRnbId: selected,
+    onPick: open,
+  });
 
   const showAddress = (suggestion: AddressSuggestion): void => {
-    select(suggestion.rnbId, suggestion.id);
+    open(suggestion.rnbId, suggestion.id);
     mapRef.current?.jumpTo({
       center: [suggestion.longitude, suggestion.latitude],
       zoom: ADDRESS_ZOOM,
@@ -71,6 +67,15 @@ export function FranceMap() {
         prefill={search.prefill}
         onSelect={showAddress}
       />
+      {buildings === null ? null : (
+        <div className="absolute right-4 bottom-10 z-20 w-80 max-w-[calc(100%-2rem)]">
+          <VisibleBuildingsList
+            buildings={buildings}
+            selectedRnbId={selected}
+            onChoose={(rnbId) => open(rnbId, undefined, true)}
+          />
+        </div>
+      )}
       <section
         ref={container}
         className="size-full"
@@ -78,7 +83,12 @@ export function FranceMap() {
         aria-busy={busy}
       />
       {selection === null ? null : (
-        <BuildingPanel selection={selection} onClose={() => select(null)} />
+        <BuildingPanel
+          key={selected}
+          selection={selection}
+          focusOnOpen={fromList}
+          onClose={close}
+        />
       )}
     </div>
   );
