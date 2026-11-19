@@ -101,20 +101,22 @@ Then start at **100** and subtract, using the worker's reports, the reviews and 
 | Signal                                                                                                | Points    |
 | ----------------------------------------------------------------------------------------------------- | --------- |
 | Each finding fixed after the first review                                                             | −2        |
-| A second review round was needed                                                                      | −15       |
+| A second review round was needed: the first found a `blocker` or `major` / only `minor` findings      | −15 / −5  |
 | Each finding the worker rejected (even if you agree)                                                  | −10       |
 | Each `minor` finding still open after the second review (not already counted as rejected)             | −2        |
 | Reviewer confidence `medium` / `low`                                                                  | −10 / −30 |
-| Each product choice the spec did not settle (`spec_decisions`)                                        | −10       |
+| Each product choice the spec did not settle (`product_choices`, see below)                            | −10       |
 | Each known limit or criterion proven only partly                                                      | −5        |
 | Each CI failure fixed after the pull request opened                                                   | −5        |
 | A flaky check needed a rerun                                                                          | −10       |
 | `changedLines` above 2000 / above 4000                                                                | −10 / −25 |
-| A migration added                                                                                     | −10       |
+| Migrations added (once, whatever the count): only new tables or columns / anything else               | −5 / −10  |
 | A `package.json` changed (new dependency)                                                             | −10       |
 | Changes to code other features rely on (`packages/shared` exports, `src/components`, layout, the map) | −5 to −15 |
 | Rebased on top of another merge with conflicts to resolve                                             | −10       |
 | Anything else that would make you want a person to look (say what)                                    | your call |
+
+Before you count a `product_choices` entry, look for the spec sentence that settles it: if the spec already says it, do not count it, and say so in the breakdown. `implementation_notes` cost nothing. A destructive migration (drop, rename, truncate, type change) needs no points: the gates already hand it to the person. A constraint, an index or a data update counts as « anything else ».
 
 Write the breakdown to a file in your scratchpad, in French, for the person reading the pull request:
 

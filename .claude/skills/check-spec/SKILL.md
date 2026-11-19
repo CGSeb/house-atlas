@@ -25,6 +25,11 @@ An open choice is anything the spec does not settle and the builder would have t
 - **How it behaves**: URL format and parameter names, what survives a reload, how it interacts with features already built (selection, filters, panels, search), keyboard and focus.
 - **What other features must agree with**: a convention another spec already set, or one the next specs will need. Reuse a convention a spec already settled and cite it, instead of asking again.
 
+Two sweeps find what a reading misses, because the pilot extract hides them:
+
+- **Missing values**: for each field the criteria show, find its column in `apps/api/src/db/schema.ts`. If it can be `NULL`, the spec must give its absence formula, even when no pilot row is empty.
+- **Coded values**: for each coded field shown (a type, a category, a label), list every value of the source's nomenclature, not only those found in the pilot, and check that the spec says how each one is shown.
+
 Choices a user never sees (file layout, internal names, query shape, component split) belong to the builder: leave them out.
 
 For each choice, write the options you see and the one you recommend, with one line of why. Ground it in the data and the code you read, not in guesses.
