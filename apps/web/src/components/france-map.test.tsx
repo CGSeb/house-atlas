@@ -4,6 +4,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
 } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -15,6 +16,7 @@ const fake = vi.hoisted(() => ({
   features: [] as unknown[],
   sources: [] as unknown[],
   hashes: [] as string[],
+  jumps: [] as unknown[],
 }));
 
 vi.mock('maplibre-gl', () => ({
@@ -33,6 +35,9 @@ vi.mock('maplibre-gl', () => ({
     on(event: string, handler: (event?: unknown) => void): void {
       fake.handlers.set(event, handler);
     }
+    jumpTo(options: unknown): void {
+      fake.jumps.push(options);
+    }
     queryRenderedFeatures(): unknown[] {
       return fake.features;
     }
@@ -46,6 +51,57 @@ const emit = (event: string): void => {
   act(() => fake.handlers.get(event)?.({ point: { x: 1, y: 2 } }));
 };
 
+const floreal = {
+  id: '31044_0329_00012',
+  label: '12 Rue Floréal, 31130 Balma',
+  rnbId: '1K3ZEF251TEQ',
+  longitude: 1.5,
+  latitude: 43.6,
+};
+
+const building = {
+  rnbId: '1K3ZEF251TEQ',
+  energyLabel: 'D',
+  constructionYear: 2000,
+  addresses: [
+    floreal,
+    {
+      ...floreal,
+      id: '31044_0329_00014',
+      label: '14 Rue Floréal, 31130 Balma',
+    },
+  ],
+};
+
+function stubApi(
+  suggestions: { suggestions: unknown[] },
+  answer: unknown = building,
+): ReturnType<typeof vi.fn<typeof fetch>> {
+  const fetchMock = vi
+    .fn<typeof fetch>()
+    .mockImplementation((url) =>
+      Promise.resolve(
+        Response.json(
+          typeof url === 'string' && url.startsWith('/buildings/')
+            ? answer
+            : suggestions,
+        ),
+      ),
+    );
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
+
+const field = (): HTMLElement =>
+  screen.getByRole('searchbox', { name: 'Rechercher une adresse' });
+
+const search = (value: string): void => {
+  fireEvent.change(field(), { target: { value } });
+};
+
+const panelRegion = (): HTMLElement | null =>
+  screen.queryByRole('region', { name: 'Bâtiment sélectionné' });
+
 const mapRegion = (): HTMLElement =>
   screen.getByRole('region', { name: 'Carte de France' });
 
@@ -57,7 +113,33 @@ describe('FranceMap', () => {
     fake.features.length = 0;
     fake.sources.length = 0;
     fake.hashes.length = 0;
+    fake.jumps.length = 0;
+    vi.unstubAllGlobals();
     window.history.replaceState(null, '', '/');
+  });
+
+  it('centers the map on the chosen address and opens its building', async () => {
+    stubApi({ suggestions: [floreal] });
+    render(<FranceMap />);
+    search('12 rue');
+    fireEvent.click(await screen.findByRole('button', { name: /Rue Floréal/ }));
+    expect(fake.jumps).toEqual([{ center: [1.5, 43.6], zoom: 18 }]);
+    expect(await screen.findByText('1K3ZEF251TEQ')).toBeDefined();
+    expect(
+      screen.getByText('12 Rue Floréal, 31130 Balma (+1 adresse)'),
+    ).toBeDefined();
+    expect(field()).toHaveProperty('value', floreal.label);
+  });
+
+  it('closes the building panel for an address without building', async () => {
+    stubApi({ suggestions: [{ ...floreal, rnbId: null }] });
+    fake.features.push({ properties: { rnb_id: '1K3ZEF251TEQ' } });
+    render(<FranceMap />);
+    emit('click');
+    await screen.findByText('1K3ZEF251TEQ');
+    search('12 rue');
+    fireEvent.click(await screen.findByRole('button', { name: /Rue Floréal/ }));
+    expect(panelRegion()).toBeNull();
   });
 
   it('keeps the position in the URL', () => {
@@ -96,32 +178,64 @@ describe('FranceMap', () => {
     });
   });
 
-  it('shows the clicked building, then closes it', () => {
-    fake.features.push({
-      properties: {
-        rnb_id: 'ABC123',
-        energy_label: 'D',
-        construction_year: 1996,
-      },
-    });
+  it('shows the clicked building and writes its addresses in the search field', async () => {
+    const fetchMock = stubApi({ suggestions: [] });
+    fake.features.push({ properties: { rnb_id: '1K3ZEF251TEQ' } });
     render(<FranceMap />);
     emit('click');
-    const panel = screen.getByRole('region', { name: 'Bâtiment sélectionné' });
+    expect(screen.getByText('Chargement du bâtiment…')).toBeDefined();
+    const panel = await screen.findByRole('region', {
+      name: 'Bâtiment sélectionné',
+    });
+    await waitFor(() => {
+      expect(panel.textContent).toContain('2000');
+    });
     expect(panel.textContent).toContain('D');
-    expect(panel.textContent).toContain('1996');
-    expect(panel.textContent).toContain('ABC123');
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/buildings/1K3ZEF251TEQ',
+      expect.anything(),
+    );
+    expect(field()).toHaveProperty('value', '12 Rue Floréal, 31130 Balma');
+    expect(screen.getByText('(+1 adresse)')).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
-    expect(
-      screen.queryByRole('region', { name: 'Bâtiment sélectionné' }),
-    ).toBeNull();
+    expect(panelRegion()).toBeNull();
   });
 
-  it('says when a building has no published diagnosis', () => {
-    fake.features.push({ properties: { rnb_id: 'ABC123' } });
+  it('says when a building has no address nor published diagnosis', async () => {
+    stubApi(
+      { suggestions: [] },
+      {
+        ...building,
+        rnbId: '129FH1SAP811',
+        energyLabel: null,
+        constructionYear: null,
+        addresses: [],
+      },
+    );
+    fake.features.push({ properties: { rnb_id: '129FH1SAP811' } });
     render(<FranceMap />);
     emit('click');
+    expect(await screen.findByText('Aucune adresse')).toBeDefined();
     expect(screen.getByText('Aucun DPE publié')).toBeDefined();
     expect(screen.getByText('Année inconnue')).toBeDefined();
+    expect(field()).toHaveProperty('value', '');
+  });
+
+  it('explains that a building is unavailable when the API fails', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(new Response(null, { status: 502 })),
+    );
+    fake.features.push({ properties: { rnb_id: '1K3ZEF251TEQ' } });
+    render(<FranceMap />);
+    emit('click');
+    expect(
+      await screen.findByText(
+        'Les informations de ce bâtiment sont indisponibles pour le moment.',
+      ),
+    ).toBeDefined();
   });
 
   it('shows nothing when the click misses every building', () => {

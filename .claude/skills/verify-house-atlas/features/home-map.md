@@ -33,7 +33,7 @@ States to exercise:
 - **Zoom in.** Run `verify journey --feature home-map 'goto --url /#10/43.6/1.45' 'expect-map-idle --role region --name "Carte de France"' 'click --role button --name "Zoom in"' 'expect-map-idle --role region --name "Carte de France"' 'expect-map-view --min-zoom 10.9'`. It passes and the URL ends with `#11/43.6/1.45`.
 - **Not indexed.** Run `verify http GET / --expect-status 200 --expect-text 'noindex' --feature home-map --path home.json`. It passes.
 - **Accessible.** Run `verify browser expect-accessible --feature home-map`. It finds no serious problem.
-- **Proof.** Run `verify browser snapshot --path home.aria.txt --feature home-map`. The snapshot lists a `banner` with the heading `House Atlas`, then a `main` holding the region `Carte de France`, the region `Map` and the three control buttons.
+- **Proof.** Run `verify browser snapshot --path home.aria.txt --feature home-map`. The snapshot lists a `banner` with the heading `House Atlas`, then a `main` holding the `Rechercher une adresse` search field, the region `Carte de France`, the region `Map` and the three control buttons.
 
 ## Gotchas
 

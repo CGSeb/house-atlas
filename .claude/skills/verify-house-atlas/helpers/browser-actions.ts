@@ -155,6 +155,21 @@ async function expectMapView({ page, cli }: ActionContext): Promise<unknown> {
   return view;
 }
 
+async function expectValue({ locate, cli }: ActionContext): Promise<unknown> {
+  const expected = requireOption(cli, 'value');
+  const field = locate().first();
+  let actual = '';
+  await waitFor(
+    async () => {
+      actual = await field.inputValue({ timeout: TIMEOUT_MS });
+      return actual === expected;
+    },
+    TIMEOUT_MS,
+    () => `the field holds "${actual}", expected "${expected}"`,
+  );
+  return { value: actual };
+}
+
 export const ACTIONS: Record<
   BrowserAction,
   (context: ActionContext) => Promise<unknown>
@@ -180,6 +195,7 @@ export const ACTIONS: Record<
       .waitFor({ state: 'hidden', timeout: TIMEOUT_MS }),
   'expect-visible': async ({ locate }) =>
     locate().first().waitFor({ state: 'visible', timeout: TIMEOUT_MS }),
+  'expect-value': expectValue,
   'expect-url': async ({ page, cli, base }) =>
     page.waitForURL(target(base, requireOption(cli, 'url')), {
       timeout: TIMEOUT_MS,

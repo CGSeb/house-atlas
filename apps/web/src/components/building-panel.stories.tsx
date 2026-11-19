@@ -6,7 +6,7 @@ const meta: Meta<typeof BuildingPanel> = {
   args: { onClose: () => undefined },
   decorators: [
     (Story) => (
-      <div className="relative h-56 w-80">
+      <div className="relative h-64 w-88">
         <Story />
       </div>
     ),
@@ -17,16 +17,46 @@ export default meta;
 
 type Story = StoryObj<typeof BuildingPanel>;
 
+const address = (number: number) => ({
+  id: `31044_0329_000${number}`,
+  label: `${number} Rue Floréal, 31130 Balma`,
+  rnbId: '1K3ZEF251TEQ',
+  longitude: 1.4953,
+  latitude: 43.6142,
+});
+
 export const WithDiagnosis: Story = {
   args: {
-    building: {
-      rnb_id: '1K3ZEF251TEQ',
-      energy_label: 'D',
-      construction_year: 2000,
+    selection: {
+      status: 'ready',
+      building: {
+        rnbId: '1K3ZEF251TEQ',
+        energyLabel: 'D',
+        constructionYear: 2000,
+        addresses: [address(14), address(16), address(18)],
+      },
     },
   },
 };
 
 export const WithoutDiagnosis: Story = {
-  args: { building: { rnb_id: '129FH1SAP811' } },
+  args: {
+    selection: {
+      status: 'ready',
+      building: {
+        rnbId: '129FH1SAP811',
+        energyLabel: null,
+        constructionYear: null,
+        addresses: [],
+      },
+    },
+  },
+};
+
+export const Loading: Story = {
+  args: { selection: { status: 'loading', rnbId: '1K3ZEF251TEQ' } },
+};
+
+export const Unavailable: Story = {
+  args: { selection: { status: 'error', rnbId: '1K3ZEF251TEQ' } },
 };

@@ -21,6 +21,7 @@ export const BROWSER_ACTIONS = [
   'expect-text',
   'expect-no-text',
   'expect-visible',
+  'expect-value',
   'expect-url',
   'expect-painted',
   'expect-accessible',
