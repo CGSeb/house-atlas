@@ -422,7 +422,7 @@ sources:
     grain: Point
     url: https://data.education.gouv.fr/explore/dataset/fr-en-annuaire-education/
     status: partiel
-    note: IPS des écoles arrêté à 2021, rupture de série en 2022.
+    note: Annuaire vérifié le 20/11/2026 (mis à jour chaque jour, Licence Ouverte 2.0). IPS des écoles arrêté à 2021, rupture de série en 2022, non relu.
     keys: [adresse, commune, geometrie]
 
   - id: transport
@@ -433,6 +433,7 @@ sources:
     grain: Point
     url: https://transport.data.gouv.fr/
     status: confirme
+    note: Réseau Tisséo vérifié le 20/11/2026 (GTFS du 19/11/2026, licence ODbL).
     keys: [geometrie]
 
   - id: arcep
