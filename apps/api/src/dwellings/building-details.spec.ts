@@ -54,6 +54,23 @@ describe('buildingDetails', () => {
     },
   );
 
+  it.each([
+    [0.9, 4, null],
+    [4.4, 20, null],
+    [5.9, 4, null],
+    [6.1, 4, 6.1],
+    [6, 4, 6],
+    [0.9, null, 0.9],
+  ])(
+    'keeps the height %s for %s levels only when it gives at least 1.5 m per level',
+    (height, levelCount, expected) => {
+      const details = buildingDetails({ ...record, height, levelCount });
+
+      expect(details.height).toBe(expected);
+      expect(details.levelCount).toBe(levelCount);
+    },
+  );
+
   it('treats no level and no height as unknown, but keeps zero dwellings', () => {
     expect(
       buildingDetails({

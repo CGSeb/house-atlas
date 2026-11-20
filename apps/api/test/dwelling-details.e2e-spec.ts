@@ -65,18 +65,22 @@ describe('GET /dwellings/:addressId building details (e2e, real PostGIS)', () =>
         place('31044_0535_00007', '31044'),
         place('31044_0384_00115', '31044'),
         place('31044_0695_00023', '31044'),
+        place('31411_0001_00001', '31411'),
       ]);
     await db.insert(building).values(
-      ['29SEZFRXTAXT', 'FNAQG9CSMXXT', '2187F2EJQ6RM'].map((rnbId) => ({
-        rnbId,
-        status: 'constructed',
-        geom: POINT,
-      })),
+      ['29SEZFRXTAXT', 'FNAQG9CSMXXT', '2187F2EJQ6RM', 'D6F2A6M37DEM'].map(
+        (rnbId) => ({
+          rnbId,
+          status: 'constructed',
+          geom: POINT,
+        }),
+      ),
     );
     await db.insert(buildingAddress).values([
       { rnbId: '29SEZFRXTAXT', addressId: '31411_0090_00010' },
       { rnbId: 'FNAQG9CSMXXT', addressId: '31044_0535_00007' },
       { rnbId: '2187F2EJQ6RM', addressId: '31044_0384_00115' },
+      { rnbId: 'D6F2A6M37DEM', addressId: '31411_0001_00001' },
     ]);
     await db.insert(buildingCharacteristics).values([
       characteristics('29SEZFRXTAXT'),
@@ -92,7 +96,25 @@ describe('GET /dwellings/:addressId building details (e2e, real PostGIS)', () =>
         height: 9,
         condominiumId: 'AA2582104',
       },
+      {
+        ...characteristics('D6F2A6M37DEM'),
+        usage: 'Dépendance',
+        roofMaterials: 'ARDOISES - TUILES',
+        levelCount: 4,
+        height: 0.9,
+        condominiumId: 'AA0000002',
+      },
     ]);
+    await db.insert(condominium).values({
+      id: 'AA0000002',
+      name: 'LES ARDOISES',
+      lotCount: 4,
+      dwellingLotCount: 2,
+      parkingLotCount: 2,
+      constructionPeriod: 'AVANT_1949',
+      managerType: 'bénévole',
+      mandate: 'Mandat expiré avec successeur déclaré',
+    });
     await db.insert(condominium).values({
       id: 'AA2582104',
       name: 'BOTANICA',
@@ -187,6 +209,7 @@ describe('GET /dwellings/:addressId building details (e2e, real PostGIS)', () =>
 
     expect(dwelling.address.rnbId).toBeNull();
     expect(dwelling.buildingDetails).toBeNull();
+    expect(dwelling.condominium).toBeNull();
     expect(dwelling.diagnosis).toEqual(
       expect.objectContaining({
         issuedOn: '2023-11-07',
@@ -195,5 +218,25 @@ describe('GET /dwellings/:addressId building details (e2e, real PostGIS)', () =>
       }),
     );
     expect(dwelling.constructionYear).toBe(2023);
+  });
+
+  it('maps what the pilot lacks and drops a height under 1.5 m per level', async () => {
+    const dwelling = await dwellingOf('31411_0001_00001');
+
+    expect(dwelling.buildingDetails).toEqual(
+      expect.objectContaining({
+        usage: 'outbuilding',
+        roofMaterials: ['slate', 'tile'],
+        levelCount: 4,
+        height: null,
+      }),
+    );
+    expect(dwelling.condominium).toEqual(
+      expect.objectContaining({
+        constructionPeriod: 'before1949',
+        managerType: 'volunteer',
+        mandate: 'expiredWithSuccessor',
+      }),
+    );
   });
 });

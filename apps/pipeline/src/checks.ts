@@ -126,6 +126,14 @@ export const CHECKS: readonly Check[] = [
     ),
   },
   {
+    id: 'new-diagnosis-attachment-does-not-regress',
+    minimum: 0.54,
+    sql: share(
+      'energy_diagnosis d WHERE d.is_new',
+      'd.address_id IS NOT NULL OR d.rnb_id IS NOT NULL',
+    ),
+  },
+  {
     id: 'building-has-a-bdnb-group',
     minimum: 0.95,
     sql: share(

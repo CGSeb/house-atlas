@@ -95,6 +95,19 @@ function materials<T>(labels: Record<string, T>, codes: string | null): T[] {
 const positiveOrNull = (value: number | null): number | null =>
   value !== null && value > 0 ? value : null;
 
+const MIN_HEIGHT_PER_LEVEL = 1.5;
+
+function plausibleHeight(
+  height: number | null,
+  levelCount: number | null,
+): number | null {
+  const positive = positiveOrNull(height);
+  if (positive === null || levelCount === null || levelCount <= 0) {
+    return positive;
+  }
+  return positive / levelCount < MIN_HEIGHT_PER_LEVEL ? null : positive;
+}
+
 export function buildingDetails(
   record: BuildingRecord,
 ): DwellingBuildingDetails {
@@ -105,7 +118,7 @@ export function buildingDetails(
     wallMaterials: materials(WALL_MATERIALS, record.wallMaterials),
     roofMaterials: materials(ROOF_MATERIALS, record.roofMaterials),
     levelCount: positiveOrNull(record.levelCount),
-    height: positiveOrNull(record.height),
+    height: plausibleHeight(record.height, record.levelCount),
     dwellingCount: record.dwellingCount,
   };
 }
