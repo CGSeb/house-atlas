@@ -27,6 +27,7 @@ When your task names the commit of the first review (« second round, since `<sh
 3. **Bugs**: wrong edge cases (empty data, missing address, API error), broken states, races, accessibility of new controls, regressions in features the diff touches.
 4. **Scope**: anything built that the spec does not ask for, any product choice the spec does not settle.
 5. **Rules**: `AGENTS.md`'s organization, type safety and tests sections.
+6. **Undeclared limits**: a case the branch does not handle or does not prove that `.verify/pr-body.md` in the worktree does not mention.
 
 ## Report
 
@@ -45,6 +46,7 @@ End with this block, and nothing after it. `findings` holds only problems you ve
   ],
   "unsettled_choices": ["…"],
   "risky_areas": ["…"],
+  "undeclared_limits": ["…"],
   "confidence": "high | medium | low"
 }
 ```
