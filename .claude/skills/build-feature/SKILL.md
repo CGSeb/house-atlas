@@ -153,6 +153,8 @@ Merge one pull request at a time.
 
 When no worker is running and nothing is buildable, report a table: issue, pull request, score, outcome (merged, waiting for a person and why, waiting for its spec and the questions asked, blocked and why), and the `.verify/<run>` folders. Name first what a person should look at.
 
+Then offer a retrospective (the `retro` skill, `.claude/skills/retro/SKILL.md`) of the workers that struggled: score below 80, a second review round, a CI failure, `blocked` or `needs-spec`. Name each with its agent id and why; the person decides whether to run it.
+
 ## Rules
 
 - Never weaken a test, a rule, a gate or the threshold to merge. The threshold and the gates live in `scripts/merge-gate.ts`; only a person changes them.
