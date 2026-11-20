@@ -97,6 +97,25 @@ describe('the dwelling sheet', () => {
     expect(screen.queryByText('Adresse introuvable')).toBeNull();
   });
 
+  it('places the risks between the DPE and the parcels', async () => {
+    answering(Response.json(complete));
+
+    render(await DwellingContent(props('31044_0329_00018')));
+
+    expect(
+      screen
+        .getAllByRole('region')
+        .map((region) => region.getAttribute('aria-labelledby')),
+    ).toEqual([
+      'address-title',
+      'building-title',
+      'diagnosis-title',
+      'risks-title',
+      'parcel-title',
+      'iris-title',
+    ]);
+  });
+
   it('names the address in the title and keeps search engines away', async () => {
     answering(Response.json(complete));
 

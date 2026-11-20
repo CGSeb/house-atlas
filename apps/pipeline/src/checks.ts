@@ -43,6 +43,18 @@ export const CHECKS: readonly Check[] = [
   validGeometry('iris_zone', 'geom'),
   validGeometry('parcel', 'geom'),
   validGeometry('building', 'footprint'),
+  validGeometry('clay_exposure_zone', 'geom'),
+  {
+    id: 'commune-has-seismic-zone-and-radon-class',
+    minimum: 1,
+    sql: share(
+      '(SELECT DISTINCT commune_code FROM address) a',
+      exists(
+        'commune_hazard h',
+        'h.commune_code = a.commune_code AND h.seismic_zone IS NOT NULL AND h.radon_class IS NOT NULL',
+      ),
+    ),
+  },
   {
     id: 'address-parcels-exist',
     minimum: 0.97,

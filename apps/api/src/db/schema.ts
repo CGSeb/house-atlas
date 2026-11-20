@@ -134,3 +134,65 @@ export const propertySale = pgTable(
     index('property_sale_sold_on_idx').on(table.soldOn),
   ],
 );
+
+export const clayExposureZone = pgTable(
+  'clay_exposure_zone',
+  {
+    communeCode: text('commune_code').notNull(),
+    level: integer().notNull(),
+    geom: multiPolygon().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.communeCode, table.level] }),
+    index('clay_exposure_zone_geom_idx').using('gist', table.geom),
+  ],
+);
+
+export const communeHazard = pgTable('commune_hazard', {
+  communeCode: text('commune_code').primaryKey(),
+  seismicZone: integer('seismic_zone'),
+  radonClass: integer('radon_class'),
+});
+
+export const communeListedRisk = pgTable(
+  'commune_listed_risk',
+  {
+    communeCode: text('commune_code').notNull(),
+    code: text().notNull(),
+    label: text().notNull(),
+    familyCode: text('family_code').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.communeCode, table.code] })],
+);
+
+export const preventionPlan = pgTable(
+  'prevention_plan',
+  {
+    communeCode: text('commune_code').notNull(),
+    procedureCode: text('procedure_code').notNull(),
+    kind: text().notNull(),
+    name: text().notNull(),
+    risks: text().array().notNull(),
+    state: text().notNull(),
+    approvedOn: date('approved_on'),
+  },
+  (table) => [
+    primaryKey({ columns: [table.communeCode, table.procedureCode] }),
+  ],
+);
+
+export const naturalDisasterOrder = pgTable(
+  'natural_disaster_order',
+  {
+    communeCode: text('commune_code').notNull(),
+    orderId: text('order_id').notNull(),
+    typeCode: text('type_code').notNull(),
+    typeLabel: text('type_label').notNull(),
+    publishedOn: date('published_on').notNull(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.communeCode, table.orderId, table.typeCode],
+    }),
+  ],
+);
