@@ -49,7 +49,7 @@ Le carroyage INSEE de 200 m complète l'IRIS pour les revenus (voir Filosofi plu
 
 | Source | Contenu utile | Maille | Où la récupérer | État |
 |---|---|---|---|---|
-| BDNB (CSTB) | Année de construction, matériaux, hauteur, usage, DPE et ventes déjà rattachés | Bâtiment | France entière : <https://www.data.gouv.fr/datasets/base-de-donnees-nationale-des-batiments/> (CSV 37 Go, GeoPackage 48 Go, dump PostgreSQL 38 Go). Par département : <https://bdnb.io/download/>. API : <https://bdnb.io/services/services_api/> | Confirmé. Millésime 2026-02.b (octobre 2026), Licence Ouverte 2.0. API « Open » sans clé : 10 000 requêtes par mois |
+| BDNB (CSTB) | Année de construction, matériaux, hauteur, usage, DPE et ventes déjà rattachés | Bâtiment | France entière : <https://www.data.gouv.fr/datasets/base-de-donnees-nationale-des-batiments/> (CSV 37 Go, GeoPackage 48 Go, dump PostgreSQL 38 Go). Par département : <https://bdnb.io/download/>. API : <https://bdnb.io/services/services_api/> | Confirmé. Millésime 2026-02.b (octobre 2026), Licence Ouverte 2.0. API « Open » sans clé : 10 000 requêtes par mois, 10 lignes par appel. Export CSV de la Haute-Garonne (631 Mo) lu le 20/11/2026 |
 | BD TOPO (IGN) | Emprise, hauteur, nombre d'étages | Bâtiment | <https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_BD-TOPO> (GeoPackage, GeoParquet, par département) | Partiel : édition septembre 2026 lue sur data.gouv.fr, fiche IGN illisible |
 | LiDAR HD (IGN) | Relief et toitures en 3D ; modèles dérivés MNT, MNS, MNH au pas de 50 cm | Dalles de 1 km | <https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_NUAGES-DE-POINTS-LIDAR-HD> | Partiel : produits dérivés mis à jour le 30/09/2026, couverture réelle non vérifiée |
 
@@ -58,7 +58,7 @@ Le carroyage INSEE de 200 m complète l'IRIS pour les revenus (voir Filosofi plu
 | Source | Contenu utile | Maille | Où la récupérer | État |
 |---|---|---|---|---|
 | DPE logements existants (ADEME) | Étiquettes, surface, isolation, chauffage, consommations estimées | Logement | <https://data.ademe.fr/datasets/dpe03existant>. API : <https://data.ademe.fr/data-fair/api/v1/datasets/dpe03existant>. Dump PostgreSQL complet d'environ 70 Go | Confirmé. 16 003 705 DPE, mise à jour hebdomadaire (11/11/2026), Licence Ouverte 2.0 |
-| DPE logements neufs (ADEME) | Mêmes champs pour le neuf | Logement | <https://data.ademe.fr/datasets/dpe02neuf> | Confirmé. 1 469 939 DPE, mise à jour hebdomadaire |
+| DPE logements neufs (ADEME) | Mêmes champs pour le neuf | Logement | <https://data.ademe.fr/datasets/dpe02neuf> | Confirmé. 1 469 939 DPE, mise à jour hebdomadaire, Licence Ouverte 2.0 (lu le 20/11/2026). Près de la moitié des identifiants BAN ne désignent qu'une voie |
 | DPE avant juillet 2021 (ADEME) | Ancienne méthode, non comparable | Logement | <https://data.ademe.fr/datasets/dpe-france> | Confirmé mais figé : 10,7 millions de DPE, plus mis à jour depuis 2022 |
 | Consommation d'électricité par adresse (Enedis) | Consommation annuelle réelle des adresses de 10 logements ou plus | Adresse | <https://opendata.enedis.fr/datasets/consommation-annuelle-residentielle-par-adresse> | Confirmé. 3,25 millions de lignes, mise à jour du 13/10/2026, Licence Ouverte 2.0 |
 | Données locales d'énergie (SDES) | Électricité, gaz, chaleur, tous gestionnaires | IRIS, commune | <https://www.statistiques.developpement-durable.gouv.fr/donnees-locales-de-consommation-denergie> | Confirmé. Millésime 2024, mise à jour annuelle |
@@ -73,7 +73,7 @@ Le carroyage INSEE de 200 m complète l'IRIS pour les revenus (voir Filosofi plu
 | DVF+ (Cerema) | DVF restructuré en base PostGIS | Mutation, local | <https://datafoncier.cerema.fr/donnees/autres-donnees-foncieres/dvfplus-open-data> | Partiel : page active, période couverte non lue |
 | Carte des loyers (ministère, ANIL) | Loyers d'annonce au m² | Commune | <https://www.data.gouv.fr/datasets/carte-des-loyers-indicateurs-de-loyers-dannonce-par-commune-en-2025> | Confirmé sur data.gouv.fr. Millésime 2025, guide lu le 20/11/2026 : Licence Ouverte, mention « Estimations ANIL, à partir des données du Groupe SeLoger et de leboncoin » obligatoire |
 | Sitadel (SDES) | Permis de construire délivrés depuis 2013 | Permis | <https://www.data.gouv.fr/datasets/689c42fa521ccf80ce954f83/> (renvoie vers le catalogue DiDo du SDES) | Confirmé. Mise à jour du 31/10/2026, fichiers CSV lus sur le catalogue DiDo |
-| Registre des copropriétés (Anah) | Lots, date de création, syndic, procédures | Copropriété | <https://www.data.gouv.fr/datasets/registre-national-dimmatriculation-des-coproprietes> | Confirmé. Mise à jour quotidienne depuis avril 2026 |
+| Registre des copropriétés (Anah) | Lots, date de création, syndic, procédures | Copropriété | <https://www.data.gouv.fr/datasets/registre-national-dimmatriculation-des-coproprietes> | Confirmé, Licence Ouverte 2.0. Fichier le plus récent sur data.gouv.fr : 3e trimestre 2025 (lu le 20/11/2026) |
 | RPLS (SDES) | Logements sociaux : type, pièces, surface, année, DPE | Logement | <https://www.data.gouv.fr/datasets/donnees-detaillees-au-logement-du-repertoire-des-logements-locatifs-des-bailleurs-sociaux-rpls> | Confirmé. États au 1er janvier 2022 à 2025 |
 
 ### Risques et urbanisme
@@ -119,7 +119,7 @@ Ces points diffèrent de ce qui avait été listé de mémoire, ou imposent une 
 | RNB | L'ancienne page de documentation de l'API renvoie 404 ; la documentation est sur GitBook | L'API reste en version « alpha » : prévoir qu'elle change |
 | BDNB | La documentation de l'API à `api.bdnb.io/v1/bdnb/docs` renvoie 404 | Passer par <https://bdnb.io/services/services_api/> |
 | DVF géolocalisées | Nouveau géocodage depuis la livraison d'octobre 2026 | Les coordonnées peuvent différer des livraisons précédentes |
-| Registre des copropriétés | Mise à jour quotidienne depuis avril 2026, au lieu de trimestrielle | Les noms de colonnes peuvent changer |
+| Registre des copropriétés | Mise à jour quotidienne annoncée depuis avril 2026, mais le dernier fichier sur data.gouv.fr reste celui du 3e trimestre 2025 ; le dictionnaire décale ses libellés d'une ligne | Lire les noms de colonnes dans le fichier, pas dans le dictionnaire |
 | RPLS | Le détail au logement est en open data, avec adresse, surface et DPE | Source plus riche que prévu pour le parc social |
 | BPE | Depuis la BPE 2023, le fichier géolocalisé contient les noms et adresses des équipements ; la BPE 2022 n'existe pas | Série annuelle avec un trou en 2022 |
 | IPS | Rupture de série à la rentrée 2022 | Ne pas comparer les valeurs avant et après 2022 |
