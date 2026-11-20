@@ -27,6 +27,9 @@ describe('selectSources', () => {
       'clay',
       'hazard-zoning',
       'gaspar',
+      'bpe',
+      'education',
+      'tisseo',
     ]);
   });
 
@@ -38,7 +41,7 @@ describe('selectSources', () => {
   });
 
   it('refuses a source it does not know', () => {
-    expect(() => selectSources(['ban', 'bpe'])).toThrow('Unknown source bpe');
+    expect(() => selectSources(['ban', 'osm'])).toThrow('Unknown source osm');
   });
 });
 

@@ -21,7 +21,7 @@ The dwelling sheet has a `Services à proximité` block, just before the parcel 
 
 Preconditions:
 
-- `verify launch --dataset pilot`. Add `--offline-basemap` to run without the IGN base map. The pilot extract was retrieved on 20/11/2026.
+- `verify launch --dataset pilot`. Add `--offline-basemap` to run without the IGN base map. The services sources of the pilot extract (`bpe`, `education`, `tisseo`) were retrieved on 20/11/2026, the others on 18/11/2026.
 
 States to exercise:
 

@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { unzipSync } from 'fflate';
 import { fetchBytes } from '../http.ts';
 import { keepRawFile } from '../raw-files.ts';
 import { sqlString } from '../sql.ts';
-import { readZipEntry } from '../unzip.ts';
 import type { Source } from './source.ts';
 import { nearAnAddress } from './zone.ts';
 
@@ -25,11 +25,13 @@ async function extractMembers(
   for (const member of MEMBERS) {
     const file = join(directory, member);
     await keepRawFile(file, () => {
-      const content = readZipEntry(readFileSync(zipFile), member);
+      const content = unzipSync(readFileSync(zipFile), {
+        filter: ({ name }) => name === member,
+      })[member];
       if (content === undefined) {
         throw new Error(`The Tisséo GTFS has no ${member}`);
       }
-      return Promise.resolve(content);
+      return Promise.resolve(Buffer.from(content));
     });
     files.push(file);
   }

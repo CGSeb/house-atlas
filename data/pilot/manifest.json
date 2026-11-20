@@ -19,6 +19,14 @@
       "retrievedOn": "2026-11-18"
     },
     {
+      "table": "amenity",
+      "source": "bpe",
+      "origin": "https://www.insee.fr/fr/statistiques/fichier/8217525/BPE25.parquet",
+      "rows": 1776,
+      "sha256": "244711b15173b9eb029f07bb36d20343224867d32e658e45d85d7ecfa647c1e1",
+      "retrievedOn": "2026-11-20"
+    },
+    {
       "table": "building",
       "source": "rnb",
       "origin": "https://rnb-api.beta.gouv.fr/api/alpha/buildings/",
@@ -105,6 +113,22 @@
       "rows": 3075,
       "sha256": "7b13d9a9b2e3088c801655fb2b0a1ace705163a41ff07d95c0607b39125343a8",
       "retrievedOn": "2026-11-18"
+    },
+    {
+      "table": "school",
+      "source": "education",
+      "origin": "https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-annuaire-education/exports/json",
+      "rows": 384,
+      "sha256": "8d5091c73975c74ffdda0c5a3c0a323362bb3cf6ed18f4827c9096f80dcf6439",
+      "retrievedOn": "2026-11-20"
+    },
+    {
+      "table": "transit_stop",
+      "source": "tisseo",
+      "origin": "https://www.data.gouv.fr/api/1/datasets/r/64318177-f5b5-4144-a6be-2d0f22d26c77",
+      "rows": 835,
+      "sha256": "f950e94f20b5683077066e04599cb46f6d4b823288af601ba3eeb5ee3fb192d0",
+      "retrievedOn": "2026-11-20"
     }
   ]
 }
