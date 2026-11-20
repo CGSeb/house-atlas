@@ -41,6 +41,9 @@ const complete: Dwelling = {
     clay: '2026-11-18',
     'hazard-zoning': '2026-11-18',
     gaspar: '2026-11-18',
+    bpe: '2026-11-19',
+    education: '2026-11-20',
+    tisseo: '2026-11-18',
   },
 };
 
@@ -165,6 +168,22 @@ describe('DwellingSheet', () => {
     expect(
       screen.getByText(
         'Source : Géorisques (BRGM, ministère de la Transition écologique), données récupérées le 21/11/2026',
+      ),
+    ).toBeDefined();
+  });
+
+  it('shows the nearby services just before the parcels, dated by their latest source', () => {
+    render(<DwellingSheet dwelling={complete} />);
+
+    const blocks = screen
+      .getAllByRole('region')
+      .map((region) => region.getAttribute('aria-labelledby'));
+    expect(blocks.indexOf('services-title') + 1).toBe(
+      blocks.indexOf('parcel-title'),
+    );
+    expect(
+      screen.getByText(
+        'Sources : Base permanente des équipements 2025 (Insee), Annuaire de l’éducation (ministère de l’Éducation nationale), réseau Tisséo (licence ODbL), données récupérées le 20/11/2026',
       ),
     ).toBeDefined();
   });

@@ -1,6 +1,6 @@
 # 008 · Services à proximité
 
-Statut : prêt
+Statut : fait
 Dépend de : 002
 Vérifiée : 2026-11-20
 
@@ -10,16 +10,16 @@ Depuis la fiche d'une habitation, je sais à quelle distance se trouvent les éc
 
 ## Critères d'acceptation
 
-- [ ] La fiche habitation montre un bloc « Services à proximité » juste avant le bloc des parcelles. Il a quatre groupes, dans cet ordre : Éducation, Santé, Commerces et services, Transports.
-- [ ] Chaque groupe donne une ligne par service, dans l'ordre de la liste des Données : le plus proche avec sa distance, et le nombre à moins de 1 km (« Boulangerie : la plus proche à 450 m, 3 à moins de 1 km »). Sans aucun à moins de 1 km, la ligne donne seulement le plus proche (« Collège : le plus proche à 1,8 km »).
-- [ ] Une distance de moins de 1 km s'écrit en mètres, arrondie à la dizaine (« 450 m ») ; à partir de 1 km, en kilomètres avec une décimale (« 1,8 km »).
-- [ ] Les écoles, collèges et lycées sont nommés, avec leur secteur entre parenthèses : « public », « privé sous contrat » ou « privé hors contrat » (« Collège : Collège Jean Rostand (public), à 1,1 km »). Un établissement hors contrat compte comme les autres dans le plus proche et dans le nombre. Les autres services ne sont pas nommés, car le nom d'un commerce ou d'un cabinet est souvent celui d'une personne.
-- [ ] Transports : l'arrêt Tisséo le plus proche, avec sa distance et ses lignes (« Arrêt Aérostiers, à 210 m : bus 51, 72, 83, 84 »), même loin (jusqu'à 5 km) ; puis la station de métro ou de tram la plus proche si ce n'est pas le même arrêt (« Station Balma-Gramont, à 1,4 km : métro A ») ; puis la gare la plus proche (« Gare Montrabé, à 4,3 km »).
-- [ ] Le bloc précise : « Distances à vol d'oiseau, le trajet réel est plus long. » et, sous l'éducation : « L'école la plus proche n'est pas forcément celle du secteur de l'adresse : la commune fixe la carte scolaire. »
-- [ ] Les lignes s'intitulent, dans l'ordre : Crèche, École maternelle, École élémentaire, Collège, Lycée ; Médecin généraliste, Pharmacie, Service d'urgences ; Boulangerie, Commerce alimentaire, Bureau de poste ; Arrêt, Station de métro ou de tram, Gare. « Le plus proche » s'accorde au service (« la plus proche » pour une crèche, une école, une pharmacie, une boulangerie).
-- [ ] Un service introuvable à moins de 5 km s'annonce par sa formule : « Aucune crèche à moins de 5 km », « Aucune école maternelle… », « Aucune école élémentaire… », « Aucun collège… », « Aucun lycée… », « Aucun médecin généraliste… », « Aucune pharmacie… », « Aucun service d'urgences… », « Aucune boulangerie… », « Aucun commerce alimentaire… », « Aucun bureau de poste… », « Aucun arrêt Tisséo… », « Aucune station de métro ou de tram… », « Aucune gare… », chacune finissant par « à moins de 5 km ».
-- [ ] Le bloc indique ses sources : « Sources : Base permanente des équipements 2025 (Insee), Annuaire de l'éducation (ministère de l'Éducation nationale), réseau Tisséo (licence ODbL), données récupérées le <date> ».
-- [ ] Si les services ne répondent pas alors que le reste de la fiche répond, le bloc affiche « Les services proches de cette adresse sont indisponibles pour le moment. » et le reste de la fiche s'affiche. Une adresse inconnue garde le comportement de la spec 002 (« Adresse introuvable »).
+- [x] La fiche habitation montre un bloc « Services à proximité » juste avant le bloc des parcelles. Il a quatre groupes, dans cet ordre : Éducation, Santé, Commerces et services, Transports.
+- [x] Chaque groupe donne une ligne par service, dans l'ordre de la liste des Données : le plus proche avec sa distance, et le nombre à moins de 1 km (« Boulangerie : la plus proche à 450 m, 3 à moins de 1 km »). Sans aucun à moins de 1 km, la ligne donne seulement le plus proche (« Collège : le plus proche à 1,8 km »).
+- [x] Une distance de moins de 1 km s'écrit en mètres, arrondie à la dizaine (« 450 m ») ; à partir de 1 km, en kilomètres avec une décimale (« 1,8 km »).
+- [x] Les écoles, collèges et lycées sont nommés, avec leur secteur entre parenthèses : « public », « privé sous contrat » ou « privé hors contrat » (« Collège : Collège Jean Rostand (public), à 1,1 km »). Un établissement hors contrat compte comme les autres dans le plus proche et dans le nombre. Les autres services ne sont pas nommés, car le nom d'un commerce ou d'un cabinet est souvent celui d'une personne.
+- [x] Transports : l'arrêt Tisséo le plus proche, avec sa distance et ses lignes (« Arrêt Aérostiers, à 210 m : bus 51, 72, 83, 84 »), même loin (jusqu'à 5 km) ; puis la station de métro ou de tram la plus proche si ce n'est pas le même arrêt (« Station Balma-Gramont, à 1,4 km : métro A ») ; puis la gare la plus proche (« Gare Montrabé, à 4,3 km »).
+- [x] Le bloc précise : « Distances à vol d'oiseau, le trajet réel est plus long. » et, sous l'éducation : « L'école la plus proche n'est pas forcément celle du secteur de l'adresse : la commune fixe la carte scolaire. »
+- [x] Les lignes s'intitulent, dans l'ordre : Crèche, École maternelle, École élémentaire, Collège, Lycée ; Médecin généraliste, Pharmacie, Service d'urgences ; Boulangerie, Commerce alimentaire, Bureau de poste ; Arrêt, Station de métro ou de tram, Gare. « Le plus proche » s'accorde au service (« la plus proche » pour une crèche, une école, une pharmacie, une boulangerie).
+- [x] Un service introuvable à moins de 5 km s'annonce par sa formule : « Aucune crèche à moins de 5 km », « Aucune école maternelle… », « Aucune école élémentaire… », « Aucun collège… », « Aucun lycée… », « Aucun médecin généraliste… », « Aucune pharmacie… », « Aucun service d'urgences… », « Aucune boulangerie… », « Aucun commerce alimentaire… », « Aucun bureau de poste… », « Aucun arrêt Tisséo… », « Aucune station de métro ou de tram… », « Aucune gare… », chacune finissant par « à moins de 5 km ».
+- [x] Le bloc indique ses sources : « Sources : Base permanente des équipements 2025 (Insee), Annuaire de l'éducation (ministère de l'Éducation nationale), réseau Tisséo (licence ODbL), données récupérées le <date> ».
+- [x] Si les services ne répondent pas alors que le reste de la fiche répond, le bloc affiche « Les services proches de cette adresse sont indisponibles pour le moment. » et le reste de la fiche s'affiche. Une adresse inconnue garde le comportement de la spec 002 (« Adresse introuvable »).
 
 ## Données
 
