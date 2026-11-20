@@ -59,7 +59,7 @@ const houses = (
   ).flat(),
 );
 
-/** Five apartment sales count, one a year but two in 2025, one of them placed by its parcel; the others are not sales of one dwelling. */
+/** Five apartment sales count, one a year, the 2025 one placed by its parcel; each of the others breaks one rule of a counted sale. */
 const apartments = [
   ...mutation('2021-03-01', 140_000, [apartment]),
   ...mutation('2022-03-01', 150_000, [apartment]),
