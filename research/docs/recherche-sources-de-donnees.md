@@ -90,8 +90,8 @@ Le carroyage INSEE de 200 m complète l'IRIS pour les revenus (voir Filosofi plu
 | Recensement, logement (INSEE) | Type, taille et âge des logements, statut d'occupation | IRIS | <https://api.insee.fr/melodi/file/DS_RP_LOGEMENT_PRINC_IRIS/DS_RP_LOGEMENT_PRINC_IRIS_2023_CSV_FR> | Confirmé sur data.gouv.fr. Recensement 2023 |
 | Filosofi carroyé (INSEE) | Revenus, composition des ménages | Carreau de 200 m | <https://www.insee.fr/fr/statistiques/7655475> (millésime 2019) | Partiel : un millésime 2021 existe d'après data.gouv.fr, sa fiche INSEE n'a pas été trouvée |
 | Base permanente des équipements (INSEE) | Commerces, santé, écoles, sport : 235 types | Point | <https://www.insee.fr/fr/metadonnees/source/serie/s1161> | Confirmé. BPE 2025 |
-| Annuaire de l'éducation et IPS | Établissements scolaires, indice de position sociale | Point | <https://data.education.gouv.fr/explore/dataset/fr-en-annuaire-education/> | Partiel : portail actif, fiche du jeu non lue. IPS des écoles arrêté à 2021 |
-| Transports (point d'accès national) | Arrêts et horaires au format GTFS | Point | <https://transport.data.gouv.fr/> | Confirmé. 76,8 % de la population couverte |
+| Annuaire de l'éducation et IPS | Établissements scolaires, indice de position sociale | Point | <https://data.education.gouv.fr/explore/dataset/fr-en-annuaire-education/> | Partiel. Annuaire vérifié le 20/11/2026 : mis à jour chaque jour, Licence Ouverte 2.0. IPS des écoles arrêté à 2021, non relu |
+| Transports (point d'accès national) | Arrêts et horaires au format GTFS | Point | <https://transport.data.gouv.fr/> | Confirmé. 76,8 % de la population couverte. Réseau Tisséo (Toulouse) vérifié le 20/11/2026 : GTFS du 19/11/2026, licence ODbL |
 | Ma connexion internet (ARCEP) | Fibre et débits disponibles | Immeuble | <https://www.data.gouv.fr/datasets/ma-connexion-internet/> et <https://data.arcep.fr/fixe/maconnexioninternet/index.html> | Partiel : fichiers présents, date non lue ; mise à jour annoncée trimestrielle |
 | OpenStreetMap | Voirie, espaces verts, commerces | Point, polygone | <https://download.geofabrik.de/europe/france.html> | Confirmé. Extrait du 15/11/2026, licence ODbL, métropole seule |
 
@@ -183,7 +183,7 @@ Restent non vérifiées les jointures des 23 autres sources, dont le DVF brut, D
 | LiDAR HD | Couverture réelle du territoire | Consulter la carte d'avancement de l'IGN |
 | Filosofi | Fiche INSEE du millésime 2021 | Chercher sur insee.fr |
 | DVF géolocalisées | Le dossier `files.data.gouv.fr/geo-dvf/latest/csv/` ne listait que 2021 à 2025 | Vérifier où se trouve le fichier 2026 annoncé par la fiche |
-| Carte des loyers, annuaire de l'éducation, ARCEP | Pages des jeux non ouvertes directement | Ouvrir chaque fiche et relever date et licence |
+| Carte des loyers, IPS des écoles, ARCEP | Pages des jeux non ouvertes directement | Ouvrir chaque fiche et relever date et licence |
 
 ## Prochaines étapes proposées
 
