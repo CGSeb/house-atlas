@@ -9,6 +9,7 @@
   },
   "ignorePatterns": [
     "research/**",
+    "docs/product/maquettes/**",
     "**/next-env.d.ts",
     "**/public/maplibre/**",
     "**/storybook-static/**"

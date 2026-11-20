@@ -1,5 +1,6 @@
 pnpm-lock.yaml
 research/
+docs/product/maquettes/data/
 apps/web/AGENTS.md
 apps/web/next-env.d.ts
 apps/web/public/maplibre/
