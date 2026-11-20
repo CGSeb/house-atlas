@@ -50,5 +50,7 @@ States to exercise:
 
 ## Gotchas
 
+- The only pilot building whose height rounds to 0 m (`WMVJYRFFB9XW`, 0.4 m) is linked to an address the BAN extract does not hold (`31411_9a79k3_00065`): no sheet reaches it, so `Hauteur non renseignée` for such a height is proven by the unit tests only.
+
 - `Aucun bâtiment rattaché` shows in both the `Bâtiment` and the `Copropriété` blocks: `expect-text` reads the whole page, so the snapshot is what tells the two apart.
 - An address can belong to several RNB buildings (23 Avenue de la Plaine has 11): the sheet describes the nearest one, as the search does.

@@ -62,6 +62,8 @@ describe('building labels', () => {
 
   it.each([
     [5.6, 'environ 6 m'],
+    [0.5, 'environ 1 m'],
+    [0.4, 'Hauteur non renseignée'],
     [9, 'environ 9 m'],
     [null, 'Hauteur non renseignée'],
   ])('rounds the height %s to the meter', (height, expected) => {

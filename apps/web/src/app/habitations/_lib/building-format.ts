@@ -109,9 +109,8 @@ export function levelsLabel(levels: number | null): string {
 }
 
 export function heightLabel(height: number | null): string {
-  return height === null
-    ? MISSING_BUILDING.height
-    : `environ ${wholeNumber.format(height)} m`;
+  const meters = height === null ? 0 : Math.round(height);
+  return meters < 1 ? MISSING_BUILDING.height : `environ ${meters} m`;
 }
 
 export function dwellingsLabel(dwellings: number | null): string {
