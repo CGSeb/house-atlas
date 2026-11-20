@@ -1,6 +1,6 @@
 # 004 · Prix du quartier
 
-Statut : prêt
+Statut : fait
 Dépend de : 003
 Vérifiée : 2026-11-20
 
@@ -10,15 +10,15 @@ Je connais l'ordre de grandeur des prix d'un quartier, sans voir les ventes de m
 
 ## Critères d'acceptation
 
-- [ ] La fiche quartier montre d'abord, juste sous le nom du quartier et avant les DPE, un bloc « Prix » : le prix médian au m² des maisons, puis celui des appartements, sur les 5 années civiles de la période, chacun avec son nombre de ventes (« 3 610 €/m², sur 90 ventes »).
-- [ ] Le prix médian est arrondi à la dizaine d'euros. Sous le titre du bloc : « Prix médian : la moitié des ventes s'est faite au-dessus, l'autre en dessous. »
-- [ ] Un type de bien de moins de 5 ventes sur la période, 0 compris, affiche « Données insuffisantes : moins de 5 ventes sur la période. », sans prix ni nombre de ventes.
-- [ ] Sous un type de bien d'au moins 5 ventes, un tableau donne le détail par année (Année, Prix médian au m², Ventes), de la plus ancienne à la plus récente. Une année de moins de 5 ventes reste une ligne qui affiche « Données insuffisantes », sans prix ni nombre.
-- [ ] Si une seule année d'un type de bien est sous 5 ventes, l'année affichée qui a le moins de ventes est masquée aussi (la plus ancienne en cas d'égalité), de sorte qu'aucune valeur masquée ne se déduise du total ou des autres années.
-- [ ] Le bloc indique « Source : DVF (Demandes de valeurs foncières), DGFiP, ventes de <première année> à <dernière année>. »
-- [ ] Si les prix ne répondent pas alors que le reste de la fiche répond, le bloc affiche « Les prix de ce quartier sont indisponibles pour le moment. » et le reste de la fiche s'affiche. Un code IRIS inconnu garde le comportement de la spec 003 (« Quartier introuvable »).
-- [ ] Aucune réponse de l'API ne contient de vente, de parcelle, de date exacte ou de coordonnée de vente.
-- [ ] Le code qui lit les ventes reste dans `apps/api/src/neighbourhood-prices`.
+- [x] La fiche quartier montre d'abord, juste sous le nom du quartier et avant les DPE, un bloc « Prix » : le prix médian au m² des maisons, puis celui des appartements, sur les 5 années civiles de la période, chacun avec son nombre de ventes (« 3 610 €/m², sur 90 ventes »).
+- [x] Le prix médian est arrondi à la dizaine d'euros. Sous le titre du bloc : « Prix médian : la moitié des ventes s'est faite au-dessus, l'autre en dessous. »
+- [x] Un type de bien de moins de 5 ventes sur la période, 0 compris, affiche « Données insuffisantes : moins de 5 ventes sur la période. », sans prix ni nombre de ventes.
+- [x] Sous un type de bien d'au moins 5 ventes, un tableau donne le détail par année (Année, Prix médian au m², Ventes), de la plus ancienne à la plus récente. Une année de moins de 5 ventes reste une ligne qui affiche « Données insuffisantes », sans prix ni nombre.
+- [x] Si une seule année d'un type de bien est sous 5 ventes, l'année affichée qui a le moins de ventes est masquée aussi (la plus ancienne en cas d'égalité), de sorte qu'aucune valeur masquée ne se déduise du total ou des autres années.
+- [x] Le bloc indique « Source : DVF (Demandes de valeurs foncières), DGFiP, ventes de <première année> à <dernière année>. »
+- [x] Si les prix ne répondent pas alors que le reste de la fiche répond, le bloc affiche « Les prix de ce quartier sont indisponibles pour le moment. » et le reste de la fiche s'affiche. Un code IRIS inconnu garde le comportement de la spec 003 (« Quartier introuvable »).
+- [x] Aucune réponse de l'API ne contient de vente, de parcelle, de date exacte ou de coordonnée de vente.
+- [x] Le code qui lit les ventes reste dans `apps/api/src/neighbourhood-prices`.
 
 ## Données
 
