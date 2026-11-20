@@ -21,6 +21,7 @@ import { hazardZoning } from './sources/hazard-zoning.ts';
 import { education } from './sources/education.ts';
 import { iris } from './sources/iris.ts';
 import { parcels } from './sources/parcels.ts';
+import { rentMap } from './sources/rent-map.ts';
 import { rnb } from './sources/rnb.ts';
 import type { Source } from './sources/source.ts';
 import { tisseo } from './sources/tisseo.ts';
@@ -38,6 +39,7 @@ const SOURCES: readonly Source[] = [
   bpe,
   education,
   tisseo,
+  rentMap,
 ];
 
 async function extractSource(

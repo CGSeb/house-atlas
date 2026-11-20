@@ -234,3 +234,18 @@ export const transitStop = pgTable(
   },
   (table) => [index('transit_stop_geom_idx').using('gist', table.geom)],
 );
+
+export const communeRent = pgTable(
+  'commune_rent',
+  {
+    communeCode: text('commune_code').notNull(),
+    propertyType: text('property_type').notNull(),
+    rentPerSqm: doublePrecision('rent_per_sqm').notNull(),
+    lowerPerSqm: doublePrecision('lower_per_sqm').notNull(),
+    upperPerSqm: doublePrecision('upper_per_sqm').notNull(),
+    scale: text().notNull(),
+    listings: integer().notNull(),
+    adjustedR2: doublePrecision('adjusted_r2').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.communeCode, table.propertyType] })],
+);

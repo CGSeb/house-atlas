@@ -1,34 +1,42 @@
-import type { Neighbourhood } from '@house-atlas/shared';
+import type {
+  Neighbourhood,
+  NeighbourhoodPrices as Prices,
+  NeighbourhoodRents as Rents,
+} from '@house-atlas/shared';
 import { DistributionChart } from '@/components/distribution-chart';
 import { NeighbourhoodPrices } from '@/components/neighbourhood-prices';
+import { NeighbourhoodRents } from '@/components/neighbourhood-rents';
 import { periodLabel } from '@/lib/construction-periods';
 import { energyColor } from '@/lib/energy-labels';
-import type { PricesState } from '@/lib/use-neighbourhood-prices';
+import type { DataState } from '@/lib/use-neighbourhood-data';
 import type { NeighbourhoodSelection } from '@/lib/use-neighbourhood-selection';
 
 interface NeighbourhoodPanelProps {
   selection: NeighbourhoodSelection;
-  prices: PricesState;
+  prices: DataState<Prices>;
+  rents: DataState<Rents>;
   onClose: () => void;
 }
+
+type SheetData = Pick<NeighbourhoodPanelProps, 'prices' | 'rents'>;
 
 const formatCount = (count: number): string => count.toLocaleString('fr-FR');
 
 function NeighbourhoodFacts({
   neighbourhood,
   prices,
-}: {
-  neighbourhood: Neighbourhood;
-  prices: PricesState;
-}) {
+  rents,
+}: SheetData & { neighbourhood: Neighbourhood }) {
   const { energyLabels, constructionPeriods } = neighbourhood;
+  const commune =
+    neighbourhood.communeName ?? `Commune ${neighbourhood.communeCode}`;
   return (
     <>
       <p className="text-muted">
-        {neighbourhood.communeName ?? `Commune ${neighbourhood.communeCode}`} ·
-        IRIS {neighbourhood.code}
+        {commune} · IRIS {neighbourhood.code}
       </p>
       <NeighbourhoodPrices state={prices} />
+      <NeighbourhoodRents communeName={commune} state={rents} />
       <p className="mt-2">
         <span className="font-semibold">
           {formatCount(neighbourhood.buildings)} bâtiments
@@ -77,6 +85,7 @@ function NeighbourhoodFacts({
 function SelectionBody({
   selection,
   prices,
+  rents,
 }: Omit<NeighbourhoodPanelProps, 'onClose'>) {
   switch (selection.status) {
     case 'loading':
@@ -98,6 +107,7 @@ function SelectionBody({
         <NeighbourhoodFacts
           neighbourhood={selection.neighbourhood}
           prices={prices}
+          rents={rents}
         />
       );
   }
@@ -113,6 +123,7 @@ function heading(selection: NeighbourhoodSelection): string {
 export function NeighbourhoodPanel({
   selection,
   prices,
+  rents,
   onClose,
 }: NeighbourhoodPanelProps) {
   return (
@@ -126,7 +137,7 @@ export function NeighbourhoodPanel({
           Fermer
         </button>
       </div>
-      <SelectionBody selection={selection} prices={prices} />
+      <SelectionBody selection={selection} prices={prices} rents={rents} />
     </section>
   );
 }

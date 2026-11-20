@@ -8,7 +8,7 @@ const meta: Meta<typeof NeighbourhoodPanel> = {
     onClose: () => undefined,
     prices: {
       status: 'ready',
-      prices: {
+      data: {
         code: '310440103',
         period: { from: 2021, to: 2025 },
         propertyTypes: [
@@ -22,6 +22,36 @@ const meta: Meta<typeof NeighbourhoodPanel> = {
           },
           { propertyType: 'apartment', price: null, years: [] },
         ],
+      },
+    },
+    rents: {
+      status: 'ready',
+      data: {
+        code: '310440103',
+        communeCode: '31044',
+        propertyTypes: [
+          {
+            propertyType: 'apartment',
+            estimate: {
+              rentPerSqm: 13.5358,
+              lowerPerSqm: 11.7484,
+              upperPerSqm: 15.5953,
+              scale: 'commune',
+              reliability: 'reliable',
+            },
+          },
+          {
+            propertyType: 'house',
+            estimate: {
+              rentPerSqm: 14.9235,
+              lowerPerSqm: 11.4391,
+              upperPerSqm: 19.4691,
+              scale: 'commune',
+              reliability: 'reliable',
+            },
+          },
+        ],
+        retrievedOn: '2026-11-20',
       },
     },
   },
@@ -112,5 +142,12 @@ export const PricesUnavailable: Story = {
   args: {
     selection: { status: 'ready', neighbourhood: centreAncien },
     prices: { status: 'error' },
+  },
+};
+
+export const RentsUnavailable: Story = {
+  args: {
+    selection: { status: 'ready', neighbourhood: centreAncien },
+    rents: { status: 'error' },
   },
 };

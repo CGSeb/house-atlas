@@ -5,4 +5,5 @@ export * from './dwelling.js';
 export * from './health.js';
 export * from './neighbourhood.js';
 export * from './neighbourhood-prices.js';
+export * from './neighbourhood-rents.js';
 export * from './nearby-services.js';

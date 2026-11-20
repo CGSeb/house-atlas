@@ -3,7 +3,9 @@ import type {
   PropertyType,
   PropertyTypePrices,
 } from '@house-atlas/shared';
-import type { PricesState } from '@/lib/use-neighbourhood-prices';
+import type { DataState } from '@/lib/use-neighbourhood-data';
+
+type PricesState = DataState<Prices>;
 
 const TYPE_NAMES: Record<PropertyType, string> = {
   house: 'Maisons',
@@ -103,10 +105,10 @@ function PricesBody({ state }: { state: PricesState }) {
     case 'ready':
       return (
         <>
-          {state.prices.propertyTypes.map((prices) => (
+          {state.data.propertyTypes.map((prices) => (
             <TypePrices key={prices.propertyType} prices={prices} />
           ))}
-          <p className="mt-2 text-xs text-muted">{sourceLine(state.prices)}</p>
+          <p className="mt-2 text-xs text-muted">{sourceLine(state.data)}</p>
         </>
       );
   }

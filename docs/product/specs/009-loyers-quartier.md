@@ -1,6 +1,6 @@
 # 009 · Loyers du quartier
 
-Statut : prêt
+Statut : fait
 Dépend de : 004
 Vérifiée : 2026-11-20
 
@@ -10,15 +10,15 @@ Sur la fiche d'un quartier, je connais l'ordre de grandeur des loyers de sa comm
 
 ## Critères d'acceptation
 
-- [ ] La fiche quartier montre un bloc « Loyers de la commune » juste après le bloc « Prix ». Son titre nomme la commune, comme la fiche (« Loyers de la commune : Balma »). Il donne le loyer estimé au m² des appartements, puis celui des maisons : « Appartement : 13,5 €/m² charges comprises (entre 11,7 et 15,6 €/m²) ».
-- [ ] Un loyer et les bornes de sa fourchette s'écrivent arrondis au dixième d'euro, avec une virgule (13,536 donne « 13,5 »).
-- [ ] Sous le titre du bloc : « Loyer d'annonce estimé pour un logement non meublé mis en location au 3e trimestre 2025 : ce n'est pas le loyer moyen des locataires en place. Dans 95 % des cas, le loyer réel du logement type est dans la fourchette indiquée. »
-- [ ] Chaque type de bien dit l'échelle de son estimation : rien de plus quand elle est faite sur la commune ; « Estimé avec des communes voisines comparables, faute d'annonces suffisantes dans la commune. » quand elle est faite sur une maille ou sur l'intercommunalité.
-- [ ] Un type de bien dont l'estimation est fragile, selon les critères de l'ANIL (moins de 30 annonces dans la commune, ou coefficient de détermination sous 0,5), ajoute : « Estimation peu fiable : peu d'annonces dans cette commune. » ou « Estimation peu fiable : le modèle explique mal les loyers observés. »
-- [ ] Une commune absente de la carte des loyers affiche « Aucune estimation de loyer pour cette commune. ». Une commune présente pour un seul type de bien affiche, pour l'autre, « Appartement : aucune estimation » ou « Maison : aucune estimation ».
-- [ ] Les messages d'un type de bien suivent sa ligne, l'échelle d'abord, la fiabilité ensuite.
-- [ ] Le bloc indique « Source : Estimations ANIL, à partir des données du Groupe SeLoger et de leboncoin (carte des loyers 2025, ministère du Logement), données récupérées le <date> », la mention de source exigée par l'ANIL.
-- [ ] Si les loyers ne répondent pas alors que le reste de la fiche répond, le bloc affiche « Les loyers de cette commune sont indisponibles pour le moment. » et le reste de la fiche s'affiche. Un code IRIS inconnu garde le comportement de la spec 003 (« Quartier introuvable »).
+- [x] La fiche quartier montre un bloc « Loyers de la commune » juste après le bloc « Prix ». Son titre nomme la commune, comme la fiche (« Loyers de la commune : Balma »). Il donne le loyer estimé au m² des appartements, puis celui des maisons : « Appartement : 13,5 €/m² charges comprises (entre 11,7 et 15,6 €/m²) ».
+- [x] Un loyer et les bornes de sa fourchette s'écrivent arrondis au dixième d'euro, avec une virgule (13,536 donne « 13,5 »).
+- [x] Sous le titre du bloc : « Loyer d'annonce estimé pour un logement non meublé mis en location au 3e trimestre 2025 : ce n'est pas le loyer moyen des locataires en place. Dans 95 % des cas, le loyer réel du logement type est dans la fourchette indiquée. »
+- [x] Chaque type de bien dit l'échelle de son estimation : rien de plus quand elle est faite sur la commune ; « Estimé avec des communes voisines comparables, faute d'annonces suffisantes dans la commune. » quand elle est faite sur une maille ou sur l'intercommunalité.
+- [x] Un type de bien dont l'estimation est fragile, selon les critères de l'ANIL (moins de 30 annonces dans la commune, ou coefficient de détermination sous 0,5), ajoute : « Estimation peu fiable : peu d'annonces dans cette commune. » ou « Estimation peu fiable : le modèle explique mal les loyers observés. »
+- [x] Une commune absente de la carte des loyers affiche « Aucune estimation de loyer pour cette commune. ». Une commune présente pour un seul type de bien affiche, pour l'autre, « Appartement : aucune estimation » ou « Maison : aucune estimation ».
+- [x] Les messages d'un type de bien suivent sa ligne, l'échelle d'abord, la fiabilité ensuite.
+- [x] Le bloc indique « Source : Estimations ANIL, à partir des données du Groupe SeLoger et de leboncoin (carte des loyers 2025, ministère du Logement), données récupérées le <date> », la mention de source exigée par l'ANIL.
+- [x] Si les loyers ne répondent pas alors que le reste de la fiche répond, le bloc affiche « Les loyers de cette commune sont indisponibles pour le moment. » et le reste de la fiche s'affiche. Un code IRIS inconnu garde le comportement de la spec 003 (« Quartier introuvable »).
 
 ## Données
 
