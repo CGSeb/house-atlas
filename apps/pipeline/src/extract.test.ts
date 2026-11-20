@@ -24,6 +24,9 @@ describe('selectSources', () => {
       'rnb',
       'dpe',
       'dvf',
+      'clay',
+      'hazard-zoning',
+      'gaspar',
     ]);
   });
 
