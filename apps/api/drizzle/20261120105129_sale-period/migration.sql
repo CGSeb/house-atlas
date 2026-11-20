@@ -1,0 +1,1 @@
+CREATE INDEX "property_sale_sold_on_idx" ON "property_sale" ("sold_on");
