@@ -135,9 +135,9 @@ sources:
     url: https://www.data.gouv.fr/datasets/base-de-donnees-nationale-des-batiments/
     api: https://bdnb.io/services/services_api/
     status: confirme
-    note: Millésime 2026-02.b. API Open sans clé, 10 000 requêtes par mois.
+    note: Millésime 2026-02.b, Licence Ouverte 2.0. API Open sans clé, 10 000 requêtes par mois et 10 lignes par appel. Export CSV par département (631 Mo pour la Haute-Garonne), lu le 20/11/2026.
     keys:
-      - { key: batiment, column: "batiment_construction.rnb_id", kind: id }
+      - { key: batiment, column: "rel_batiment_construction_rnb.rnb_id", kind: id }
       - { key: adresse, column: "rel_batiment_groupe_adresse.cle_interop_adr", kind: id }
       - { key: parcelle, column: "rel_batiment_groupe_parcelle.parcelle_id", kind: id }
       - { key: copropriete, column: "rel_batiment_groupe_rnc.numero_immat", kind: id }
@@ -150,7 +150,7 @@ sources:
       - { id: bdtopo, via: "batiment_groupe_bdtopo_bat" }
       - { id: ban, via: "rel_batiment_groupe_adresse" }
       - { id: cadastre, via: "rel_batiment_groupe_parcelle" }
-      - { id: rnb, via: "batiment_construction.rnb_id" }
+      - { id: rnb, via: "rel_batiment_construction_rnb" }
       - { id: rnic, via: "rel_batiment_groupe_rnc" }
       - { id: sdes-energie, via: "batiment_groupe_dle_elec_multimillesime" }
       - georisques
@@ -205,6 +205,7 @@ sources:
     grain: Logement
     url: https://data.ademe.fr/datasets/dpe02neuf
     status: confirme
+    note: Licence Ouverte 2.0, lu le 20/11/2026. Près de la moitié des identifiant_ban ne désignent qu'une voie, sans numéro.
     keys:
       - { key: adresse, column: "identifiant_ban", kind: id }
       - { key: batiment, column: "id_rnb", kind: id }
@@ -334,7 +335,7 @@ sources:
     grain: Copropriété
     url: https://www.data.gouv.fr/datasets/registre-national-dimmatriculation-des-coproprietes
     status: confirme
-    note: Mise à jour quotidienne depuis avril 2026.
+    note: Licence Ouverte 2.0. Le fichier le plus récent sur data.gouv.fr est celui du 3e trimestre 2025 (lu le 20/11/2026) ; la mise à jour quotidienne annoncée n'y est pas. Le dictionnaire publié décale les libellés d'une ligne.
     keys:
       - { key: copropriete, column: "numero_d_immatriculation", kind: id }
       - { key: adresse, column: "adresse_de_reference", kind: texte }
