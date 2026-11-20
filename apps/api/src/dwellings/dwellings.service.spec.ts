@@ -82,7 +82,6 @@ interface Tables {
   buildings?: unknown[];
 }
 
-/** Queries come in this order: the address's diagnoses, parcels, IRIS, extract, building details, then the building's diagnoses. */
 function serviceFinding(found: AddressSuggestion | null, tables: Tables) {
   const calls: Calls = { wheres: [], orders: [] };
   const select = vi.fn<() => unknown>();
