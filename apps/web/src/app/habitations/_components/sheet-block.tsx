@@ -4,11 +4,18 @@ interface SheetBlockProps {
   id: string;
   title: string;
   source: string;
+  sourceTitle?: string;
   children: ReactNode;
 }
 
 /** One block of a sheet: its title, what it says, and the source it comes from. */
-export function SheetBlock({ id, title, source, children }: SheetBlockProps) {
+export function SheetBlock({
+  id,
+  title,
+  source,
+  sourceTitle = 'Source',
+  children,
+}: SheetBlockProps) {
   const titleId = `${id}-title`;
   return (
     <section
@@ -19,7 +26,9 @@ export function SheetBlock({ id, title, source, children }: SheetBlockProps) {
         {title}
       </h2>
       <div className="mt-2 text-sm">{children}</div>
-      <p className="mt-3 text-xs text-muted">Source : {source}</p>
+      <p className="mt-3 text-xs text-muted">
+        {sourceTitle} : {source}
+      </p>
     </section>
   );
 }

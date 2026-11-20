@@ -8,6 +8,7 @@ import { BuildingsModule } from './buildings/buildings.module.js';
 import { type Env, ROOT_ENV_FILE, validateEnv } from './config/env.js';
 import { DwellingsModule } from './dwellings/dwellings.module.js';
 import { HealthModule } from './health/health.module.js';
+import { NearbyServicesModule } from './nearby-services/nearby-services.module.js';
 import { NeighbourhoodPricesModule } from './neighbourhood-prices/neighbourhood-prices.module.js';
 import { NeighbourhoodsModule } from './neighbourhoods/neighbourhoods.module.js';
 
@@ -30,6 +31,7 @@ import { NeighbourhoodsModule } from './neighbourhoods/neighbourhoods.module.js'
     BuildingsModule,
     DwellingsModule,
     HealthModule,
+    NearbyServicesModule,
     NeighbourhoodPricesModule,
     NeighbourhoodsModule,
   ],

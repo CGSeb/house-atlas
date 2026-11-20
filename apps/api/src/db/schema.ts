@@ -4,6 +4,7 @@ import {
   doublePrecision,
   index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   text,
@@ -195,4 +196,41 @@ export const naturalDisasterOrder = pgTable(
       columns: [table.communeCode, table.orderId, table.typeCode],
     }),
   ],
+);
+
+export const amenity = pgTable(
+  'amenity',
+  {
+    id: text().primaryKey(),
+    service: text().notNull(),
+    name: text(),
+    geom: point().notNull(),
+  },
+  (table) => [index('amenity_geom_idx').using('gist', table.geom)],
+);
+
+export const school = pgTable(
+  'school',
+  {
+    id: text().notNull(),
+    service: text().notNull(),
+    name: text().notNull(),
+    sector: text().notNull(),
+    geom: point().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.id, table.service] }),
+    index('school_geom_idx').using('gist', table.geom),
+  ],
+);
+
+export const transitStop = pgTable(
+  'transit_stop',
+  {
+    id: text().primaryKey(),
+    name: text().notNull(),
+    lines: jsonb().notNull(),
+    geom: point().notNull(),
+  },
+  (table) => [index('transit_stop_geom_idx').using('gist', table.geom)],
 );

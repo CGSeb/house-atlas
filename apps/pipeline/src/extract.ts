@@ -12,15 +12,18 @@ import {
 } from './manifest.ts';
 import { sqlString } from './sql.ts';
 import { ban } from './sources/ban.ts';
+import { bpe } from './sources/bpe.ts';
 import { dpe } from './sources/dpe.ts';
 import { dvf } from './sources/dvf.ts';
 import { clay } from './sources/clay.ts';
 import { gaspar } from './sources/gaspar.ts';
 import { hazardZoning } from './sources/hazard-zoning.ts';
+import { education } from './sources/education.ts';
 import { iris } from './sources/iris.ts';
 import { parcels } from './sources/parcels.ts';
 import { rnb } from './sources/rnb.ts';
 import type { Source } from './sources/source.ts';
+import { tisseo } from './sources/tisseo.ts';
 
 const SOURCES: readonly Source[] = [
   iris,
@@ -32,6 +35,9 @@ const SOURCES: readonly Source[] = [
   clay,
   hazardZoning,
   gaspar,
+  bpe,
+  education,
+  tisseo,
 ];
 
 async function extractSource(

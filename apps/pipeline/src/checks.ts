@@ -1,3 +1,5 @@
+import { SERVICE_RADIUS_METERS } from './sources/zone.ts';
+
 export interface Check {
   id: string;
   /** Smallest accepted share of matching rows, from 0 to 1. */
@@ -34,6 +36,15 @@ const everyCommune = (table: string): Check => ({
   id: `${table}-covers-every-commune`,
   minimum: 1,
   sql: `SELECT count(DISTINCT commune_code)::int AS matched, 2 AS total FROM ${table}`,
+});
+
+const withinServiceRadius = (place: string, other: string): string =>
+  `ST_DWithin(${place}.geom::geography, ${other}.geom::geography, ${SERVICE_RADIUS_METERS}, false)`;
+
+const liesNearAnAddress = (table: string): Check => ({
+  id: `${table}-lies-near-an-address`,
+  minimum: 1,
+  sql: share(`${table} t`, exists('address a', withinServiceRadius('t', 'a'))),
 });
 
 export const CHECKS: readonly Check[] = [
@@ -115,6 +126,17 @@ export const CHECKS: readonly Check[] = [
     id: 'sale-parcel-exists',
     minimum: 0.96,
     sql: share('property_sale s', exists('parcel p', 'p.id = s.parcel_id')),
+  },
+  liesNearAnAddress('amenity'),
+  liesNearAnAddress('school'),
+  liesNearAnAddress('transit_stop'),
+  {
+    id: 'address-has-a-transit-stop-nearby',
+    minimum: 1,
+    sql: share(
+      'address a',
+      exists('transit_stop s', withinServiceRadius('s', 'a')),
+    ),
   },
 ];
 

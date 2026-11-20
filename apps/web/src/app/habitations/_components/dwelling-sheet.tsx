@@ -1,6 +1,6 @@
 import type { Dwelling } from '@house-atlas/shared';
 import Link from 'next/link';
-import { sourceLabel } from '../_lib/format';
+import { latestRetrieval, sourceLabel } from '../_lib/format';
 import { DiagnosisBlock } from './diagnosis-block';
 import {
   AddressBlock,
@@ -9,6 +9,7 @@ import {
   ParcelBlock,
 } from './dwelling-blocks';
 import { RisksBlock } from './risks-block';
+import { NearbyServicesBlock } from './nearby-services-block';
 import { SheetPage } from './sheet-page';
 
 const MAP_ZOOM = 18;
@@ -21,6 +22,10 @@ const SOURCES = {
     name: 'Géorisques (BRGM, ministère de la Transition écologique)',
     ids: ['clay', 'hazard-zoning', 'gaspar'],
   },
+  services: {
+    name: 'Base permanente des équipements 2025 (Insee), Annuaire de l’éducation (ministère de l’Éducation nationale), réseau Tisséo (licence ODbL)',
+    ids: ['bpe', 'education', 'tisseo'],
+  },
   parcel: { name: 'Cadastre (Etalab)', ids: ['parcels'] },
   iris: { name: 'IRIS – Insee', ids: ['iris'] },
 } as const;
@@ -30,8 +35,7 @@ export function DwellingSheet({ dwelling }: { dwelling: Dwelling }) {
   const { address, diagnosis, constructionYear, parcels, iris } = dwelling;
   const source = (block: keyof typeof SOURCES) => {
     const { name, ids } = SOURCES[block];
-    const dates = ids.flatMap((id) => dwelling.retrievedOn[id] ?? []);
-    return sourceLabel(name, dates.toSorted().at(-1) ?? null);
+    return sourceLabel(name, latestRetrieval(dwelling.retrievedOn, ids));
   };
   return (
     <SheetPage title={address.label}>
@@ -51,6 +55,7 @@ export function DwellingSheet({ dwelling }: { dwelling: Dwelling }) {
         source={source('diagnosis')}
       />
       <RisksBlock address={address} source={source('risks')} />
+      <NearbyServicesBlock addressId={address.id} source={source('services')} />
       <ParcelBlock parcels={parcels} source={source('parcel')} />
       <IrisBlock iris={iris} source={source('iris')} />
     </SheetPage>

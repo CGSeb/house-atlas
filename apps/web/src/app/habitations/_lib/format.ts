@@ -49,3 +49,14 @@ export function sourceLabel(name: string, retrievedOn: string | null): string {
     ? name
     : `${name}, données récupérées le ${dayLabel(retrievedOn)}`;
 }
+
+export function latestRetrieval(
+  retrievedOn: Readonly<Record<string, string>>,
+  sourceIds: readonly string[],
+): string | null {
+  const dates = sourceIds
+    .map((id) => retrievedOn[id])
+    .filter((date) => date !== undefined)
+    .sort();
+  return dates.at(-1) ?? null;
+}

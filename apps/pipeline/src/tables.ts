@@ -205,6 +205,40 @@ export const TABLES: readonly LoadTable[] = [
       'published_on',
     ),
   },
+  {
+    table: 'amenity',
+    source: {
+      id: 'text',
+      service: 'text',
+      name: 'text',
+      lon: 'double precision',
+      lat: 'double precision',
+    },
+    target: { ...same('id', 'service', 'name'), geom: POINT },
+  },
+  {
+    table: 'school',
+    source: {
+      id: 'text',
+      service: 'text',
+      name: 'text',
+      sector: 'text',
+      lon: 'double precision',
+      lat: 'double precision',
+    },
+    target: { ...same('id', 'service', 'name', 'sector'), geom: POINT },
+  },
+  {
+    table: 'transit_stop',
+    source: {
+      id: 'text',
+      name: 'text',
+      lon: 'double precision',
+      lat: 'double precision',
+      lines: 'jsonb',
+    },
+    target: { ...same('id', 'name', 'lines'), geom: POINT },
+  },
 ];
 
 /** One INSERT for a batch of extract rows passed as a JSON array in `$1`. */
