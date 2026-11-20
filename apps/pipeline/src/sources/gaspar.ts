@@ -58,7 +58,8 @@ const preventionPlans = (
   SELECT commune_code, procedure_code, any_value(kind) AS kind,
     regexp_replace(trim(any_value(name)), '\\s+', ' ', 'g') AS name,
     list_sort(list_distinct(list(risk) FILTER (WHERE risk IS NOT NULL))) AS risks,
-    any_value(state) AS state, max(approved_on) AS approved_on
+    CASE WHEN bool_or(state = 'Opposable') THEN 'Opposable' ELSE 'Prescrit' END AS state,
+    max(approved_on) AS approved_on
   FROM plan
   WHERE state IN ('Opposable', 'Prescrit')
   GROUP BY commune_code, procedure_code
