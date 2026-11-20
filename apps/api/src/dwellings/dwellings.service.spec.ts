@@ -90,7 +90,10 @@ describe('DwellingsService', () => {
       ofAddress: [{ ...latest, total: 1, constructionYear: 2000 }],
       parcels,
       zones: [{ ...zone, kind: 'H' }],
-      extracts: [{ retrievedOn: '2026-11-18' }],
+      extracts: [
+        { source: 'ban', retrievedOn: '2026-11-18' },
+        { source: 'dpe', retrievedOn: '2026-11-20' },
+      ],
     });
 
     const dwelling = await service.findOne('31044_0329_00018');
@@ -101,7 +104,7 @@ describe('DwellingsService', () => {
       constructionYear: 2000,
       parcels,
       iris: { ...zone, kind: 'housing' },
-      retrievedOn: '2026-11-18',
+      retrievedOn: { ban: '2026-11-18', dpe: '2026-11-20' },
     });
     expect(DwellingSchema.parse(dwelling)).toEqual(dwelling);
     expect(findOne).toHaveBeenCalledWith('31044_0329_00018');
@@ -146,7 +149,7 @@ describe('DwellingsService', () => {
       constructionYear: null,
       parcels: [],
       iris: null,
-      retrievedOn: null,
+      retrievedOn: {},
     });
     expect(select).toHaveBeenCalledTimes(4);
   });

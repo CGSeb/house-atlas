@@ -32,7 +32,13 @@ const complete: Dwelling = {
     kind: 'housing',
     commune: 'Balma',
   },
-  retrievedOn: '2026-11-18',
+  retrievedOn: {
+    ban: '2026-11-18',
+    rnb: '2026-11-18',
+    dpe: '2026-11-18',
+    parcels: '2026-11-18',
+    iris: '2026-11-18',
+  },
 };
 
 const bare: Dwelling = {
@@ -41,7 +47,13 @@ const bare: Dwelling = {
   constructionYear: null,
   parcels: [],
   iris: null,
-  retrievedOn: '2026-11-18',
+  retrievedOn: {
+    ban: '2026-11-18',
+    rnb: '2026-11-18',
+    dpe: '2026-11-18',
+    parcels: '2026-11-18',
+    iris: '2026-11-18',
+  },
 };
 
 const block = (name: string): HTMLElement =>
@@ -95,8 +107,30 @@ describe('DwellingSheet', () => {
     );
   });
 
+  it('dates each block with the retrieval of its own source', () => {
+    render(
+      <DwellingSheet
+        dwelling={{
+          ...complete,
+          retrievedOn: { ...complete.retrievedOn, dpe: '2026-11-20' },
+        }}
+      />,
+    );
+
+    expect(
+      screen.getByText(
+        'Source : DPE – ADEME, données récupérées le 20/11/2026',
+      ),
+    ).toBeDefined();
+    expect(
+      screen.getByText(
+        'Source : Base Adresse Nationale, données récupérées le 18/11/2026',
+      ),
+    ).toBeDefined();
+  });
+
   it('names each source without a date when the extract has none', () => {
-    render(<DwellingSheet dwelling={{ ...complete, retrievedOn: null }} />);
+    render(<DwellingSheet dwelling={{ ...complete, retrievedOn: {} }} />);
 
     expect(screen.getByText('Source : DPE – ADEME')).toBeDefined();
   });

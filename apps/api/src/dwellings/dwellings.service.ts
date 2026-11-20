@@ -10,10 +10,10 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { AddressSearchService } from '../address-search/address-search.service.js';
 import {
   address,
-  dataExtract,
   energyDiagnosis,
   irisZone,
   parcel,
+  sourceExtract,
 } from '../db/schema.js';
 
 const addressParcel = sql<string>`address_parcel.id`;
@@ -144,12 +144,15 @@ export class DwellingsService {
     return { ...zone, kind };
   }
 
-  private async retrievedOn(): Promise<string | null> {
-    const [extract] = await this.db
-      .select({ retrievedOn: dataExtract.retrievedOn })
-      .from(dataExtract)
-      .orderBy(sql`${dataExtract.retrievedOn} DESC`)
-      .limit(1);
-    return extract?.retrievedOn ?? null;
+  private async retrievedOn(): Promise<Dwelling['retrievedOn']> {
+    const sources = await this.db
+      .select({
+        source: sourceExtract.source,
+        retrievedOn: sourceExtract.retrievedOn,
+      })
+      .from(sourceExtract);
+    return Object.fromEntries(
+      sources.map(({ source, retrievedOn }) => [source, retrievedOn]),
+    );
   }
 }

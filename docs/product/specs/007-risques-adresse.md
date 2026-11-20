@@ -33,7 +33,7 @@ Nouvelles tables remplies par le pipeline pour les communes de l'extrait, jointe
 - **Plans de prévention** : les fichiers `pprn` (naturels), `pprt` (technologiques) et `pprm` (miniers) de GASPAR. Un plan est une procédure (`CODE PROCEDURE`) par commune ; ses risques sont les libellés distincts de ses lignes (`LIBELLE RISQUE 2`). État `Opposable` : « approuvé le <APPROBATION> », ou « en vigueur » sans date d'approbation ; état `Prescrit` : « en cours d'élaboration » ; état `Caduque` ou vide : non affiché. Le nom est `LIBELLE PROCEDURE`, sans les espaces en trop. Les plans naturels passent avant les technologiques et miniers, chaque groupe par date d'approbation, la plus récente d'abord.
 - **Catastrophes naturelles** : le fichier `catnat` de GASPAR. Un arrêté compte une fois par commune et par type (`id_gaspar`, `code_commune`, `num_risque_jo`), à sa date de publication au Journal officiel (`date_publication_jo`). Le type s'affiche avec son libellé du Journal officiel, en minuscules sauf la première lettre (« Inondations et/ou coulées de boue »), pour chacun des 21 types de la nomenclature.
 - **Rapport Géorisques** : `https://www.georisques.gouv.fr/mes-risques/connaitre-les-risques-pres-de-chez-moi/rapport2?typeForm=adresse&codeInsee=<commune>&lon=<longitude>&lat=<latitude>&adresse=<libellé de l'adresse>`.
-- **Date des sources** : la date de récupération de l'extrait (`retrievedOn` du manifeste).
+- **Date des sources** : la date de récupération de chaque source (`retrievedOn` de ses tables dans le manifeste).
 - **Contrôles** : chaque commune de l'extrait a une zone de sismicité et une classe radon ; chaque zone d'argiles a une géométrie valide.
 
 ## Preuve attendue

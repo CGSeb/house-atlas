@@ -18,9 +18,9 @@ const point = geometry('Point');
 const multiPolygon = geometry('MultiPolygon');
 const anyGeometry = geometry('Geometry');
 
-/** When the loaded extract was retrieved from its sources: one row, written by the pipeline with the territory. */
-export const dataExtract = pgTable('data_extract', {
-  retrievedOn: date('retrieved_on').primaryKey(),
+export const sourceExtract = pgTable('source_extract', {
+  source: text().primaryKey(),
+  retrievedOn: date('retrieved_on').notNull(),
 });
 
 export const irisZone = pgTable(

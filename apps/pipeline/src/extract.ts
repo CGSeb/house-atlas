@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { DuckDBConnection } from '@duckdb/node-api';
 import { COMMUNES, PILOT_DIR, RAW_DIR } from './config.ts';
@@ -8,6 +8,7 @@ import {
   type Manifest,
   fileHash,
   parquetFile,
+  readManifest,
 } from './manifest.ts';
 import { sqlString } from './sql.ts';
 import { ban } from './sources/ban.ts';
@@ -23,6 +24,7 @@ const SOURCES: readonly Source[] = [iris, ban, parcels, rnb, dpe, dvf];
 async function extractSource(
   connection: DuckDBConnection,
   source: Source,
+  retrievedOn: string,
 ): Promise<Manifest['tables']> {
   const directory = join(RAW_DIR, source.id);
   mkdirSync(directory, { recursive: true });
@@ -39,25 +41,52 @@ async function extractSource(
       origin: source.origin,
       rows: Number(result.rowsChanged),
       sha256: fileHash(path),
+      retrievedOn,
     });
   }
   return tables;
 }
 
+export function selectSources(ids: readonly string[]): readonly Source[] {
+  if (ids.length === 0) return SOURCES;
+  const known = new Set(SOURCES.map(({ id }) => id));
+  const unknown = ids.filter((id) => !known.has(id));
+  if (unknown.length > 0) {
+    throw new Error(
+      `Unknown source ${unknown.join(', ')}: use ${[...known].join(', ')}`,
+    );
+  }
+  return SOURCES.filter(({ id }) => ids.includes(id));
+}
+
+export function mergeTables(
+  kept: Manifest['tables'],
+  extracted: Manifest['tables'],
+): Manifest['tables'] {
+  const replaced = new Set(extracted.map(({ source }) => source));
+  return [
+    ...kept.filter(({ source }) => !replaced.has(source)),
+    ...extracted,
+  ].toSorted((a, b) => a.table.localeCompare(b.table));
+}
+
 /** Downloads the sources and freezes the pilot territory in `data/pilot`. */
-export async function extract(): Promise<Manifest> {
+export async function extract(ids: readonly string[] = []): Promise<Manifest> {
+  const sources = selectSources(ids);
   mkdirSync(PILOT_DIR, { recursive: true });
-  const tables = await withDuckDb(async (connection) => {
-    const extracted: Manifest['tables'] = [];
-    for (const source of SOURCES) {
-      extracted.push(...(await extractSource(connection, source)));
+  const retrievedOn = new Date().toISOString().slice(0, 10);
+  const extracted = await withDuckDb(async (connection) => {
+    const tables: Manifest['tables'] = [];
+    for (const source of sources) {
+      tables.push(...(await extractSource(connection, source, retrievedOn)));
     }
-    return extracted;
+    return tables;
   });
+  const kept =
+    ids.length > 0 && existsSync(MANIFEST_FILE) ? readManifest().tables : [];
   const manifest: Manifest = {
-    retrievedOn: new Date().toISOString().slice(0, 10),
     communes: COMMUNES.map(({ code, name }) => ({ code, name })),
-    tables,
+    tables: mergeTables(kept, extracted),
   };
   writeFileSync(MANIFEST_FILE, `${JSON.stringify(manifest, null, 2)}\n`);
   return manifest;

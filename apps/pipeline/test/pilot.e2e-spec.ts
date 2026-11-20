@@ -66,15 +66,23 @@ describe('pilot territory (e2e, real PostGIS)', () => {
     });
   });
 
-  it('records when the extract was retrieved, once', async () => {
+  it('records when each source was retrieved, once', async () => {
     await withPostgres(testUrl, async (client) => {
       const extract = await count(
         client,
-        "SELECT to_char(retrieved_on, 'YYYY-MM-DD') AS retrieved_on FROM data_extract",
+        "SELECT source, to_char(retrieved_on, 'YYYY-MM-DD') AS retrieved_on FROM source_extract ORDER BY source",
       );
-      expect(extract.rows).toEqual([
-        { retrieved_on: readManifest().retrievedOn },
-      ]);
+      const expected = new Map(
+        readManifest().tables.map(({ source, retrievedOn }) => [
+          source,
+          retrievedOn,
+        ]),
+      );
+      expect(extract.rows).toEqual(
+        [...expected]
+          .toSorted(([a], [b]) => a.localeCompare(b))
+          .map(([source, retrieved_on]) => ({ source, retrieved_on })),
+      );
     });
   });
 

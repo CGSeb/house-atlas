@@ -28,7 +28,7 @@ Tables `address`, `building`, `building_address`, `energy_diagnosis`, `parcel` e
 - **Année de construction** : l'année la plus haute indiquée parmi les DPE retenus (ceux de l'adresse, sinon ceux du bâtiment), même si le dernier DPE n'en donne pas.
 - **Parcelles** : toutes celles que l'adresse cite ; une parcelle absente de l'extrait du cadastre est listée sans surface.
 - **Quartier** : la zone IRIS qui contient le point de l'adresse. Sa commune affichée est la ville de l'adresse dans la Base Adresse Nationale.
-- **Date des sources** : la date de récupération de l'extrait (`retrievedOn` du manifeste).
+- **Date des sources** : la date de récupération de chaque source (`retrievedOn` de ses tables dans le manifeste).
 
 ## Preuve attendue
 
