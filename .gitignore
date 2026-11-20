@@ -39,3 +39,8 @@ npm-debug.log*
 
 # Copie du worker MapLibre, régénérée par apps/web/scripts/copy-maplibre-worker.ts
 apps/web/public/maplibre/
+
+# Screenshots of the audit and mockups: regenerated on demand, never versioned
+docs/product/audit-ux/*.jpg
+docs/product/audit-ux/*.png
+docs/product/maquettes/captures/

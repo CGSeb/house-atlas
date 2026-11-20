@@ -1,16 +1,8 @@
 # Audit UI/UX — 20 novembre 2026
 
-État du site après les specs 001 à 010, sur les données pilotes (Balma, Pechbusque). Captures faites dans un vrai navigateur, en 1440×900 (`-desk`) et en 390×844 (`-phone`). Les fiches sont capturées sur toute leur hauteur.
+État du site après les specs 001 à 010, sur les données pilotes (Balma, Pechbusque), observé dans un vrai navigateur en 1440×900 et en 390×844 : accueil, quartiers visibles, fiche quartier (La Plaine, Pechbusque), bâtiments et bâtiment sélectionné, résultat d'une recherche, fiche habitation (maison, copropriété, sans DPE, Pechbusque) et adresse introuvable.
 
-| Écran                                        | Captures                                                                                         |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Accueil (France entière)                     | `01-home-*`                                                                                      |
-| Commune, quartiers visibles                  | `02-commune-*`, `03-neighbourhoods-*`                                                            |
-| Fiche quartier (La Plaine, Pechbusque)       | `04-neighbourhood-sheet-*`, `05-neighbourhood-pechbusque-*`                                      |
-| Bâtiments, bâtiment sélectionné              | `06-buildings-*`, `07-building-selected-*`                                                       |
-| Résultat d'une recherche                     | `09-search-result-*`                                                                             |
-| Fiche habitation (maison, copropriété, etc.) | `11-dwelling-house-*`, `12-dwelling-condo-*`, `13-dwelling-no-dpe-*`, `14-dwelling-pechbusque-*` |
-| Adresse introuvable                          | `15-not-found-*`                                                                                 |
+Les captures ne sont pas versionnées : elles vieillissent vite. Pour les refaire, lancer `verify launch --dataset pilot` et capturer chaque écran avec `verify browser screenshot`.
 
 ## Ce qui marche
 
@@ -28,13 +20,13 @@
 
 ### 2. La carte est encombrée par trois panneaux qui se chevauchent
 
-- Sur desktop, « Quartiers visibles » ou « Bâtiments visibles », « Légende et filtres » et la fiche sélectionnée sont trois cartes flottantes indépendantes, de hauteurs différentes, qui couvrent environ un tiers de la carte (`03`, `04`, `07`).
+- Sur desktop, « Quartiers visibles » ou « Bâtiments visibles », « Légende et filtres » et la fiche sélectionnée sont trois cartes flottantes indépendantes, de hauteurs différentes, qui couvrent environ un tiers de la carte.
 - La légende déployée par défaut pèse plus que la carte qu'elle explique, et répète « Zoomez pour voir les bâtiments » en gras même quand on ne peut rien en faire.
 - La liste « Bâtiments visibles » nomme les bâtiments par identifiant RNB (« Bâtiment 6MP32W9TEHX4 ») : utile au lecteur d'écran, illisible pour les autres. L'adresse serait le nom attendu.
 
 ### 3. Sur téléphone, les panneaux se recouvrent et cachent la carte
 
-- La fiche quartier occupe tout l'écran par-dessus la liste des quartiers, qui dépasse sur la droite (`04-…-phone`). La fiche bâtiment chevauche la liste « Bâtiments visibles » (`07-…-phone`).
+- La fiche quartier occupe tout l'écran par-dessus la liste des quartiers, qui dépasse sur la droite. La fiche bâtiment chevauche la liste « Bâtiments visibles ».
 - Il n'y a pas de modèle mobile : pas de panneau du bas qu'on tire, pas de bascule carte / liste.
 
 ### 4. La fiche quartier ne suit pas l'ordre de lecture
