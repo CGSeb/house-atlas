@@ -21,7 +21,7 @@ The dwelling sheet has a `Risques` block between the DPE block and the parcel bl
 
 Preconditions:
 
-- `verify launch --dataset pilot`. Add `--offline-basemap` to run without the IGN base map. The pilot extract was retrieved on 20/11/2026.
+- `verify launch --dataset pilot`. Add `--offline-basemap` to run without the IGN base map. Its risk sources (`clay`, `hazard-zoning`, `gaspar`) were retrieved on 20/11/2026, the rest of the extract on 18/11/2026.
 
 States to exercise:
 
