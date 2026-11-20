@@ -4,7 +4,27 @@ import { NeighbourhoodPanel } from './neighbourhood-panel';
 
 const meta: Meta<typeof NeighbourhoodPanel> = {
   component: NeighbourhoodPanel,
-  args: { onClose: () => undefined },
+  args: {
+    onClose: () => undefined,
+    prices: {
+      status: 'ready',
+      prices: {
+        code: '310440103',
+        period: { from: 2021, to: 2025 },
+        propertyTypes: [
+          {
+            propertyType: 'house',
+            price: { medianPricePerSqm: 3610, sales: 90 },
+            years: [2021, 2022, 2023, 2024, 2025].map((year) => ({
+              year,
+              price: { medianPricePerSqm: 3610, sales: 18 },
+            })),
+          },
+          { propertyType: 'apartment', price: null, years: [] },
+        ],
+      },
+    },
+  },
   decorators: [
     (Story) => (
       <div className="relative h-160 w-88">
@@ -86,4 +106,11 @@ export const Unavailable: Story = {
 
 export const NotInTerritory: Story = {
   args: { selection: { status: 'not-found', code: '310449999' } },
+};
+
+export const PricesUnavailable: Story = {
+  args: {
+    selection: { status: 'ready', neighbourhood: centreAncien },
+    prices: { status: 'error' },
+  },
 };

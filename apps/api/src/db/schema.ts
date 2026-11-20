@@ -131,5 +131,6 @@ export const propertySale = pgTable(
     primaryKey({ columns: [table.mutationId, table.line] }),
     index('property_sale_parcel_id_idx').on(table.parcelId),
     index('property_sale_geom_idx').using('gist', table.geom),
+    index('property_sale_sold_on_idx').on(table.soldOn),
   ],
 );

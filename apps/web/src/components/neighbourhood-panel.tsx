@@ -1,11 +1,14 @@
 import type { Neighbourhood } from '@house-atlas/shared';
 import { DistributionChart } from '@/components/distribution-chart';
+import { NeighbourhoodPrices } from '@/components/neighbourhood-prices';
 import { periodLabel } from '@/lib/construction-periods';
 import { energyColor } from '@/lib/energy-labels';
+import type { PricesState } from '@/lib/use-neighbourhood-prices';
 import type { NeighbourhoodSelection } from '@/lib/use-neighbourhood-selection';
 
 interface NeighbourhoodPanelProps {
   selection: NeighbourhoodSelection;
+  prices: PricesState;
   onClose: () => void;
 }
 
@@ -13,8 +16,10 @@ const formatCount = (count: number): string => count.toLocaleString('fr-FR');
 
 function NeighbourhoodFacts({
   neighbourhood,
+  prices,
 }: {
   neighbourhood: Neighbourhood;
+  prices: PricesState;
 }) {
   const { energyLabels, constructionPeriods } = neighbourhood;
   return (
@@ -23,6 +28,7 @@ function NeighbourhoodFacts({
         {neighbourhood.communeName ?? `Commune ${neighbourhood.communeCode}`} ·
         IRIS {neighbourhood.code}
       </p>
+      <NeighbourhoodPrices state={prices} />
       <p className="mt-2">
         <span className="font-semibold">
           {formatCount(neighbourhood.buildings)} bâtiments
@@ -68,7 +74,10 @@ function NeighbourhoodFacts({
   );
 }
 
-function SelectionBody({ selection }: { selection: NeighbourhoodSelection }) {
+function SelectionBody({
+  selection,
+  prices,
+}: Omit<NeighbourhoodPanelProps, 'onClose'>) {
   switch (selection.status) {
     case 'loading':
       return (
@@ -85,7 +94,12 @@ function SelectionBody({ selection }: { selection: NeighbourhoodSelection }) {
         </output>
       );
     case 'ready':
-      return <NeighbourhoodFacts neighbourhood={selection.neighbourhood} />;
+      return (
+        <NeighbourhoodFacts
+          neighbourhood={selection.neighbourhood}
+          prices={prices}
+        />
+      );
   }
 }
 
@@ -98,6 +112,7 @@ function heading(selection: NeighbourhoodSelection): string {
 /** What the open data says about the neighbourhood (IRIS zone) selected on the map. */
 export function NeighbourhoodPanel({
   selection,
+  prices,
   onClose,
 }: NeighbourhoodPanelProps) {
   return (
@@ -111,7 +126,7 @@ export function NeighbourhoodPanel({
           Fermer
         </button>
       </div>
-      <SelectionBody selection={selection} />
+      <SelectionBody selection={selection} prices={prices} />
     </section>
   );
 }

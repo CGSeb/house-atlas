@@ -1,0 +1,128 @@
+import type {
+  NeighbourhoodPrices as Prices,
+  PropertyType,
+  PropertyTypePrices,
+} from '@house-atlas/shared';
+import type { PricesState } from '@/lib/use-neighbourhood-prices';
+
+const TYPE_NAMES: Record<PropertyType, string> = {
+  house: 'Maisons',
+  apartment: 'Appartements',
+};
+
+const formatNumber = (value: number): string => value.toLocaleString('fr-FR');
+const formatPrice = (value: number): string => `${formatNumber(value)} €/m²`;
+
+function YearTable({ prices }: { prices: PropertyTypePrices }) {
+  const name = TYPE_NAMES[prices.propertyType].toLowerCase();
+  return (
+    <table className="mt-1 w-full border-collapse text-left">
+      <caption className="sr-only">Prix des {name} par année</caption>
+      <thead className="text-xs text-muted">
+        <tr>
+          <th scope="col" className="py-0.5 font-normal">
+            Année
+          </th>
+          <th scope="col" className="py-0.5 text-right font-normal">
+            Prix médian au m²
+          </th>
+          <th scope="col" className="py-0.5 text-right font-normal">
+            Ventes
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {prices.years.map(({ year, price }) => (
+          <tr key={year} className="border-t border-border">
+            <th scope="row" className="py-0.5 font-normal tabular-nums">
+              {year}
+            </th>
+            {price === null ? (
+              <td colSpan={2} className="py-0.5 text-right text-muted">
+                Données insuffisantes
+              </td>
+            ) : (
+              <>
+                <td className="py-0.5 text-right tabular-nums">
+                  {formatPrice(price.medianPricePerSqm)}
+                </td>
+                <td className="py-0.5 text-right tabular-nums">
+                  {formatNumber(price.sales)}
+                </td>
+              </>
+            )}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function TypePrices({ prices }: { prices: PropertyTypePrices }) {
+  return (
+    <div className="mt-2">
+      <h4 className="font-medium">{TYPE_NAMES[prices.propertyType]}</h4>
+      {prices.price === null ? (
+        <p className="text-muted">
+          Données insuffisantes : moins de 5 ventes sur la période.
+        </p>
+      ) : (
+        <>
+          <p>
+            <span className="font-semibold">
+              {formatPrice(prices.price.medianPricePerSqm)}
+            </span>
+            , sur {formatNumber(prices.price.sales)} ventes
+          </p>
+          <YearTable prices={prices} />
+        </>
+      )}
+    </div>
+  );
+}
+
+function sourceLine({ period }: Prices): string {
+  const source = 'Source : DVF (Demandes de valeurs foncières), DGFiP';
+  return period === null
+    ? `${source}.`
+    : `${source}, ventes de ${period.from} à ${period.to}.`;
+}
+
+function PricesBody({ state }: { state: PricesState }) {
+  switch (state.status) {
+    case 'loading':
+      return (
+        <output className="mt-1 block text-muted">Chargement des prix…</output>
+      );
+    case 'error':
+      return (
+        <output className="mt-1 block">
+          Les prix de ce quartier sont indisponibles pour le moment.
+        </output>
+      );
+    case 'ready':
+      return (
+        <>
+          {state.prices.propertyTypes.map((prices) => (
+            <TypePrices key={prices.propertyType} prices={prices} />
+          ))}
+          <p className="mt-2 text-xs text-muted">{sourceLine(state.prices)}</p>
+        </>
+      );
+  }
+}
+
+export function NeighbourhoodPrices({ state }: { state: PricesState }) {
+  return (
+    <section aria-labelledby="neighbourhood-prices" className="mt-3">
+      <h3 id="neighbourhood-prices" className="font-medium">
+        Prix
+      </h3>
+      <p className="text-xs text-muted">
+        Prix médian : la moitié des ventes s’est faite au-dessus, l’autre en
+        dessous.
+      </p>
+      <PricesBody state={state} />
+    </section>
+  );
+}

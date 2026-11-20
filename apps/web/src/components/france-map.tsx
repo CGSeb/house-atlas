@@ -20,6 +20,7 @@ import {
 import { useFranceMap } from '@/lib/use-france-map';
 import { useMapFilters } from '@/lib/use-map-filters';
 import { useMapSelection } from '@/lib/use-map-selection';
+import { useNeighbourhoodPrices } from '@/lib/use-neighbourhood-prices';
 import {
   selectedCode,
   useNeighbourhoodSelection,
@@ -94,6 +95,7 @@ function useMapLayers(container: RefObject<HTMLElement | null>) {
   const closeBuilding = useCallback(() => pick(null), [pick]);
   const neighbourhoods = useNeighbourhoodSelection(closeBuilding);
   const { connect } = neighbourhoods;
+  const prices = useNeighbourhoodPrices(selectedCode(neighbourhoods.selection));
   const filters = useMapFilters();
   const { currentFilters, connect: connectFilters } = filters;
   const selected = selectedRnbId(selection.selection);
@@ -115,6 +117,7 @@ function useMapLayers(container: RefObject<HTMLElement | null>) {
     selection,
     selected,
     neighbourhoods,
+    prices,
     filters,
     visible: buildings.visible,
     mapRef,
@@ -175,6 +178,7 @@ export function FranceMap() {
       {neighbourhoods.selection === null ? null : (
         <NeighbourhoodPanel
           selection={neighbourhoods.selection}
+          prices={map.prices}
           onClose={() => neighbourhoods.select(null)}
         />
       )}

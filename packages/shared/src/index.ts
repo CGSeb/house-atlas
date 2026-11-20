@@ -3,3 +3,4 @@ export * from './building.js';
 export * from './dwelling.js';
 export * from './health.js';
 export * from './neighbourhood.js';
+export * from './neighbourhood-prices.js';
