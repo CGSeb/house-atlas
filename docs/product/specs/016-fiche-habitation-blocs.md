@@ -2,6 +2,7 @@
 
 Statut : prêt
 Dépend de : 011, 015
+Vérifiée : 2026-11-20
 Maquette : `docs/product/maquettes/habitation.html` (blocs Énergie, Bâtiment, Services, Risques)
 
 ## Objectif utilisateur
@@ -10,12 +11,14 @@ Dans chaque bloc de la fiche, je repère d'un coup d'œil chaque information gr�
 
 ## Critères d'acceptation
 
-- [ ] **Énergie** : deux échelles A à G côte à côte (une colonne sur téléphone), « Étiquette énergie » et « Étiquette climat », chaque barre plus longue que la précédente, aux couleurs officielles. La barre du logement est pleine, plus haute, encadrée et marquée « ce logement » ; les autres sont estompées. Chaque échelle a une alternative textuelle (« Étiquette énergie : D, sur une échelle de A à G »). Sans DPE, les échelles laissent la place à « Aucun DPE publié ».
+- [ ] **Énergie** : deux échelles A à G côte à côte (une colonne sur téléphone), « Étiquette énergie » et « Étiquette climat », chaque barre plus longue que la précédente, aux couleurs officielles. La barre du logement est pleine, plus haute, encadrée et marquée « ce logement » ; les autres sont estompées. Chaque échelle a une alternative textuelle (« Étiquette énergie : D, sur une échelle de A à G »). Sans DPE, les échelles laissent la place à « Aucun DPE publié ». Une étiquette absente d'un DPE affiche son échelle sans barre mise en avant, avec « Étiquette non renseignée ».
 - [ ] **Énergie**, sous les échelles, des cartes de fait sous le titre « Le diagnostic » : date du DPE, type de logement, surface habitable, année de construction. La carte de la date garde les textes des specs 002, 010 et 011 : « DPE du … », « DPE de logement neuf du … », « DPE du bâtiment », « N autres DPE publiés à cette adresse ».
-- [ ] **Bâtiment** : l'avertissement « Ces informations portent sur un ensemble de N bâtiments accolés » devient un encadré en tête de bloc, avec l'identifiant RNB. Les faits de la spec 010 deviennent des cartes sous « Construction » (usage, année avec sa source, murs, toit) et « Dimensions » (niveaux avec leur détail, hauteur, logements). Les formules d'absence de la spec 010 restent.
-- [ ] **Services** : une carte par type de lieu de la spec 008, sous les titres Transports, Éducation, Santé, Commerces et services, dans cet ordre. Chaque carte montre une icône, le type, la distance en grand (en m sous 1 km, en km avec une décimale au-delà) et une ligne de détail (nom, secteur, nombre à moins de 1 km). Les transports montrent les lignes en pastilles. Une distance de plus de 1 km est en texte secondaire.
+- [ ] **Bâtiment** : l'avertissement « Ces informations portent sur un ensemble de N bâtiments accolés » devient un encadré en tête de bloc, avec l'identifiant RNB. Les faits de la spec 010 deviennent des cartes sous « Construction » (usage, année avec sa source, murs, toit) et « Dimensions » (niveaux avec leur détail, hauteur, logements). Les textes et les formules d'absence de la spec 010 restent tels quels (« aggloméré (parpaings) et béton », « environ 3 m », « Hauteur non renseignée »).
+- [ ] **Services** : une carte par type de lieu de la spec 008, sous les titres Transports, Éducation, Santé, Commerces et services, dans cet ordre. Chaque carte montre une icône, le type, la distance en grand, arrondie comme le dit la spec 008, et une ligne de détail (nom, secteur, nombre à moins de 1 km). Un type sans lieu à moins de 5 km garde la formule de la spec 008, sans distance. Une distance de plus de 1 km est en texte secondaire.
+- [ ] **Transports** : l'arrêt, la station et la gare de la spec 008, avec ses règles (la station n'apparaît pas si c'est l'arrêt le plus proche ; elle ne montre que ses lignes de métro et de tram). Chaque ligne est une pastille au nom de la ligne, d'une couleur par mode (métro, tram, téléphérique, bus), avec une icône par mode ; le lecteur d'écran entend le mode et le nom (« Bus 72 », « Métro A »).
+- [ ] **Copropriété** : les faits de la spec 010 deviennent des cartes (nom et numéro d'immatriculation, lots, période de construction, syndic, mandat), avec les textes et les formules d'absence de la spec 010. Sans copropriété immatriculée, le bloc garde ses phrases de la spec 010.
 - [ ] **Risques** : argiles, sismicité et radon en trois cartes ; la carte argiles prend la couleur d'alerte quand l'exposition est forte. Les risques recensés suivent en liste ; les plans de prévention et les arrêtés de catastrophe naturelle sont repliés sous « Plans de prévention et catastrophes naturelles (N plans, N arrêtés) ».
-- [ ] Une couleur par bloc (énergie en vert, bâtiment en sarcelle, transports en bleu, éducation en violet, santé en rose, commerces en ambre), en clair et en sombre, avec un contraste d'au moins 4,5:1 pour le texte. La couleur ne porte jamais seule une information : l'icône, le titre et le texte la doublent.
+- [ ] Une couleur par bloc (énergie en vert, bâtiment et copropriété en sarcelle, transports en bleu, éducation en violet, santé en rose, commerces en ambre), en clair et en sombre, avec un contraste d'au moins 4,5:1 pour le texte. La couleur ne porte jamais seule une information : l'icône, le titre et le texte la doublent.
 - [ ] Sur téléphone, les cartes passent sur une colonne, l'icône à gauche.
 
 ## Données
@@ -28,4 +31,4 @@ Une recette `verify` sur le 18 Rue Floréal, le 7 Rue du Luan (copropriété, 3 
 
 ## Hors périmètre
 
-Les seuils en kWh et en kg de CO₂ des étiquettes, que les données du pilote ne donnent pas. Une carte des services. Les temps de trajet.
+Les seuils en kWh et en kg de CO₂ des étiquettes, que les données du pilote ne donnent pas. Les couleurs officielles des lignes Tisséo. Une carte des services. Les temps de trajet.
