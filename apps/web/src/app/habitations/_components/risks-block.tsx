@@ -40,8 +40,8 @@ function Lines({ lines, empty }: { lines: string[]; empty: string }) {
   if (lines.length === 0) return <p>{empty}</p>;
   return (
     <ul className="list-disc space-y-1 pl-5">
-      {lines.map((line) => (
-        <li key={line}>{line}</li>
+      {lines.map((line, index) => (
+        <li key={`${index}-${line}`}>{line}</li>
       ))}
     </ul>
   );

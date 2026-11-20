@@ -68,7 +68,7 @@ const disasterOrders = (file: string): string => `
   SELECT code_commune AS commune_code, id_gaspar AS order_id,
     num_risque_jo AS type_code,
     any_value(upper(left(trim(lib_risque_jo), 1)) || lower(substr(trim(lib_risque_jo), 2))) AS type_label,
-    min(CAST(left(date_publication_jo, 10) AS DATE)) AS published_on
+    min(TRY_CAST(left(date_publication_jo, 10) AS DATE)) AS published_on
   FROM ${readCsv(file)}
   WHERE ${inTerritory('code_commune')}
   GROUP BY code_commune, id_gaspar, num_risque_jo

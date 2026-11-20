@@ -8,6 +8,7 @@ import { readNdjson } from '../sql.ts';
 import type { Source } from './source.ts';
 
 const WFS = 'https://mapsref.brgm.fr/wxs/georisques/risques';
+const COMMUNE_MARGIN_DEGREES = 0.001;
 const IRIS_FILE = join(RAW_DIR, 'iris', 'iris.ndjson');
 
 const ClaySchema = featureCollection(z.object({ id: z.enum(['1', '2', '3']) }));
@@ -78,7 +79,7 @@ export const clay: Source = {
       query: `
         WITH commune AS (
           SELECT commune_code,
-            ST_Union_Agg(ST_MakeValid(ST_GeomFromGeoJSON(geojson))) AS geom
+            ST_Buffer(ST_Union_Agg(ST_MakeValid(ST_GeomFromGeoJSON(geojson))), ${COMMUNE_MARGIN_DEGREES}) AS geom
           FROM ${readNdjson(irisFile, { commune_code: 'VARCHAR', geojson: 'VARCHAR' })}
           GROUP BY commune_code
         ),
