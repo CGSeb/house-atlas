@@ -150,6 +150,39 @@ describe('RisksBlock', () => {
     }
   });
 
+  it.each([
+    [1, 'très faible'],
+    [2, 'faible'],
+    [3, 'modérée'],
+    [4, 'moyenne'],
+    [5, 'forte'],
+  ])('names seismic zone %i', async (seismicZone, name) => {
+    const block = await show({ ...balma, seismicZone });
+
+    expect(
+      within(block).getByText(
+        `Zone de sismicité de la commune : ${seismicZone} – ${name}`,
+      ),
+    ).toBeDefined();
+  });
+
+  it.each([
+    [1, 'faible'],
+    [
+      2,
+      'faible, avec des facteurs qui peuvent faciliter son arrivée dans les bâtiments',
+    ],
+    [3, 'significatif'],
+  ])('names radon class %i', async (radonClass, name) => {
+    const block = await show({ ...balma, radonClass });
+
+    expect(
+      within(block).getByText(
+        `Potentiel radon de la commune : ${radonClass} – ${name}`,
+      ),
+    ).toBeDefined();
+  });
+
   it('lists the risks, plans and disasters of the commune', async () => {
     const block = await show(balma);
     const [natural, technological, plans, disasters] =
