@@ -1,6 +1,6 @@
 # House Atlas — Agent Instructions
 
-**House Atlas** builds an atlas of French homes from open public data: a sheet per dwelling, a map, and neighbourhood statistics (energy, prices, risks, services). The product and its docs are in French; code, comments, commit messages and these instructions are in English.
+**House Atlas** builds an atlas of French homes from open public data: a sheet per dwelling, a map, and neighbourhood statistics (energy, prices, risks, services). Languages are set in « Languages » below.
 
 ## Repository map
 
@@ -116,6 +116,11 @@ The compiler and the linter are strict on purpose (`noUncheckedIndexedAccess`, `
 - No descriptive comments (what a line does, restating a name). Keep only structured docs (TSDoc), tool directives and, rarely, a non-obvious _why_. Comments are in English.
 - Prefer a first-party Nest package over a new library (list in `apps/api/AGENTS.md`).
 - Dependency versions shared by several packages live in the `catalog` of `pnpm-workspace.yaml` (`"typescript": "catalog:"`).
+
+## Languages
+
+- **French**: what a person reads about the product or the work: the interface, `docs/`, `research/`, issues, pull request descriptions and every comment on GitHub (reviews, issues, merge reports).
+- **English**: what sits with the code or drives the agents: code, comments, commit messages, pull request titles (they become the squash commit message), branch names, `AGENTS.md`, `CLAUDE.md`, the skills and the feature sheets of `features/` (the interface text they quote stays in French).
 
 ## Git
 
