@@ -103,7 +103,7 @@ The title is the squash-merge commit message: `feat: :sparkles: <Subject>`, from
 
 ## 5. Serenity score
 
-The score says how calm you would be merging this pull request without a person reading it. Start from the gates:
+The score says how calm you would be merging this pull request without a person reading it: it measures the risk of the branch as it is, not the path it took. What a person or the orchestrator decided, and the work that followed from it (a dependency the person chose, a rebase onto a pull request the orchestrator made first, an adaptation to a contract `main` changed), costs nothing. A pull request a person would merge without changing anything scores at least 80: #49 (88) is the reference. Start from the gates:
 
 ```bash
 pnpm agent:merge <pr>
@@ -121,20 +121,20 @@ Then start at **100** and subtract, using the worker's reports, the reviews and 
 | Each `minor` finding still open after the second review (not already counted as rejected)        | −2        |
 | Reviewer confidence `medium` / `low`                                                             | −10 / −30 |
 | Each product choice the spec did not settle (`product_choices`, see below)                       | −10       |
-| Each criterion proven only partly (`partial_proofs`)                                             | −5        |
+| Criteria proven only by tests because the pilot lacks the case (`partial_proofs`), once          | −5        |
 | Each limit the reviewer found undeclared (`undeclared_limits`)                                   | −10       |
 | Each CI failure fixed after the pull request opened                                              | −5        |
 | A flaky check needed a rerun                                                                     | −10       |
 | `changedLines` above 2000 / above 4000                                                           | −10 / −25 |
 | Migrations added (once, whatever the count): only new tables, columns or indexes / anything else | −5 / −10  |
-| A `package.json` changed (new dependency)                                                        | −10       |
+| A `package.json` changed (new dependency no person decided)                                      | −10       |
 | Changes to what other features rely on (see below)                                               | −5 to −15 |
-| Rebased on top of another merge with conflicts to resolve                                        | −10       |
+| The review of a rebase's conflict resolution found a problem                                     | −10       |
 | Anything else that would make you want a person to look (say what)                               | your call |
 
-Before you count a `product_choices` entry, look for the spec sentence that settles it: if the spec already says it, do not count it, and say so in the breakdown. `implementation_notes` and `scope_limits` cost nothing: a limit of scope (a source downloaded for the pilot's département only, a reader that fails loudly on a format the data does not use) leaves what is delivered fully working, and it reaches the person through the pull request body. Count each fact once, under the line that fits it best: a limit that is also a change other features see is counted as that change only. A destructive migration (drop, rename, truncate, type change) needs no points: the gates already hand it to the person. A constraint or a data update counts as « anything else ».
+Before you count a `product_choices` entry, look for the spec sentence that settles it: if the spec already says it, do not count it, and say so in the breakdown. `implementation_notes` and `scope_limits` cost nothing: a limit of scope (a source downloaded for the pilot's département only, a reader that fails loudly on a format the data does not use) leaves what is delivered fully working, and it reaches the person through the pull request body. Count each fact once, under the line that fits it best: a limit that is also a change other features see is counted as that change only. Count `partial_proofs` once, whatever their number, and not at all when an API e2e test on a real database covers each case: the pilot's missing cases come from the data, not from the branch, and a test a review asked for never costs points. A destructive migration (drop, rename, truncate, type change) needs no points: the gates already hand it to the person. A constraint or a data update counts as « anything else ».
 
-What other features rely on is what they already use: an export of `packages/shared` that is changed or removed, the props or the behaviour of an existing component, the layout, the map's layers, selection or URL. Adding is not changing: a new export, a new component, or a block placed into a panel or a page with no change to what was already there costs nothing. Count −5 for a change other features do not notice in their tests, up to −15 for one their tests or sheets had to follow.
+What other features rely on is what they already use: an export of `packages/shared` that is changed or removed, the props or the behaviour of an existing component, the layout, the map's layers, selection or URL. Adding is not changing: a new export, a new component, or a block placed into a panel or a page with no change to what was already there costs nothing. Count −5 for a change other features do not notice in their tests, up to −15 for one their tests or sheets had to follow. Following a change `main` made is not a change of this branch: it was counted on the pull request that made it.
 
 Write the breakdown to a file in your scratchpad, in French, for the person reading the pull request:
 
