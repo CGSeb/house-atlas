@@ -239,6 +239,29 @@ export const TABLES: readonly LoadTable[] = [
     },
     target: { ...same('id', 'name', 'lines'), geom: POINT },
   },
+  {
+    table: 'commune_rent',
+    source: {
+      commune_code: 'text',
+      property_type: 'text',
+      rent_per_sqm: 'double precision',
+      lower_per_sqm: 'double precision',
+      upper_per_sqm: 'double precision',
+      scale: 'text',
+      listings: 'integer',
+      adjusted_r2: 'double precision',
+    },
+    target: same(
+      'commune_code',
+      'property_type',
+      'rent_per_sqm',
+      'lower_per_sqm',
+      'upper_per_sqm',
+      'scale',
+      'listings',
+      'adjusted_r2',
+    ),
+  },
 ];
 
 /** One INSERT for a batch of extract rows passed as a JSON array in `$1`. */

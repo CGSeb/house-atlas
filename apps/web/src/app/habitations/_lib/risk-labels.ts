@@ -5,7 +5,7 @@ import type {
   ListedRisk,
   PreventionPlan,
 } from '@house-atlas/shared';
-import { dayLabel } from './format';
+import { dayLabel } from '@/lib/day-label';
 
 const CLAY_EXPOSURES: Record<
   NonNullable<AddressRisks['clayExposure']>,

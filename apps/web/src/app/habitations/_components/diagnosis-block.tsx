@@ -2,10 +2,10 @@ import type { DwellingDiagnosis } from '@house-atlas/shared';
 import { EnergyLabelBadge } from '@/components/energy-label-badge';
 import {
   areaLabel,
-  dayLabel,
   dwellingTypeLabel,
   otherDiagnosesLabel,
 } from '../_lib/format';
+import { dayLabel } from '@/lib/day-label';
 import { MISSING } from '@/lib/missing-data';
 import { Facts, SheetBlock } from './sheet-block';
 

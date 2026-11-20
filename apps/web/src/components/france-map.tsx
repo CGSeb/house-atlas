@@ -3,7 +3,11 @@
 import { type ReactNode, type RefObject, useCallback, useRef } from 'react';
 import { type Map as MapLibreMap, setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import type { AddressSuggestion } from '@house-atlas/shared';
+import {
+  type AddressSuggestion,
+  NeighbourhoodPricesSchema,
+  NeighbourhoodRentsSchema,
+} from '@house-atlas/shared';
 import { AddressPanel } from '@/components/address-panel';
 import { AddressSearch } from '@/components/address-search';
 import { BuildingPanel } from '@/components/building-panel';
@@ -20,7 +24,7 @@ import {
 import { useFranceMap } from '@/lib/use-france-map';
 import { useMapFilters } from '@/lib/use-map-filters';
 import { useMapSelection } from '@/lib/use-map-selection';
-import { useNeighbourhoodPrices } from '@/lib/use-neighbourhood-prices';
+import { useNeighbourhoodData } from '@/lib/use-neighbourhood-data';
 import {
   selectedCode,
   useNeighbourhoodSelection,
@@ -95,7 +99,13 @@ function useMapLayers(container: RefObject<HTMLElement | null>) {
   const closeBuilding = useCallback(() => pick(null), [pick]);
   const neighbourhoods = useNeighbourhoodSelection(closeBuilding);
   const { connect } = neighbourhoods;
-  const prices = useNeighbourhoodPrices(selectedCode(neighbourhoods.selection));
+  const code = selectedCode(neighbourhoods.selection);
+  const prices = useNeighbourhoodData(
+    code,
+    'prices',
+    NeighbourhoodPricesSchema,
+  );
+  const rents = useNeighbourhoodData(code, 'rents', NeighbourhoodRentsSchema);
   const filters = useMapFilters();
   const { currentFilters, connect: connectFilters } = filters;
   const selected = selectedRnbId(selection.selection);
@@ -118,6 +128,7 @@ function useMapLayers(container: RefObject<HTMLElement | null>) {
     selected,
     neighbourhoods,
     prices,
+    rents,
     filters,
     visible: buildings.visible,
     mapRef,
@@ -179,6 +190,7 @@ export function FranceMap() {
         <NeighbourhoodPanel
           selection={neighbourhoods.selection}
           prices={map.prices}
+          rents={map.rents}
           onClose={() => neighbourhoods.select(null)}
         />
       )}

@@ -67,6 +67,14 @@ export const CHECKS: readonly Check[] = [
     ),
   },
   {
+    id: 'commune-has-apartment-and-house-rents',
+    minimum: 1,
+    sql: share(
+      '(SELECT DISTINCT commune_code FROM address) a',
+      `(SELECT count(DISTINCT r.property_type) FROM commune_rent r WHERE r.commune_code = a.commune_code AND r.property_type IN ('apartment', 'house')) = 2`,
+    ),
+  },
+  {
     id: 'address-parcels-exist',
     minimum: 0.97,
     sql: share(

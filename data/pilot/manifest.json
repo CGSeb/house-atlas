@@ -67,6 +67,14 @@
       "retrievedOn": "2026-11-20"
     },
     {
+      "table": "commune_rent",
+      "source": "rent-map",
+      "origin": "https://static.data.gouv.fr/resources/carte-des-loyers-indicateurs-de-loyers-dannonce-par-commune-en-2025",
+      "rows": 4,
+      "sha256": "9399a98156095ff3fe17e113065e93e5c44485be8d77f48bdc2bbd622de0b142",
+      "retrievedOn": "2026-11-20"
+    },
+    {
       "table": "energy_diagnosis",
       "source": "dpe",
       "origin": "https://data.ademe.fr/data-fair/api/v1/datasets/dpe03existant/lines",

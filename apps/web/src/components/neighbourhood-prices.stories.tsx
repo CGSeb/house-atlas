@@ -37,7 +37,7 @@ const centreAncien: Prices = {
 };
 
 export const Ready: Story = {
-  args: { state: { status: 'ready', prices: centreAncien } },
+  args: { state: { status: 'ready', data: centreAncien } },
 };
 
 export const Loading: Story = {

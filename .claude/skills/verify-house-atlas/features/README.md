@@ -56,6 +56,7 @@ Keep implementation details out of the sheets: only user paths, stable handles, 
 - [Nearby services](./nearby-services.md) covers the `Services à proximité` block of the dwelling sheet: its four groups, the nearest service of each kind with its distance and its count under 1 km, the named schools, the stops and stations, the missing services, its sources and the unavailable services.
 - [Neighbourhoods on the map](./neighbourhood-map.md) covers the IRIS outlines from zoom 10 to 14, the `Quartiers visibles` list, the `Quartier sélectionné` sheet, and its link.
 - [Neighbourhood prices](./neighbourhood-prices.md) covers the `Prix` block of the neighbourhood sheet: the median prices of houses and apartments, their years, the threshold of 5 sales, the hidden years, the source and the unavailable prices.
+- [Neighbourhood rents](./neighbourhood-rents.md) covers the `Loyers de la commune` block of the neighbourhood sheet: the apartment and house rents of the commune with their range, the estimates from nearby communes, the fragile estimates, the missing estimates, the source and the unavailable rents.
 - [Legend and filters of the map](./map-filters.md) covers the legend of the building colors, the filters by energy label and construction period, their place in the address, and their keyboard use.
 - [API status indicator](./api-status.md) covers the header indicator when the API and PostGIS are up, and when the API is down.
 - [API health endpoint](./api-health.md) covers `GET /health` for API clients and the PostGIS version it reports.

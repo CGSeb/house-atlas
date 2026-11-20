@@ -30,6 +30,7 @@ describe('selectSources', () => {
       'bpe',
       'education',
       'tisseo',
+      'rent-map',
     ]);
   });
 

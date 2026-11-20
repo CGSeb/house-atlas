@@ -10,6 +10,7 @@ import { DwellingsModule } from './dwellings/dwellings.module.js';
 import { HealthModule } from './health/health.module.js';
 import { NearbyServicesModule } from './nearby-services/nearby-services.module.js';
 import { NeighbourhoodPricesModule } from './neighbourhood-prices/neighbourhood-prices.module.js';
+import { NeighbourhoodRentsModule } from './neighbourhood-rents/neighbourhood-rents.module.js';
 import { NeighbourhoodsModule } from './neighbourhoods/neighbourhoods.module.js';
 
 @Module({
@@ -33,6 +34,7 @@ import { NeighbourhoodsModule } from './neighbourhoods/neighbourhoods.module.js'
     HealthModule,
     NearbyServicesModule,
     NeighbourhoodPricesModule,
+    NeighbourhoodRentsModule,
     NeighbourhoodsModule,
   ],
 })
