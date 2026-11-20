@@ -22,6 +22,8 @@ describe('selectSources', () => {
       'ban',
       'parcels',
       'rnb',
+      'bdnb',
+      'rnic',
       'dpe',
       'dvf',
       'clay',

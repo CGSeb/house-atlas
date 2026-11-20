@@ -1,6 +1,6 @@
 # 010 · Fiche habitation enrichie
 
-Statut : prêt
+Statut : fait
 Dépend de : 002
 Vérifiée : 2026-11-20
 
@@ -10,17 +10,17 @@ Depuis la fiche d'une habitation, je sais comment son bâtiment est construit (m
 
 ## Critères d'acceptation
 
-- [ ] Le bloc « Bâtiment » garde l'identifiant RNB et donne, dans cet ordre : « Usage », « Année de construction (fichiers fonciers) », « Murs », « Toit », « Niveaux », « Hauteur », « Logements ». Un bloc « Copropriété » le suit, avant le bloc DPE.
-- [ ] Usage : « habitat individuel », « habitat collectif », « bureaux, commerces ou services », « activité industrielle » ou « dépendance (garage, abri…) ».
-- [ ] Murs et toit : les matériaux en minuscules, reliés par « et » dans l'ordre de la source (« béton et briques », « tuiles et zinc ou aluminium »). Aggloméré s'écrit « aggloméré (parpaings) », zinc aluminium « zinc ou aluminium », autres « autre matériau ».
-- [ ] Niveaux : « 1 niveau (plain-pied) », « 2 niveaux (rez-de-chaussée + 1 étage) », « 5 niveaux (rez-de-chaussée + 4 étages) ». Hauteur : arrondie au mètre, « environ 6 m ». Logements : « 1 logement », « 12 logements », « Aucun logement recensé » pour 0.
-- [ ] Quand le groupe de bâtiments de la BDNB réunit plusieurs bâtiments du RNB, le bloc l'écrit avant ces lignes : « Ces informations portent sur un ensemble de 3 bâtiments accolés. ». La hauteur, elle, est celle du bâtiment de l'adresse.
-- [ ] Le bloc DPE garde son année de construction, celle des DPE : les deux années peuvent différer, chacune nomme sa source.
-- [ ] Le bloc « Copropriété » donne, pour la copropriété immatriculée du bâtiment : son nom d'usage tel que publié, son numéro d'immatriculation, ses lots (« 44 lots, dont 18 d'habitation et 26 de stationnement »), sa période de construction (« de 1975 à 1993 », « avant 1949 », « depuis 2011 »), son type de syndic (« syndic professionnel », « syndic bénévole ») et son mandat (« Mandat en cours », « Pas de mandat en cours », « Mandat expiré sans successeur déclaré », « Mandat expiré avec successeur déclaré »). Le nom du syndic n'est jamais affiché.
-- [ ] Sans copropriété immatriculée, le bloc affiche « Aucune copropriété immatriculée n'est rattachée à ce bâtiment. ». Sans bâtiment rattaché, il affiche « Aucun bâtiment rattaché ». Dans tous les cas, il explique : « Toute copropriété qui compte des logements doit être immatriculée au registre national des copropriétés. »
-- [ ] Le DPE affiché peut être celui d'un logement neuf, choisi par la même règle que les autres (spec 002) ; la fiche l'écrit alors : « DPE de logement neuf du 06/12/2023 ». Les DPE neufs comptent aussi dans « N autres DPE publiés à cette adresse », dans l'année de construction du bloc DPE, et sur la carte et ses filtres (spec 005), qui lisent les mêmes DPE.
-- [ ] Une donnée absente est annoncée par une formule propre : « Usage non renseigné », « Année inconnue », « Matériau non renseigné », « Nombre de niveaux non renseigné », « Hauteur non renseignée », « Nombre de logements non renseigné », « Période de construction non renseignée », « Type de syndic non renseigné ». Un bâtiment sans groupe dans la BDNB affiche « Aucune donnée de la BDNB pour ce bâtiment » à la place de ces lignes.
-- [ ] Le bloc « Bâtiment » indique « Sources : Référentiel national des bâtiments ; BDNB (CSTB), à partir des fichiers fonciers (DGFiP) et de la BD TOPO (IGN), données récupérées le <date> ». Le bloc « Copropriété » indique « Source : Registre national d'immatriculation des copropriétés (Anah), fichier du 3e trimestre 2025, données récupérées le <date> ».
+- [x] Le bloc « Bâtiment » garde l'identifiant RNB et donne, dans cet ordre : « Usage », « Année de construction (fichiers fonciers) », « Murs », « Toit », « Niveaux », « Hauteur », « Logements ». Un bloc « Copropriété » le suit, avant le bloc DPE.
+- [x] Usage : « habitat individuel », « habitat collectif », « bureaux, commerces ou services », « activité industrielle » ou « dépendance (garage, abri…) ».
+- [x] Murs et toit : les matériaux en minuscules, reliés par « et » dans l'ordre de la source (« béton et briques », « tuiles et zinc ou aluminium »). Aggloméré s'écrit « aggloméré (parpaings) », zinc aluminium « zinc ou aluminium », autres « autre matériau ».
+- [x] Niveaux : « 1 niveau (plain-pied) », « 2 niveaux (rez-de-chaussée + 1 étage) », « 5 niveaux (rez-de-chaussée + 4 étages) ». Hauteur : arrondie au mètre, « environ 6 m ». Logements : « 1 logement », « 12 logements », « Aucun logement recensé » pour 0.
+- [x] Quand le groupe de bâtiments de la BDNB réunit plusieurs bâtiments du RNB, le bloc l'écrit avant ces lignes : « Ces informations portent sur un ensemble de 3 bâtiments accolés. ». La hauteur, elle, est celle du bâtiment de l'adresse.
+- [x] Le bloc DPE garde son année de construction, celle des DPE : les deux années peuvent différer, chacune nomme sa source.
+- [x] Le bloc « Copropriété » donne, pour la copropriété immatriculée du bâtiment : son nom d'usage tel que publié, son numéro d'immatriculation, ses lots (« 44 lots, dont 18 d'habitation et 26 de stationnement »), sa période de construction (« de 1975 à 1993 », « avant 1949 », « depuis 2011 »), son type de syndic (« syndic professionnel », « syndic bénévole ») et son mandat (« Mandat en cours », « Pas de mandat en cours », « Mandat expiré sans successeur déclaré », « Mandat expiré avec successeur déclaré »). Le nom du syndic n'est jamais affiché.
+- [x] Sans copropriété immatriculée, le bloc affiche « Aucune copropriété immatriculée n'est rattachée à ce bâtiment. ». Sans bâtiment rattaché, il affiche « Aucun bâtiment rattaché ». Dans tous les cas, il explique : « Toute copropriété qui compte des logements doit être immatriculée au registre national des copropriétés. »
+- [x] Le DPE affiché peut être celui d'un logement neuf, choisi par la même règle que les autres (spec 002) ; la fiche l'écrit alors : « DPE de logement neuf du 06/12/2023 ». Les DPE neufs comptent aussi dans « N autres DPE publiés à cette adresse », dans l'année de construction du bloc DPE, et sur la carte et ses filtres (spec 005), qui lisent les mêmes DPE.
+- [x] Une donnée absente est annoncée par une formule propre : « Usage non renseigné », « Année inconnue », « Matériau non renseigné », « Nombre de niveaux non renseigné », « Hauteur non renseignée », « Nombre de logements non renseigné », « Période de construction non renseignée », « Type de syndic non renseigné ». Un bâtiment sans groupe dans la BDNB affiche « Aucune donnée de la BDNB pour ce bâtiment » à la place de ces lignes.
+- [x] Le bloc « Bâtiment » indique « Sources : Référentiel national des bâtiments ; BDNB (CSTB), à partir des fichiers fonciers (DGFiP) et de la BD TOPO (IGN), données récupérées le <date> ». Le bloc « Copropriété » indique « Source : Registre national d'immatriculation des copropriétés (Anah), fichier du 3e trimestre 2025, données récupérées le <date> ».
 
 ## Données
 

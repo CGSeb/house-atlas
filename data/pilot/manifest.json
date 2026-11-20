@@ -43,6 +43,14 @@
       "retrievedOn": "2026-11-18"
     },
     {
+      "table": "building_characteristics",
+      "source": "bdnb",
+      "origin": "https://open-data.s3.fr-par.scw.cloud/bdnb_millesime_2026-02-b/millesime_2026-02-b_dep31/open_data_millesime_2026-02-b_dep31_csv.zip",
+      "rows": 6942,
+      "sha256": "0d1c5c7421cd5a668465ed3941bd8780a5e984472aa0f976241e03c2e9c2480e",
+      "retrievedOn": "2026-11-20"
+    },
+    {
       "table": "clay_exposure_zone",
       "source": "clay",
       "origin": "https://mapsref.brgm.fr/wxs/georisques/risques",
@@ -75,12 +83,20 @@
       "retrievedOn": "2026-11-20"
     },
     {
+      "table": "condominium",
+      "source": "rnic",
+      "origin": "https://static.data.gouv.fr/resources/registre-national-dimmatriculation-des-coproprietes/20260105-104918/fichier-t3-2025.csv",
+      "rows": 114,
+      "sha256": "5249ec724d7f1fd9116b9fbc0a9a15b1ffcb4722ce03eda545fba9493682f59b",
+      "retrievedOn": "2026-11-20"
+    },
+    {
       "table": "energy_diagnosis",
       "source": "dpe",
-      "origin": "https://data.ademe.fr/data-fair/api/v1/datasets/dpe03existant/lines",
-      "rows": 3813,
-      "sha256": "a3cc75dd434b17d547ce9a2541f5e04801e0d4f2fba49f7caca706cf56f3dd08",
-      "retrievedOn": "2026-11-18"
+      "origin": "https://data.ademe.fr/data-fair/api/v1/datasets",
+      "rows": 4301,
+      "sha256": "759b058418f9572e5008010f822100e01b10916ff67c7a3f09c8e9ddc8f9c46b",
+      "retrievedOn": "2026-11-20"
     },
     {
       "table": "iris_zone",

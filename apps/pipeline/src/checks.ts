@@ -120,7 +120,26 @@ export const CHECKS: readonly Check[] = [
   {
     id: 'diagnosis-has-an-address',
     minimum: 0.99,
-    sql: share('energy_diagnosis d', 'd.address_id IS NOT NULL'),
+    sql: share(
+      'energy_diagnosis d WHERE NOT d.is_new',
+      'd.address_id IS NOT NULL',
+    ),
+  },
+  {
+    id: 'building-has-a-bdnb-group',
+    minimum: 0.95,
+    sql: share(
+      'building b',
+      exists('building_characteristics c', 'c.rnb_id = b.rnb_id'),
+    ),
+  },
+  {
+    id: 'bdnb-condominium-is-registered',
+    minimum: 0.95,
+    sql: share(
+      '(SELECT DISTINCT condominium_id AS id FROM building_characteristics WHERE condominium_id IS NOT NULL) c',
+      exists('condominium r', 'r.id = c.id'),
+    ),
   },
   {
     id: 'diagnosis-building-exists',

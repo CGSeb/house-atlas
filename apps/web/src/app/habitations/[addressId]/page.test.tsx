@@ -17,6 +17,8 @@ const complete = {
   address,
   diagnosis: null,
   constructionYear: null,
+  buildingDetails: null,
+  condominium: null,
   parcels: [],
   iris: null,
   retrievedOn: { ban: '2026-11-18' },
@@ -97,7 +99,7 @@ describe('the dwelling sheet', () => {
     expect(screen.queryByText('Adresse introuvable')).toBeNull();
   });
 
-  it('places the risks between the DPE and the parcels', async () => {
+  it('places the condominium after the building and the risks between the DPE and the parcels', async () => {
     answering(Response.json(complete));
 
     render(await DwellingContent(props('31044_0329_00018')));
@@ -109,6 +111,7 @@ describe('the dwelling sheet', () => {
     ).toEqual([
       'address-title',
       'building-title',
+      'condominium-title',
       'diagnosis-title',
       'risks-title',
       'services-title',

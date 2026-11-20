@@ -8,8 +8,11 @@ import type {
 import { type SQL, and, asc, eq, isNotNull, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { AddressSearchService } from '../address-search/address-search.service.js';
+import { buildingDetails, condominium } from './building-details.js';
 import {
   address,
+  buildingCharacteristics,
+  condominium as condominiumTable,
   energyDiagnosis,
   irisZone,
   parcel,
@@ -28,6 +31,10 @@ const IRIS_KINDS: Record<string, NonNullable<DwellingIris['kind']>> = {
 
 type Retained = Pick<Dwelling, 'diagnosis' | 'constructionYear'>;
 
+type Building = Pick<Dwelling, 'buildingDetails' | 'condominium'>;
+
+const NO_BUILDING: Building = { buildingDetails: null, condominium: null };
+
 const NO_DIAGNOSIS: Retained = { diagnosis: null, constructionYear: null };
 
 @Injectable()
@@ -45,13 +52,61 @@ export class DwellingsService {
     if (found === null) {
       throw new NotFoundException(`No address ${addressId}`);
     }
-    const [retained, parcels, iris, retrievedOn] = await Promise.all([
+    const [retained, parcels, iris, retrievedOn, building] = await Promise.all([
       this.retainedDiagnosis(addressId, found.rnbId),
       this.parcels(addressId),
       this.iris(addressId),
       this.retrievedOn(),
+      this.building(found.rnbId),
     ]);
-    return { address: found, ...retained, parcels, iris, retrievedOn };
+    return {
+      address: found,
+      ...retained,
+      ...building,
+      parcels,
+      iris,
+      retrievedOn,
+    };
+  }
+
+  private async building(rnbId: string | null): Promise<Building> {
+    if (rnbId === null) return NO_BUILDING;
+    const [found] = await this.db
+      .select({
+        details: {
+          groupBuildingCount: buildingCharacteristics.groupBuildingCount,
+          usage: buildingCharacteristics.usage,
+          constructionYear: buildingCharacteristics.constructionYear,
+          wallMaterials: buildingCharacteristics.wallMaterials,
+          roofMaterials: buildingCharacteristics.roofMaterials,
+          levelCount: buildingCharacteristics.levelCount,
+          height: buildingCharacteristics.height,
+          dwellingCount: buildingCharacteristics.dwellingCount,
+        },
+        condominium: {
+          id: condominiumTable.id,
+          name: condominiumTable.name,
+          lotCount: condominiumTable.lotCount,
+          dwellingLotCount: condominiumTable.dwellingLotCount,
+          parkingLotCount: condominiumTable.parkingLotCount,
+          constructionPeriod: condominiumTable.constructionPeriod,
+          managerType: condominiumTable.managerType,
+          mandate: condominiumTable.mandate,
+        },
+      })
+      .from(buildingCharacteristics)
+      .leftJoin(
+        condominiumTable,
+        eq(condominiumTable.id, buildingCharacteristics.condominiumId),
+      )
+      .where(eq(buildingCharacteristics.rnbId, rnbId))
+      .limit(1);
+    if (found === undefined) return NO_BUILDING;
+    return {
+      buildingDetails: buildingDetails(found.details),
+      condominium:
+        found.condominium === null ? null : condominium(found.condominium),
+    };
   }
 
   /** The diagnoses of the address, else the labelled ones of its building, as the map panel shows it. */
@@ -87,6 +142,7 @@ export class DwellingsService {
         climateLabel: energyDiagnosis.climateLabel,
         buildingType: energyDiagnosis.buildingType,
         livingArea: energyDiagnosis.livingArea,
+        isNew: energyDiagnosis.isNew,
         total: sql<number>`count(*) OVER ()`.mapWith(Number),
         constructionYear: sql<
           number | null

@@ -20,6 +20,7 @@ const DwellingDiagnosisSchema = z.object({
   climateLabel: z.string().nullable(),
   buildingType: z.string().nullable(),
   livingArea: z.number().nonnegative().nullable(),
+  isNew: z.boolean(),
   /** How many other diagnoses are published for the address itself. */
   othersAtAddress: z.number().int().nonnegative(),
 });
@@ -48,6 +49,77 @@ const DwellingIrisSchema = z.object({
 
 export type DwellingIris = z.infer<typeof DwellingIrisSchema>;
 
+const BUILDING_USAGES = [
+  'individualHousing',
+  'collectiveHousing',
+  'tertiary',
+  'industrial',
+  'outbuilding',
+] as const;
+
+const WALL_MATERIALS = [
+  'agglomerate',
+  'concrete',
+  'wood',
+  'brick',
+  'millstone',
+  'stone',
+  'other',
+] as const;
+
+const ROOF_MATERIALS = [
+  'slate',
+  'concrete',
+  'tile',
+  'zincAluminium',
+  'other',
+] as const;
+
+const DwellingBuildingDetailsSchema = z.object({
+  groupBuildingCount: z.number().int().positive(),
+  usage: z.enum(BUILDING_USAGES).nullable(),
+  constructionYear: z.number().int().nullable(),
+  wallMaterials: z.array(z.enum(WALL_MATERIALS)),
+  roofMaterials: z.array(z.enum(ROOF_MATERIALS)),
+  levelCount: z.number().int().positive().nullable(),
+  height: z.number().positive().nullable(),
+  dwellingCount: z.number().int().nonnegative().nullable(),
+});
+
+export type DwellingBuildingDetails = z.infer<
+  typeof DwellingBuildingDetailsSchema
+>;
+
+const CONDOMINIUM_PERIODS = [
+  'before1949',
+  'from1949To1960',
+  'from1961To1974',
+  'from1975To1993',
+  'from1994To2000',
+  'from2001To2010',
+  'since2011',
+] as const;
+
+const CONDOMINIUM_MANDATES = [
+  'current',
+  'none',
+  'expiredWithoutSuccessor',
+  'expiredWithSuccessor',
+] as const;
+
+const DwellingCondominiumSchema = z.object({
+  id: z.string(),
+  name: z.string().nullable(),
+  lotCount: z.number().int().nonnegative().nullable(),
+  dwellingLotCount: z.number().int().nonnegative().nullable(),
+  parkingLotCount: z.number().int().nonnegative().nullable(),
+  constructionPeriod: z.enum(CONDOMINIUM_PERIODS).nullable(),
+  managerType: z.enum(['professional', 'volunteer']).nullable(),
+  mandate: z.enum(CONDOMINIUM_MANDATES).nullable(),
+});
+
+export type DwellingCondominium = z.infer<typeof DwellingCondominiumSchema>;
+
 /**
  * Response of GET /dwellings/:addressId: what the open data says about an
  * address and its building. Never any individual sale.
@@ -57,6 +129,8 @@ export const DwellingSchema = z.object({
   diagnosis: DwellingDiagnosisSchema.nullable(),
   /** The most recent construction year the retained diagnoses give. */
   constructionYear: z.number().int().nullable(),
+  buildingDetails: DwellingBuildingDetailsSchema.nullable(),
+  condominium: DwellingCondominiumSchema.nullable(),
   parcels: z.array(DwellingParcelSchema),
   iris: DwellingIrisSchema.nullable(),
   /** When the loaded extract was retrieved from its sources. */

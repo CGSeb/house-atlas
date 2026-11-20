@@ -20,6 +20,29 @@ const latest = {
   climateLabel: 'D',
   buildingType: 'maison',
   livingArea: 79.3,
+  isNew: false,
+};
+
+const characteristics = {
+  groupBuildingCount: 3,
+  usage: 'Résidentiel individuel',
+  constructionYear: 1975,
+  wallMaterials: 'BETON - BRIQUES',
+  roofMaterials: 'TUILES',
+  levelCount: 2,
+  height: 6.2,
+  dwellingCount: 1,
+};
+
+const registered = {
+  id: 'AA2582104',
+  name: 'BOTANICA',
+  lotCount: 44,
+  dwellingLotCount: 18,
+  parkingLotCount: 26,
+  constructionPeriod: 'A_COMPTER_DE_2011',
+  managerType: 'professionnel',
+  mandate: 'Mandat en cours',
 };
 
 const parcels = [{ id: '31044000CB0555', area: 3021 }];
@@ -56,9 +79,10 @@ interface Tables {
   parcels?: unknown[];
   zones?: unknown[];
   extracts?: unknown[];
+  buildings?: unknown[];
 }
 
-/** Queries come in this order: the address's diagnoses, parcels, IRIS, extract, then the building's diagnoses. */
+/** Queries come in this order: the address's diagnoses, parcels, IRIS, extract, building details, then the building's diagnoses. */
 function serviceFinding(found: AddressSuggestion | null, tables: Tables) {
   const calls: Calls = { wheres: [], orders: [] };
   const select = vi.fn<() => unknown>();
@@ -67,6 +91,7 @@ function serviceFinding(found: AddressSuggestion | null, tables: Tables) {
     tables.parcels,
     tables.zones,
     tables.extracts,
+    tables.buildings,
     tables.ofBuilding,
   ]) {
     select.mockReturnValueOnce(query(rows ?? [], calls));
@@ -102,13 +127,53 @@ describe('DwellingsService', () => {
       address,
       diagnosis: { scope: 'address', ...latest, othersAtAddress: 0 },
       constructionYear: 2000,
+      buildingDetails: null,
+      condominium: null,
       parcels,
       iris: { ...zone, kind: 'housing' },
       retrievedOn: { ban: '2026-11-18', dpe: '2026-11-20' },
     });
     expect(DwellingSchema.parse(dwelling)).toEqual(dwelling);
     expect(findOne).toHaveBeenCalledWith('31044_0329_00018');
-    expect(select).toHaveBeenCalledTimes(4);
+    expect(select).toHaveBeenCalledTimes(5);
+  });
+
+  it('describes the building and its registered condominium', async () => {
+    const { service } = serviceFinding(address, {
+      ofAddress: [{ ...latest, total: 1, constructionYear: 2000 }],
+      buildings: [{ details: characteristics, condominium: registered }],
+    });
+
+    const dwelling = await service.findOne('31044_0329_00018');
+
+    expect(dwelling.buildingDetails).toEqual({
+      groupBuildingCount: 3,
+      usage: 'individualHousing',
+      constructionYear: 1975,
+      wallMaterials: ['concrete', 'brick'],
+      roofMaterials: ['tile'],
+      levelCount: 2,
+      height: 6.2,
+      dwellingCount: 1,
+    });
+    expect(dwelling.condominium).toEqual({
+      ...registered,
+      constructionPeriod: 'since2011',
+      managerType: 'professional',
+      mandate: 'current',
+    });
+    expect(DwellingSchema.parse(dwelling)).toEqual(dwelling);
+  });
+
+  it('has no condominium when the building has none in the registry', async () => {
+    const { service } = serviceFinding(address, {
+      buildings: [{ details: characteristics, condominium: null }],
+    });
+
+    const dwelling = await service.findOne('31044_0329_00018');
+
+    expect(dwelling.buildingDetails?.groupBuildingCount).toBe(3);
+    expect(dwelling.condominium).toBeNull();
   });
 
   it('counts the other diagnoses of the address and keeps the most recent construction year they give', async () => {
@@ -147,6 +212,8 @@ describe('DwellingsService', () => {
       address: { ...address, rnbId: null },
       diagnosis: null,
       constructionYear: null,
+      buildingDetails: null,
+      condominium: null,
       parcels: [],
       iris: null,
       retrievedOn: {},
@@ -161,7 +228,7 @@ describe('DwellingsService', () => {
 
     expect(dwelling.diagnosis).toBeNull();
     expect(dwelling.constructionYear).toBeNull();
-    expect(select).toHaveBeenCalledTimes(5);
+    expect(select).toHaveBeenCalledTimes(6);
   });
 
   it.each([
