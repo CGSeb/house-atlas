@@ -365,8 +365,8 @@ sources:
     grain: Zone
     url: https://www.georisques.gouv.fr/doc-api
     api: https://www.data.gouv.fr/dataservices/api-georisques
-    status: non_verifie
-    note: Le site refuse les lectures automatiques.
+    status: partiel
+    note: "Vérifié le 20/11/2026 : API v1 sans jeton (risques, sismicité, radon et catastrophes naturelles par commune, argiles par point), archive GASPAR (files.georisques.fr/GASPAR/gaspar.zip, 8 Mo, mise à jour du 02/11/2026) et zones d'argiles en WFS (mapsref.brgm.fr/wxs/georisques/risques, couche ms:ALEARG_REALISE). Licence non lue."
     keys: [commune, geometrie]
 
   - id: gpu

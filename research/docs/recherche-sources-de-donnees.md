@@ -7,7 +7,7 @@
 Le projet est faisable : les données publiques françaises permettent de décrire une habitation, son bâtiment et son quartier, et la quasi-totalité est sous Licence Ouverte 2.0.
 
 - Le plus gros du croisement existe déjà dans la **BDNB** (CSTB), qui rattache DPE, ventes et caractéristiques au bâtiment. Le projet a intérêt à partir d'elle.
-- Sur 35 sources passées en revue, 23 sont confirmées actives, 9 le sont partiellement et 3 n'ont pas pu être vérifiées : Géorisques, Météo-France et GRDF (voir « Ce qui reste à vérifier »). Aucune n'a été trouvée arrêtée.
+- Sur 35 sources passées en revue, 23 sont confirmées actives, 10 le sont partiellement et 2 n'ont pas pu être vérifiées : Météo-France et GRDF. Géorisques, vérifiée le 20 novembre 2026, est partielle : sa licence n'a pas été lue (voir « Ce qui reste à vérifier »). Aucune n'a été trouvée arrêtée.
 - Les jointures de 12 sources centrales ont été vérifiées sur leurs schémas réels (voir « Jointures vérifiées »).
 - Quatre changements touchent directement le code à écrire : le géocodage de la BAN a déménagé, le jeu DPE a changé d'identifiant, Sitadel a changé de plateforme et les fiches IGN ont migré vers cartes.gouv.fr.
 
@@ -80,7 +80,7 @@ Le carroyage INSEE de 200 m complète l'IRIS pour les revenus (voir Filosofi plu
 
 | Source | Contenu utile | Maille | Où la récupérer | État |
 |---|---|---|---|---|
-| Géorisques | Inondation, retrait-gonflement des argiles, radon, séismes, sites industriels | Adresse, zone | <https://www.georisques.gouv.fr/doc-api>. Fiche : <https://www.data.gouv.fr/dataservices/api-georisques> | Non vérifié : le site refuse les lectures automatiques (HTTP 406) |
+| Géorisques | Inondation, retrait-gonflement des argiles, radon, séismes, sites industriels | Adresse, zone | <https://www.georisques.gouv.fr/doc-api>. Fiche : <https://www.data.gouv.fr/dataservices/api-georisques> | Partiel le 20/11/2026 : API sans jeton, archive GASPAR (`files.georisques.fr/GASPAR/gaspar.zip`) et zones d'argiles en WFS (`mapsref.brgm.fr/wxs/georisques/risques`) ; licence non lue |
 | Géoportail de l'urbanisme | Zonage du PLU, servitudes | Zone | <https://www.geoportail-urbanisme.gouv.fr/>. API : <https://apicarto.ign.fr/api/doc/gpu> | Partiel : site actif (12 797 documents d'urbanisme), API et licence non lues |
 
 ### Population et services
@@ -176,7 +176,7 @@ Restent non vérifiées les jointures des 23 autres sources, dont le DVF brut, D
 
 | Source | Ce qui manque | Comment le lever |
 |---|---|---|
-| Géorisques | État de l'API, existence d'une version avec jeton, licence | Ouvrir <https://www.georisques.gouv.fr/doc-api> dans un navigateur |
+| Géorisques | Licence des données (API, GASPAR, zones d'argiles) | Lire les conditions d'utilisation sur <https://www.georisques.gouv.fr/doc-api> |
 | Météo-France | Jeux disponibles, formats, API | Ouvrir <https://meteo.data.gouv.fr/> dans un navigateur |
 | GRDF | Liste des jeux, dates, licences | Parcourir le catalogue <https://opendata.grdf.fr/> |
 | API Carto (cadastre et urbanisme) | Points d'accès, limites, licence | Lire la documentation interactive dans un navigateur |
