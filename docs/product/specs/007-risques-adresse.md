@@ -1,6 +1,6 @@
 # 007 · Risques de l'adresse
 
-Statut : prêt
+Statut : fait
 Dépend de : 002
 Vérifiée : 2026-11-20
 
@@ -10,18 +10,18 @@ Depuis la fiche d'une habitation, je sais à quels risques elle est exposée et 
 
 ## Critères d'acceptation
 
-- [ ] La fiche habitation montre un bloc « Risques » entre le bloc DPE et le bloc des parcelles. Ses parties suivent cet ordre : argiles, sismicité, radon, risques naturels recensés, risques technologiques recensés, plans de prévention, catastrophes naturelles.
-- [ ] Argiles : « Retrait-gonflement des argiles, à l'adresse : exposition forte » (ou « moyenne », « faible »). Une adresse hors de toute zone affiche « Aucune zone d'exposition cartographiée à l'adresse ». Explication : « Un sol argileux gonfle quand il est humide et se rétracte quand il sèche, ce qui peut fissurer les maisons. »
-- [ ] Sismicité : « Zone de sismicité de la commune : 1 – très faible » (2 – faible, 3 – modérée, 4 – moyenne, 5 – forte). Explication : « La France est découpée en 5 zones de sismicité, qui fixent les règles de construction parasismique. »
-- [ ] Radon : « Potentiel radon de la commune : 1 – faible » (2 – faible, avec des facteurs qui peuvent faciliter son arrivée dans les bâtiments ; 3 – significatif). Explication : « Le radon est un gaz radioactif naturel qui sort du sol et peut s'accumuler dans les bâtiments. »
-- [ ] Risques recensés pour la commune : deux listes, « Risques naturels » et « Risques technologiques », une ligne par famille dans l'ordre de son code. Une famille qui a des sous-types les donne après deux-points, avec une minuscule (« Inondation : par une crue à débordement lent de cours d'eau, par remontées de nappes naturelles »). Séisme et radon n'y figurent pas, puisqu'ils ont leur propre ligne.
-- [ ] Plans de prévention de la commune : une ligne par plan en vigueur ou en cours d'élaboration, avec son nom, ses risques et son état (« PPR Hers-Mort aval – Inondation – approuvé le 09/11/2007 », « … – en cours d'élaboration »). Explication : « Un plan de prévention des risques (PPR) délimite les zones exposées et y fixe des règles de construction. »
-- [ ] Catastrophes naturelles : une ligne par type d'événement, avec le nombre d'arrêtés depuis 1982 et la date du plus récent (« Sécheresse : 13 arrêtés, le dernier publié le 10/06/2023 »), de l'arrêté le plus récent au plus ancien. Explication : « Un arrêté de catastrophe naturelle reconnaît qu'un événement a causé des dégâts exceptionnels dans la commune ; il permet aux sinistrés d'être indemnisés par leur assurance. »
-- [ ] Chaque ligne dit son échelle : « à l'adresse » pour les argiles, « de la commune » ou « pour la commune » pour tout le reste.
-- [ ] Le bloc précise : « Ces informations ne remplacent pas l'état des risques obligatoire lors d'une vente ou d'une location. » Il donne un lien « Voir le rapport Géorisques de cette adresse », qui s'ouvre dans un nouvel onglet sur georisques.gouv.fr, au point de l'adresse, et l'annonce par « (nouvel onglet) ».
-- [ ] Le bloc indique « Source : Géorisques (BRGM, ministère de la Transition écologique), données récupérées le <date> ».
-- [ ] Une donnée absente est annoncée par une formule propre : « Zone de sismicité non renseignée », « Potentiel radon non renseigné », « Aucun risque naturel recensé pour la commune », « Aucun risque technologique recensé pour la commune », « Aucun plan de prévention des risques pour la commune », « Aucun arrêté de catastrophe naturelle publié pour la commune ».
-- [ ] Si les risques ne répondent pas alors que le reste de la fiche répond, le bloc affiche « Les risques de cette adresse sont indisponibles pour le moment. » et le reste de la fiche s'affiche. Une adresse inconnue garde le comportement de la spec 002 (« Adresse introuvable »).
+- [x] La fiche habitation montre un bloc « Risques » entre le bloc DPE et le bloc des parcelles. Ses parties suivent cet ordre : argiles, sismicité, radon, risques naturels recensés, risques technologiques recensés, plans de prévention, catastrophes naturelles.
+- [x] Argiles : « Retrait-gonflement des argiles, à l'adresse : exposition forte » (ou « moyenne », « faible »). Une adresse hors de toute zone affiche « Aucune zone d'exposition cartographiée à l'adresse ». Explication : « Un sol argileux gonfle quand il est humide et se rétracte quand il sèche, ce qui peut fissurer les maisons. »
+- [x] Sismicité : « Zone de sismicité de la commune : 1 – très faible » (2 – faible, 3 – modérée, 4 – moyenne, 5 – forte). Explication : « La France est découpée en 5 zones de sismicité, qui fixent les règles de construction parasismique. »
+- [x] Radon : « Potentiel radon de la commune : 1 – faible » (2 – faible, avec des facteurs qui peuvent faciliter son arrivée dans les bâtiments ; 3 – significatif). Explication : « Le radon est un gaz radioactif naturel qui sort du sol et peut s'accumuler dans les bâtiments. »
+- [x] Risques recensés pour la commune : deux listes, « Risques naturels » et « Risques technologiques », une ligne par famille dans l'ordre de son code. Une famille qui a des sous-types les donne après deux-points, avec une minuscule (« Inondation : par une crue à débordement lent de cours d'eau, par remontées de nappes naturelles »). Séisme et radon n'y figurent pas, puisqu'ils ont leur propre ligne.
+- [x] Plans de prévention de la commune : une ligne par plan en vigueur ou en cours d'élaboration, avec son nom, ses risques et son état (« PPR Hers-Mort aval – Inondation – approuvé le 09/11/2007 », « … – en cours d'élaboration »). Explication : « Un plan de prévention des risques (PPR) délimite les zones exposées et y fixe des règles de construction. »
+- [x] Catastrophes naturelles : une ligne par type d'événement, avec le nombre d'arrêtés depuis 1982 et la date du plus récent (« Sécheresse : 13 arrêtés, le dernier publié le 10/06/2023 »), de l'arrêté le plus récent au plus ancien. Explication : « Un arrêté de catastrophe naturelle reconnaît qu'un événement a causé des dégâts exceptionnels dans la commune ; il permet aux sinistrés d'être indemnisés par leur assurance. »
+- [x] Chaque ligne dit son échelle : « à l'adresse » pour les argiles, « de la commune » ou « pour la commune » pour tout le reste.
+- [x] Le bloc précise : « Ces informations ne remplacent pas l'état des risques obligatoire lors d'une vente ou d'une location. » Il donne un lien « Voir le rapport Géorisques de cette adresse », qui s'ouvre dans un nouvel onglet sur georisques.gouv.fr, au point de l'adresse, et l'annonce par « (nouvel onglet) ».
+- [x] Le bloc indique « Source : Géorisques (BRGM, ministère de la Transition écologique), données récupérées le <date> ».
+- [x] Une donnée absente est annoncée par une formule propre : « Zone de sismicité non renseignée », « Potentiel radon non renseigné », « Aucun risque naturel recensé pour la commune », « Aucun risque technologique recensé pour la commune », « Aucun plan de prévention des risques pour la commune », « Aucun arrêté de catastrophe naturelle publié pour la commune ».
+- [x] Si les risques ne répondent pas alors que le reste de la fiche répond, le bloc affiche « Les risques de cette adresse sont indisponibles pour le moment. » et le reste de la fiche s'affiche. Une adresse inconnue garde le comportement de la spec 002 (« Adresse introuvable »).
 
 ## Données
 
