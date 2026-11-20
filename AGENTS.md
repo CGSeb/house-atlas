@@ -4,22 +4,23 @@
 
 ## Repository map
 
-| Path                                | Purpose                                                                                                                                  |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/web`                          | Next.js front (App Router, MapLibre map). Read `apps/web/AGENTS.md` before touching it                                                   |
-| `apps/api`                          | NestJS API (Node adapter, ESM, Drizzle on PostGIS). Read `apps/api/AGENTS.md` before touching it                                         |
-| `apps/pipeline`                     | Data pipeline (DuckDB, then PostGIS): extracts the pilot territory into `data/pilot`, loads it, checks its joins                         |
-| `data/pilot`                        | Frozen pilot extract (Parquet and manifest), committed. `data/raw` keeps the downloads and is not versioned                              |
-| `packages/shared`                   | Zod schemas and types shared by the API and the front: the only contract between them                                                    |
-| `packages/tsconfig`                 | Shared TypeScript configs (`base`, `node-library`, `nestjs`, `nextjs`)                                                                   |
-| `docs/product`                      | Product vision and ordered feature specs: what to build, and when it is done                                                             |
-| `research`                          | Data sources research (inventory, join keys, interactive graph). Not linted or formatted                                                 |
-| `docker/`                           | Local services: PostgreSQL + PostGIS on `:5433`, Martin vector tiles on `:3001` (`pnpm db:up`)                                           |
-| `.claude/hooks`                     | Claude Code hooks: guard risky commands, format and lint after each edit, `pnpm check` before finishing                                  |
-| `.claude/skills/build-feature`      | Agent loop: builds every buildable GitHub issue in parallel workers, reviews each branch before its push, merges it when safe            |
-| `.claude/skills/check-spec`         | Spec check: lists the product choices a spec leaves open, asks the person, writes the answers into the spec (also run before each build) |
-| `.claude/skills/verify-house-atlas` | Live verification skill: launches the app from an empty database, drives it in a real browser, and holds the feature map (`features/`)   |
-| `scripts/`                          | Repository tooling (commit message check)                                                                                                |
+| Path                                | Purpose                                                                                                                                     |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web`                          | Next.js front (App Router, MapLibre map). Read `apps/web/AGENTS.md` before touching it                                                      |
+| `apps/api`                          | NestJS API (Node adapter, ESM, Drizzle on PostGIS). Read `apps/api/AGENTS.md` before touching it                                            |
+| `apps/pipeline`                     | Data pipeline (DuckDB, then PostGIS): extracts the pilot territory into `data/pilot`, loads it, checks its joins                            |
+| `data/pilot`                        | Frozen pilot extract (Parquet and manifest), committed. `data/raw` keeps the downloads and is not versioned                                 |
+| `packages/shared`                   | Zod schemas and types shared by the API and the front: the only contract between them                                                       |
+| `packages/tsconfig`                 | Shared TypeScript configs (`base`, `node-library`, `nestjs`, `nextjs`)                                                                      |
+| `docs/product`                      | Product vision and ordered feature specs: what to build, and when it is done                                                                |
+| `research`                          | Data sources research (inventory, join keys, interactive graph). Not linted or formatted                                                    |
+| `docker/`                           | Local services: PostgreSQL + PostGIS on `:5433`, Martin vector tiles on `:3001` (`pnpm db:up`)                                              |
+| `.claude/hooks`                     | Claude Code hooks: guard risky commands, format and lint after each edit, `pnpm check` before finishing                                     |
+| `.claude/skills/build-feature`      | Agent loop: builds every buildable GitHub issue in parallel workers, reviews each branch before its push, merges it when safe               |
+| `.claude/skills/check-spec`         | Spec check: lists the product choices a spec leaves open, asks the person, writes the answers into the spec (also run before each build)    |
+| `.claude/skills/retro`              | Session retrospective: digests a session log (`pnpm session:digest`) and proposes changes to checks, skills, reviewer rules and `AGENTS.md` |
+| `.claude/skills/verify-house-atlas` | Live verification skill: launches the app from an empty database, drives it in a real browser, and holds the feature map (`features/`)      |
+| `scripts/`                          | Repository tooling (commit message check)                                                                                                   |
 
 ## Commands
 
