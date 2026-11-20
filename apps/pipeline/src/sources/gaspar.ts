@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { unzipSync } from 'fflate';
 import { COMMUNE_CODES } from '../config.ts';
 import { fetchBytes } from '../http.ts';
 import { keepRawFile } from '../raw-files.ts';
 import { sqlList, sqlString } from '../sql.ts';
-import { unzipEntry } from '../zip.ts';
 import type { Source } from './source.ts';
 
 const URL = 'https://files.georisques.fr/GASPAR/gaspar.zip';
@@ -74,6 +74,17 @@ const disasterOrders = (file: string): string => `
   GROUP BY code_commune, id_gaspar, num_risque_jo
   ORDER BY commune_code, published_on, order_id, type_code`;
 
+function unzipFile(archive: Uint8Array, prefix: string): Buffer {
+  const files = Object.values(
+    unzipSync(archive, { filter: ({ name }) => name.startsWith(prefix) }),
+  );
+  const [file] = files;
+  if (file === undefined || files.length > 1) {
+    throw new Error(`Expected one ${prefix} file in the GASPAR archive`);
+  }
+  return Buffer.from(file);
+}
+
 export const gaspar: Source = {
   id: 'gaspar',
   origin: URL,
@@ -86,11 +97,7 @@ export const gaspar: Source = {
     for (const name of FILES) {
       const file = join(directory, `${name}.csv`);
       await keepRawFile(file, () =>
-        Promise.resolve(
-          unzipEntry(readFileSync(archive), (entry) =>
-            entry.startsWith(`${name}_gaspar`),
-          ),
-        ),
+        Promise.resolve(unzipFile(readFileSync(archive), `${name}_gaspar`)),
       );
       files.push(file);
     }
