@@ -5,7 +5,6 @@ import { z } from 'zod';
 import { PILOT_DIR } from './config.ts';
 
 const ManifestSchema = z.object({
-  retrievedOn: z.iso.date(),
   communes: z.array(z.object({ code: z.string(), name: z.string() })),
   tables: z.array(
     z.object({
@@ -14,6 +13,7 @@ const ManifestSchema = z.object({
       origin: z.url(),
       rows: z.number().int().nonnegative(),
       sha256: z.string().length(64),
+      retrievedOn: z.iso.date(),
     }),
   ),
 });

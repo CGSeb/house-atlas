@@ -28,7 +28,7 @@ Nouvelle table remplie par le pipeline pour les communes de l'extrait, jointe à
 - **Loyer** : `loypredm2`, loyer d'annonce charges comprises au m², pour un appartement type de 52 m² ou une maison type de 92 m². **Fourchette** : `lwr.IPm2` et `upr.IPm2`, l'intervalle de prédiction à 95 %.
 - **Échelle** : `TYPPRED`. `commune` : estimation de la commune. `maille` ou `EPCI` : estimation d'un groupe de communes.
 - **Fiabilité** : `nbobs_com` (annonces dans la commune) sous 30, ou `R2_adj` sous 0,5. Si les deux, le message du nombre d'annonces seul.
-- **Date des sources** : la date de récupération de l'extrait (`retrievedOn` du manifeste).
+- **Date des sources** : la date de récupération de chaque source (`retrievedOn` de ses tables dans le manifeste).
 - **Contrôles** : chaque commune de l'extrait a une ligne appartement et une ligne maison.
 
 ## Preuve attendue

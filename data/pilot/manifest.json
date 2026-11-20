@@ -1,5 +1,4 @@
 {
-  "retrievedOn": "2026-11-18",
   "communes": [
     {
       "code": "31044",
@@ -12,53 +11,60 @@
   ],
   "tables": [
     {
-      "table": "iris_zone",
-      "source": "iris",
-      "origin": "https://data.geopf.fr/wfs/ows",
-      "rows": 9,
-      "sha256": "1d22f7f60a54f96fdaa6fe46a820ae71db892745be72a4ae2b52f9d489403606"
-    },
-    {
       "table": "address",
       "source": "ban",
       "origin": "https://adresse.data.gouv.fr/data/ban/adresses/latest/csv/adresses-31.csv.gz",
       "rows": 5107,
-      "sha256": "2254c0b59c9a55d718be7dd203c4f58a3130bb61c707233d2c8032a97376226f"
-    },
-    {
-      "table": "parcel",
-      "source": "parcels",
-      "origin": "https://cadastre.data.gouv.fr/data/etalab-cadastre/latest/geojson/communes",
-      "rows": 8652,
-      "sha256": "e5f0d4b3d4b636aec9339f730f24aa6ec465243d3ccd8f04bdc7f6cfab439873"
+      "sha256": "2254c0b59c9a55d718be7dd203c4f58a3130bb61c707233d2c8032a97376226f",
+      "retrievedOn": "2026-11-18"
     },
     {
       "table": "building",
       "source": "rnb",
       "origin": "https://rnb-api.beta.gouv.fr/api/alpha/buildings/",
       "rows": 7186,
-      "sha256": "54f557e353c04edf5c7323809bcf11871578e7064f8336c585e9556bd501934f"
+      "sha256": "54f557e353c04edf5c7323809bcf11871578e7064f8336c585e9556bd501934f",
+      "retrievedOn": "2026-11-18"
     },
     {
       "table": "building_address",
       "source": "rnb",
       "origin": "https://rnb-api.beta.gouv.fr/api/alpha/buildings/",
       "rows": 6630,
-      "sha256": "98bbb38a1561ae3bd1eaf5ba6e3648a2a7ff14981acb73c74beb5b9267dd5a18"
+      "sha256": "98bbb38a1561ae3bd1eaf5ba6e3648a2a7ff14981acb73c74beb5b9267dd5a18",
+      "retrievedOn": "2026-11-18"
     },
     {
       "table": "energy_diagnosis",
       "source": "dpe",
       "origin": "https://data.ademe.fr/data-fair/api/v1/datasets/dpe03existant/lines",
       "rows": 3813,
-      "sha256": "a3cc75dd434b17d547ce9a2541f5e04801e0d4f2fba49f7caca706cf56f3dd08"
+      "sha256": "a3cc75dd434b17d547ce9a2541f5e04801e0d4f2fba49f7caca706cf56f3dd08",
+      "retrievedOn": "2026-11-18"
+    },
+    {
+      "table": "iris_zone",
+      "source": "iris",
+      "origin": "https://data.geopf.fr/wfs/ows",
+      "rows": 9,
+      "sha256": "1d22f7f60a54f96fdaa6fe46a820ae71db892745be72a4ae2b52f9d489403606",
+      "retrievedOn": "2026-11-18"
+    },
+    {
+      "table": "parcel",
+      "source": "parcels",
+      "origin": "https://cadastre.data.gouv.fr/data/etalab-cadastre/latest/geojson/communes",
+      "rows": 8652,
+      "sha256": "e5f0d4b3d4b636aec9339f730f24aa6ec465243d3ccd8f04bdc7f6cfab439873",
+      "retrievedOn": "2026-11-18"
     },
     {
       "table": "property_sale",
       "source": "dvf",
       "origin": "https://files.data.gouv.fr/geo-dvf/latest/csv",
       "rows": 3075,
-      "sha256": "7b13d9a9b2e3088c801655fb2b0a1ace705163a41ff07d95c0607b39125343a8"
+      "sha256": "7b13d9a9b2e3088c801655fb2b0a1ace705163a41ff07d95c0607b39125343a8",
+      "retrievedOn": "2026-11-18"
     }
   ]
 }

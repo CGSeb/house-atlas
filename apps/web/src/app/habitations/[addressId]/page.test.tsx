@@ -19,7 +19,7 @@ const complete = {
   constructionYear: null,
   parcels: [],
   iris: null,
-  retrievedOn: '2026-11-18',
+  retrievedOn: { ban: '2026-11-18' },
 };
 
 const NOT_FOUND = 'NEXT_HTTP_ERROR_FALLBACK;404';

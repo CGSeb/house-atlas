@@ -2,10 +2,10 @@ import { extract } from './extract.ts';
 import { load } from './load.ts';
 import { validate } from './validate.ts';
 
-const COMMANDS: Record<string, () => Promise<unknown>> = {
+const COMMANDS: Record<string, (args: string[]) => Promise<unknown>> = {
   extract,
-  load,
-  validate,
+  load: () => load(),
+  validate: () => validate(),
 };
 
 const name = process.argv[2] ?? '';
@@ -16,4 +16,6 @@ if (command === undefined) {
   );
   process.exit(2);
 }
-process.stdout.write(`${JSON.stringify(await command(), null, 2)}\n`);
+process.stdout.write(
+  `${JSON.stringify(await command(process.argv.slice(3)), null, 2)}\n`,
+);

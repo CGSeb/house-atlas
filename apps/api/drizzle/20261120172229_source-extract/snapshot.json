@@ -1,0 +1,100 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "aed747c7-47ff-48fa-9f55-32e32d328602",
+  "prevIds": ["2db15d74-1112-4738-9634-7f47d1a29e61"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "source_extract"],
+      "writes": [
+        "s|tbl|public.source_extract",
+        "n|tbl|public.source_extract",
+        "e|tbl|public.source_extract",
+        "n|rel|public.source_extract",
+        "n|type|public.source_extract",
+        "n|rel|public.source_extract_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": ["table", "public", "data_extract"],
+      "writes": [
+        "s|tbl|public.data_extract",
+        "n|tbl|public.data_extract",
+        "e|tbl|public.data_extract",
+        "n|rel|public.data_extract",
+        "n|type|public.data_extract"
+      ],
+      "reads": ["n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "source_extract",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "source_extract",
+        "name": "source",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "source_extract",
+        "name": "retrieved_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "source_extract",
+        "name": "source_extract_pkey",
+        "columns": ["source"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"data_extract\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"data_extract\",\"retrieved_on\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"data_extract\",\"data_extract_pkey\"]"
+    }
+  ]
+}

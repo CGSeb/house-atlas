@@ -60,7 +60,7 @@ export const DwellingSchema = z.object({
   parcels: z.array(DwellingParcelSchema),
   iris: DwellingIrisSchema.nullable(),
   /** When the loaded extract was retrieved from its sources. */
-  retrievedOn: z.iso.date().nullable(),
+  retrievedOn: z.record(z.string(), z.iso.date()),
 });
 
 export type Dwelling = z.infer<typeof DwellingSchema>;

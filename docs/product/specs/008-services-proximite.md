@@ -36,7 +36,7 @@ Nouvelles tables remplies par le pipeline. L'extrait garde les équipements et l
   - Arrêts : le GTFS du réseau Tisséo (transport.data.gouv.fr, licence ODbL). Un arrêt est une zone d'arrêt (`location_type = 1`), à son point ; ses lignes sont celles des trajets qui desservent ses quais (`stop_times`, `trips`, `routes`).
   - Lignes : « métro » pour `route_type` 1, « tram » pour 0, « téléphérique » pour 6, « bus » pour 3, suivi de `route_short_name` ; triées par mode (métro, tram, téléphérique, bus) puis par nom.
   - Gare : types BPE `E107`, `E108` et `E109` (gares SNCF d'intérêt national, régional et local), nommée par `NOMRS`, chaque mot avec une majuscule initiale, y compris après un trait d'union (« LABÈGE INNOPOLE » devient « Labège Innopole »).
-- **Date des sources** : la date de récupération de l'extrait (`retrievedOn` du manifeste).
+- **Date des sources** : la date de récupération de chaque source (`retrievedOn` de ses tables dans le manifeste).
 - **Contrôles** : chaque adresse de l'extrait a au moins un arrêt Tisséo à moins de 5 km ; chaque équipement retenu a des coordonnées dans la zone de l'extrait.
 
 ## Preuve attendue

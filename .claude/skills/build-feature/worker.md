@@ -11,7 +11,7 @@ Every call you make re-reads your whole context, and a worker makes over a hundr
 - **One message, several calls**: when reads, searches or commands do not depend on each other, send them together in one message.
 - **One shell call, several commands**: chain what always goes together (`git add … && git commit … && git log --oneline -1`).
 - **Read what you need**: `AGENTS.md` is already in your context through `CLAUDE.md`; do not read it again. Find with `grep -n` first, then read the lines around the match (`sed -n '40,90p'` or `Read` with `offset` and `limit`), not the whole file. Never re-read a file you just wrote or edited.
-- **Keep long output out of your context**: send `pnpm check`, `pnpm build`, test and replay output to a log in your scratchpad and read only its end or its failures (`… > "$log" 2>&1; tail -30 "$log"`, `grep -n -E 'FAIL|Error|✗' "$log"`).
+- **Keep long output out of your context**: send `pnpm check`, `pnpm build`, test and replay output to a log in `.verify/logs/` of your worktree (other workers share your scratchpad) and read only its end or its failures (`… > "$log" 2>&1; tail -30 "$log"`, `grep -n -E 'FAIL|Error|✗' "$log"`).
 - **Run the narrowest check while building**: one test file (`pnpm --filter @house-atlas/web exec vitest run <file>`), one feature (`pnpm verify replay <feature> --offline-basemap`). The full `pnpm check`, full replay and `pnpm build` run once, at the end (section 4).
 - **Look only at the screenshots that prove your criteria**, once each.
 
@@ -34,6 +34,7 @@ Read the issue, the spec it links, `docs/product/vision.md` and the `AGENTS.md` 
 1. Write the failing tests for one criterion, then the code that passes them.
 2. Reuse the components of `apps/web/src/components` and the design tokens. A new component gets its stories.
 3. Shapes crossing the API and the front go in `packages/shared`. Schema changes go through Drizzle migrations.
+   A new data source extracts alone: `pnpm data:extract <source id>` downloads only it and leaves the other tables of `data/pilot` and their dates as they are. Never rerun the full extract.
 4. Respect the data rules of the vision, above all for DVF sales.
 5. Stay inside the spec: note anything else in the pull request instead of building it.
 6. Leave the project's rules and tooling alone (`scripts/`, `.claude/` except the feature sheets, lint, test and TypeScript configs). If the feature truly needs a change there, make it and say why in the pull request: a person will merge it.
