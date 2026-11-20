@@ -71,7 +71,7 @@ Le carroyage INSEE de 200 m complète l'IRIS pour les revenus (voir Filosofi plu
 | DVF (DGFiP) | Ventes : prix, date, surface, pièces, terrain | Mutation, parcelle | <https://www.data.gouv.fr/datasets/demandes-de-valeurs-foncieres/> | Confirmé. Mise à jour du 12/10/2026, semestrielle (avril et octobre), cinq dernières années |
 | DVF géolocalisées (Etalab) | DVF nettoyé avec coordonnées | Mutation | <https://www.data.gouv.fr/datasets/demandes-de-valeurs-foncieres-geolocalisees/> | Confirmé. Livraison du 20/10/2026 |
 | DVF+ (Cerema) | DVF restructuré en base PostGIS | Mutation, local | <https://datafoncier.cerema.fr/donnees/autres-donnees-foncieres/dvfplus-open-data> | Partiel : page active, période couverte non lue |
-| Carte des loyers (ministère, ANIL) | Loyers d'annonce au m² | Commune | <https://www.data.gouv.fr/datasets/carte-des-loyers-indicateurs-de-loyers-dannonce-par-commune-en-2025> | Confirmé sur data.gouv.fr. Millésime 2025 |
+| Carte des loyers (ministère, ANIL) | Loyers d'annonce au m² | Commune | <https://www.data.gouv.fr/datasets/carte-des-loyers-indicateurs-de-loyers-dannonce-par-commune-en-2025> | Confirmé sur data.gouv.fr. Millésime 2025, guide lu le 20/11/2026 : Licence Ouverte, mention « Estimations ANIL, à partir des données du Groupe SeLoger et de leboncoin » obligatoire |
 | Sitadel (SDES) | Permis de construire délivrés depuis 2013 | Permis | <https://www.data.gouv.fr/datasets/689c42fa521ccf80ce954f83/> (renvoie vers le catalogue DiDo du SDES) | Confirmé. Mise à jour du 31/10/2026, fichiers CSV lus sur le catalogue DiDo |
 | Registre des copropriétés (Anah) | Lots, date de création, syndic, procédures | Copropriété | <https://www.data.gouv.fr/datasets/registre-national-dimmatriculation-des-coproprietes> | Confirmé. Mise à jour quotidienne depuis avril 2026 |
 | RPLS (SDES) | Logements sociaux : type, pièces, surface, année, DPE | Logement | <https://www.data.gouv.fr/datasets/donnees-detaillees-au-logement-du-repertoire-des-logements-locatifs-des-bailleurs-sociaux-rpls> | Confirmé. États au 1er janvier 2022 à 2025 |
@@ -183,7 +183,7 @@ Restent non vérifiées les jointures des 23 autres sources, dont le DVF brut, D
 | LiDAR HD | Couverture réelle du territoire | Consulter la carte d'avancement de l'IGN |
 | Filosofi | Fiche INSEE du millésime 2021 | Chercher sur insee.fr |
 | DVF géolocalisées | Le dossier `files.data.gouv.fr/geo-dvf/latest/csv/` ne listait que 2021 à 2025 | Vérifier où se trouve le fichier 2026 annoncé par la fiche |
-| Carte des loyers, IPS des écoles, ARCEP | Pages des jeux non ouvertes directement | Ouvrir chaque fiche et relever date et licence |
+| IPS des écoles, ARCEP | Pages des jeux non ouvertes directement | Ouvrir chaque fiche et relever date et licence |
 
 ## Prochaines étapes proposées
 
