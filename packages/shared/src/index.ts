@@ -1,3 +1,4 @@
+export * from './address-risks.js';
 export * from './address-search.js';
 export * from './building.js';
 export * from './dwelling.js';

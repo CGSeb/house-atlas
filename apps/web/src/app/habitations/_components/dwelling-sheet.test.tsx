@@ -1,6 +1,6 @@
 import type { Dwelling, DwellingDiagnosis } from '@house-atlas/shared';
 import { cleanup, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DwellingSheet } from './dwelling-sheet';
 
 const address = {
@@ -38,6 +38,9 @@ const complete: Dwelling = {
     dpe: '2026-11-18',
     parcels: '2026-11-18',
     iris: '2026-11-18',
+    clay: '2026-11-18',
+    'hazard-zoning': '2026-11-18',
+    gaspar: '2026-11-18',
   },
 };
 
@@ -53,6 +56,9 @@ const bare: Dwelling = {
     dpe: '2026-11-18',
     parcels: '2026-11-18',
     iris: '2026-11-18',
+    clay: '2026-11-18',
+    'hazard-zoning': '2026-11-18',
+    gaspar: '2026-11-18',
   },
 };
 
@@ -62,7 +68,19 @@ const block = (name: string): HTMLElement =>
 const dpe = () => block('Diagnostic de performance énergétique (DPE)');
 
 describe('DwellingSheet', () => {
-  afterEach(cleanup);
+  beforeEach(() => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(new Response(null, { status: 502 })),
+    );
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
 
   it('shows every block of a complete address', () => {
     render(<DwellingSheet dwelling={complete} />);
@@ -101,6 +119,7 @@ describe('DwellingSheet', () => {
         'Base Adresse Nationale',
         'Référentiel national des bâtiments',
         'DPE – ADEME',
+        'Géorisques (BRGM, ministère de la Transition écologique)',
         'Cadastre (Etalab)',
         'IRIS – Insee',
       ].map((name) => `Source : ${name}, données récupérées le 18/11/2026`),
@@ -125,6 +144,27 @@ describe('DwellingSheet', () => {
     expect(
       screen.getByText(
         'Source : Base Adresse Nationale, données récupérées le 18/11/2026',
+      ),
+    ).toBeDefined();
+  });
+
+  it('dates the risks with the most recent retrieval of their sources', () => {
+    render(
+      <DwellingSheet
+        dwelling={{
+          ...complete,
+          retrievedOn: {
+            ...complete.retrievedOn,
+            'hazard-zoning': '2026-11-21',
+            gaspar: '2026-11-20',
+          },
+        }}
+      />,
+    );
+
+    expect(
+      screen.getByText(
+        'Source : Géorisques (BRGM, ministère de la Transition écologique), données récupérées le 21/11/2026',
       ),
     ).toBeDefined();
   });

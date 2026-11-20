@@ -14,12 +14,25 @@ import { sqlString } from './sql.ts';
 import { ban } from './sources/ban.ts';
 import { dpe } from './sources/dpe.ts';
 import { dvf } from './sources/dvf.ts';
+import { clay } from './sources/clay.ts';
+import { gaspar } from './sources/gaspar.ts';
+import { hazardZoning } from './sources/hazard-zoning.ts';
 import { iris } from './sources/iris.ts';
 import { parcels } from './sources/parcels.ts';
 import { rnb } from './sources/rnb.ts';
 import type { Source } from './sources/source.ts';
 
-const SOURCES: readonly Source[] = [iris, ban, parcels, rnb, dpe, dvf];
+const SOURCES: readonly Source[] = [
+  iris,
+  ban,
+  parcels,
+  rnb,
+  dpe,
+  dvf,
+  clay,
+  hazardZoning,
+  gaspar,
+];
 
 async function extractSource(
   connection: DuckDBConnection,
@@ -29,6 +42,9 @@ async function extractSource(
   const directory = join(RAW_DIR, source.id);
   mkdirSync(directory, { recursive: true });
   const files = await source.download(directory);
+  for (const extension of source.extensions ?? []) {
+    await connection.run(`INSTALL ${extension}; LOAD ${extension};`);
+  }
   const tables: Manifest['tables'] = [];
   for (const { table, query } of source.outputs(files)) {
     const path = parquetFile(table);

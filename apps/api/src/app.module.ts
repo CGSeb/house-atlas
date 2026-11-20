@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DrizzleModule } from '@nestjs/drizzle';
 import { drizzle } from 'drizzle-orm/node-postgres';
+import { AddressRisksModule } from './address-risks/address-risks.module.js';
 import { AddressSearchModule } from './address-search/address-search.module.js';
 import { BuildingsModule } from './buildings/buildings.module.js';
 import { type Env, ROOT_ENV_FILE, validateEnv } from './config/env.js';
@@ -24,6 +25,7 @@ import { NeighbourhoodsModule } from './neighbourhoods/neighbourhoods.module.js'
         connection: config.get('DATABASE_URL', { infer: true }),
       }),
     }),
+    AddressRisksModule,
     AddressSearchModule,
     BuildingsModule,
     DwellingsModule,

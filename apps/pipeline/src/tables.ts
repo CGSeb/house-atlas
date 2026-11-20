@@ -143,6 +143,68 @@ export const TABLES: readonly LoadTable[] = [
       geom: POINT,
     },
   },
+  {
+    table: 'clay_exposure_zone',
+    source: { commune_code: 'text', level: 'integer', geojson: 'text' },
+    target: { ...same('commune_code', 'level'), geom: AREA },
+  },
+  {
+    table: 'commune_hazard',
+    source: {
+      commune_code: 'text',
+      seismic_zone: 'integer',
+      radon_class: 'integer',
+    },
+    target: same('commune_code', 'seismic_zone', 'radon_class'),
+  },
+  {
+    table: 'commune_listed_risk',
+    source: {
+      commune_code: 'text',
+      code: 'text',
+      label: 'text',
+      family_code: 'text',
+    },
+    target: same('commune_code', 'code', 'label', 'family_code'),
+  },
+  {
+    table: 'prevention_plan',
+    source: {
+      commune_code: 'text',
+      procedure_code: 'text',
+      kind: 'text',
+      name: 'text',
+      risks: 'text[]',
+      state: 'text',
+      approved_on: 'date',
+    },
+    target: same(
+      'commune_code',
+      'procedure_code',
+      'kind',
+      'name',
+      'risks',
+      'state',
+      'approved_on',
+    ),
+  },
+  {
+    table: 'natural_disaster_order',
+    source: {
+      commune_code: 'text',
+      order_id: 'text',
+      type_code: 'text',
+      type_label: 'text',
+      published_on: 'date',
+    },
+    target: same(
+      'commune_code',
+      'order_id',
+      'type_code',
+      'type_label',
+      'published_on',
+    ),
+  },
 ];
 
 /** One INSERT for a batch of extract rows passed as a JSON array in `$1`. */
