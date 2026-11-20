@@ -309,7 +309,7 @@ sources:
     grain: Commune
     url: https://www.data.gouv.fr/datasets/carte-des-loyers-indicateurs-de-loyers-dannonce-par-commune-en-2025
     status: confirme
-    note: Millésime 2025.
+    note: Millésime 2025 (publié le 11/12/2025), vérifié le 20/11/2026. Licence Ouverte ; mention obligatoire « Estimations ANIL, à partir des données du Groupe SeLoger et de leboncoin ». Non comparable d'un millésime à l'autre.
     keys: [commune]
 
   - id: sitadel
