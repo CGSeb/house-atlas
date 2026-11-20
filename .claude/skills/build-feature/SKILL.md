@@ -121,7 +121,8 @@ Then start at **100** and subtract, using the worker's reports, the reviews and 
 | Each `minor` finding still open after the second review (not already counted as rejected)        | −2        |
 | Reviewer confidence `medium` / `low`                                                             | −10 / −30 |
 | Each product choice the spec did not settle (`product_choices`, see below)                       | −10       |
-| Each known limit or criterion proven only partly                                                 | −5        |
+| Each criterion proven only partly (`partial_proofs`)                                             | −5        |
+| Each limit the reviewer found undeclared (`undeclared_limits`)                                   | −10       |
 | Each CI failure fixed after the pull request opened                                              | −5        |
 | A flaky check needed a rerun                                                                     | −10       |
 | `changedLines` above 2000 / above 4000                                                           | −10 / −25 |
@@ -131,7 +132,7 @@ Then start at **100** and subtract, using the worker's reports, the reviews and 
 | Rebased on top of another merge with conflicts to resolve                                        | −10       |
 | Anything else that would make you want a person to look (say what)                               | your call |
 
-Before you count a `product_choices` entry, look for the spec sentence that settles it: if the spec already says it, do not count it, and say so in the breakdown. `implementation_notes` cost nothing. A destructive migration (drop, rename, truncate, type change) needs no points: the gates already hand it to the person. A constraint or a data update counts as « anything else ».
+Before you count a `product_choices` entry, look for the spec sentence that settles it: if the spec already says it, do not count it, and say so in the breakdown. `implementation_notes` and `scope_limits` cost nothing: a limit of scope (a source downloaded for the pilot's département only, a reader that fails loudly on a format the data does not use) leaves what is delivered fully working, and it reaches the person through the pull request body. Count each fact once, under the line that fits it best: a limit that is also a change other features see is counted as that change only. A destructive migration (drop, rename, truncate, type change) needs no points: the gates already hand it to the person. A constraint or a data update counts as « anything else ».
 
 What other features rely on is what they already use: an export of `packages/shared` that is changed or removed, the props or the behaviour of an existing component, the layout, the map's layers, selection or URL. Adding is not changing: a new export, a new component, or a block placed into a panel or a page with no change to what was already there costs nothing. Count −5 for a change other features do not notice in their tests, up to −15 for one their tests or sheets had to follow.
 

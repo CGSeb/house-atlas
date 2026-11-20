@@ -51,7 +51,7 @@ A criterion you could not prove stays unticked, and the spec stays `prêt`.
 
 Commit as `AGENTS.md` asks (`feat` with `:sparkles:`, `fix` with `:bug:`, `refactor` with `:recycle:`, `test` with `:white_check_mark:`, `docs` with `:memo:`). **Do not push**: the orchestrator reviews your local branch first, so CI only runs on reviewed work.
 
-Write the pull request body, in French, to `.verify/pr-body.md` in your worktree (ignored by git): `Closes #<issue>`, what changed, how each criterion was proven, the `.verify/<run>` folders, the product choices you made, the findings you rejected and why, and the known limits. The shipper publishes it as it is, so keep it current each time you report.
+Write the pull request body, in French, to `.verify/pr-body.md` in your worktree (ignored by git): `Closes #<issue>`, what changed, how each criterion was proven, the `.verify/<run>` folders, the product choices you made, the findings you rejected and why, the partial proofs and the scope limits. The shipper publishes it as it is, so keep it current each time you report.
 
 Report with `"status": "reviewable"` (section 6) and wait.
 
@@ -71,7 +71,8 @@ End each report with this block, and nothing after it (`pr` is `null` until the 
   "criteria": [{ "text": "…", "proven_by": "sheet recipe / test name" }],
   "product_choices": ["…"],
   "implementation_notes": ["…"],
-  "known_limits": ["…"],
+  "partial_proofs": ["…"],
+  "scope_limits": ["…"],
   "ci_fix_rounds": 0,
   "flaky_reruns": 0,
   "rejected_findings": [],
@@ -80,6 +81,11 @@ End each report with this block, and nothing after it (`pr` is `null` until the 
   "blocked_reason": null
 }
 ```
+
+Declare every limit you know, in one of two lists:
+
+- `partial_proofs`: a criterion, or a case it names, proven only by tests and not in the real app, for example because the pilot data has no such case.
+- `scope_limits`: what works on the pilot but would need more beyond what the spec asks (another territory, another file format, more data). It costs nothing to declare; a limit the reviewer finds undeclared costs more than a declared one.
 
 ## When the orchestrator writes back
 
