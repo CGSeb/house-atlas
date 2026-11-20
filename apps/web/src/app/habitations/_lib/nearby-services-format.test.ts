@@ -36,12 +36,12 @@ describe('distanceLabel', () => {
   it('writes a distance under 1 km in meters, rounded to ten', () => {
     expect(distanceLabel(447)).toBe('450 m');
     expect(distanceLabel(4)).toBe('0 m');
+    expect(distanceLabel(997)).toBe('1\u202f000 m');
   });
 
   it('writes a distance from 1 km in kilometers, with one decimal', () => {
     expect(distanceLabel(1820)).toBe('1,8 km');
     expect(distanceLabel(1000)).toBe('1,0 km');
-    expect(distanceLabel(997)).toBe('1,0 km');
   });
 });
 
@@ -165,5 +165,11 @@ describe('transit lines', () => {
       }),
     ).toBe('Gare Montrabé, à 4,3 km');
     expect(trainStationLine(none)).toBe('Aucune gare à moins de 5 km');
+    expect(
+      trainStationLine({
+        nearest: { distance: 2000, name: null, sector: null },
+        withinOneKm: 0,
+      }),
+    ).toBe('Gare à 2,0 km');
   });
 });

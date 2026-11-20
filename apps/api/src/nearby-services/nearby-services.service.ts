@@ -15,6 +15,8 @@ import {
   nearbyAmenities,
 } from './nearby-amenities.js';
 
+const SEARCH_BOX_DEGREES = 0.1;
+
 const RAIL_MODES = ['metro', 'tram'] as const;
 
 const LinesSchema = z.array(TransitLineSchema);
@@ -106,5 +108,5 @@ function distanceFrom(origin: SQL, geom: AnyColumn): SQL<number> {
 }
 
 function withinRadius(origin: SQL, geom: AnyColumn): SQL {
-  return sql`ST_DWithin(${geom}::geography, ${origin}, ${SERVICE_RADIUS_METERS}, false)`;
+  return sql`${geom} && ST_Expand(${origin}::geometry, ${SEARCH_BOX_DEGREES}) AND ST_DWithin(${geom}::geography, ${origin}, ${SERVICE_RADIUS_METERS}, false)`;
 }

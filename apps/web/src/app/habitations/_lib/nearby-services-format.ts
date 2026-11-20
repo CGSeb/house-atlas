@@ -96,11 +96,13 @@ const kilometers = new Intl.NumberFormat('fr-FR', {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 });
+const wholeMeters = new Intl.NumberFormat('fr-FR', {
+  maximumFractionDigits: 0,
+});
 
 export function distanceLabel(meters: number): string {
-  const rounded = Math.round(meters / 10) * 10;
-  return rounded < 1000
-    ? `${rounded} m`
+  return meters < 1000
+    ? `${wholeMeters.format(Math.round(meters / 10) * 10)} m`
     : `${kilometers.format(meters / 1000)} km`;
 }
 
@@ -165,5 +167,5 @@ export function stationLine(
 export function trainStationLine({ nearest }: NearbyAmenity): string {
   return nearest === null
     ? `Aucune gare ${OUT_OF_REACH}`
-    : `Gare ${nearest.name ?? ''}, à ${distanceLabel(nearest.distance)}`;
+    : `${nearest.name === null ? 'Gare' : `Gare ${nearest.name},`} à ${distanceLabel(nearest.distance)}`;
 }
