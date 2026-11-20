@@ -20,9 +20,10 @@ Chercher une adresse, la retrouver sur la carte et ouvrir sa fiche. En dézooman
 
 ## Règles sur les données
 
-- **Ventes DVF** : le site ne montre jamais une vente individuelle. Les prix sont agrégés au quartier ou à la commune, d'abord sur 5 ans, avec au moins 11 ventes par groupe ; en dessous, il indique que les données sont insuffisantes.
+- **Ventes DVF** : pour l'instant, le site ne montre pas de vente individuelle. Les prix sont agrégés au quartier ou à la commune, d'abord sur 5 ans, avec au moins 5 ventes par groupe ; en dessous, il indique que les données sont insuffisantes.
 - **Détail par année** : il n'apparaît que si aucune valeur masquée ne peut être retrouvée par calcul à partir du total et des autres années.
-- **Origine du seuil** : 11 est un choix de prudence, repris du secret statistique de l'Insee et de la doctrine fiscale. Aucun seuil propre à DVF n'a été trouvé ; il reste à faire valider avant l'ouverture publique.
+- **Origine du seuil** : la loi n'impose aucun seuil à DVF, que l'État publie vente par vente. Le seuil de 5 est un choix de fiabilité : aucun prix affiché n'est celui d'une seule vente. Le 11 des données fiscales (secret statistique de la DGFiP et de l'Insee) ne s'applique pas à DVF. Détail dans `research/docs/cadre-legal-dvf.md`.
+- **Ventes individuelles, plus tard** : elles sont permises si elles ne sont pas indexées par les moteurs de recherche, ne permettent pas d'identifier mieux que DVF seul (aucun lien vers un logement ou un DPE précis) et respectent le RGPD (information des personnes, conservation limitée à 5 ans). Une spec dédiée les traitera, avec un avis juridique avant l'ouverture publique.
 - **Lecture des ventes** : seul le module `apps/api/src/neighbourhood-prices` lit la table `property_sale`. `pnpm product` le vérifie.
 - **Moteurs de recherche** : les pages ne sont pas indexées par défaut. Une page ne peut l'être que si elle ne concerne aucune adresse ni habitation identifiable.
 - **Personnes** : aucune donnée ne sert à identifier ou à retrouver un occupant ou un propriétaire.
