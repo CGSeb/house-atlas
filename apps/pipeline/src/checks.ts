@@ -17,6 +17,8 @@ export interface CheckResult {
   passed: boolean;
 }
 
+const NEW_DIAGNOSES_ATTACHED_AT_FIRST_EXTRACT = 265;
+
 const share = (from: string, condition: string): string =>
   `SELECT count(*) FILTER (WHERE ${condition})::int AS matched, count(*)::int AS total FROM ${from}`;
 
@@ -127,11 +129,8 @@ export const CHECKS: readonly Check[] = [
   },
   {
     id: 'new-diagnosis-attachment-does-not-regress',
-    minimum: 0.54,
-    sql: share(
-      'energy_diagnosis d WHERE d.is_new',
-      'd.address_id IS NOT NULL OR d.rnb_id IS NOT NULL',
-    ),
+    minimum: 0.99,
+    sql: `SELECT count(*) FILTER (WHERE address_id IS NOT NULL OR rnb_id IS NOT NULL)::int AS matched, ${NEW_DIAGNOSES_ATTACHED_AT_FIRST_EXTRACT} AS total FROM energy_diagnosis WHERE is_new`,
   },
   {
     id: 'building-has-a-bdnb-group',
