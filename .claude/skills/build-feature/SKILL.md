@@ -11,7 +11,7 @@ In WSL, `gh` is `gh.exe`: always pass `--repo CGSeb/house-atlas`. Stay on an up-
 
 ## 1. Plan the batch
 
-If the user named issues, take those. Otherwise list the queue:
+First clean up merged work (step 1a). If the user named issues, take those. Otherwise list the queue:
 
 ```bash
 gh.exe issue list --repo CGSeb/house-atlas --label spec --label agent:ready --state open --json number,title --jq 'sort_by(.title)'
@@ -36,6 +36,20 @@ gh.exe issue comment <issue> --repo CGSeb/house-atlas --body "Pris en charge par
 ```
 
 Tell the user the plan in a short table: the issues started, the ones waiting (and on what), and the ones left for later by the cap. Nothing buildable: say why and stop.
+
+## 1a. Clean up merged work
+
+Before planning, and after each merge, remove what merged pull requests left. A person may have merged one handed to them since the last batch. For each worktree under `.claude/worktrees`:
+
+```bash
+gh.exe pr list --repo CGSeb/house-atlas --head <branch> --state merged --json number --jq length
+```
+
+- Not merged: keep it, it may get a follow-up.
+- Merged and `git -C <path> status --short` empty: `git worktree remove <path>`, then `git branch -D <branch>`.
+- Merged but with changes: check that they hold nothing new. When `git -C <path> write-tree` names the tree of a commit of the branch (`git log --all --format='%H %T'`), they are a stale state already committed: `git worktree remove --force <path>` and delete the branch. Otherwise keep it and tell the user what it holds.
+
+Then delete the local branches no worktree uses any more: the `worktree-agent-…` branches and the `feat/…` branches of merged pull requests (`git branch -D`).
 
 ## 1b. Check each spec before building
 
@@ -69,10 +83,11 @@ The review runs locally, so CI only runs on work that passed it. Start a **fresh
 
 > Review the local branch `<branch>` of House Atlas, worktree `<worktree>`, which builds issue #<issue> (spec `<spec path>`). Read `.claude/skills/build-feature/reviewer.md` and follow it exactly.
 
-Give it nothing else: not the worker's report, not your reasoning.
+Give it nothing else: not the worker's report, not your reasoning. Note the branch's head commit (`git rev-parse <branch>`): it is the start of a second round.
 
 - **No finding**: ship it (step 4b).
-- **Findings**: send them to the worker, verbatim. It fixes what is right, explains what it rejects, reruns the checks, commits and reports `reviewable` again. Then start a new fresh reviewer. **At most 2 review rounds**. After the second, send the findings still open to the worker: it adds them to its pull request body with its position on each, changes no code, and reports `reviewable`; then ship it. A `blocker` or `major` finding still open hands the pull request to the person (step 5, score 0). `minor` findings still open only cost points (step 5).
+- **Findings**: send them to the worker, verbatim. It fixes what is right, explains what it rejects, reruns the checks, commits and reports `reviewable` again. Then start a new fresh reviewer. **At most 2 review rounds**.
+- **A second round after `minor` findings only** reviews the fix alone: add to the reviewer's prompt « Second round, since `<head of the first review>`. The findings it answers: <the first round's findings, verbatim> ». After a `blocker` or `major` finding, the second round reviews the whole branch again. After the second, send the findings still open to the worker: it adds them to its pull request body with its position on each, changes no code, and reports `reviewable`; then ship it. A `blocker` or `major` finding still open hands the pull request to the person (step 5, score 0). `minor` findings still open only cost points (step 5).
 
 ## 4b. Ship
 
@@ -98,25 +113,27 @@ It prints `gates` (`pass`, or the reasons a person must decide, whatever the sco
 
 Then start at **100** and subtract, using the worker's reports, the reviews and the diff:
 
-| Signal                                                                                                | Points    |
-| ----------------------------------------------------------------------------------------------------- | --------- |
-| Each finding fixed after the first review                                                             | −2        |
-| A second review round was needed: the first found a `blocker` or `major` / only `minor` findings      | −15 / −5  |
-| Each finding the worker rejected (even if you agree)                                                  | −10       |
-| Each `minor` finding still open after the second review (not already counted as rejected)             | −2        |
-| Reviewer confidence `medium` / `low`                                                                  | −10 / −30 |
-| Each product choice the spec did not settle (`product_choices`, see below)                            | −10       |
-| Each known limit or criterion proven only partly                                                      | −5        |
-| Each CI failure fixed after the pull request opened                                                   | −5        |
-| A flaky check needed a rerun                                                                          | −10       |
-| `changedLines` above 2000 / above 4000                                                                | −10 / −25 |
-| Migrations added (once, whatever the count): only new tables or columns / anything else               | −5 / −10  |
-| A `package.json` changed (new dependency)                                                             | −10       |
-| Changes to code other features rely on (`packages/shared` exports, `src/components`, layout, the map) | −5 to −15 |
-| Rebased on top of another merge with conflicts to resolve                                             | −10       |
-| Anything else that would make you want a person to look (say what)                                    | your call |
+| Signal                                                                                           | Points    |
+| ------------------------------------------------------------------------------------------------ | --------- |
+| Each finding fixed after the first review                                                        | −2        |
+| A second review round was needed because the first found a `blocker` or `major`                  | −15       |
+| Each finding the worker rejected (even if you agree)                                             | −10       |
+| Each `minor` finding still open after the second review (not already counted as rejected)        | −2        |
+| Reviewer confidence `medium` / `low`                                                             | −10 / −30 |
+| Each product choice the spec did not settle (`product_choices`, see below)                       | −10       |
+| Each known limit or criterion proven only partly                                                 | −5        |
+| Each CI failure fixed after the pull request opened                                              | −5        |
+| A flaky check needed a rerun                                                                     | −10       |
+| `changedLines` above 2000 / above 4000                                                           | −10 / −25 |
+| Migrations added (once, whatever the count): only new tables, columns or indexes / anything else | −5 / −10  |
+| A `package.json` changed (new dependency)                                                        | −10       |
+| Changes to what other features rely on (see below)                                               | −5 to −15 |
+| Rebased on top of another merge with conflicts to resolve                                        | −10       |
+| Anything else that would make you want a person to look (say what)                               | your call |
 
-Before you count a `product_choices` entry, look for the spec sentence that settles it: if the spec already says it, do not count it, and say so in the breakdown. `implementation_notes` cost nothing. A destructive migration (drop, rename, truncate, type change) needs no points: the gates already hand it to the person. A constraint, an index or a data update counts as « anything else ».
+Before you count a `product_choices` entry, look for the spec sentence that settles it: if the spec already says it, do not count it, and say so in the breakdown. `implementation_notes` cost nothing. A destructive migration (drop, rename, truncate, type change) needs no points: the gates already hand it to the person. A constraint or a data update counts as « anything else ».
+
+What other features rely on is what they already use: an export of `packages/shared` that is changed or removed, the props or the behaviour of an existing component, the layout, the map's layers, selection or URL. Adding is not changing: a new export, a new component, or a block placed into a panel or a page with no change to what was already there costs nothing. Count −5 for a change other features do not notice in their tests, up to −15 for one their tests or sheets had to follow.
 
 Write the breakdown to a file in your scratchpad, in French, for the person reading the pull request:
 
@@ -146,7 +163,7 @@ Merge one pull request at a time.
 
 1. `git pull --ff-only` in the main checkout.
 2. Every other branch with a pull request is now behind `main`: start a shipper with « rebase, push and update » (step 4b). A conflict goes to the worker and gets one local review round on its resolution before the push. Then score the pull request again.
-3. Remove the merged worker's worktree with `git worktree remove <path>` and delete its local branch.
+3. Clean up the merged worker (step 1c).
 4. Plan again (step 1): issues unblocked by this merge can start now, within the cap.
 
 ## 7. Finish

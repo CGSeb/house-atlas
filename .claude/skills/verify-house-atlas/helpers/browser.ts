@@ -10,6 +10,7 @@ import type { BrowserContext, Locator, Page } from 'playwright-core';
 import { z } from 'zod';
 import { ACTIONS } from './browser-actions.ts';
 import { connectBrowser } from './browser-connection.ts';
+import { failRequests } from './failing-requests.ts';
 import { type Cli, UsageError, flag, oneOf, option, out } from './cli.ts';
 import { offlineStyle } from './offline-basemap.ts';
 import {
@@ -108,6 +109,7 @@ export async function openPage(state: RunState, cli: Cli): Promise<OpenPage> {
   if (state.offlineBasemap === true) {
     await useOfflineBasemap(context);
   }
+  await failRequests(context, urls(state).browser, cli);
   const page = await context.newPage();
   const save = async (): Promise<void> => {
     writeFileSync(
