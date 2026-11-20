@@ -74,6 +74,9 @@
     "//#product": {
       "cache": false
     },
+    "//#comments": {
+      "cache": false
+    },
     "//#coverage:changed": {
       "dependsOn": [
         "@house-atlas/api#test",

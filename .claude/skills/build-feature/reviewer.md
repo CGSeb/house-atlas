@@ -16,6 +16,10 @@ git diff origin/main...<branch>
 
 Read a whole file with `git show <branch>:<path>`, or in the worktree. Then read the spec, `docs/product/vision.md`, `AGENTS.md` and the `AGENTS.md` of each app the diff touches, and the commit messages (`git log origin/main..<branch>`).
 
+### A second round
+
+When your task names the commit of the first review (« second round, since `<sha>` »), the first round found only `minor` findings: review only what changed since then, `git diff <sha>..<branch>`, with the findings it answers (given in your task). Check that each one is fixed or that its rejection holds, and that the fix breaks nothing around it. Read further only where the fix reaches: do not review the whole branch again.
+
 ## Check
 
 1. **Each acceptance criterion**: is it met, and does a test or a verify recipe really assert it (not only mention it)?

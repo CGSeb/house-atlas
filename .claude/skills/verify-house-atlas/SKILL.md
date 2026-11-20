@@ -71,6 +71,7 @@ verify journey --feature building-map 'goto --url /#18/43.614343/1.495622' 'expe
 - Only pages of the launched front are driven; any other URL is refused. `verify http` reaches the API with `--service api` and the front by default; it only sends `GET`, `HEAD` and `OPTIONS`.
 - `verify db` runs one statement in a read-only transaction on the run's database.
 - `verify stop --service api|web` stops one server of the run, to show what a user sees when it is down.
+- `--fail-request <path>` on `verify browser` or `verify journey` answers 503 to the page's requests for that path of the front (a glob: `--fail-request '/neighbourhoods/*/prices'`), to show what a user sees when **only that part** fails while the rest answers. It only sees what the browser asks; a request the front's server sends to the API is not caught: stop the API for that.
 - Use the real user path. No test-only endpoints, no rows written by hand to fake a state a user could not reach.
 
 ## Replay

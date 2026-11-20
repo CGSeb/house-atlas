@@ -17,10 +17,10 @@ Every call you make re-reads your whole context, and a worker makes over a hundr
 
 ## 1. Prepare the worktree
 
-You already are in a fresh worktree. Start your branch from an up-to-date `main`, then set up:
+You already are in a fresh worktree, on a throwaway `worktree-agent-…` branch. Start your branch from an up-to-date `main`, delete the throwaway one, then set up:
 
 ```bash
-git fetch origin main && git switch -c feat/<NNN>-<short-name> origin/main && pnpm agent:setup
+git fetch origin main && git switch -c feat/<NNN>-<short-name> origin/main && git branch -D @{-1} && pnpm agent:setup
 ```
 
 Never run `pnpm db:up` from a worktree.
@@ -40,7 +40,7 @@ Read the issue, the spec it links, `docs/product/vision.md` and the `AGENTS.md` 
 
 ## 4. Prove it
 
-1. Add or update the sheet in `.claude/skills/verify-house-atlas/features`, with its README line. Each result a recipe promises must be asserted by a command.
+1. Add or update the sheet in `.claude/skills/verify-house-atlas/features`, with its README line. Each result a recipe promises must be asserted by a command. An error state is proven in the real app too: `--fail-request <path>` fails one route the page calls, `verify stop` stops a whole server.
 2. Run `pnpm verify replay <feature> --offline-basemap`, then look at the screenshots that prove your criteria.
 3. Once your feature passes, run the end checks once, on a clean tree: the full `pnpm verify replay --offline-basemap`, `pnpm check` and `pnpm build`.
 4. In the spec, tick every criterion you proved and set `Statut : fait`.
@@ -56,6 +56,8 @@ Write the pull request body, in French, to `.verify/pr-body.md` in your worktree
 Report with `"status": "reviewable"` (section 6) and wait.
 
 ## 6. Report
+
+Before each report, `git status --short` is empty and no rebase or merge is under way (`git status` says so): the orchestrator removes your worktree after the merge, and work left only in it would be lost.
 
 End each report with this block, and nothing after it (`pr` is `null` until the shipper opens it):
 
