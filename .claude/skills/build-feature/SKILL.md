@@ -170,6 +170,8 @@ Merge one pull request at a time.
 
 When no worker is running and nothing is buildable, report a table: issue, pull request, score, outcome (merged, waiting for a person and why, waiting for its spec and the questions asked, blocked and why), and the `.verify/<run>` folders. Name first what a person should look at.
 
+Then give what the batch cost: `pnpm agent:cost --since <time you planned the batch>`, the table as it prints, and one line comparing it with the previous batches when the person has them.
+
 ## Rules
 
 - Never weaken a test, a rule, a gate or the threshold to merge. The threshold and the gates live in `scripts/merge-gate.ts`; only a person changes them.
