@@ -111,6 +111,7 @@ describe('the dwelling sheet', () => {
       'building-title',
       'diagnosis-title',
       'risks-title',
+      'services-title',
       'parcel-title',
       'iris-title',
     ]);
