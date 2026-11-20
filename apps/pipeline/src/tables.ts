@@ -14,6 +14,12 @@ const AREA = `ST_Multi(ST_CollectionExtract(${SHAPE('geojson')}, 3))`;
 const same = (...columns: string[]): Record<string, string> =>
   Object.fromEntries(columns.map((column) => [column, `r.${column}`]));
 
+const plain = (table: string, source: Record<string, string>): LoadTable => ({
+  table,
+  source,
+  target: same(...Object.keys(source)),
+});
+
 export const TABLES: readonly LoadTable[] = [
   {
     table: 'iris_zone',
@@ -95,6 +101,7 @@ export const TABLES: readonly LoadTable[] = [
       living_area: 'double precision',
       address_id: 'text',
       rnb_id: 'text',
+      is_new: 'boolean',
     },
     target: same(
       'id',
@@ -107,8 +114,32 @@ export const TABLES: readonly LoadTable[] = [
       'living_area',
       'address_id',
       'rnb_id',
+      'is_new',
     ),
   },
+  plain('building_characteristics', {
+    rnb_id: 'text',
+    group_id: 'text',
+    group_building_count: 'integer',
+    usage: 'text',
+    construction_year: 'integer',
+    wall_materials: 'text',
+    roof_materials: 'text',
+    level_count: 'integer',
+    dwelling_count: 'integer',
+    height: 'double precision',
+    condominium_id: 'text',
+  }),
+  plain('condominium', {
+    id: 'text',
+    name: 'text',
+    lot_count: 'integer',
+    dwelling_lot_count: 'integer',
+    parking_lot_count: 'integer',
+    construction_period: 'text',
+    manager_type: 'text',
+    mandate: 'text',
+  }),
   {
     table: 'property_sale',
     source: {
@@ -157,54 +188,28 @@ export const TABLES: readonly LoadTable[] = [
     },
     target: same('commune_code', 'seismic_zone', 'radon_class'),
   },
-  {
-    table: 'commune_listed_risk',
-    source: {
-      commune_code: 'text',
-      code: 'text',
-      label: 'text',
-      family_code: 'text',
-    },
-    target: same('commune_code', 'code', 'label', 'family_code'),
-  },
-  {
-    table: 'prevention_plan',
-    source: {
-      commune_code: 'text',
-      procedure_code: 'text',
-      kind: 'text',
-      name: 'text',
-      risks: 'text[]',
-      state: 'text',
-      approved_on: 'date',
-    },
-    target: same(
-      'commune_code',
-      'procedure_code',
-      'kind',
-      'name',
-      'risks',
-      'state',
-      'approved_on',
-    ),
-  },
-  {
-    table: 'natural_disaster_order',
-    source: {
-      commune_code: 'text',
-      order_id: 'text',
-      type_code: 'text',
-      type_label: 'text',
-      published_on: 'date',
-    },
-    target: same(
-      'commune_code',
-      'order_id',
-      'type_code',
-      'type_label',
-      'published_on',
-    ),
-  },
+  plain('commune_listed_risk', {
+    commune_code: 'text',
+    code: 'text',
+    label: 'text',
+    family_code: 'text',
+  }),
+  plain('prevention_plan', {
+    commune_code: 'text',
+    procedure_code: 'text',
+    kind: 'text',
+    name: 'text',
+    risks: 'text[]',
+    state: 'text',
+    approved_on: 'date',
+  }),
+  plain('natural_disaster_order', {
+    commune_code: 'text',
+    order_id: 'text',
+    type_code: 'text',
+    type_label: 'text',
+    published_on: 'date',
+  }),
   {
     table: 'amenity',
     source: {

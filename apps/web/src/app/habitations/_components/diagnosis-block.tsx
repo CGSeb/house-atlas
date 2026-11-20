@@ -38,17 +38,22 @@ function diagnosisFacts(
       buildingType === null ? UNKNOWN_TYPE : dwellingTypeLabel(buildingType),
     'Surface habitable':
       livingArea === null ? MISSING.area : areaLabel(livingArea),
-    'Année de construction': constructionYear ?? MISSING.year,
+    'Année de construction (DPE)': constructionYear ?? MISSING.year,
   });
 }
 
+function diagnosisTitle({ issuedOn, isNew }: DwellingDiagnosis): string {
+  const name = isNew ? 'DPE de logement neuf' : 'DPE';
+  return issuedOn === null
+    ? `${name} non daté`
+    : `${name} du ${dayLabel(issuedOn)}`;
+}
+
 function DiagnosisHeading({ diagnosis }: { diagnosis: DwellingDiagnosis }) {
-  const { issuedOn, scope, othersAtAddress } = diagnosis;
+  const { scope, othersAtAddress } = diagnosis;
   return (
     <div className="mb-2 space-y-1">
-      <p className="font-medium">
-        {issuedOn === null ? 'DPE non daté' : `DPE du ${dayLabel(issuedOn)}`}
-      </p>
+      <p className="font-medium">{diagnosisTitle(diagnosis)}</p>
       {scope === 'building' ? (
         <p>
           <strong>DPE du bâtiment</strong> : aucun DPE n’est publié pour cette
@@ -83,7 +88,7 @@ export function DiagnosisBlock({
       {diagnosis === null ? (
         <>
           <p className="mb-2 font-medium">{MISSING.diagnosis}</p>
-          <Facts facts={[['Année de construction', MISSING.year]]} />
+          <Facts facts={[['Année de construction (DPE)', MISSING.year]]} />
         </>
       ) : (
         <>

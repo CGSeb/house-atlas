@@ -2,12 +2,9 @@ import type { Dwelling } from '@house-atlas/shared';
 import Link from 'next/link';
 import { latestRetrieval, sourceLabel } from '../_lib/format';
 import { DiagnosisBlock } from './diagnosis-block';
-import {
-  AddressBlock,
-  BuildingBlock,
-  IrisBlock,
-  ParcelBlock,
-} from './dwelling-blocks';
+import { AddressBlock, IrisBlock, ParcelBlock } from './dwelling-blocks';
+import { BuildingBlock } from './building-block';
+import { CondominiumBlock } from './condominium-block';
 import { RisksBlock } from './risks-block';
 import { NearbyServicesBlock } from './nearby-services-block';
 import { SheetPage } from './sheet-page';
@@ -16,7 +13,14 @@ const MAP_ZOOM = 18;
 
 const SOURCES = {
   address: { name: 'Base Adresse Nationale', ids: ['ban'] },
-  building: { name: 'Référentiel national des bâtiments', ids: ['rnb'] },
+  building: {
+    name: 'Référentiel national des bâtiments ; BDNB (CSTB), à partir des fichiers fonciers (DGFiP) et de la BD TOPO (IGN)',
+    ids: ['rnb', 'bdnb'],
+  },
+  condominium: {
+    name: 'Registre national d’immatriculation des copropriétés (Anah), fichier du 3e trimestre 2025',
+    ids: ['rnic'],
+  },
   diagnosis: { name: 'DPE – ADEME', ids: ['dpe'] },
   risks: {
     name: 'Géorisques (BRGM, ministère de la Transition écologique)',
@@ -48,7 +52,16 @@ export function DwellingSheet({ dwelling }: { dwelling: Dwelling }) {
         </Link>
       </p>
       <AddressBlock address={address} source={source('address')} />
-      <BuildingBlock rnbId={address.rnbId} source={source('building')} />
+      <BuildingBlock
+        rnbId={address.rnbId}
+        details={dwelling.buildingDetails}
+        source={source('building')}
+      />
+      <CondominiumBlock
+        rnbId={address.rnbId}
+        condominium={dwelling.condominium}
+        source={source('condominium')}
+      />
       <DiagnosisBlock
         diagnosis={diagnosis}
         constructionYear={constructionYear}

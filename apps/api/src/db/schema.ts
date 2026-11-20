@@ -1,4 +1,5 @@
 import {
+  boolean,
   customType,
   date,
   doublePrecision,
@@ -104,12 +105,38 @@ export const energyDiagnosis = pgTable(
     livingArea: doublePrecision('living_area'),
     addressId: text('address_id'),
     rnbId: text('rnb_id'),
+    isNew: boolean('is_new').notNull().default(false),
   },
   (table) => [
     index('energy_diagnosis_address_id_idx').on(table.addressId),
     index('energy_diagnosis_rnb_id_idx').on(table.rnbId),
   ],
 );
+
+export const buildingCharacteristics = pgTable('building_characteristics', {
+  rnbId: text('rnb_id').primaryKey(),
+  groupId: text('group_id').notNull(),
+  groupBuildingCount: integer('group_building_count').notNull(),
+  usage: text(),
+  constructionYear: integer('construction_year'),
+  wallMaterials: text('wall_materials'),
+  roofMaterials: text('roof_materials'),
+  levelCount: integer('level_count'),
+  dwellingCount: integer('dwelling_count'),
+  height: doublePrecision(),
+  condominiumId: text('condominium_id'),
+});
+
+export const condominium = pgTable('condominium', {
+  id: text().primaryKey(),
+  name: text(),
+  lotCount: integer('lot_count'),
+  dwellingLotCount: integer('dwelling_lot_count'),
+  parkingLotCount: integer('parking_lot_count'),
+  constructionPeriod: text('construction_period'),
+  managerType: text('manager_type'),
+  mandate: text(),
+});
 
 /** No street address on purpose: sales are only reachable through their parcel (LPF art. R112 A-3). */
 export const propertySale = pgTable(

@@ -18,6 +18,7 @@ const diagnosis: DwellingDiagnosis = {
   climateLabel: 'B',
   buildingType: 'maison',
   livingArea: 79.6,
+  isNew: false,
   othersAtAddress: 0,
 };
 
@@ -25,6 +26,8 @@ const complete: Dwelling = {
   address,
   diagnosis,
   constructionYear: 2000,
+  buildingDetails: null,
+  condominium: null,
   parcels: [{ id: '31044000CB0555', area: 3021 }],
   iris: {
     code: '310440104',
@@ -35,6 +38,8 @@ const complete: Dwelling = {
   retrievedOn: {
     ban: '2026-11-18',
     rnb: '2026-11-18',
+    bdnb: '2026-11-18',
+    rnic: '2026-11-18',
     dpe: '2026-11-18',
     parcels: '2026-11-18',
     iris: '2026-11-18',
@@ -51,6 +56,8 @@ const bare: Dwelling = {
   address: { ...address, rnbId: null },
   diagnosis: null,
   constructionYear: null,
+  buildingDetails: null,
+  condominium: null,
   parcels: [],
   iris: null,
   retrievedOn: {
@@ -99,6 +106,9 @@ describe('DwellingSheet', () => {
     expect(within(dpe()).queryByText('DPE du bâtiment')).toBeNull();
     expect(within(dpe()).queryByText(/autres? DPE publiés?/)).toBeNull();
     expect(within(block('Bâtiment')).getByText('1K3ZEF251TEQ')).toBeDefined();
+    expect(block('Bâtiment').textContent).toContain(
+      'Sources : Référentiel national des bâtiments ; BDNB (CSTB), à partir des fichiers fonciers (DGFiP) et de la BD TOPO (IGN), données récupérées le 18/11/2026',
+    );
     expect(block('Parcelle cadastrale').textContent).toMatch(
       /Section CB, n° 555 \(3\s021 m²\)/,
     );
@@ -120,7 +130,7 @@ describe('DwellingSheet', () => {
     ).toEqual(
       [
         'Base Adresse Nationale',
-        'Référentiel national des bâtiments',
+        'Registre national d’immatriculation des copropriétés (Anah), fichier du 3e trimestre 2025',
         'DPE – ADEME',
         'Géorisques (BRGM, ministère de la Transition écologique)',
         'Cadastre (Etalab)',

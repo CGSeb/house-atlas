@@ -12,6 +12,7 @@ import {
 } from './manifest.ts';
 import { sqlString } from './sql.ts';
 import { ban } from './sources/ban.ts';
+import { bdnb } from './sources/bdnb.ts';
 import { bpe } from './sources/bpe.ts';
 import { dpe } from './sources/dpe.ts';
 import { dvf } from './sources/dvf.ts';
@@ -23,6 +24,7 @@ import { iris } from './sources/iris.ts';
 import { parcels } from './sources/parcels.ts';
 import { rentMap } from './sources/rent-map.ts';
 import { rnb } from './sources/rnb.ts';
+import { rnic } from './sources/rnic.ts';
 import type { Source } from './sources/source.ts';
 import { tisseo } from './sources/tisseo.ts';
 
@@ -31,6 +33,8 @@ const SOURCES: readonly Source[] = [
   ban,
   parcels,
   rnb,
+  bdnb,
+  rnic,
   dpe,
   dvf,
   clay,

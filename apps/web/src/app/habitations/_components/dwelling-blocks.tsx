@@ -27,21 +27,6 @@ export function AddressBlock({
   );
 }
 
-export function BuildingBlock({
-  rnbId,
-  source,
-}: Sourced & { rnbId: string | null }) {
-  return (
-    <SheetBlock id="building" title="Bâtiment" source={source}>
-      {rnbId === null ? (
-        <p>{MISSING.building}</p>
-      ) : (
-        <Facts facts={[['Identifiant RNB', rnbId]]} />
-      )}
-    </SheetBlock>
-  );
-}
-
 function ParcelItem({ parcel }: { parcel: DwellingParcel }) {
   const area = parcel.area === null ? '' : ` (${areaLabel(parcel.area)})`;
   return (
