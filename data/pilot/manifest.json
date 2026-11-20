@@ -35,6 +35,30 @@
       "retrievedOn": "2026-11-18"
     },
     {
+      "table": "clay_exposure_zone",
+      "source": "clay",
+      "origin": "https://mapsref.brgm.fr/wxs/georisques/risques",
+      "rows": 3,
+      "sha256": "2a0aa3a420dfda9503af1033c5a98d9da245713d84f85c287868c3c867a6d805",
+      "retrievedOn": "2026-11-20"
+    },
+    {
+      "table": "commune_hazard",
+      "source": "hazard-zoning",
+      "origin": "https://www.georisques.gouv.fr/api/v1",
+      "rows": 2,
+      "sha256": "337a9c2db608cbfdbefcc5f0e296c07556290fe92be562c1e60588f9fe64280a",
+      "retrievedOn": "2026-11-20"
+    },
+    {
+      "table": "commune_listed_risk",
+      "source": "gaspar",
+      "origin": "https://files.georisques.fr/GASPAR/gaspar.zip",
+      "rows": 3,
+      "sha256": "7ccfe1a805fb8c5347edda3bec01a72b3468b7286c3032e02c78660fa25ad4f7",
+      "retrievedOn": "2026-11-20"
+    },
+    {
       "table": "energy_diagnosis",
       "source": "dpe",
       "origin": "https://data.ademe.fr/data-fair/api/v1/datasets/dpe03existant/lines",
@@ -51,12 +75,28 @@
       "retrievedOn": "2026-11-18"
     },
     {
+      "table": "natural_disaster_order",
+      "source": "gaspar",
+      "origin": "https://files.georisques.fr/GASPAR/gaspar.zip",
+      "rows": 36,
+      "sha256": "7db8c62b5b0dcb7eff48dd36cf749856863d50ae9fd8f144b4cc9611e12d5b50",
+      "retrievedOn": "2026-11-20"
+    },
+    {
       "table": "parcel",
       "source": "parcels",
       "origin": "https://cadastre.data.gouv.fr/data/etalab-cadastre/latest/geojson/communes",
       "rows": 8652,
       "sha256": "e5f0d4b3d4b636aec9339f730f24aa6ec465243d3ccd8f04bdc7f6cfab439873",
       "retrievedOn": "2026-11-18"
+    },
+    {
+      "table": "prevention_plan",
+      "source": "gaspar",
+      "origin": "https://files.georisques.fr/GASPAR/gaspar.zip",
+      "rows": 3,
+      "sha256": "fa7ebd5f71a38fe69c849aa8f67885a4149ea2f64d2d6f15bf5b9f28c353d783",
+      "retrievedOn": "2026-11-20"
     },
     {
       "table": "property_sale",
