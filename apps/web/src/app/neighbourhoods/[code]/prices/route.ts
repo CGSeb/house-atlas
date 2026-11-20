@@ -4,7 +4,6 @@ import {
 } from '@house-atlas/shared';
 import { forwardToApi } from '@/lib/api-proxy';
 
-/** Serves the median prices of a neighbourhood from the API. */
 export async function GET(
   _request: Request,
   { params }: RouteContext<'/neighbourhoods/[code]/prices'>,

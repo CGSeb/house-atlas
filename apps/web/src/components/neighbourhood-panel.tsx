@@ -8,7 +8,6 @@ import type { NeighbourhoodSelection } from '@/lib/use-neighbourhood-selection';
 
 interface NeighbourhoodPanelProps {
   selection: NeighbourhoodSelection;
-  /** The prices of the selected neighbourhood, fetched apart from the rest of its sheet. */
   prices: PricesState;
   onClose: () => void;
 }

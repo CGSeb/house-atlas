@@ -112,7 +112,6 @@ function PricesBody({ state }: { state: PricesState }) {
   }
 }
 
-/** Median prices per square metre of the houses and apartments sold in a neighbourhood (DVF), never a sale of its own. */
 export function NeighbourhoodPrices({ state }: { state: PricesState }) {
   return (
     <section aria-labelledby="neighbourhood-prices" className="mt-3">

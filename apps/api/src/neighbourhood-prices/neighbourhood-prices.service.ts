@@ -6,7 +6,6 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { irisZone, parcel, propertySale } from '../db/schema.js';
 import { type SalesGroup, publishedPrices } from './price-masking.js';
 
-/** Calendar years over which the prices of every neighbourhood are given. */
 const PERIOD_YEARS = 5;
 
 const DVF_TYPES: Record<string, PropertyType> = {
@@ -39,11 +38,6 @@ interface SalesRow {
   median: number;
 }
 
-/**
- * A sale is a mutation with exactly one house or apartment and no commercial
- * premises, since the global price of several dwellings cannot be split. It
- * lies at its own point, or else at a point of its parcel.
- */
 function salesQuery(code: string, { from, to }: { from: number; to: number }) {
   const dwellingTypes = typedValues(Object.keys(DVF_TYPES));
   return sql`
@@ -105,7 +99,6 @@ function salesGroup(row: SalesRow): SalesGroup[] {
 export class NeighbourhoodPricesService {
   constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
 
-  /** Median prices per square metre of the houses and apartments sold in an IRIS zone, per type and per year. */
   async findOne(code: string): Promise<NeighbourhoodPrices> {
     const [zone] = await this.db
       .select({ code: irisZone.code })
@@ -114,7 +107,7 @@ export class NeighbourhoodPricesService {
     if (zone === undefined) {
       throw new NotFoundException(`No neighbourhood ${code}`);
     }
-    const period = await this.period();
+    const period = await this.periodEndingWithLatestSale();
     const groups = period === null ? [] : await this.salesGroups(code, period);
     return {
       code,
@@ -123,8 +116,9 @@ export class NeighbourhoodPricesService {
     };
   }
 
-  /** The calendar years ending with the latest sale loaded, the same for every neighbourhood. */
-  private async period(): Promise<NeighbourhoodPrices['period']> {
+  private async periodEndingWithLatestSale(): Promise<
+    NeighbourhoodPrices['period']
+  > {
     const [latest] = await this.db
       .select({
         year: sql<

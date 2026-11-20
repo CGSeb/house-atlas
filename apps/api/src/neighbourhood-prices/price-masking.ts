@@ -5,7 +5,6 @@ import {
   type PropertyTypePrices,
 } from '@house-atlas/shared';
 
-/** Sales of one dwelling type, over the whole period (`year` null) or over one year. */
 export interface SalesGroup {
   propertyType: PropertyType;
   year: number | null;
@@ -33,12 +32,7 @@ function published(group: SalesGroup | undefined): Price | null {
 const yearsOf = ({ from, to }: Period): number[] =>
   Array.from({ length: to - from + 1 }, (_, index) => from + index);
 
-/**
- * When a single year is hidden, the total and the other years would give its
- * number of sales away: the shown year with the fewest sales, the oldest on a
- * tie, is hidden with it.
- */
-function withComplementaryYear(
+function hideTheYearThatGivesAHiddenOneAway(
   years: PropertyTypePrices['years'],
 ): PropertyTypePrices['years'] {
   if (years.filter(({ price }) => price === null).length !== 1) return years;
@@ -67,10 +61,13 @@ function typePrices(
     year,
     price: published(ofType.find((group) => group.year === year)),
   }));
-  return { propertyType, price, years: withComplementaryYear(years) };
+  return {
+    propertyType,
+    price,
+    years: hideTheYearThatGivesAHiddenOneAway(years),
+  };
 }
 
-/** The prices that may be published: no figure resting on fewer than MIN_SALES sales, nor one that the others give away. */
 export function publishedPrices(
   groups: SalesGroup[],
   period: Period | null,

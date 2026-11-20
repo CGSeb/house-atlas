@@ -23,10 +23,6 @@ async function fetchPrices(
   return NeighbourhoodPricesSchema.parse(await response.json());
 }
 
-/**
- * The median prices of the neighbourhood `code`, fetched apart from the rest
- * of its sheet, so that the sheet shows even when the prices fail.
- */
 export function useNeighbourhoodPrices(code: string | null): PricesState {
   const [loaded, setLoaded] = useState<{
     code: string;

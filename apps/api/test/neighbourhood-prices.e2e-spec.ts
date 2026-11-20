@@ -18,10 +18,9 @@ const PARCEL = '31044000AB0001';
 type Sale = typeof propertySale.$inferInsert;
 let mutations = 0;
 
-/** One mutation of `lines`, sold on `soldOn` at `price`. */
 function mutation(
   soldOn: string,
-  price: number,
+  price: number | null,
   lines: Partial<Sale>[],
   nature = 'Vente',
 ): Sale[] {
@@ -41,7 +40,6 @@ function mutation(
 const house = { propertyType: 'Maison', builtArea: 100 };
 const apartment = { propertyType: 'Appartement', builtArea: 50 };
 
-/** Houses: 6, 6, 7, 3 and 8 sales from 2021 to 2025, each year at one price per m². */
 const houses = (
   [
     [2021, 6, 3000],
@@ -59,12 +57,18 @@ const houses = (
   ).flat(),
 );
 
-/** Five apartment sales count, one a year, the 2025 one placed by its parcel; each of the others breaks one rule of a counted sale. */
 const apartments = [
   ...mutation('2021-03-01', 140_000, [apartment]),
   ...mutation('2022-03-01', 150_000, [apartment]),
   ...mutation('2023-03-01', 160_000, [apartment]),
+  ...mutation(
+    '2023-05-01',
+    165_000,
+    [apartment],
+    "Vente en l'état futur d'achèvement",
+  ),
   ...mutation('2024-03-01', 170_000, [apartment]),
+  ...mutation('2025-05-01', 175_000, [apartment], 'Adjudication'),
   ...mutation('2025-03-01', 180_000, [
     { ...apartment, geom: null, parcelId: PARCEL },
   ]),
@@ -80,6 +84,8 @@ const apartments = [
   ...mutation('2020-04-01', 150_000, [apartment]),
   ...mutation('2025-04-01', 150_000, [{ ...apartment, geom: OUTSIDE }]),
   ...mutation('2025-04-01', 150_000, [{ ...apartment, geom: null }]),
+  ...mutation('2025-04-01', null, [apartment]),
+  ...mutation('2025-04-01', 150_000, [{ ...apartment, builtArea: null }]),
 ];
 
 describe('GET /neighbourhoods/:code/prices (e2e, real PostGIS)', () => {
@@ -155,7 +161,7 @@ describe('GET /neighbourhoods/:code/prices (e2e, real PostGIS)', () => {
 
     expect(prices.propertyTypes[1]).toEqual({
       propertyType: 'apartment',
-      price: { medianPricePerSqm: 3200, sales: 5 },
+      price: { medianPricePerSqm: 3300, sales: 7 },
       years: [2021, 2022, 2023, 2024, 2025].map((year) => ({
         year,
         price: null,
