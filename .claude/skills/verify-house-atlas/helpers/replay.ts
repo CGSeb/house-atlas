@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { loadMap, section } from './check-map.ts';
 import { type Cli, UsageError, flag, out } from './cli.ts';
 import { isAlive } from './processes.ts';
+import { withReplayLock } from './replay-lock.ts';
 import { ROOT, findCurrentState } from './state.ts';
 
 const OUTPUT_TAIL = 1500;
@@ -107,9 +108,12 @@ export function replay(cli: Cli): void {
     );
   }
   const extra = flag(cli, 'offline-basemap') ? ['--offline-basemap'] : [];
-  const features = selectSheets(loadMap().sheets, cli.positional.slice(1)).map(
-    ([feature, sheet]) => replayFeature(feature, sheet, extra),
-  );
+  const requested = cli.positional.slice(1);
+  const sheets = selectSheets(loadMap().sheets, requested);
+  const replayAll = () =>
+    sheets.map(([feature, sheet]) => replayFeature(feature, sheet, extra));
+  const features =
+    requested.length === 0 ? withReplayLock(replayAll) : replayAll();
   const report = { passed: features.every(({ passed }) => passed), features };
   mkdirSync(join(ROOT, '.verify'), { recursive: true });
   writeFileSync(REPORT, `${JSON.stringify(report, null, 2)}\n`);

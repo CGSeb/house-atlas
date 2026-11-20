@@ -29,6 +29,7 @@ import {
 } from './state.ts';
 
 const READY_TIMEOUT_MS = 90_000;
+const BROWSER_ATTEMPT_MS = 5_000;
 const DATASETS = ['pilot'] as const;
 
 function refuseIfRunning(): void {
@@ -153,7 +154,9 @@ async function browserIsUsable(state: RunState): Promise<boolean> {
   const browser = await connectBrowser(state);
   try {
     const page = await browser.newPage();
-    const response = await page.goto(urls(state).browser);
+    const response = await page.goto(urls(state).browser, {
+      timeout: BROWSER_ATTEMPT_MS,
+    });
     return response?.ok() === true;
   } finally {
     await browser.close();
