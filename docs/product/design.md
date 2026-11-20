@@ -2,7 +2,7 @@
 
 Ce document est à l'interface ce que `vision.md` est au produit : il fixe l'organisation des écrans et le langage visuel que chaque spec d'interface suit. Il part de l'audit du 20 novembre 2026 (`audit-ux/`) et des maquettes de `maquettes/`, qui en sont la référence visuelle.
 
-Statut : proposition, à valider.
+Statut : validée le 20/11/2026 ; les specs 012 à 017 la mettent en œuvre.
 
 ## Intention
 
