@@ -1,0 +1,114 @@
+import type { AddressSuggestion } from '@house-atlas/shared';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { SiteHeader } from './site-header';
+
+const SUGGESTION: AddressSuggestion = {
+  id: '31044_1490_00014',
+  label: '14 Rue Floréal, 31130 Balma',
+  rnbId: '1K3ZEF251TEQ',
+  longitude: 1.495622,
+  latitude: 43.614343,
+};
+
+function answerSuggestions(): void {
+  vi.stubGlobal(
+    'fetch',
+    vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(Response.json({ suggestions: [SUGGESTION] })),
+  );
+}
+
+const selectSpy = () => vi.fn<(suggestion: AddressSuggestion) => void>();
+
+function openSearch(): HTMLElement {
+  const opener = screen.getByRole('button', {
+    name: 'Rechercher une adresse',
+  });
+  fireEvent.click(opener);
+  return opener;
+}
+
+describe('SiteHeader', () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it('links the brand and the map to the map page', () => {
+    render(<SiteHeader onSelectAddress={selectSpy()} />);
+
+    expect(
+      screen.getByRole('link', { name: 'House Atlas' }).getAttribute('href'),
+    ).toBe('/');
+    expect(
+      screen.getByRole('link', { name: 'Carte' }).getAttribute('href'),
+    ).toBe('/');
+    expect(screen.queryByRole('heading')).toBeNull();
+  });
+
+  it('makes the brand the page heading when asked', () => {
+    render(<SiteHeader brandAsHeading onSelectAddress={selectSpy()} />);
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'House Atlas' }),
+    ).toBeDefined();
+  });
+
+  it('opens the search full screen from the magnifier and focuses its field', () => {
+    render(<SiteHeader onSelectAddress={selectSpy()} />);
+
+    const opener = openSearch();
+
+    const dialog = screen.getByRole('dialog', {
+      name: 'Rechercher une adresse',
+    });
+    expect(opener.getAttribute('aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(within(dialog).getByRole('searchbox'));
+  });
+
+  it('closes the search with Fermer and gives the focus back to the magnifier', () => {
+    render(<SiteHeader onSelectAddress={selectSpy()} />);
+    const opener = openSearch();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('closes the search with Escape and gives the focus back to the magnifier', () => {
+    render(<SiteHeader onSelectAddress={selectSpy()} />);
+    const opener = openSearch();
+
+    fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('closes the search and hands the chosen address over', async () => {
+    answerSuggestions();
+    const onSelectAddress = selectSpy();
+    render(<SiteHeader onSelectAddress={onSelectAddress} />);
+    openSearch();
+
+    fireEvent.change(screen.getByRole('searchbox'), {
+      target: { value: '14 rue floréal' },
+    });
+    fireEvent.click(
+      await screen.findByRole('button', { name: SUGGESTION.label }),
+    );
+
+    expect(onSelectAddress).toHaveBeenCalledWith(SUGGESTION);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+});

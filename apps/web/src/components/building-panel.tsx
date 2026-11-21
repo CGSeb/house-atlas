@@ -7,6 +7,7 @@ import {
   type BuildingSelection,
   otherAddresses,
 } from '@/lib/use-building-selection';
+import { Button } from '@/components/button';
 
 interface BuildingPanelProps {
   selection: BuildingSelection;
@@ -107,9 +108,9 @@ export function BuildingPanel({
     >
       <div className="flex items-start justify-between gap-2">
         <h2 className="font-semibold">Bâtiment</h2>
-        <button type="button" onClick={onClose} className="underline">
+        <Button variant="quiet" onClick={onClose} className="-mt-2 -mr-2">
           Fermer
-        </button>
+        </Button>
       </div>
       <SelectionBody selection={selection} />
     </section>

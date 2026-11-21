@@ -9,10 +9,10 @@ import {
   NeighbourhoodRentsSchema,
 } from '@house-atlas/shared';
 import { AddressPanel } from '@/components/address-panel';
-import { AddressSearch } from '@/components/address-search';
 import { BuildingPanel } from '@/components/building-panel';
 import { MapFilters } from '@/components/map-filters';
 import { NeighbourhoodPanel } from '@/components/neighbourhood-panel';
+import { SiteHeader } from '@/components/site-header';
 import { VisibleBuildingsList } from '@/components/visible-buildings-list';
 import { VisibleNeighbourhoods } from '@/components/visible-neighbourhoods';
 import { useSearchPrefill } from '@/lib/use-address-search-field';
@@ -136,13 +136,12 @@ function useMapLayers(container: RefObject<HTMLElement | null>) {
   };
 }
 
-/** Full-frame map centered on mainland France; its position is kept in the URL. */
-export function FranceMap() {
-  const container = useRef<HTMLElement>(null);
-  const map = useMapLayers(container);
-  const { search, selection, neighbourhoods, mapRef } = map;
-
-  const showAddress = (suggestion: AddressSuggestion): void => {
+function addressShower({
+  neighbourhoods,
+  selection,
+  mapRef,
+}: ReturnType<typeof useMapLayers>) {
+  return (suggestion: AddressSuggestion): void => {
     neighbourhoods.select(null);
     selection.choose(suggestion);
     mapRef.current?.jumpTo({
@@ -150,50 +149,65 @@ export function FranceMap() {
       zoom: ADDRESS_ZOOM,
     });
   };
+}
+
+interface FranceMapProps {
+  banner?: ReactNode;
+}
+
+export function FranceMap({ banner }: FranceMapProps) {
+  const container = useRef<HTMLElement>(null);
+  const map = useMapLayers(container);
+  const { search, selection, neighbourhoods, mapRef } = map;
 
   // MapLibre forces `position: relative` on its container, so the full-frame
   // positioning is done on a parent element.
   return (
-    <div className="absolute inset-0">
-      <AddressSearch
-        key={search.key}
-        prefill={search.prefill}
-        onSelect={showAddress}
+    <>
+      <SiteHeader
+        brandAsHeading
+        prefill={{ key: search.key, value: search.prefill }}
+        onSelectAddress={addressShower(map)}
       />
-      <SideColumn
-        buildings={
-          map.visible.length === 0 ? null : (
-            <VisibleBuildingsList
-              buildings={map.visible}
-              selectedRnbId={map.selected}
-              onChoose={(rnbId) => selection.pick(rnbId, true)}
-              onLeave={() => mapRef.current?.getCanvas().focus()}
+      {banner}
+      <main className="relative min-h-0 flex-1">
+        <div className="absolute inset-0">
+          <SideColumn
+            buildings={
+              map.visible.length === 0 ? null : (
+                <VisibleBuildingsList
+                  buildings={map.visible}
+                  selectedRnbId={map.selected}
+                  onChoose={(rnbId) => selection.pick(rnbId, true)}
+                  onLeave={() => mapRef.current?.getCanvas().focus()}
+                />
+              )
+            }
+            neighbourhoods={neighbourhoods}
+            filters={map.filters}
+          />
+          <section
+            ref={container}
+            className="size-full"
+            aria-label="Carte de France"
+            aria-busy={map.busy}
+          />
+          <SelectedPanel
+            selection={selection.selection}
+            addressOnly={selection.addressOnly}
+            focusRequest={selection.focusRequest}
+            onClose={() => selection.close(mapRef.current?.getCanvas())}
+          />
+          {neighbourhoods.selection === null ? null : (
+            <NeighbourhoodPanel
+              selection={neighbourhoods.selection}
+              prices={map.prices}
+              rents={map.rents}
+              onClose={() => neighbourhoods.select(null)}
             />
-          )
-        }
-        neighbourhoods={neighbourhoods}
-        filters={map.filters}
-      />
-      <section
-        ref={container}
-        className="size-full"
-        aria-label="Carte de France"
-        aria-busy={map.busy}
-      />
-      <SelectedPanel
-        selection={selection.selection}
-        addressOnly={selection.addressOnly}
-        focusRequest={selection.focusRequest}
-        onClose={() => selection.close(mapRef.current?.getCanvas())}
-      />
-      {neighbourhoods.selection === null ? null : (
-        <NeighbourhoodPanel
-          selection={neighbourhoods.selection}
-          prices={map.prices}
-          rents={map.rents}
-          onClose={() => neighbourhoods.select(null)}
-        />
-      )}
-    </div>
+          )}
+        </div>
+      </main>
+    </>
   );
 }

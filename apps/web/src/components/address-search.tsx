@@ -4,6 +4,7 @@ import {
   ADDRESS_QUERY_MAX_LENGTH,
   type AddressSuggestion,
 } from '@house-atlas/shared';
+import { Search } from 'lucide-react';
 import { useId, useRef } from 'react';
 import { AddressSearchResults } from '@/components/address-search-results';
 import {
@@ -33,10 +34,7 @@ export function AddressSearch({ onSelect, prefill }: AddressSearchProps) {
   });
 
   return (
-    <search
-      className="absolute top-4 right-14 left-4 z-10 sm:right-auto sm:w-md"
-      onBlur={search.onBlur}
-    >
+    <search className="relative w-full" onBlur={search.onBlur}>
       <label htmlFor={fieldId} className="sr-only">
         Rechercher une adresse
       </label>
@@ -53,22 +51,28 @@ export function AddressSearch({ onSelect, prefill }: AddressSearchProps) {
         onClick={search.reopen}
         onKeyDown={search.onFieldKeyDown}
         aria-describedby={search.hint === null ? undefined : hintId}
-        className={`w-full rounded-lg border border-muted bg-surface-raised py-2 pl-3 text-sm text-foreground shadow-lg placeholder:text-muted ${search.hint === null ? 'pr-3' : 'pr-28'}`}
+        className={`h-11 w-full rounded-full border border-muted bg-surface-raised pl-10 text-sm text-foreground placeholder:text-muted focus:border-accent ${search.hint === null ? 'pr-4' : 'pr-28'}`}
+      />
+      <Search
+        aria-hidden
+        className="pointer-events-none absolute top-3 left-3.5 size-5 text-muted"
       />
       {search.hint === null ? null : (
         <span
           id={hintId}
-          className="pointer-events-none absolute top-2 right-3 text-sm text-muted"
+          className="pointer-events-none absolute top-3 right-4 text-sm text-muted"
         >
           ({search.hint})
         </span>
       )}
-      <AddressSearchResults
-        listRef={listRef}
-        state={search.state}
-        onSelect={search.choose}
-        onSuggestionKeyDown={search.onSuggestionKeyDown}
-      />
+      <div className="absolute inset-x-0 top-full z-20">
+        <AddressSearchResults
+          listRef={listRef}
+          state={search.state}
+          onSelect={search.choose}
+          onSuggestionKeyDown={search.onSuggestionKeyDown}
+        />
+      </div>
     </search>
   );
 }

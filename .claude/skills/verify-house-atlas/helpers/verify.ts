@@ -18,7 +18,7 @@ const USAGE = `pnpm verify <command> [options]
       press --key Escape         expect-text|expect-no-text --text "…"           expect-url --url /…
       expect-value --role searchbox --name "…" --value "…"   (what a field holds)
       expect-painted --role region --name "Carte de France" [--min-colors 24]
-      snapshot --path end.aria.txt   screenshot --path end.png    (--viewport 390x844 on any action)
+      snapshot --path end.aria.txt   screenshot --path end.png    (--viewport 390x844, --color-scheme dark on any action)
   journey --feature <id> '<action> …' '<action> …'   several browser actions in one page (map position, open panels)
       expect-map-idle|click-map --lon 1.5 --lat 43.6 --role region --name "Carte de France"   expect-map-view --min-zoom 6
   replay [feature …] [--offline-basemap]   runs the recipes of the feature sheets, each on a fresh run; report in .verify/replay-report.json
