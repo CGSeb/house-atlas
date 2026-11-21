@@ -25,6 +25,8 @@ git fetch origin main && git switch -c feat/<NNN>-<short-name> origin/main && gi
 
 Never run `pnpm db:up` from a worktree.
 
+If `pnpm agent:setup` says Postgres does not answer, or `docker` fails at any point, **stop at once**: write no code, change no label, comment nothing on the issue. Report `blocked` with `"blocked_reason": "docker-down: <the error>"`. The orchestrator asks the user to start Docker Desktop and resumes you; never start it yourself.
+
 ## 2. Understand before coding
 
 Read the issue, the spec it links, `docs/product/vision.md` and the `AGENTS.md` of each app you touch, then the code and the feature sheets nearby. Turn each acceptance criterion into something you can prove. The orchestrator checked the spec before starting you. A product choice it still leaves open (something a user would see, or that changes what a figure means) is not yours: push your branch if it holds useful work, ask in one comment on the issue (in French, numbered, with the options and the one you recommend), label it `agent:needs-spec` instead of `agent:working`, assign it with `--add-assignee @me`, and report `needs-spec` with the questions in `blocked_reason`. Implementation choices a user never sees (a table, a query, a component split) stay yours; write a notable one down in `implementation_notes`, for the reviewer: it costs nothing. If you still had to settle a choice a user sees, because asking was not possible, write it in `product_choices` with the spec sentence you read and why it was not enough: each one costs the score 10 points.

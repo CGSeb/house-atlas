@@ -9,6 +9,19 @@ You are the **orchestrator**. You never write feature code: you plan, start one 
 
 In WSL, `gh` is `gh.exe`: always pass `--repo CGSeb/house-atlas`. Stay on an up-to-date `main` in the main checkout, and never edit files there.
 
+## 0. Check the machine
+
+Every worker needs Postgres for its e2e tests and Docker for its browser proof. Check both before anything else, even before cleaning up:
+
+```bash
+docker info >/dev/null 2>&1 || docker.exe info >/dev/null 2>&1 && echo docker-up || echo docker-down
+```
+
+- `docker-down`: **stop here**. Claim nothing, start no agent, and tell the user in one sentence to start Docker Desktop by hand and say when it runs. Never start Docker Desktop yourself. When the user confirms, run this step again.
+- `docker-up`: run `pnpm db:up` in the main checkout (the only place it runs), then go on.
+
+A worker that later reports `blocked` because Postgres or Docker stopped answering is not a product block: tell the user to restart Docker Desktop, run this step again when they confirm, then resume that worker with `SendMessage`. Do not start other workers in the meantime.
+
 ## 1. Plan the batch
 
 First clean up merged work (step 1a). If the user named issues, take those. Otherwise list the queue:
