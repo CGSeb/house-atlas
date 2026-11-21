@@ -1,6 +1,6 @@
 # 011 · Rattachement des DPE neufs
 
-Statut : prêt
+Statut : fait
 Dépend de : 010
 Vérifiée : 2026-11-20
 
@@ -10,10 +10,10 @@ Sur la fiche d'une habitation neuve, je vois son DPE même quand l'ADEME n'a pas
 
 ## Critères d'acceptation
 
-- [ ] Un DPE neuf dont l'`identifiant_ban` ne désigne qu'une voie est rattaché à l'adresse de cette voie qui porte le numéro de son adresse saisie (`adresse_brut`), quand cette adresse est dans l'extrait et que l'adresse saisie nomme bien la voie. Exemple du pilote : les DPE neufs saisis « 77 des pyrénées » s'affichent sur la fiche du 77 Route des Pyrénées à Pechbusque.
-- [ ] Un DPE ainsi rattaché se comporte comme tout DPE de son adresse (spec 002 et spec 010) : il peut être le DPE affiché (« DPE de logement neuf du … »), il compte dans « N autres DPE publiés à cette adresse », dans l'année de construction du bloc DPE et dans les statistiques DPE de la fiche quartier (spec 003), placé au point de son adresse. Comme tout DPE qui n'a qu'une adresse, il n'apparaît pas sur la carte ni dans ses filtres (spec 005), qui lisent les DPE par leur bâtiment. La fiche ne signale pas la façon dont il a été rattaché.
-- [ ] Un DPE neuf reste sans adresse, comme aujourd'hui, quand son adresse saisie est vide ou ne commence pas par un numéro, quand son `identifiant_ban` est vide, quand le numéro n'existe pas sur la voie dans l'extrait, ou quand l'adresse saisie ne nomme pas la voie (« Allées de Gramont » géocodé par l'ADEME sur la Rue des Antilles).
-- [ ] Les DPE neufs déjà rattachés et les DPE de logements existants ne changent pas.
+- [x] Un DPE neuf dont l'`identifiant_ban` ne désigne qu'une voie est rattaché à l'adresse de cette voie qui porte le numéro de son adresse saisie (`adresse_brut`), quand cette adresse est dans l'extrait et que l'adresse saisie nomme bien la voie. Exemple du pilote : les DPE neufs saisis « 77 des pyrénées » s'affichent sur la fiche du 77 Route des Pyrénées à Pechbusque.
+- [x] Un DPE ainsi rattaché se comporte comme tout DPE de son adresse (spec 002 et spec 010) : il peut être le DPE affiché (« DPE de logement neuf du … »), il compte dans « N autres DPE publiés à cette adresse », dans l'année de construction du bloc DPE et dans les statistiques DPE de la fiche quartier (spec 003), placé au point de son adresse. Comme tout DPE qui n'a qu'une adresse, il n'apparaît pas sur la carte ni dans ses filtres (spec 005), qui lisent les DPE par leur bâtiment. La fiche ne signale pas la façon dont il a été rattaché.
+- [x] Un DPE neuf reste sans adresse, comme aujourd'hui, quand son adresse saisie est vide ou ne commence pas par un numéro, quand son `identifiant_ban` est vide, quand le numéro n'existe pas sur la voie dans l'extrait, ou quand l'adresse saisie ne nomme pas la voie (« Allées de Gramont » géocodé par l'ADEME sur la Rue des Antilles).
+- [x] Les DPE neufs déjà rattachés et les DPE de logements existants ne changent pas.
 
 ## Données
 
