@@ -10,6 +10,7 @@ import { periodLabel } from '@/lib/construction-periods';
 import { energyColor } from '@/lib/energy-labels';
 import type { DataState } from '@/lib/use-neighbourhood-data';
 import type { NeighbourhoodSelection } from '@/lib/use-neighbourhood-selection';
+import { Button } from '@/components/button';
 
 interface NeighbourhoodPanelProps {
   selection: NeighbourhoodSelection;
@@ -133,9 +134,9 @@ export function NeighbourhoodPanel({
     >
       <div className="flex items-start justify-between gap-2">
         <h2 className="font-semibold">{heading(selection)}</h2>
-        <button type="button" onClick={onClose} className="underline">
+        <Button variant="quiet" onClick={onClose} className="-mt-2 -mr-2">
           Fermer
-        </button>
+        </Button>
       </div>
       <SelectionBody selection={selection} prices={prices} rents={rents} />
     </section>

@@ -76,6 +76,10 @@ function viewport(cli: Cli): { width: number; height: number } {
   return { width, height };
 }
 
+function colorScheme(cli: Cli): 'light' | 'dark' {
+  return option(cli, 'color-scheme') === 'dark' ? 'dark' : 'light';
+}
+
 function record(state: RunState, entry: Record<string, unknown>): void {
   appendFileSync(
     join(evidenceRoot(state.runId), 'actions.log'),
@@ -103,6 +107,7 @@ export async function openPage(state: RunState, cli: Cli): Promise<OpenPage> {
   const connection = await connectBrowser(state);
   const context = await connection.newContext({
     viewport: viewport(cli),
+    colorScheme: colorScheme(cli),
     locale: 'fr-FR',
     ...(existsSync(storage) ? { storageState: storage } : {}),
   });

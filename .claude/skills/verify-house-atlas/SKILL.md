@@ -25,7 +25,7 @@ verify launch --dataset pilot --offline-basemap
 
 `--dataset pilot` loads the frozen extract of `data/pilot` (Balma and Pechbusque: addresses, parcels, buildings, energy diagnoses, sales, IRIS) through the real pipeline and fails if its join checks do not pass. Use it for any feature that shows data. Every run also has its own Martin tile server on its database. `--offline-basemap` replaces the IGN base map with a plain background, so the run needs no network.
 
-Creates the database `house_atlas_verify_<run>` next to the compose one and runs `db:migrate` on it, runs `pnpm build` (turbo-cached), starts the API (`apps/api/dist/main.js`) and the front (`next start` on `0.0.0.0`) detached on free ports, and starts the browser container. **Ready means usable**: the API's `/health` reports its database up, the front's home page shows `API ok` and it serves the map worker, and the browser opens the front. Logs land in `.verify/<run>/` (`migrate.log`, `build.log`, `api.log`, `web.log`). It prints the URLs, including `browserSees` (`http://host.docker.internal:<port>`), the address the browser uses. One run at a time: `launch` refuses while one is up. If it fails halfway, run `verify teardown` before trying again.
+Creates the database `house_atlas_verify_<run>` next to the compose one and runs `db:migrate` on it, runs `pnpm build` (turbo-cached), starts the API (`apps/api/dist/main.js`) and the front (`next start` on `0.0.0.0`) detached on free ports, and starts the browser container. **Ready means usable**: the API's `/health` reports its database up, the front answers its home page without the outage banner and serves the map worker, and the browser opens the front. Logs land in `.verify/<run>/` (`migrate.log`, `build.log`, `api.log`, `web.log`). It prints the URLs, including `browserSees` (`http://host.docker.internal:<port>`), the address the browser uses. One run at a time: `launch` refuses while one is up. If it fails halfway, run `verify teardown` before trying again.
 
 ## Doctor
 
@@ -42,7 +42,7 @@ One command per user action. Each opens a fresh page on the run's last URL with 
 ```bash
 verify browser goto --url / --feature home-map
 verify browser expect-visible --role heading --name "House Atlas" --feature home-map
-verify browser expect-text --text "API ok · PostGIS" --feature api-status
+verify browser expect-no-text --text "Le service est momentanément indisponible" --feature api-status
 verify browser click --role button --name "Zoom in" --feature home-map
 verify browser fill --role searchbox --name "…" --value "…" --feature <id>
 verify browser press --key Escape --feature <id>
@@ -65,7 +65,7 @@ verify journey --feature building-map 'goto --url /#18/43.614343/1.495622' 'expe
 - **Accessibility**: `expect-accessible` runs axe in the page as drawn, contrast included, and fails on serious or critical problems.
 - **On the map**: `expect-map-idle` waits until the map has drawn (`aria-busy="false"`), `click-map --lon --lat` clicks a geographic position using the `#zoom/lat/lon` of the URL, and `expect-map-view --min-zoom` reads that position. Check the result through what the page shows.
 - Locators are **ARIA roles and accessible names** (`--role`, `--name`, `--exact`) or `--testid`. Never CSS selectors, XPath, coordinates or DOM position. If a user action has no accessible name, that is a product gap. The accepted roles are listed in `helpers/browser.ts` (`ROLES`); add one there when a sheet needs it.
-- `--viewport 390x844` on any action for a phone-sized page.
+- `--viewport 390x844` on any action for a phone-sized page, `--color-scheme dark` for the dark theme (light by default).
 - `expect-*` and a failed action exit 1: **a failed expectation fails the journey**. Do not retry with a looser check, and do not drive another way and call the original path verified.
 - **The map is a WebGL canvas**: ARIA cannot see what it draws. `expect-painted` waits until the element shows at least `--min-colors` (default 24) distinct colors, which a blank or failed canvas never does, and with `--path` saves the element as drawn. A separate `screenshot` opens a new page and captures the map before it draws.
 - Only pages of the launched front are driven; any other URL is refused. `verify http` reaches the API with `--service api` and the front by default; it only sends `GET`, `HEAD` and `OPTIONS`.

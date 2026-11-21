@@ -134,9 +134,14 @@ async function apiIsUsable(state: RunState): Promise<boolean> {
   return JSON.stringify(body).includes('"database":"up"');
 }
 
+const OUTAGE_BANNER = 'Le service est momentanément indisponible';
+
 async function webIsUsable(state: RunState): Promise<boolean> {
   const response = await fetch(urls(state).web);
-  return response.ok && (await response.text()).includes('API ok');
+  const page = await response.text();
+  return (
+    response.ok && page.includes('House Atlas') && !page.includes(OUTAGE_BANNER)
+  );
 }
 
 async function mapWorkerIsServed(state: RunState): Promise<boolean> {
@@ -181,7 +186,8 @@ async function waitUntilUsable(state: RunState): Promise<void> {
   await waitFor(
     () => webIsUsable(state),
     READY_TIMEOUT_MS,
-    () => `the front never showed "API ok":\n${lastLines(state, 'web.log')}`,
+    () =>
+      `the front never answered without its outage banner:\n${lastLines(state, 'web.log')}`,
   );
   await waitFor(
     () => tilesAreServed(state),

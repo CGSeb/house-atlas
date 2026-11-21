@@ -48,7 +48,8 @@ Keep implementation details out of the sheets: only user paths, stable handles, 
 ## Features
 
 - [Home page and map of France](./home-map.md) covers the header, the full-frame map, its drawing and its navigation controls.
-- [Address search](./address-search.md) covers the search field over the map, its suggestions, the keyboard choice, and the no-result and error messages.
+- [Common header and visual foundation](./site-header.md) covers the header of every page (`House Atlas`, the search, `Carte`), the full-screen search behind a magnifier on a phone, the search of a sheet that opens a sheet, the dark theme and the `Fermer` buttons of the panels.
+- [Address search](./address-search.md) covers the search field of the header on the map, its suggestions, the keyboard choice, and the no-result and error messages.
 - [Buildings on the map](./building-map.md) covers the buildings colored by energy label, and the panel of the selected building.
 - [Keyboard building selection](./keyboard-selection.md) covers the list of visible buildings reached with Tab, the outline of the selected building, and the focus given back when its panel closes.
 - [Dwelling sheet](./dwelling-sheet.md) covers the page of an address, opened from the search or the map: its DPE (its own or its building's), its blocks and their dated sources, missing data, IRIS kinds, the phone layout, the unknown address, the API outage and the absence of indexing.
@@ -59,5 +60,5 @@ Keep implementation details out of the sheets: only user paths, stable handles, 
 - [Neighbourhood prices](./neighbourhood-prices.md) covers the `Prix` block of the neighbourhood sheet: the median prices of houses and apartments, their years, the threshold of 5 sales, the hidden years, the source and the unavailable prices.
 - [Neighbourhood rents](./neighbourhood-rents.md) covers the `Loyers de la commune` block of the neighbourhood sheet: the apartment and house rents of the commune with their range, the estimates from nearby communes, the fragile estimates, the missing estimates, the source and the unavailable rents.
 - [Legend and filters of the map](./map-filters.md) covers the legend of the building colors, the filters by energy label and construction period, their place in the address, and their keyboard use.
-- [API status indicator](./api-status.md) covers the header indicator when the API and PostGIS are up, and when the API is down.
+- [API outage banner](./api-status.md) covers the banner under the header when the API or its database does not answer, and its absence when they do.
 - [API health endpoint](./api-health.md) covers `GET /health` for API clients and the PostGIS version it reports.

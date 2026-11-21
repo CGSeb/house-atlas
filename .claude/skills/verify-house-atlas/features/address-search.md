@@ -1,6 +1,6 @@
 # Address search
 
-A search field over the map finds the addresses of the loaded territory. From 3 characters it proposes up to 8 addresses, without regard to accents or capitals. Choosing one, with the keyboard or the mouse, centers the map on it, updates the position in the URL and opens the panel of the building it belongs to. Clicking a building on the map writes its address in the field.
+A search field in the header of every page finds the addresses of the loaded territory. From 3 characters it proposes up to 8 addresses, without regard to accents or capitals. Choosing one, with the keyboard or the mouse, centers the map on it, updates the position in the URL and opens the panel of the building it belongs to. Clicking a building on the map writes its address in the field. On a dwelling sheet, choosing an address opens its sheet instead (see the `site-header` sheet).
 
 ## Sub-features
 
@@ -16,8 +16,8 @@ A search field over the map finds the addresses of the loaded territory. From 3 
 
 ## How to get to it (user POV)
 
-- Open the home page: the field sits at the top left of the map.
-- Press Tab from the top of the page to reach the field with the keyboard.
+- Open the home page: the field sits in the header, right of `House Atlas`. On a phone, the `Rechercher une adresse` magnifier opens it full screen.
+- Press Tab twice from the top of the page, past the `House Atlas` link of the header, to reach the field with the keyboard.
 
 ## Driving it with verify
 

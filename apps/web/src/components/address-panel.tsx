@@ -1,6 +1,7 @@
 import type { AddressSuggestion } from '@house-atlas/shared';
 import { DwellingLink } from '@/components/dwelling-link';
 import { MISSING } from '@/lib/missing-data';
+import { Button } from '@/components/button';
 
 interface AddressPanelProps {
   address: AddressSuggestion;
@@ -16,9 +17,9 @@ export function AddressPanel({ address, onClose }: AddressPanelProps) {
     >
       <div className="flex items-start justify-between gap-2">
         <h2 className="font-semibold">Adresse</h2>
-        <button type="button" onClick={onClose} className="underline">
+        <Button variant="quiet" onClick={onClose} className="-mt-2 -mr-2">
           Fermer
-        </button>
+        </Button>
       </div>
       <p className="mt-2">{address.label}</p>
       <p className="mt-1 text-muted">{MISSING.building}</p>

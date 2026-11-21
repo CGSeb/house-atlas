@@ -1,10 +1,10 @@
 # Home page and map of France
 
-The home page shows the House Atlas header and, below it, a full-frame interactive map centered on mainland France, drawn with the IGN plan style, with zoom and orientation controls.
+The home page shows the common header (see the `site-header` sheet) and, below it, a full-frame interactive map centered on mainland France, drawn with the IGN plan style, with zoom and orientation controls.
 
 ## Sub-features
 
-- `home-header` shows the `House Atlas` title as the page's level-1 heading.
+- `home-header` shows the `House Atlas` link of the header as the page's level-1 heading.
 - `map-drawn` draws the IGN map of France in the `Carte de France` region.
 - `site-not-indexed` asks search engines not to index the page.
 - `map-position` keeps the zoom and the center in the page URL (`/#zoom/lat/lon`).
@@ -33,7 +33,7 @@ States to exercise:
 - **Zoom in.** Run `verify journey --feature home-map 'goto --url /#10/43.6/1.45' 'expect-map-idle --role region --name "Carte de France"' 'click --role button --name "Zoom in"' 'expect-map-idle --role region --name "Carte de France"' 'expect-map-view --min-zoom 10.9'`. It passes and the URL ends with `#11/43.6/1.45`.
 - **Not indexed.** Run `verify http GET / --expect-status 200 --expect-text 'noindex' --feature home-map --path home.json`. It passes.
 - **Accessible.** Run `verify browser expect-accessible --feature home-map`. It finds no serious problem.
-- **Proof.** Run `verify browser snapshot --path home.aria.txt --feature home-map`. The snapshot lists a `banner` with the heading `House Atlas`, then a `main` holding the `Rechercher une adresse` search field, the region `Carte de France`, the region `Map` and the three control buttons.
+- **Proof.** Run `verify browser snapshot --path home.aria.txt --feature home-map`. The snapshot lists a `banner` with the heading `House Atlas`, the `Rechercher une adresse` search field and the `Carte` link, then a `main` holding the region `Carte de France`, the region `Map` and the three control buttons.
 
 ## Gotchas
 
