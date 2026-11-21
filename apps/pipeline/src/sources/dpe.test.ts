@@ -38,12 +38,16 @@ describe('typedAddressKey', () => {
     await expect(keyOf(typed)).resolves.toBe(key);
   });
 
-  it.each([[''], ['Allées de Gramont'], ['Lieu-dit Reguo Loungo'], [null]])(
-    'finds no number in « %s »',
-    async (typed) => {
-      await expect(keyOf(typed)).resolves.toBeNull();
-    },
-  );
+  it.each([
+    [''],
+    ['Allées de Gramont'],
+    ['Lieu-dit Reguo Loungo'],
+    [null],
+    ['123456 rue'],
+    ['99999999999999999999 rue'],
+  ])('finds no number in « %s »', async (typed) => {
+    await expect(keyOf(typed)).resolves.toBeNull();
+  });
 });
 
 describe('typedAddressNamesStreet', () => {

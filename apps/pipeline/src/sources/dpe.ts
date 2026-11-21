@@ -36,7 +36,7 @@ const LineSchema = z.record(z.string(), z.unknown());
 const STREET_ONLY_BAN_ID = '^[0-9AB]{5}_[^_]+$';
 
 const TYPED_NUMBER = sqlString(
-  '(?i)^\\s*(\\d+)(?:\\s*(bis|ter|quater|[a-z]))?(?:[^a-z]|$)',
+  '(?i)^\\s*(\\d{1,5})(?:\\s*(bis|ter|quater|[a-z]))?(?:[^a-z0-9]|$)',
 );
 
 const MIN_STREET_WORD_LENGTH = 4;
@@ -46,7 +46,7 @@ export function typedAddressKey(typed: string): string {
   const part = (group: number): string =>
     `regexp_extract(${typed}, ${TYPED_NUMBER}, ${group})`;
   return `CASE WHEN regexp_matches(${typed}, ${TYPED_NUMBER})
-    THEN lpad(CAST(CAST(${part(1)} AS BIGINT) AS VARCHAR), 5, '0')
+    THEN lpad(CAST(TRY_CAST(${part(1)} AS INTEGER) AS VARCHAR), 5, '0')
       || coalesce('_' || nullif(lower(${part(2)}), ''), '') END`;
 }
 
