@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { ApiBanner } from '@/components/api-banner';
 import { DwellingContent } from '../_components/dwelling-content';
 import { SheetLoading } from '../_components/sheet-page';
 import { fetchDwelling } from '../_lib/fetch-dwelling';
@@ -22,8 +23,13 @@ export async function generateMetadata({
 
 export default function DwellingPage({ params }: DwellingPageProps) {
   return (
-    <Suspense fallback={<SheetLoading />}>
-      <DwellingContent params={params} />
-    </Suspense>
+    <>
+      <Suspense fallback={null}>
+        <ApiBanner />
+      </Suspense>
+      <Suspense fallback={<SheetLoading />}>
+        <DwellingContent params={params} />
+      </Suspense>
+    </>
   );
 }

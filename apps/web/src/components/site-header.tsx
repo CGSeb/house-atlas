@@ -26,34 +26,52 @@ function Brand({ asHeading }: { asHeading: boolean }) {
   return asHeading ? <h1 className="contents">{link}</h1> : link;
 }
 
+function makeOthersInert(element: HTMLElement): () => void {
+  const changed: Element[] = [];
+  let node: HTMLElement | null = element;
+  while (node !== null && node !== document.body) {
+    const parent: HTMLElement | null = node.parentElement;
+    for (const sibling of parent?.children ?? []) {
+      if (sibling !== node && !sibling.hasAttribute('inert')) {
+        sibling.setAttribute('inert', '');
+        changed.push(sibling);
+      }
+    }
+    node = parent;
+  }
+  return () => {
+    for (const element of changed) element.removeAttribute('inert');
+  };
+}
+
 function useSearchOverlay() {
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const restoreOthers = useRef<() => void>(() => undefined);
 
   const close = useCallback((): void => {
+    restoreOthers.current();
     setOpen(false);
     opener.current?.focus();
   }, []);
 
   useEffect(() => {
-    if (!open) return;
-    panel.current?.querySelector('input')?.focus();
+    const element = panel.current;
+    if (!open || element === null) return;
+    restoreOthers.current = makeOthersInert(element);
+    element.querySelector('input')?.focus();
     const closeOnEscape = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') close();
     };
     document.addEventListener('keydown', closeOnEscape);
-    return () => document.removeEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape);
+      restoreOthers.current();
+    };
   }, [open, close]);
 
-  return {
-    open,
-    opener,
-    panel,
-    show: (): void => setOpen(true),
-    close,
-    afterSelect: (): void => setOpen(false),
-  };
+  return { open, opener, panel, show: (): void => setOpen(true), close };
 }
 
 export function SiteHeader({
@@ -61,7 +79,7 @@ export function SiteHeader({
   prefill,
   brandAsHeading = false,
 }: SiteHeaderProps) {
-  const { open, opener, panel, show, close, afterSelect } = useSearchOverlay();
+  const { open, opener, panel, show, close } = useSearchOverlay();
 
   return (
     <header className="relative z-30 flex h-15 flex-none items-center gap-3 border-b border-border bg-surface-raised px-4 min-[720px]:gap-6 min-[720px]:px-6">
@@ -69,6 +87,7 @@ export function SiteHeader({
       <div
         ref={panel}
         role={open ? 'dialog' : undefined}
+        aria-modal={open ? true : undefined}
         aria-label={open ? 'Rechercher une adresse' : undefined}
         className={
           open
@@ -80,7 +99,7 @@ export function SiteHeader({
           key={prefill?.key}
           prefill={prefill?.value}
           onSelect={(suggestion) => {
-            afterSelect();
+            if (open) close();
             onSelectAddress(suggestion);
           }}
         />

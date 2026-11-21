@@ -111,4 +111,50 @@ describe('SiteHeader', () => {
     expect(onSelectAddress).toHaveBeenCalledWith(SUGGESTION);
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
+
+  it('gives the focus back to the magnifier before handing the chosen address over', async () => {
+    answerSuggestions();
+    const focusedOnSelect: (Element | null)[] = [];
+    render(
+      <SiteHeader
+        onSelectAddress={() => focusedOnSelect.push(document.activeElement)}
+      />,
+    );
+    const opener = openSearch();
+
+    fireEvent.change(screen.getByRole('searchbox'), {
+      target: { value: '14 rue floréal' },
+    });
+    fireEvent.click(
+      await screen.findByRole('button', { name: SUGGESTION.label }),
+    );
+
+    expect(focusedOnSelect).toEqual([opener]);
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('makes the rest of the page inert while the search is full screen', () => {
+    render(
+      <>
+        <SiteHeader onSelectAddress={selectSpy()} />
+        <main>
+          <button type="button">Zoom in</button>
+        </main>
+      </>,
+    );
+    const carte = screen.getByRole('link', { name: 'Carte' });
+    const zoom = screen.getByRole('button', { name: 'Zoom in' });
+
+    openSearch();
+
+    const dialog = screen.getByRole('dialog', { hidden: true });
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(dialog.closest('[inert]')).toBeNull();
+    expect(carte.closest('[inert]')).not.toBeNull();
+    expect(zoom.closest('[inert]')).not.toBeNull();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Fermer' }));
+
+    expect(document.querySelector('[inert]')).toBeNull();
+  });
 });
