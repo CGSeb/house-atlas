@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Maquette · Fiche quartier</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .page {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 32px 24px 80px;
+      }
+      .crumbs {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .crumbs a {
+        color: inherit;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1fr 420px;
+        gap: 32px;
+        align-items: stretch;
+        margin: 8px 0 32px;
+      }
+      h1 {
+        font-size: 36px;
+        line-height: 1.1;
+        letter-spacing: -0.01em;
+      }
+      .subtitle {
+        color: var(--muted);
+        margin: 6px 0 20px;
+      }
+      #minimap {
+        min-height: 260px;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        overflow: hidden;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      .sections {
+        display: grid;
+        gap: 20px;
+      }
+      .chart-wrap {
+        position: relative;
+        max-width: 640px;
+      }
+      .chart .hit {
+        cursor: crosshair;
+        outline: none;
+      }
+      .chart .hit:focus-visible {
+        fill: var(--accent-soft);
+        fill-opacity: 0.6;
+      }
+      .tip {
+        position: absolute;
+        top: 4px;
+        min-width: 210px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        font-size: 13px;
+        pointer-events: none;
+      }
+      .tip-year {
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+      .tip-row {
+        display: grid;
+        grid-template-columns: 10px 1fr auto;
+        gap: 2px 8px;
+        align-items: center;
+        font-variant-numeric: tabular-nums;
+      }
+      .tip-row + .tip-row {
+        margin-top: 6px;
+      }
+      .tip-row i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+      .tip-row small {
+        grid-column: 2 / 4;
+        color: var(--muted);
+      }
+      .chart {
+        width: 100%;
+        max-width: 640px;
+        display: block;
+        height: auto;
+        margin-top: 12px;
+      }
+      .chart text {
+        font-family: Geist, sans-serif;
+        font-size: 11px;
+        fill: var(--muted);
+      }
+      .series-key {
+        display: flex;
+        gap: 16px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .series-key i {
+        display: inline-block;
+        width: 14px;
+        height: 3px;
+        border-radius: 2px;
+        vertical-align: middle;
+        margin-right: 6px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+        margin-top: 8px;
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 6px 4px;
+        border-top: 1px solid var(--border);
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      th {
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .hbars {
+        display: grid;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .hbar {
+        display: grid;
+        grid-template-columns: 110px 1fr 44px;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+      }
+      .hbar div {
+        height: 14px;
+        border-radius: 4px;
+        background: var(--accent);
+        opacity: 0.75;
+      }
+      .hbar span:last-child {
+        text-align: right;
+        color: var(--muted);
+      }
+      .neighbours {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      details.more summary {
+        cursor: pointer;
+        color: var(--accent);
+        font-weight: 500;
+        font-size: 15px;
+        margin-top: 12px;
+      }
+      @media (max-width: 960px) {
+        .hero,
+        .grid2 {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 720px) {
+        .page {
+          padding: 20px 16px 64px;
+        }
+        h1 {
+          font-size: 28px;
+        }
+        #minimap {
+          min-height: 180px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="accueil.html">
+        <span class="brand-mark" aria-hidden="true"
+          ><span class="l-B"></span><span class="l-D"></span
+          ><span class="l-F"></span></span
+        >House Atlas</a
+      >
+      <div class="header-search">
+        <label class="search">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            type="search"
+            aria-label="Rechercher une adresse"
+            placeholder="Rechercher une adresse"
+          />
+        </label>
+      </div>
+      <nav class="header-nav" aria-label="Principale">
+        <a href="carte.html">Carte</a>
+      </nav>
+    </header>
+    <main class="page" id="page"></main>
+    <div class="mock-note">Maquette · données pilotes réelles</div>
+
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+    <script src="data/iris.js"></script>
+    <script src="data/neighbourhoods.js"></script>
+    <script src="maquettes.js"></script>
+    <script>
+      const code =
+        new URLSearchParams(location.search).get('code') ?? '310440102';
+      const { info, prices, rents } = NEIGHBOURHOODS[code];
+      const type = (list, t) =>
+        list.propertyTypes?.find((x) => x.propertyType === t);
+      const NAMES = { house: 'Maisons', apartment: 'Appartements' };
+      const isWholeCommune = code.endsWith('0000');
+
+      let CHART = null;
+
+      function priceChart() {
+        const series = ['house', 'apartment']
+          .map((t) => type(prices, t))
+          .filter(Boolean);
+        const values = series.flatMap((s) =>
+          s.years.map((y) => y.price?.medianPricePerSqm).filter(Boolean),
+        );
+        if (values.length === 0)
+          return '<p class="muted">Données insuffisantes : moins de 5 ventes par année.</p>';
+        const min = Math.floor(Math.min(...values) / 500) * 500;
+        const max = Math.ceil(Math.max(...values) / 500) * 500;
+        const years = prices.period
+          ? Array.from(
+              { length: prices.period.to - prices.period.from + 1 },
+              (_, i) => prices.period.from + i,
+            )
+          : [];
+        const W = 640,
+          H = 200,
+          L = 48,
+          R = 12,
+          T = 12,
+          B = 28;
+        const x = (year) =>
+          L + ((year - years[0]) / Math.max(1, years.length - 1)) * (W - L - R);
+        const y = (v) => T + (1 - (v - min) / (max - min || 1)) * (H - T - B);
+        const colors = { house: '#c2410c', apartment: '#1f4fd1' };
+        let svg = '';
+        for (let v = min; v <= max; v += 500)
+          svg += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${formatNumber(v)}</text>`;
+        years.forEach(
+          (yr) =>
+            (svg += `<text x="${x(yr)}" y="${H - 8}" text-anchor="middle">${yr}</text>`),
+        );
+        for (const s of series) {
+          const points = s.years.filter((p) => p.price);
+          let path = '';
+          s.years.forEach((p, i) => {
+            if (!p.price) return;
+            const prev = s.years[i - 1];
+            path += `${prev?.price ? 'L' : 'M'}${x(p.year)},${y(p.price.medianPricePerSqm)} `;
+          });
+          svg += `<path d="${path}" fill="none" stroke="${colors[s.propertyType]}" stroke-width="2.5"/>`;
+          svg += points
+            .map(
+              (p) =>
+                `<circle cx="${x(p.year)}" cy="${y(p.price.medianPricePerSqm)}" r="4" data-year="${p.year}" fill="${colors[s.propertyType]}" pointer-events="none"></circle>`,
+            )
+            .join('');
+        }
+        const key = series
+          .map(
+            (s) =>
+              `<span><i style="background:${colors[s.propertyType]}"></i>${NAMES[s.propertyType]}</span>`,
+          )
+          .join('');
+        const tables = series
+          .map(
+            (s) =>
+              `<h3>${NAMES[s.propertyType]}</h3><table><thead><tr><th>Année</th><th>Prix médian au m²</th><th>Ventes</th></tr></thead><tbody>${s.years
+                .map(
+                  (p) =>
+                    `<tr><td>${p.year}</td><td>${p.price ? formatNumber(p.price.medianPricePerSqm) + ' €/m²' : '<span class="muted">Données insuffisantes</span>'}</td><td>${p.price ? p.price.sales : ''}</td></tr>`,
+                )
+                .join('')}</tbody></table>`,
+          )
+          .join('');
+        const step = (W - L - R) / Math.max(1, years.length - 1);
+        svg += `<line class="guide" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/>`;
+        svg += years
+          .map((yr) => {
+            const label = series
+              .map((s) => {
+                const p = s.years.find((q) => q.year === yr)?.price;
+                return `${NAMES[s.propertyType]} : ${p ? formatNumber(p.medianPricePerSqm) + ' €/m², ' + p.sales + ' ventes' : 'données insuffisantes'}`;
+              })
+              .join(' ; ');
+            return `<rect class="hit" data-year="${yr}" data-x="${x(yr)}" x="${x(yr) - step / 2}" y="${T}" width="${step}" height="${H - T - B}" fill="transparent" tabindex="0" role="button" aria-label="${yr} : ${label}"/>`;
+          })
+          .join('');
+        CHART = { series, x, y, W, H, colors };
+        return `<div class="series-key">${key}</div><div class="chart-wrap"><svg class="chart" viewBox="0 0 ${W} ${H}" role="group" aria-label="Évolution du prix médian au m² par année, une zone par année">${svg}</svg><div class="tip" hidden></div></div>
+          <p class="muted small">Une année sans point compte moins de 5 ventes.</p>
+          <details class="more"><summary>Voir le détail par année</summary>${tables}</details>`;
+      }
+
+      function attachChartTooltip() {
+        const wrap = document.querySelector('.chart-wrap');
+        if (!wrap || !CHART) return;
+        const svgEl = wrap.querySelector('svg');
+        const tip = wrap.querySelector('.tip');
+        const guide = svgEl.querySelector('.guide');
+        const show = (rect) => {
+          const year = Number(rect.dataset.year);
+          const cx = Number(rect.dataset.x);
+          guide.setAttribute('x1', cx);
+          guide.setAttribute('x2', cx);
+          guide.setAttribute('visibility', 'visible');
+          svgEl
+            .querySelectorAll('circle')
+            .forEach((c) =>
+              c.setAttribute('r', Number(c.dataset.year) === year ? 6 : 4),
+            );
+          const rows = CHART.series
+            .map((s) => {
+              const p = s.years.find((q) => q.year === year)?.price;
+              return `<div class="tip-row"><i style="background:${CHART.colors[s.propertyType]}"></i><span>${NAMES[s.propertyType]}</span><b>${p ? formatNumber(p.medianPricePerSqm) + ' €/m²' : '—'}</b><small>${p ? p.sales + ' ventes' : 'moins de 5 ventes'}</small></div>`;
+            })
+            .join('');
+          tip.innerHTML = `<div class="tip-year">${year}</div>${rows}`;
+          tip.hidden = false;
+          const scale = svgEl.getBoundingClientRect().width / CHART.W;
+          const left = cx * scale;
+          const width = tip.offsetWidth;
+          const fitsRight =
+            left + 14 + width <= svgEl.getBoundingClientRect().width;
+          tip.style.left =
+            Math.max(0, fitsRight ? left + 14 : left - 14 - width) + 'px';
+        };
+        const hide = () => {
+          tip.hidden = true;
+          guide.setAttribute('visibility', 'hidden');
+          svgEl
+            .querySelectorAll('circle')
+            .forEach((c) => c.setAttribute('r', 4));
+        };
+        svgEl.querySelectorAll('.hit').forEach((rect) => {
+          rect.addEventListener('pointerenter', () => show(rect));
+          rect.addEventListener('focus', () => show(rect));
+          rect.addEventListener('click', () => show(rect));
+          rect.addEventListener('blur', hide);
+        });
+        svgEl.addEventListener('pointerleave', hide);
+      }
+
+      function rentRows() {
+        if (!rents.propertyTypes?.length)
+          return '<p>Aucune estimation de loyer pour cette commune.</p>';
+        return rents.propertyTypes
+          .map((t) => {
+            const e = t.estimate;
+            if (!e)
+              return `<p>${t.propertyType === 'house' ? 'Maison' : 'Appartement'} : aucune estimation</p>`;
+            const notes = [
+              e.scale !== 'commune'
+                ? 'Estimé avec des communes voisines comparables, faute d’annonces suffisantes dans la commune.'
+                : '',
+              e.reliability === 'fewListings'
+                ? 'Estimation peu fiable : peu d’annonces dans cette commune.'
+                : '',
+              e.reliability === 'poorFit'
+                ? 'Estimation peu fiable : le modèle explique mal les loyers observés.'
+                : '',
+            ].filter(Boolean);
+            return `<div class="tile"><div class="tile-label">${t.propertyType === 'house' ? 'Maison' : 'Appartement'}</div><div class="tile-value">${formatDecimal(e.rentPerSqm)} <small>€/m²</small></div><div class="tile-context">entre ${formatDecimal(e.lowerPerSqm)} et ${formatDecimal(e.upperPerSqm)} €/m², charges comprises</div>${notes.map((n) => `<p class="small" style="color:var(--warning);margin-top:6px">${n}</p>`).join('')}</div>`;
+          })
+          .join('');
+      }
+
+      function periods() {
+        const c = info.constructionPeriods;
+        const total = c.counts.reduce((s, x) => s + x.count, 0) || 1;
+        const name = (p) =>
+          p.from === null
+            ? 'Avant ' + (p.to + 1)
+            : p.to === null
+              ? p.from + ' et après'
+              : p.from + ' à ' + p.to;
+        return `<div class="hbars">${c.counts.map((p) => `<div class="hbar"><span>${name(p)}</span><div style="width:${(p.count / total) * 100}%"></div><span>${Math.round((p.count / total) * 100)} %</span></div>`).join('')}</div>
+          <p class="muted small" style="margin-top:8px">Sur ${formatNumber(c.diagnoses)} DPE indiquant l'année.</p>`;
+      }
+
+      const others = Object.values(NEIGHBOURHOODS)
+        .filter(
+          (n) =>
+            n.info.communeCode === info.communeCode && n.info.code !== code,
+        )
+        .map(
+          (n) =>
+            `<a class="btn" href="?code=${n.info.code}">${n.info.name}</a>`,
+        )
+        .join('');
+      const rentHouse = type(rents, 'house')?.estimate;
+
+      document.title = 'Maquette · ' + info.name;
+      document.getElementById('page').innerHTML = `
+        <nav class="crumbs" aria-label="Fil d'Ariane"><a href="carte.html">${info.communeName}</a> › ${info.name}</nav>
+        <div class="hero">
+          <div>
+            <h1>${info.name}</h1>
+            <p class="subtitle">${isWholeCommune ? `${info.communeName} n’est pas découpée en quartiers : la fiche porte sur toute la commune.` : `Quartier de ${info.communeName} · IRIS ${code}`}</p>
+            <div class="tiles">
+              ${priceTile('Maisons', type(prices, 'house')?.price)}
+              ${priceTile('Appartements', type(prices, 'apartment')?.price)}
+              ${rentHouse ? `<div class="tile"><div class="tile-label">Loyer maison (commune)</div><div class="tile-value">${formatDecimal(rentHouse.rentPerSqm)} <small>€/m²</small></div><div class="tile-context">charges comprises</div></div>` : ''}
+              <div class="tile"><div class="tile-label">Bâtiments</div><div class="tile-value">${formatNumber(info.buildings)}</div><div class="tile-context">selon le RNB</div></div>
+            </div>
+            <div style="margin-top:20px"><a class="btn btn-primary" href="carte.html?quartier=${code}">Voir sur la carte</a></div>
+          </div>
+          <div id="minimap" role="img" aria-label="Contour du quartier"></div>
+        </div>
+        <div class="sections">
+          <section class="section" aria-labelledby="h-prix">
+            <h2 id="h-prix">Prix de vente</h2>
+            <p class="section-lede">Prix médian au m² des ventes de 2021 à 2025 : la moitié des ventes s’est faite au-dessus, l’autre en dessous. Il faut au moins 5 ventes pour afficher un prix.</p>
+            ${priceChart()}
+            <details class="source"><summary>Source : DVF (DGFiP) · ventes de 2021 à 2025</summary><p>DVF (Demandes de valeurs foncières), DGFiP. Le site ne montre aucune vente individuelle.</p></details>
+          </section>
+          <div class="grid2">
+            <section class="section" aria-labelledby="h-loyers">
+              <h2 id="h-loyers">Loyers de la commune</h2>
+              <p class="section-lede">Loyer d’annonce estimé pour un logement non meublé au 3e trimestre 2025, pas le loyer des locataires en place. Dans 95 % des cas, le loyer réel est dans la fourchette.</p>
+              <div class="tiles">${rentRows()}</div>
+              <details class="source"><summary>Source : ANIL, carte des loyers 2025</summary><p>Estimations ANIL, à partir des données du Groupe SeLoger et de leboncoin (carte des loyers 2025, ministère du Logement), données récupérées le ${rents.retrievedOn?.split('-').reverse().join('/') ?? ''}.</p></details>
+            </section>
+            <section class="section" aria-labelledby="h-energie">
+              <h2 id="h-energie">Énergie des logements</h2>
+              <p class="section-lede">Répartition des étiquettes énergie des DPE publiés dans le quartier, sur ${formatNumber(info.energyLabels.diagnoses)} DPE.</p>
+              ${stackBar(info.energyLabels)}
+              <h3>Période de construction</h3>
+              ${periods()}
+              <details class="source"><summary>Sources : DPE (ADEME), RNB</summary><p>DPE de l’ADEME, RNB (Référentiel national des bâtiments), contours IRIS de l’IGN et de l’Insee.</p></details>
+            </section>
+          </div>
+          ${others ? `<section class="section" aria-labelledby="h-autres"><h2 id="h-autres">Autres quartiers de ${info.communeName}</h2><div class="neighbours" style="margin-top:12px">${others}</div></section>` : ''}
+        </div>`;
+
+      attachChartTooltip();
+
+      const feature = IRIS.features.find((f) => f.properties.code === code);
+      const bounds = new maplibregl.LngLatBounds();
+      const flat = feature.geometry.coordinates.flat(Infinity);
+      for (let i = 0; i < flat.length; i += 2)
+        bounds.extend([flat[i], flat[i + 1]]);
+      const map = new maplibregl.Map({
+        container: 'minimap',
+        style:
+          'https://data.geopf.fr/annexes/ressources/vectorTiles/styles/PLAN.IGN/standard.json',
+        bounds,
+        fitBoundsOptions: { padding: 24 },
+        interactive: false,
+        attributionControl: false,
+      });
+      map.on('load', () => {
+        map.addSource('iris', { type: 'geojson', data: IRIS });
+        map.addLayer({
+          id: 'others',
+          type: 'line',
+          source: 'iris',
+          paint: {
+            'line-color': '#1f4fd1',
+            'line-width': 1,
+            'line-opacity': 0.4,
+          },
+        });
+        map.addLayer({
+          id: 'fill',
+          type: 'fill',
+          source: 'iris',
+          filter: ['==', ['get', 'code'], code],
+          paint: { 'fill-color': '#1f4fd1', 'fill-opacity': 0.12 },
+        });
+        map.addLayer({
+          id: 'line',
+          type: 'line',
+          source: 'iris',
+          filter: ['==', ['get', 'code'], code],
+          paint: { 'line-color': '#1f4fd1', 'line-width': 3 },
+        });
+      });
+    </script>
+  </body>
+</html>

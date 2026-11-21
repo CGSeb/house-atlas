@@ -8,6 +8,9 @@ pre-commit:
       stage_fixed: true
     - name: lint
       glob: '*.{ts,tsx,mts,js,mjs,jsx}'
+      exclude:
+        - 'research/**'
+        - 'docs/product/maquettes/**'
       run: node_modules/.bin/oxlint --type-aware --deny-warnings {staged_files}
 
 commit-msg:
