@@ -16,9 +16,6 @@
     "test": "turbo run test",
     "test:e2e": "turbo run test:e2e",
     "agent:setup": "node scripts/setup-worktree.ts",
-    "agent:merge": "node scripts/agent-merge.ts",
-    "agent:cost": "node scripts/agent-cost.ts",
-    "session:digest": "node scripts/session-files.ts",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
     "db:migrate": "pnpm --filter @house-atlas/api db:migrate",
@@ -52,8 +49,7 @@
     "prettier": "^3.4.2",
     "turbo": "^2.11.11",
     "typescript": "catalog:",
-    "vitest": "catalog:",
-    "zod": "catalog:"
+    "vitest": "catalog:"
   },
   "packageManager": "pnpm@12.21.0"
 }

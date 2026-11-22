@@ -5,7 +5,6 @@
     ".": {
       "entry": [
         ".claude/hooks/after-edit.ts",
-        ".claude/hooks/before-stop.ts",
         ".claude/hooks/before-tool.ts",
         "scripts/*.ts"
       ],

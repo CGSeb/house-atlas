@@ -44,9 +44,9 @@ describe('evaluateCommand', () => {
   });
 
   it.each(['gh pr merge 18 --rebase', 'gh.exe pr merge 18 --squash'])(
-    'asks for %s',
+    'lets the orchestrator run %s',
     (command) => {
-      expect(decision(command)).toBe('ask');
+      expect(decision(command)).toBeUndefined();
     },
   );
 
@@ -73,7 +73,7 @@ describe('evaluateCommand', () => {
     expect(decision(`${body}\ngit push origin main`)).toBe('deny');
   });
 
-  it('prefers a denial over a question', () => {
+  it('denies a push chained after a merge', () => {
     expect(decision('gh pr merge 1; git push origin main')).toBe('deny');
   });
 });

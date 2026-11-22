@@ -1,0 +1,42 @@
+# Factory notes
+
+What agents must know about this repository that `docs/agents/factory.yml` cannot say in one value. The factorydeck skills read each section below by its heading; keep the headings, and write « None. » under one with nothing to say.
+
+## Checks
+
+- **Docker first.** The API e2e tests need Postgres and the proofs drive Chromium in Docker. Never start Docker Desktop yourself; when Docker or Postgres stops answering, stop at once and report `services-down`.
+- **Prepare a worktree** with `pnpm agent:setup`: it links the main checkout's `.env`, installs dependencies and checks that Postgres answers. Never run `pnpm db:up` from a worktree: Docker Compose names its project after the folder, and a second stack would collide on the ports.
+- **WSL**: Node and pnpm live in `~/.local/bin`; prefix commands with `export PATH="$HOME/.local/bin:$PATH"`.
+- **Narrow checks while building**: one test file (`pnpm --filter @house-atlas/web exec vitest run <file>`), one feature (`pnpm verify replay <feature> --offline-basemap`). **Once, at the end**: the full `pnpm verify replay --offline-basemap`, `pnpm check` and `pnpm build`. A formatting failure is fixed by `pnpm fix`.
+- **Error states** are proven in the real app too: `--fail-request <path>` fails one route the page calls, `verify stop` stops a whole server.
+- **Pilot data**: a feature that shows data is proven on `data/pilot`, never on rows written by hand. A case the pilot lacks is a `partial_proofs` entry; it costs nothing when an API e2e test on a real database covers each case.
+- **A new data source** extracts alone: `pnpm data:extract <source id>` downloads only it and leaves the other tables of `data/pilot` and their dates as they are. Never rerun the full extract.
+- **Migrations**: a migration that collides in a rebase is regenerated with `pnpm --filter @house-atlas/api db:generate`, never edited. Migrations live in `apps/api/drizzle/`.
+- **Specs**: `check-spec` reads the tables of the spec's « Données » in `apps/api/src/db/schema.ts`, and `data/pilot` when a threshold or a bucket depends on real values. A column that can be `NULL` needs its absence formula in the spec even when no pilot row is empty; a coded field lists the source's whole nomenclature, not only the pilot's values. The sections of a spec are fixed: run `pnpm product` after editing one.
+- **Pull request bodies** go to `gh.exe --body-file` as a Windows path: `wslpath -w <file>`.
+
+## Commits
+
+`type: :gitmoji: Subject`, in English, imperative, capital first letter, no final period; the `commit-msg` hook checks it.
+
+- Feature: `feat: :sparkles: Add the dwelling sheet page`
+- Fix: `fix: :bug: Keep the selection when the map moves`
+- Refactor: `refactor: :recycle: Split the map panel`
+- Test: `test: :white_check_mark: Cover the empty search`
+- Docs: `docs: :memo: Add spec 018`
+- Tooling: `chore: :wrench: Run the stop gate on subagents`
+
+Pull request titles are in English (they become the squash commit); pull request bodies and every GitHub comment are in French.
+
+## Main branch protection
+
+Not available: the repository is private on GitHub Free, and the API answers « Upgrade to GitHub Pro or make this repository public ». The merge gate is the orchestrator's prose and the Claude Code guard (`scripts/command-guard.ts`), which denies pushes to `main`. Turn protection on (required check `Check`, branch up to date) if the repository goes public or the plan changes, then set `build.main_branch_protection` to true.
+
+## Reviewer rules
+
+- No individual DVF sale reaches the API or the front, except the neighbourhood aggregates (data rules of `docs/product/vision.md`).
+- The diff follows « Code organization », « Type safety » and « Tests and database » of `AGENTS.md`, and the `AGENTS.md` of each app it touches.
+- Front: reuse the components of `apps/web/src/components` and the tokens of `globals.css`; a new component has its stories.
+- Shapes crossing the API and the front live in `packages/shared`; every schema change goes through a Drizzle migration.
+- Only `feat/…` or `fix/…` branches build features: another prefix is a `major` finding.
+- Serenity calibration: pull request #49 (88) is one a person would merge as is. What other features rely on here: the exports of `packages/shared`, the props and behaviour of an existing component, the layout, and the map's layers, selection and URL. A source downloaded for the pilot's département only, or a reader that fails loudly on a format the data does not use, is a scope limit and costs nothing. The feature sheets of `verify-house-atlas` and the Drizzle `snapshot.json` files do not count as changed lines.

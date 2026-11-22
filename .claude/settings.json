@@ -18,14 +18,20 @@
       "Bash(pnpm --filter @house-atlas/* test:e2e)",
       "Bash(pnpm --filter @house-atlas/* build)",
       "Bash(pnpm agent:setup)",
-      "Bash(pnpm agent:merge *)",
       "Bash(pnpm db:up)",
       "Bash(pnpm db:migrate)",
       "Bash(pnpm verify *)",
       "Bash(pnpm -s verify *)",
-      "Bash(pnpm verify:check)"
+      "Bash(pnpm verify:check)",
+      "Read(./.env.example)"
     ],
-    "deny": ["Read(./.env)"]
+    "deny": [
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push origin main)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
   },
   "hooks": {
     "PreToolUse": [
@@ -51,17 +57,17 @@
           }
         ]
       }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "PATH=\"$HOME/.local/bin:$PATH\" node \"$CLAUDE_PROJECT_DIR/.claude/hooks/before-stop.ts\"",
-            "timeout": 600
-          }
-        ]
-      }
     ]
+  },
+  "extraKnownMarketplaces": {
+    "factorydeck": {
+      "source": {
+        "source": "github",
+        "repo": "CGSeb/factorydeck-skills"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "factorydeck-skills@factorydeck": true
   }
 }

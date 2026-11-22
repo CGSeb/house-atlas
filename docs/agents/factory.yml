@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/CGSeb/factorydeck-skills/main/skills/setup-factory/factory.schema.json
+#
+# How this repository runs its agent workflow. The factorydeck skills and their stop gate read
+# this file; /setup-factory wrote it, and you can edit it by hand or from FactoryDeck.
+# Keep it to plain block YAML: two-space indentation, one key per line, strings in quotes
+# when they hold « : », « # » or start with a symbol. The stop gate reads repository.main_branch,
+# checks.command and checks.stop_gate with a small shell parser.
+# What needs more than a value (notes on the checks, the commit convention, the rules for the
+# reviewer) goes in docs/agents/factory-notes.md.
+
+version: 2
+
+repository:
+  git_host: github
+  # Path of the file that holds the exact CLI command of each operation the skills name in bold.
+  git_host_commands: docs/agents/git-host.md
+  main_branch: main
+  merge_method: squash # squash | merge | rebase
+
+agents:
+  # Coding agents that work on this repository: claude-code, codex, copilot, gemini-cli, cursor, or another name.
+  used: [claude-code]
+  instructions_file: AGENTS.md
+  skills_folder: .claude/skills/
+  # A model name the agent that runs build-feature accepts for a subagent, or session-default.
+  # With several agents, map each one to its model: { claude-code: haiku, codex: <model> }.
+  models:
+    spec_check: opus
+    worker: session-default
+    reviewer: session-default
+    shipper: haiku
+
+people:
+  # Language of issue comments, questions, pull request bodies and score reports.
+  language: French
+  hand_work_to: '@me'
+
+checks:
+  # One command that runs format, lint, types and tests.
+  command: 'pnpm -s check --output-logs=errors-only'
+  stop_gate: true
+  verification_skill: verify-house-atlas
+  services:
+    # Succeeds only when the shared services the checks need answer; none when there are none.
+    check: '(docker info >/dev/null 2>&1 || docker.exe info >/dev/null 2>&1) && docker compose -p house-atlas ps --status running --services | grep -q .'
+    # Starts them, from the main checkout only.
+    start: 'pnpm db:up'
+    # What the person starts by hand when the check fails. Agents never start it themselves.
+    manual_start: 'Docker Desktop, started by hand on Windows'
+
+specs:
+  folder: docs/product/specs/
+  file_name: NNN-short-name.md
+  product_context: docs/product/vision.md
+  # The exact text this repository uses for each part of a spec.
+  format:
+    status_line: 'Statut :'
+    status_values:
+      draft: idée
+      ready: prêt
+      done: fait
+    depends_on_line: 'Dépend de :'
+    checked_line: 'Vérifiée :'
+    sections:
+      user_goal: '## Objectif utilisateur'
+      criteria: "## Critères d'acceptation"
+      rules: '## Données'
+      proof: '## Preuve attendue'
+      out_of_scope: '## Hors périmètre'
+
+issues:
+  title: 'NNN · Name'
+  dependencies: blocking-links # blocking-links | depends-on-line
+  labels:
+    spec: spec
+    ready: agent:ready
+    working: agent:working
+    needs_spec: agent:needs-spec
+    review: agent:review
+    blocked: agent:blocked
+
+build:
+  parallel_workers: 3
+  branch_name: 'feat/<NNN>-<short-name>'
+  # The repository's own commit convention, or none.
+  commit_convention: 'type: :gitmoji: Subject'
+  # With a squash merge, the title becomes the commit on the main branch.
+  pull_request_title: 'feat: :sparkles: <Subject>'
+  # Comments builders may add to the code: directives-only (tool directives only), documentation
+  # (also documentation comments and a rare why), or any (the instructions files decide).
+  code_comments: directives-only
+  auto_merge: true
+  serenity_threshold: 80
+  main_branch_protection: false
+
+# A pull request that changes one of these needs a person, whatever its score: they hold the
+# rules the agents are graded by. The feature map of the verification skill is the exception.
+protected_paths:
+  - AGENTS.md
+  - CLAUDE.md
+  - docs/agents/
+  - docs/product/vision.md
+  - .claude/
+  - .github/
+  - scripts/
+  - packages/tsconfig/
+  - knip.json
+  - lefthook.yml
+  - .lefthookrc
+  - turbo.json
+  - tsconfig.json
+  - pnpm-workspace.yaml
+  - .prettierrc.json
+  - .prettierignore
+  - dependency-cruiser.base.mjs
+  - 'every AGENTS.md, .oxlintrc.json, .dependency-cruiser.* and vitest*.config.* of the apps and packages'

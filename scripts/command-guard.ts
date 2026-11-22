@@ -1,7 +1,7 @@
 import { basename } from 'node:path';
 
 export interface GuardVerdict {
-  decision: 'deny' | 'ask';
+  decision: 'deny';
   reason: string;
 }
 
@@ -39,7 +39,6 @@ const HEREDOC =
   /<<-?\s*(['"]?)(\w+)\1([^\n]*)\n[\s\S]*?\n[ \t]*\2[ \t]*(?=\n|$)/g;
 
 const deny = (reason: string): GuardVerdict => ({ decision: 'deny', reason });
-const ask = (reason: string): GuardVerdict => ({ decision: 'ask', reason });
 
 /** Splits a shell line into commands and words; quoted text and heredoc bodies stay data. */
 function parseCommands(source: string): string[][] {
@@ -175,20 +174,11 @@ function checkCommand(words: string[], context: GuardContext): GuardVerdict[] {
   const [first = '', ...args] = start === -1 ? [] : words.slice(start);
   const program = basename(first);
   const script = nestedScript(program, args);
-  const isMerge =
-    (program === 'gh' || program === 'gh.exe') &&
-    args[0] === 'pr' &&
-    args[1] === 'merge';
   return [
     assignments.includes('LEFTHOOK=0')
       ? deny('Git hooks must run: do not disable lefthook.')
       : undefined,
     program === 'git' ? checkGit(args, context.branch) : undefined,
-    isMerge
-      ? ask(
-          'Merging a pull request needs approval: agents merge through `pnpm agent:merge`, which checks the gates.',
-        )
-      : undefined,
     checkEnvRead(program, words, args),
     ...(script === undefined ? [] : allVerdicts(script, context)),
   ].filter((verdict) => verdict !== undefined);
@@ -206,6 +196,5 @@ export function evaluateCommand(
   source: string,
   context: GuardContext,
 ): GuardVerdict | undefined {
-  const verdicts = allVerdicts(source, context);
-  return verdicts.find(({ decision }) => decision === 'deny') ?? verdicts[0];
+  return allVerdicts(source, context)[0];
 }
