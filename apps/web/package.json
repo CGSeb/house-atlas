@@ -21,8 +21,8 @@
   },
   "dependencies": {
     "@house-atlas/shared": "workspace:*",
-    "lucide-react": "^1.77.0",
-    "maplibre-gl": "^6.19.0",
+    "lucide-react": "^1.83.0",
+    "maplibre-gl": "^6.20.0",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
