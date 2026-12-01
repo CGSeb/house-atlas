@@ -31,8 +31,8 @@
   "devDependencies": {
     "@house-atlas/tsconfig": "workspace:*",
     "@maplibre/maplibre-gl-style-spec": "26.8.0",
-    "@storybook/nextjs-vite": "10.6.7",
-    "@storybook/react": "10.6.7",
+    "@storybook/nextjs-vite": "10.6.9",
+    "@storybook/react": "10.6.9",
     "@tailwindcss/turbopack": "4.3.5",
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/react": "^16.3.3",
@@ -43,10 +43,10 @@
     "@vitest/coverage-v8": "catalog:",
     "axe-core": "catalog:",
     "happy-dom": "^21.0.4",
-    "storybook": "10.6.7",
+    "storybook": "10.6.9",
     "tailwindcss": "4.3.5",
     "typescript": "catalog:",
-    "vite": "^8.3.8",
+    "vite": "^8.4.0",
     "vitest": "catalog:"
   }
 }

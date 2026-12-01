@@ -39,15 +39,15 @@
   },
   "devDependencies": {
     "@house-atlas/tsconfig": "workspace:*",
-    "@nestjs/cli": "^12.0.0",
-    "@nestjs/schematics": "^12.0.0",
-    "@nestjs/testing": "^12.0.1",
+    "@nestjs/cli": "^12.0.15",
+    "@nestjs/schematics": "^12.0.17",
+    "@nestjs/testing": "^12.6.3",
     "@types/node": "catalog:",
     "@types/pg": "^8.23.1",
     "@vitest/coverage-v8": "catalog:",
     "drizzle-kit": "1.0.0-rc.5",
     "typescript": "catalog:",
-    "vite": "^8.0.0",
+    "vite": "^8.4.0",
     "vitest": "catalog:"
   }
 }
