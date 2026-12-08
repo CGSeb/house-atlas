@@ -18,7 +18,7 @@ services:
       retries: 10
 
   tiles:
-    image: ghcr.io/maplibre/martin:1.16.1
+    image: ghcr.io/maplibre/martin:2.1.0
     restart: unless-stopped
     command: ['--listen-addresses', '0.0.0.0:3000']
     environment:
