@@ -1,0 +1,25 @@
+# Interface commune
+
+Sur toutes les pages, on reconnaît le même site : même en-tête, mêmes couleurs, mêmes façons de montrer un chiffre, une alerte ou une source. Aucune information technique qui ne concerne pas l'utilisateur n'est affichée.
+
+## En-tête
+
+- L'en-tête de chaque page montre la marque « House Atlas », qui ramène à l'accueil, le champ « Rechercher une adresse » et un lien « Carte ».
+- Sur téléphone (moins de 720 px de large), l'en-tête garde la marque et « Carte », et remplace le champ par un bouton loupe « Rechercher une adresse ». Ce bouton ouvre la recherche en plein écran ; Échap ou « Fermer » la referme et rend le focus à la loupe.
+- Sur la carte, choisir une adresse dans la recherche centre la carte sur elle (voir [Recherche d'adresse](recherche-adresse.md)). Sur toute autre page, cela ouvre la [fiche de l'adresse](fiche-habitation.md).
+
+## Service indisponible
+
+L'état du service n'est pas affiché quand tout va bien. Quand le service ne répond pas, un bandeau apparaît sous l'en-tête et est annoncé aux lecteurs d'écran : « Le service est momentanément indisponible : certaines informations peuvent manquer. »
+
+## Thème
+
+Le site suit le réglage clair ou sombre du système. Il n'y a pas de sélecteur de thème.
+
+## Accessibilité
+
+- Tout se fait au clavier.
+- Aucune information ne repose sur la seule couleur : une étiquette énergie affiche toujours sa lettre, et les icônes ne portent jamais seules une information.
+- Les actions sont des boutons et les navigations des liens. « Fermer » est un bouton dans tous les panneaux.
+- Les graphiques ont une alternative textuelle.
+- L'interface est en français courant et explique les sigles (DPE, IRIS, PPR).
