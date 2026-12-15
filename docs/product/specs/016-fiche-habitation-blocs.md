@@ -1,9 +1,11 @@
 # 016 · Fiche habitation : blocs en cartes
 
 Statut : prêt
-Dépend de : 011, 015
+Dépend de : 015
 Vérifiée : 2026-11-20
 Maquette : `docs/product/maquettes/habitation.html` (blocs Énergie, Bâtiment, Services, Risques)
+
+Les specs 001 à 012 citées ici sont livrées : leur comportement est décrit dans `docs/product/fonctionnalites/`, et la correspondance entre numéros et pages est dans `docs/adr/0012-documentation-fonctionnelle.md`.
 
 ## Objectif utilisateur
 

@@ -82,6 +82,8 @@ specs:
   # root), wiki page URLs and external page URLs. factory-notes.md says how to read each non-file one.
   product_context:
     - docs/product/vision.md
+    - docs/product/fonctionnalites/
+    - docs/adr/
   # The exact text this repository uses for each part of a spec.
   format:
     status_line: 'Statut :'

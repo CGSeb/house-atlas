@@ -24,14 +24,14 @@ What agents must know about this repository that `docs/agents/factory.yml` canno
 - Fix: `fix: :bug: Keep the selection when the map moves`
 - Refactor: `refactor: :recycle: Split the map panel`
 - Test: `test: :white_check_mark: Cover the empty search`
-- Docs: `docs: :memo: Add spec 018`
+- Docs: `docs: :memo: Add the ADR on the map tiles`
 - Tooling: `chore: :wrench: Add the issue tracker commands`
 
 Pull request titles are in English (they become the squash commit); pull request bodies and every GitHub comment are in French.
 
 ## Product context
 
-None. The only source, `docs/product/vision.md`, is a file of the repository.
+None. Every source of `specs.product_context` is a file of the repository: the vision, the functional documentation (`docs/product/fonctionnalites/`, one page per screen or block, read the page the feature touches) and the architecture decision records (`docs/adr/`, read the index and the decisions the feature touches).
 
 ## Main branch protection
 
@@ -44,4 +44,5 @@ Not available: the repository is private on GitHub Free, and the API answers « 
 - Front: reuse the components of `apps/web/src/components` and the tokens of `globals.css`; a new component has its stories.
 - Shapes crossing the API and the front live in `packages/shared`; every schema change goes through a Drizzle migration.
 - Only `feat/…` or `fix/…` branches build features: another prefix is a `major` finding.
+- A change to what a user sees or does updates its page in `docs/product/fonctionnalites/`, which stays free of technical detail; a decision the ADR rules of `AGENTS.md` cover adds its ADR in `docs/adr/`.
 - Serenity calibration: pull request #49 (88) is one a person would merge as is. What other features rely on here: the exports of `packages/shared`, the props and behaviour of an existing component, the layout, and the map's layers, selection and URL. A source downloaded for the pilot's département only, or a reader that fails loudly on a format the data does not use, is a scope limit and costs nothing. The feature sheets of `verify-house-atlas` and the Drizzle `snapshot.json` files do not count as changed lines.

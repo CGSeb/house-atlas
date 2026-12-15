@@ -1,9 +1,11 @@
 # 017 · Page quartier
 
 Statut : prêt
-Dépend de : 012, 014, 015
+Dépend de : 014, 015
 Vérifiée : 2026-11-20
 Maquette : `docs/product/maquettes/quartier.html` (`?code=310440102`, `?code=314110000`)
+
+Les specs 001 à 012 citées ici sont livrées : leur comportement est décrit dans `docs/product/fonctionnalites/`, et la correspondance entre numéros et pages est dans `docs/adr/0012-documentation-fonctionnelle.md`.
 
 ## Objectif utilisateur
 

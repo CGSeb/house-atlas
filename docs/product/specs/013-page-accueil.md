@@ -1,9 +1,11 @@
 # 013 · Page d'accueil
 
 Statut : prêt
-Dépend de : 012
+Dépend de : rien
 Vérifiée : 2026-11-20
 Maquette : `docs/product/maquettes/accueil.html`
+
+Les specs 001 à 012 citées ici sont livrées : leur comportement est décrit dans `docs/product/fonctionnalites/`, et la correspondance entre numéros et pages est dans `docs/adr/0012-documentation-fonctionnelle.md`.
 
 ## Objectif utilisateur
 

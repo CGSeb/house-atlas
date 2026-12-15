@@ -1,0 +1,35 @@
+# Décisions d'architecture (ADR)
+
+Une ADR (Architecture Decision Record) consigne une décision qui engage le projet : son contexte, ce qui a été choisi, ce qui a été écarté et ce que cela implique. Elle répond à la question « pourquoi est-ce comme ça ? » quand le code et la [doc fonctionnelle](../product/fonctionnalites/README.md) ne disent que « comment c'est ».
+
+## Quand en écrire une
+
+- Un choix difficile à défaire : une technologie, une source de données, une clé de jointure, une façon de stocker ou de servir les données.
+- Une règle qui contraint les fonctionnalités à venir : ce qu'on n'affiche jamais, ce qu'on ne fait pas.
+- Un choix entre plusieurs options raisonnables, quand celle qui a été écartée reviendra sûrement sur la table.
+
+Un détail d'implémentation qu'un relecteur comprend en lisant le code n'en mérite pas.
+
+## Comment
+
+- Copier [`modele.md`](modele.md) en `NNNN-titre-court.md`, avec le numéro suivant, et l'ajouter à la liste ci-dessous.
+- Une ADR acceptée ne se réécrit pas. Pour revenir sur une décision, écrire une nouvelle ADR qui la remplace, et passer l'ancienne en « remplacée par NNNN ».
+- L'ADR va dans la pull request qui met la décision en œuvre, ou la précède.
+- Elle est en français, comme le reste de `docs/`.
+
+## Liste
+
+| N°                                                | Décision                                                       | Statut   |
+| ------------------------------------------------- | -------------------------------------------------------------- | -------- |
+| [0001](0001-consigner-les-decisions.md)           | Consigner les décisions dans des ADRs                          | Acceptée |
+| [0002](0002-stack-technique.md)                   | Next.js, NestJS, PostGIS, Drizzle, Martin et DuckDB            | Acceptée |
+| [0003](0003-contrat-partage-zod.md)               | Un paquet partagé en Zod, seul contrat entre l'API et le front | Acceptée |
+| [0004](0004-territoire-pilote-fige.md)            | Un territoire pilote figé et versionné                         | Acceptée |
+| [0005](0005-pas-de-vente-individuelle.md)         | Pas de vente individuelle : des agrégats d'au moins 5 ventes   | Acceptée |
+| [0006](0006-quartier-iris.md)                     | Le quartier est la zone IRIS de l'Insee                        | Acceptée |
+| [0007](0007-identifiants-nationaux.md)            | Les identifiants nationaux comme clés : BAN, RNB               | Acceptée |
+| [0008](0008-compter-tous-les-dpe.md)              | Compter tous les DPE, sans dédoublonnage                       | Acceptée |
+| [0009](0009-bdnb-export-departemental.md)         | Lire la BDNB depuis son export départemental                   | Acceptée |
+| [0010](0010-aucune-personne-aucune-indexation.md) | Ne nommer aucune personne et ne pas indexer les pages          | Acceptée |
+| [0011](0011-preuve-dans-l-application-reelle.md)  | Prouver chaque fonctionnalité dans l'application réelle        | Acceptée |
+| [0012](0012-documentation-fonctionnelle.md)       | Une documentation fonctionnelle à la place des specs du dépôt  | Acceptée |

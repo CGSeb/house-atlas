@@ -2,7 +2,7 @@
 
 Ce document est à l'interface ce que `vision.md` est au produit : il fixe l'organisation des écrans et le langage visuel que chaque spec d'interface suit. Il part de l'audit du 20 novembre 2026 (`audit-ux/README.md`) et des maquettes de `maquettes/`, qui en sont la référence visuelle : elles s'ouvrent directement dans un navigateur.
 
-Statut : validée le 20/11/2026 ; les specs 012 à 017 la mettent en œuvre.
+Statut : validée le 20/11/2026 ; l'en-tête commun et les composants sont livrés (voir [Interface commune](fonctionnalites/interface-commune.md)), les specs 013 à 017 mettent en œuvre le reste.
 
 ## Intention
 
@@ -29,7 +29,7 @@ Le nom du site à gauche, la recherche au centre dès qu'on a quitté l'accueil,
 
 - **Un seul panneau latéral** (400 px, à gauche), qui affiche selon le contexte :
   - à l'échelle des quartiers, la liste des quartiers visibles, quand rien n'est sélectionné ;
-  - à l'échelle des bâtiments, quand rien n'est sélectionné, le quartier au centre de la carte (« Vous regardez : Le Château », ses prix et ses étiquettes) et l'invitation à cliquer un bâtiment. Il n'y a plus de liste « Bâtiments visibles » à l'écran : un lien d'évitement, visible seulement au clavier, « Parcourir les bâtiments visibles au clavier », l'ouvre pour qui n'utilise pas la souris (spec 006) ;
+  - à l'échelle des bâtiments, quand rien n'est sélectionné, le quartier au centre de la carte (« Vous regardez : Le Château », ses prix et ses étiquettes) et l'invitation à cliquer un bâtiment. Il n'y a plus de liste « Bâtiments visibles » à l'écran : un lien d'évitement, visible seulement au clavier, « Parcourir les bâtiments visibles au clavier », l'ouvre pour qui n'utilise pas la souris (voir la [sélection au clavier](fonctionnalites/carte.md#sélection-au-clavier)) ;
   - le résumé de la sélection, avec le bouton « Ouvrir la fiche », quand un quartier ou un bâtiment est sélectionné.
 - La liste au clavier nomme les bâtiments par leur adresse ; l'identifiant RNB passe en détail.
 - **La légende est une barre compacte** en bas de la carte : l'échelle A à G, cliquable pour filtrer. Les filtres complets s'ouvrent depuis un bouton « Filtres » dans le panneau.
