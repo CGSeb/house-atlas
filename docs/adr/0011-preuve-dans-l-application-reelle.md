@@ -1,6 +1,6 @@
 # 0011 · Prouver chaque fonctionnalité dans l'application réelle
 
-Statut : acceptée
+Statut : remplacée par 0013
 Date : 2026-11-17
 
 ## Contexte
