@@ -67,7 +67,7 @@ function install(root: string): void {
   }
 }
 
-function answers(host: string, port: number): Promise<boolean> {
+export function answers(host: string, port: number): Promise<boolean> {
   return new Promise((resolve) => {
     const socket = connect({ host, port, timeout: POSTGRES_TIMEOUT_MS });
     const finish = (reachable: boolean): void => {

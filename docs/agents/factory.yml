@@ -1,21 +1,35 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/CGSeb/factorydeck-skills/main/skills/setup-factory/factory.schema.json
 #
-# How this repository runs its agent workflow. The factorydeck skills and their stop gate read
+# How this repository runs its agent workflow. The factorydeck skills read
 # this file; /setup-factory wrote it, and you can edit it by hand or from FactoryDeck.
 # Keep it to plain block YAML: two-space indentation, one key per line, strings in quotes
-# when they hold « : », « # » or start with a symbol. The stop gate reads repository.main_branch,
-# checks.command and checks.stop_gate with a small shell parser.
+# when they hold « : », « # » or start with a symbol. build-feature's gates read
+# some values with a small shell parser.
 # What needs more than a value (notes on the checks, the commit convention, the rules for the
 # reviewer) goes in docs/agents/factory-notes.md.
 
 version: 2
 
+# The name tools such as FactoryDeck show for this project; without it, the root folder name.
+project:
+  name: 'House Atlas'
+
+# The FactoryDeck instance this project's sessions are sent to by the factorydeck CLI
+# (factorydeck push); without it, the CLI sends nothing for this project.
+dashboard:
+  url: 'http://factorydeck.internal:4317'
+
 repository:
   git_host: github
-  # Path of the file that holds the exact CLI command of each operation the skills name in bold.
+  # Path of the file that holds the exact CLI command of each pull request, CI and wiki operation the skills name in bold.
   git_host_commands: docs/agents/git-host.md
   main_branch: main
   merge_method: squash # squash | merge | rebase
+
+# Where the issues live and the file that holds the exact command of each issue operation.
+tracker:
+  kind: github # equal to repository.git_host unless linear or jira
+  commands: docs/agents/tracker.md
 
 agents:
   # Coding agents that work on this repository: claude-code, codex, copilot, gemini-cli, cursor, or another name.
@@ -38,20 +52,36 @@ people:
 checks:
   # One command that runs format, lint, types and tests.
   command: 'pnpm -s check --output-logs=errors-only'
-  stop_gate: true
   verification_skill: verify-house-atlas
   services:
-    # Succeeds only when the shared services the checks need answer; none when there are none.
-    check: '(docker info >/dev/null 2>&1 || docker.exe info >/dev/null 2>&1) && docker compose -p house-atlas ps --status running --services | grep -q .'
-    # Starts them, from the main checkout only.
-    start: 'pnpm db:up'
-    # What the person starts by hand when the check fails. Agents never start it themselves.
-    manual_start: 'Docker Desktop, started by hand on Windows'
+    # Succeeds only when the shared services the checks need answer where the checks reach them
+    # (a connection to the database URL, a health URL), never by testing a container engine;
+    # fails within 5 seconds, naming the service and its host and port. none when there are none.
+    check: 'pnpm -s db:ping'
+    # Prepares the running services for the checks (migrations, seeds), from the main checkout only.
+    # Never starts the services themselves.
+    start: none
+    # The service the person starts by hand when the check fails, and how it is usually started.
+    # Agents never start it themselves.
+    manual_start: 'The PostGIS server of DATABASE_URL (pnpm db:up in the main checkout starts one, once Docker Desktop is started by hand on Windows)'
+    # The test stack a runner starts before each job: a Compose file of this repository, as a path
+    # from its root, or none. check above still tells whether its services answer.
+    stack: compose.test.yaml
+    # Only with a stack: the variables a runner sets for each job, one per line, in single quotes.
+    # ${<service>:<container port>} becomes 127.0.0.1:<host port>. Committed: test credentials only.
+    stack_env:
+      DATABASE_URL: 'postgresql://house_atlas:house_atlas@${db:5432}/house_atlas'
 
 specs:
+  # Where a feature spec lives: repository (a file of the folder below) or issue (the body of its
+  # issue; folder and file_name are then none).
+  location: repository
   folder: docs/product/specs/
   file_name: NNN-short-name.md
-  product_context: docs/product/vision.md
+  # The project-wide context agents read on demand: none, or a list of repository paths (from the
+  # root), wiki page URLs and external page URLs. factory-notes.md says how to read each non-file one.
+  product_context:
+    - docs/product/vision.md
   # The exact text this repository uses for each part of a spec.
   format:
     status_line: 'Statut :'
@@ -79,8 +109,24 @@ issues:
     review: agent:review
     blocked: agent:blocked
 
+# Bug tickets. A bug report is always the body of its issue. A bug issue carries this label
+# instead of issues.labels.spec, plus the same flow labels; the label differs from every label above.
+bugs:
+  label: bug
+  branch_name: 'fix/<NNN>-<short-name>'
+  pull_request_title: 'fix: :bug: <Subject>'
+  # The exact headings of a bug report. It also reuses the depends-on and checked lines of specs.format.
+  format:
+    sections:
+      observed: '## Constaté'
+      expected: '## Attendu'
+      steps: '## Étapes pour reproduire'
+      environment: '## Environnement'
+
 build:
   parallel_workers: 3
+  # Review rounds of a branch before it ships: a review, and the builder's fix when it has findings.
+  review_rounds: 2
   branch_name: 'feat/<NNN>-<short-name>'
   # The repository's own commit convention, or none.
   commit_convention: 'type: :gitmoji: Subject'
@@ -104,6 +150,7 @@ protected_paths:
   - .github/
   - scripts/
   - packages/tsconfig/
+  - compose.test.yaml
   - knip.json
   - lefthook.yml
   - .lefthookrc
