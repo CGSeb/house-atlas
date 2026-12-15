@@ -18,6 +18,7 @@
     "agent:setup": "node scripts/setup-worktree.ts",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
+    "db:ping": "node scripts/db-ping.ts",
     "db:migrate": "pnpm --filter @house-atlas/api db:migrate",
     "data:extract": "pnpm --filter @house-atlas/pipeline extract",
     "data:load": "pnpm --filter @house-atlas/pipeline load",

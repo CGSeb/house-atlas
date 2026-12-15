@@ -4,7 +4,8 @@ What agents must know about this repository that `docs/agents/factory.yml` canno
 
 ## Checks
 
-- **Docker first.** The API e2e tests need Postgres and the proofs drive Chromium in Docker. Never start Docker Desktop yourself; when Docker or Postgres stops answering, stop at once and report `services-down`.
+- **Postgres first.** The API e2e tests need the PostGIS of `DATABASE_URL` (`pnpm -s db:ping` tells whether it answers) and the proofs drive Chromium in Docker. Never start Docker Desktop yourself; when Docker or Postgres stops answering, stop at once and report `services-down`.
+- **Test stack**: on a runner, `compose.test.yaml` starts PostGIS alone with the test credentials `house_atlas`; the e2e tests create and migrate their own database next to it. The local stack stays `docker-compose.yml` (`pnpm db:up`, with Martin tiles).
 - **Prepare a worktree** with `pnpm agent:setup`: it links the main checkout's `.env`, installs dependencies and checks that Postgres answers. Never run `pnpm db:up` from a worktree: Docker Compose names its project after the folder, and a second stack would collide on the ports.
 - **WSL**: Node and pnpm live in `~/.local/bin`; prefix commands with `export PATH="$HOME/.local/bin:$PATH"`.
 - **Narrow checks while building**: one test file (`pnpm --filter @house-atlas/web exec vitest run <file>`), one feature (`pnpm verify replay <feature> --offline-basemap`). **Once, at the end**: the full `pnpm verify replay --offline-basemap`, `pnpm check` and `pnpm build`. A formatting failure is fixed by `pnpm fix`.
@@ -24,9 +25,13 @@ What agents must know about this repository that `docs/agents/factory.yml` canno
 - Refactor: `refactor: :recycle: Split the map panel`
 - Test: `test: :white_check_mark: Cover the empty search`
 - Docs: `docs: :memo: Add spec 018`
-- Tooling: `chore: :wrench: Run the stop gate on subagents`
+- Tooling: `chore: :wrench: Add the issue tracker commands`
 
 Pull request titles are in English (they become the squash commit); pull request bodies and every GitHub comment are in French.
+
+## Product context
+
+None. The only source, `docs/product/vision.md`, is a file of the repository.
 
 ## Main branch protection
 
