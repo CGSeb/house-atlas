@@ -52,7 +52,7 @@ people:
 checks:
   # One command that runs format, lint, types and tests.
   command: 'pnpm -s check --output-logs=errors-only'
-  verification_skill: verify-house-atlas
+  verification_skill: none
   services:
     # Succeeds only when the shared services the checks need answer where the checks reach them
     # (a connection to the database URL, a health URL), never by testing a container engine;

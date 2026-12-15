@@ -81,7 +81,7 @@ verify replay
 verify replay building-map --offline-basemap
 ```
 
-Runs every command of a sheet's recipes (the `- **…**` bullets of `Driving it with verify`) on a fresh run launched as its preconditions ask, then tears it down. It stops a feature at its first failing command and writes `.verify/replay-report.json`. A replay of every sheet waits for any other one on the machine, whatever the worktree, so that two full replays never compete for it; a replay of named features does not wait. CI replays every sheet with `--offline-basemap` and keeps the evidence as an artifact. A replay only sees exit codes: **a result a recipe promises must be an `expect-*` action, or `--expect-status` / `--expect-text` on `verify http` and `verify db`**, not only a sentence.
+Runs every command of a sheet's recipes (the `- **…**` bullets of `Driving it with verify`) on a fresh run launched as its preconditions ask, then tears it down. It stops a feature at its first failing command and writes `.verify/replay-report.json`. A replay of every sheet waits for any other one on the machine, whatever the worktree, so that two full replays never compete for it; a replay of named features does not wait. The replay is paused (ADR 0013): CI replays every sheet with `--offline-basemap`, keeping the evidence as an artifact, only when the workflow is run by hand. A replay only sees exit codes: **a result a recipe promises must be an `expect-*` action, or `--expect-status` / `--expect-text` on `verify http` and `verify db`**, not only a sentence.
 
 ## Evidence
 
