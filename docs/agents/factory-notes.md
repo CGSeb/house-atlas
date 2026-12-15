@@ -13,7 +13,7 @@ What agents must know about this repository that `docs/agents/factory.yml` canno
 - **Pilot data**: a feature that shows data is proven on `data/pilot`, never on rows written by hand. A case the pilot lacks is a `partial_proofs` entry; it costs nothing when an API e2e test on a real database covers each case.
 - **A new data source** extracts alone: `pnpm data:extract <source id>` downloads only it and leaves the other tables of `data/pilot` and their dates as they are. Never rerun the full extract.
 - **Migrations**: a migration that collides in a rebase is regenerated with `pnpm --filter @house-atlas/api db:generate`, never edited. Migrations live in `apps/api/drizzle/`.
-- **Specs**: `check-spec` reads the tables of the spec's « Données » in `apps/api/src/db/schema.ts`, and `data/pilot` when a threshold or a bucket depends on real values. A column that can be `NULL` needs its absence formula in the spec even when no pilot row is empty; a coded field lists the source's whole nomenclature, not only the pilot's values. The sections of a spec are fixed: run `pnpm product` after editing one.
+- **Specs**: `check-spec` reads the tables of the spec's « Données » in `apps/api/src/db/schema.ts`, and `data/pilot` when a threshold or a bucket depends on real values. A column that can be `NULL` needs its absence formula in the spec even when no pilot row is empty; a coded field lists the source's whole nomenclature, not only the pilot's values. The sections of a spec are fixed (`specs.format`); a spec is the body of its issue, so no repository check reads it.
 - **Pull request bodies** go to `gh.exe --body-file` as a Windows path: `wslpath -w <file>`.
 
 ## Commits

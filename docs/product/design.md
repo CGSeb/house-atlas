@@ -2,7 +2,7 @@
 
 Ce document est à l'interface ce que `vision.md` est au produit : il fixe l'organisation des écrans et le langage visuel que chaque spec d'interface suit. Il part de l'audit du 20 novembre 2026 (`audit-ux/README.md`) et des maquettes de `maquettes/`, qui en sont la référence visuelle : elles s'ouvrent directement dans un navigateur.
 
-Statut : validée le 20/11/2026 ; l'en-tête commun et les composants sont livrés (voir [Interface commune](fonctionnalites/interface-commune.md)), les specs 013 à 017 mettent en œuvre le reste.
+Statut : validée le 20/11/2026 ; l'en-tête commun et les composants sont livrés (voir [Interface commune](fonctionnalites/interface-commune.md)), les specs des issues #73 à #77 mettent en œuvre le reste.
 
 ## Intention
 

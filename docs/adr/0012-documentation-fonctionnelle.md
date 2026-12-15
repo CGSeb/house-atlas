@@ -12,8 +12,9 @@ Les fonctionnalités ont été décrites dans des specs numérotées de `docs/pr
 - Le dépôt ne garde plus de specs. Ce que fait le produit est décrit dans `docs/product/fonctionnalites/`, une page par écran ou par bloc, qui décrit l'état actuel, en termes d'utilisateur, sans technique.
 - Les choix techniques et les règles durables vont dans les ADRs (ADR 0001).
 - Le détail technique d'une source (colonnes, codes, nomenclatures) se lit dans le code du pipeline et dans `research/`.
-- Une fonctionnalité à venir est décrite dans son issue GitHub. Une fois livrée, la pull request met à jour la page fonctionnelle concernée.
+- Une fonctionnalité à venir est décrite dans le corps de son issue GitHub, qui est sa spec (`specs.location: issue` dans `docs/agents/factory.yml`). Une fois livrée, la pull request met à jour la page fonctionnelle concernée.
 - Les specs livrées (001 à 012) sont supprimées : leur contenu fonctionnel est dans les nouvelles pages et leur historique reste dans git.
+- Les specs encore ouvertes (013 à 017) passent dans le corps de leurs issues (#73 à #77), et le dossier `docs/product/specs/` disparaît, avec la vérification de son format dans `pnpm product`.
 
 ## Options écartées
 
@@ -22,7 +23,8 @@ Les fonctionnalités ont été décrites dans des specs numérotées de `docs/pr
 
 ## Conséquences
 
-- Les specs encore ouvertes (013 à 017) restent dans le dépôt jusqu'à la mise en place de la factory, qui les déplacera dans le corps de leurs issues (`specs.location: issue` dans `docs/agents/factory.yml`).
+- Une spec n'est plus relue dans une pull request : elle se discute et se vérifie dans son issue (`check-spec` y écrit ses réponses et sa ligne `Vérifiée :`).
+- Une spec ne peut plus être vérifiée par un outil du dépôt ; son format est celui que `write-spec` et `check-spec` suivent.
 - Les fiches de vérification restent la preuve exécutable de chaque fonctionnalité ; la doc fonctionnelle en est la description pour les personnes.
 
 ## Correspondance des specs supprimées
