@@ -13,6 +13,10 @@
     ".claude/skills/verify-house-atlas/helpers": {
       "entry": ["verify.ts", "check-map.ts"],
       "project": ["*.ts"]
+    },
+    "tests/browser": {
+      "entry": ["run.ts"],
+      "project": ["*.ts"]
     }
   }
 }

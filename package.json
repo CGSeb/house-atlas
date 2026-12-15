@@ -15,6 +15,7 @@
     "deps": "turbo run deps",
     "test": "turbo run test",
     "test:e2e": "turbo run test:e2e",
+    "test:browser": "node tests/browser/run.ts",
     "agent:setup": "node scripts/setup-worktree.ts",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",

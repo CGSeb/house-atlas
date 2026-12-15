@@ -1,0 +1,21 @@
+{
+  "name": "@house-atlas/browser-tests",
+  "version": "0.0.1",
+  "description": "Browser tests on the real map: launches House Atlas once with the pilot data and drives it in Chromium",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "oxlint --type-aware --deny-warnings",
+    "lint:fix": "oxlint --type-aware --fix",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@house-atlas/tsconfig": "workspace:*",
+    "@house-atlas/verify": "workspace:*",
+    "@playwright/test": "1.65.1",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
