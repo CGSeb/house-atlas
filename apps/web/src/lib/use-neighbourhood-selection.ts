@@ -44,6 +44,12 @@ function codeInUrl(): string | null {
 }
 
 function writeCodeInUrl(code: string | null): void {
+  if (
+    code ===
+    new URLSearchParams(window.location.search).get(NEIGHBOURHOOD_URL_PARAM)
+  ) {
+    return;
+  }
   const url = new URL(window.location.href);
   if (code === null) {
     url.searchParams.delete(NEIGHBOURHOOD_URL_PARAM);

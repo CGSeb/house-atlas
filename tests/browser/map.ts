@@ -46,6 +46,36 @@ export async function mapColors(page: Page, mask: Locator[]): Promise<number> {
   return distinctColors(page, png);
 }
 
+export async function pixelsOfColor(page: Page, hex: string): Promise<number> {
+  const png = await mapRegion(page).screenshot({ mask: mapOverlays(page) });
+  return page.evaluate(
+    async ([base64, color]) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${base64}`;
+      await image.decode();
+      const canvas = new OffscreenCanvas(image.width, image.height);
+      const context = canvas.getContext('2d');
+      context?.drawImage(image, 0, 0);
+      const pixels =
+        context?.getImageData(0, 0, image.width, image.height).data ??
+        new Uint8ClampedArray();
+      const target = [1, 3, 5].map((start) =>
+        Number.parseInt(color.slice(start, start + 2), 16),
+      );
+      let count = 0;
+      for (let index = 0; index < pixels.length; index += 4) {
+        const near = target.every(
+          (value, channel) =>
+            Math.abs((pixels[index + channel] ?? 0) - value) <= 8,
+        );
+        if (near) count += 1;
+      }
+      return count;
+    },
+    [png.toString('base64'), hex] as const,
+  );
+}
+
 export async function colorsAbove(page: Page, bottom: number): Promise<number> {
   const box = await mapRegion(page).boundingBox();
   if (box === null) {

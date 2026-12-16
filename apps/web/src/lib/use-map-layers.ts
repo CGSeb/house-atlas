@@ -71,12 +71,12 @@ export function addressShower({
   mapRef,
 }: MapLayers) {
   return (suggestion: AddressSuggestion): void => {
-    neighbourhoods.select(null);
-    selection.choose(suggestion);
     mapRef.current?.jumpTo({
       center: [suggestion.longitude, suggestion.latitude],
       zoom: ADDRESS_ZOOM,
     });
+    neighbourhoods.select(null);
+    selection.choose(suggestion);
   };
 }
 

@@ -129,6 +129,14 @@ describe('FranceMap', () => {
     ).toBe('page');
   });
 
+  it('makes the House Atlas brand the heading of the map page, with the banner it is given', () => {
+    render(<FranceMap banner={<p role="alert">Service indisponible</p>} />);
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'House Atlas' }),
+    ).toBeDefined();
+    expect(screen.getByRole('alert').textContent).toBe('Service indisponible');
+  });
+
   it('keeps the position in the URL', () => {
     render(<FranceMap />);
     expect(fake.options[0]).toMatchObject({ hash: true });
@@ -184,6 +192,11 @@ describe('FranceMap', () => {
     );
     expect(field()).toHaveProperty('value', '12 Rue Floréal, 31130 Balma');
     expect(screen.getByText('(+1 adresse)')).toBeDefined();
+    expect(
+      screen
+        .getByRole('link', { name: 'Ouvrir la fiche' })
+        .getAttribute('href'),
+    ).toBe('/habitations/31044_0329_00012');
     fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
     expect(panelRegion()).toBeNull();
   });
