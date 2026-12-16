@@ -36,3 +36,4 @@ Un détail d'implémentation qu'un relecteur comprend en lisant le code n'en mé
 | [0013](0013-preuve-par-les-tests.md)              | Prouver par les tests, et une petite suite sur la vraie carte  | Acceptée           |
 | [0014](0014-suppression-des-fiches.md)            | Supprimer les fiches de vérification et leur rejeu             | Acceptée           |
 | [0015](0015-commune-union-des-iris.md)            | La commune est l'union de ses IRIS                             | Acceptée           |
+| [0016](0016-territoire-local-toulouse.md)         | Un territoire local plus large, hors du dépôt                  | Acceptée           |

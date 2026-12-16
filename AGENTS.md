@@ -10,6 +10,7 @@
 | `apps/api`                          | NestJS API (Node adapter, ESM, Drizzle on PostGIS). Read `apps/api/AGENTS.md` before touching it                                                                                             |
 | `apps/pipeline`                     | Data pipeline (DuckDB, then PostGIS): extracts the pilot territory into `data/pilot`, loads it, checks its joins                                                                             |
 | `data/pilot`                        | Frozen pilot extract (Parquet and manifest), committed. `data/raw` keeps the downloads and is not versioned                                                                                  |
+| `data/local`                        | Local extracts that are not versioned, such as `toulouse` (the pilot plus Toulouse and four neighbours, ADR 0016). Tests and CI never read them                                              |
 | `packages/shared`                   | Zod schemas and types shared by the API and the front: the only contract between them                                                                                                        |
 | `packages/tsconfig`                 | Shared TypeScript configs (`base`, `node-library`, `nestjs`, `nextjs`)                                                                                                                       |
 | `docs/agents`                       | Agent workflow of the factorydeck-skills plugin: settings (`factory.yml`), notes on checks, commits and reviewer rules (`factory-notes.md`), `gh.exe` commands (`git-host.md`, `tracker.md`) |
@@ -33,6 +34,7 @@
 | `pnpm storybook`                            | Component library on `:6006`                                                                                                                                                           |
 | `pnpm dev`                                  | Front on `:3000`, API on `:4000` (needs `pnpm db:up` for a live database)                                                                                                              |
 | `pnpm data:load`, `pnpm data:validate`      | Load `data/pilot` into `DATABASE_URL` and check its joins; `pnpm data:extract [source…]` rebuilds the extract, or only the named sources                                               |
+| `pnpm data:toulouse`                        | Extract, load and validate the local `toulouse` territory into `data/local/toulouse`. `TERRITORY=toulouse` selects it for any `data:` command; the default stays `pilot`               |
 | `pnpm test:browser [playwright args]`       | Browser tests on the real map: one launch of the app (pilot data, production build, tiles, offline base map), then the suite (`pnpm test:browser -g Filtre`). Not part of `pnpm check` |
 | `pnpm --filter @house-atlas/<pkg> <script>` | Run one package's script (`web`, `api`, `pipeline`, `shared`)                                                                                                                          |
 

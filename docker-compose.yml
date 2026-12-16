@@ -20,7 +20,15 @@ services:
   tiles:
     image: ghcr.io/maplibre/martin:1.16.1
     restart: unless-stopped
-    command: ['--listen-addresses', '0.0.0.0:3000']
+    command:
+      [
+        '--listen-addresses',
+        '0.0.0.0:3000',
+        '--auto-bounds',
+        'skip',
+        '--cache-size',
+        '0',
+      ]
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-house_atlas}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-house_atlas}
     ports:

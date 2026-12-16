@@ -3,6 +3,7 @@ import type { DuckDBConnection } from '@duckdb/node-api';
 import { databaseUrl } from './config.ts';
 import { withDuckDb } from './duckdb.ts';
 import {
+  MANIFEST_FILE,
   type Manifest,
   fileHash,
   parquetFile,
@@ -21,10 +22,10 @@ export function frozenTable(
 ): Manifest['tables'][number] {
   const entry = manifest.tables.find((candidate) => candidate.table === table);
   if (entry === undefined) {
-    throw new Error(`data/pilot/manifest.json has no table ${table}`);
+    throw new Error(`${MANIFEST_FILE} has no table ${table}`);
   }
   if (fileHash(parquetFile(table)) !== entry.sha256) {
-    throw new Error(`data/pilot/${table}.parquet does not match its manifest`);
+    throw new Error(`${parquetFile(table)} does not match its manifest`);
   }
   return entry;
 }

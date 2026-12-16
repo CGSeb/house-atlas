@@ -1,4 +1,6 @@
+import { COMMUNE_CODES } from './config.ts';
 import { SERVICE_RADIUS_METERS } from './sources/zone.ts';
+import { sqlList } from './sql.ts';
 
 export interface Check {
   id: string;
@@ -34,10 +36,13 @@ const validGeometry = (table: string, column: string, minimum = 1): Check => ({
   ),
 });
 
-const everyCommune = (table: string): Check => ({
+export const everyCommune = (
+  table: string,
+  communes: readonly string[] = COMMUNE_CODES,
+): Check => ({
   id: `${table}-covers-every-commune`,
   minimum: 1,
-  sql: `SELECT count(DISTINCT commune_code)::int AS matched, 2 AS total FROM ${table}`,
+  sql: `SELECT count(DISTINCT commune_code) FILTER (WHERE commune_code = ANY(ARRAY${sqlList(communes)}))::int AS matched, ${communes.length} AS total FROM ${table}`,
 });
 
 const withinServiceRadius = (place: string, other: string): string =>
