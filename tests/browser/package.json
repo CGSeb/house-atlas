@@ -13,7 +13,7 @@
   "devDependencies": {
     "@house-atlas/tsconfig": "workspace:*",
     "@house-atlas/verify": "workspace:*",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "catalog:",
     "@types/node": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

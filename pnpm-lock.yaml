@@ -173,6 +173,9 @@ settings:
 
 catalogs:
   default:
+    '@playwright/test':
+      specifier: 1.65.1
+      version: 1.65.1
     '@types/node':
       specifier: ^26.6.6
       version: 26.6.6
@@ -182,6 +185,9 @@ catalogs:
     axe-core:
       specifier: ^4.14.1
       version: 4.14.1
+    playwright-core:
+      specifier: 1.65.1
+      version: 1.65.1
     typescript:
       specifier: ^6.0.3
       version: 6.0.3
@@ -239,7 +245,7 @@ importers:
         specifier: ^8.23.1
         version: 8.23.1
       playwright-core:
-        specifier: 1.65.1
+        specifier: 'catalog:'
         version: 1.65.1
       zod:
         specifier: 'catalog:'
@@ -468,7 +474,7 @@ importers:
         specifier: workspace:*
         version: link:../../.claude/skills/verify-house-atlas/helpers
       '@playwright/test':
-        specifier: 1.65.1
+        specifier: 'catalog:'
         version: 1.65.1
       '@types/node':
         specifier: 'catalog:'
