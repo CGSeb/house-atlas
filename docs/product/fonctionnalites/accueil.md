@@ -11,7 +11,7 @@ L'accueil montre, de haut en bas :
 - les thèmes couverts : « Énergie, bâtiment, risques, services et prix du quartier, avec la source de chaque information. » ;
 - le champ « Rechercher une adresse », en grand. Choisir une suggestion ouvre directement la [fiche de l'adresse](fiche-habitation.md) (voir [Recherche d'adresse](recherche-adresse.md)) ;
 - quatre cartes qui présentent ce que contient une fiche : Énergie, Bâtiment, Risques, Prix et loyers ;
-- le bloc « Explorer le territoire pilote », qui montre le plan IGN cadré sur le territoire pilote, sans contour de quartier (voir « La carte du territoire » plus bas), donne leur nombre, celui des bâtiments et celui des DPE (« 9 quartiers, 7 186 bâtiments et 4 108 DPE »), et mène à la [carte](carte.md) par « Ouvrir la carte » ;
+- le bloc « Explorer le territoire pilote », qui montre le plan IGN cadré sur le territoire pilote, sans contour de quartier (voir « La carte du territoire » plus bas), donne le nombre de ses quartiers, celui des bâtiments et celui des DPE (« 9 quartiers, 7 186 bâtiments et 4 108 DPE »), et mène à la [carte](carte.md) par « Ouvrir la carte » ;
 - un pied de page qui nomme les sources publiques et rappelle que le site ne montre aucune vente individuelle.
 
 Sur l'accueil, l'en-tête ne répète pas la recherche : il garde la marque et le lien « Carte ».
