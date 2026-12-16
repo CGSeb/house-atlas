@@ -17,7 +17,7 @@ test('Carte dessinée', async ({ page }) => {
     page.locator('.maplibregl-ctrl-group'),
     page.locator('.maplibregl-ctrl-attrib'),
   ];
-  await expect.poll(() => mapColors(page, mask)).toBeGreaterThanOrEqual(24);
+  await expect.poll(() => mapColors(page, mask)).toBeGreaterThanOrEqual(60);
 });
 
 test('Clic sur un bâtiment', async ({ page }) => {
