@@ -3,10 +3,14 @@ import { VisibleBuildingsList } from './visible-buildings-list';
 
 const meta: Meta<typeof VisibleBuildingsList> = {
   component: VisibleBuildingsList,
-  args: { onChoose: () => undefined, selectedRnbId: null },
+  args: {
+    onChoose: () => undefined,
+    onClose: () => undefined,
+    selectedRnbId: null,
+  },
   decorators: [
     (Story) => (
-      <div className="w-64">
+      <div className="w-100 bg-surface-raised">
         <Story />
       </div>
     ),
@@ -23,11 +27,16 @@ const buildings = [
   { rnbId: 'RACXED55BWZ2', energyLabel: 'B' },
 ];
 
-export const Several: Story = { args: { buildings } };
+const addressOf = (rnbId: string): string | null =>
+  rnbId === '1K3ZEF251TEQ' ? '14 Rue Floréal, 31130 Balma' : null;
+
+export const Several: Story = { args: { buildings, addressOf } };
 
 export const WithSelection: Story = {
-  args: { buildings, selectedRnbId: '129FH1SAP811' },
+  args: { buildings, addressOf, selectedRnbId: '129FH1SAP811' },
 };
+
+export const AddressesUnknown: Story = { args: { buildings } };
 
 export const AtTheLimit: Story = {
   args: {

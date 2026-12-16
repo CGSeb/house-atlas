@@ -10,7 +10,7 @@ export type BuildingSelection =
   | { status: 'ready'; building: Building }
   | { status: 'error'; rnbId: string };
 
-async function fetchBuilding(
+export async function fetchBuilding(
   rnbId: string,
   signal: AbortSignal,
 ): Promise<Building> {

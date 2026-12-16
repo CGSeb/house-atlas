@@ -118,16 +118,28 @@ describe('FranceMap neighbourhoods', () => {
       expect.anything(),
     );
     expect(sheet.getByText('Balma · IRIS 310440103')).toBeDefined();
-    expect(sheet.getByText('953 bâtiments')).toBeDefined();
-    const labels = sheet.getByRole('table', { name: /Étiquettes DPE/ });
-    expect(labels.textContent).toContain('(sur 417 DPE)');
-    expect(within(labels).getByRole('rowheader', { name: 'C' })).toBeDefined();
-    expect(labels.textContent).toContain('250 (60 %)');
-    expect(labels.textContent).toContain('2 (< 1 %)');
-    const smallBar = within(labels)
-      .getByRole('row', { name: /^G/ })
-      .querySelector('div');
-    expect(smallBar?.style.width).toBe('1%');
+    expect(sheet.getByText('953')).toBeDefined();
+    const labels = sheet.getByRole('figure');
+    expect(labels.textContent).toContain('Étiquettes énergie sur 417 DPE');
+    expect(
+      within(labels)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual([
+      'A 17 (4 %)',
+      'B 50 (12 %)',
+      'C 250 (60 %)',
+      'D 60 (14 %)',
+      'E 30 (7 %)',
+      'F 8 (2 %)',
+      'G 2 (< 1 %)',
+    ]);
+    expect(
+      sheet.queryByRole('table', { name: /Période de construction/ }),
+    ).toBeNull();
+    fireEvent.click(
+      sheet.getByRole('button', { name: 'Ouvrir la fiche du quartier' }),
+    );
     const periods = sheet.getByRole('table', {
       name: /Période de construction/,
     });
@@ -190,10 +202,14 @@ describe('FranceMap neighbourhoods', () => {
 
   it('lists the neighbourhoods in view as buttons, to select one with the keyboard', async () => {
     stubApi();
+    fake.zoom = 12;
     render(<FranceMap />);
+    emit('load');
     expect(
-      screen.queryByRole('navigation', { name: 'Quartiers visibles' }),
-    ).toBeNull();
+      screen.getByText(
+        'Aucun quartier à l’écran : zoomez sur le territoire pilote pour voir ses quartiers.',
+      ),
+    ).toBeDefined();
     fake.features.push(
       {
         properties: { code: '310440104', name: 'Le Château', commune: 'Balma' },
@@ -217,20 +233,20 @@ describe('FranceMap neighbourhoods', () => {
     const list = screen.getByRole('navigation', { name: 'Quartiers visibles' });
     const buttons = within(list).getAllByRole('button');
     expect(buttons.map((button) => button.textContent)).toEqual([
-      'Centre Ancien – Balma',
-      'Le Château – Balma',
+      'Centre Ancien, Balma',
+      'Le Château, Balma',
     ]);
-    fireEvent.click(
-      within(list).getByRole('button', { name: 'Centre Ancien – Balma' }),
-    );
+    const choice = within(list).getByRole('button', {
+      name: /^Centre Ancien/,
+    });
+    choice.focus();
+    fireEvent.click(choice);
     expect(
       await screen.findByRole('heading', { name: 'Centre Ancien' }),
     ).toBeDefined();
-    expect(
-      within(list)
-        .getByRole('button', { name: 'Centre Ancien – Balma' })
-        .getAttribute('aria-current'),
-    ).toBe('true');
+    expect(choice.getAttribute('aria-current')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+    expect(document.activeElement).toBe(choice);
   });
 
   it('keeps the periods of diagnoses that have no energy label', async () => {
@@ -247,6 +263,9 @@ describe('FranceMap neighbourhoods', () => {
         'Aucun DPE de ce quartier n’indique d’étiquette énergie.',
       ),
     ).toBeDefined();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ouvrir la fiche du quartier' }),
+    );
     expect(
       screen.getByRole('table', { name: /Période de construction/ }),
     ).toBeDefined();

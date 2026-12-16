@@ -4,7 +4,7 @@ Je connais l'ordre de grandeur des prix d'un quartier, sans voir les ventes de m
 
 ## Le bloc « Prix »
 
-- Le bloc « Prix » est le premier de la fiche d'un [quartier](quartiers.md), juste sous son nom.
+- Le bloc « Prix » est le premier de la fiche d'un [quartier](quartiers.md), que déplie « Ouvrir la fiche du quartier » dans le panneau de la carte. Au-dessus, le panneau reprend en chiffres le prix médian au m² des maisons et celui des appartements, ou « Données insuffisantes ».
 - Il donne le prix médian au m² des maisons, puis celui des appartements, sur les 5 dernières années civiles, chacun avec son nombre de ventes : « 3 610 €/m², sur 90 ventes ».
 - Sous le titre : « Prix médian : la moitié des ventes s'est faite au-dessus, l'autre en dessous. »
 - Sous chaque type de bien affiché, un tableau donne le détail par année (Année, Prix médian au m², Ventes), de la plus ancienne à la plus récente.

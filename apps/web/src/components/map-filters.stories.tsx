@@ -7,7 +7,7 @@ const meta: Meta<typeof MapFilters> = {
   args: { filters: NO_FILTER, onChange: () => undefined },
   decorators: [
     (Story) => (
-      <div className="relative h-[40rem] w-72">
+      <div className="relative h-[32rem] w-[44rem]">
         <Story />
       </div>
     ),
@@ -28,8 +28,6 @@ export const Filtered: Story = {
     },
   },
 };
-
-export const Collapsed: Story = { args: { defaultOpen: false } };
 
 export const NothingShown: Story = {
   args: { filters: { ...NO_FILTER, labels: [] } },

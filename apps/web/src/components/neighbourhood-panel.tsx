@@ -3,14 +3,21 @@ import type {
   NeighbourhoodPrices as Prices,
   NeighbourhoodRents as Rents,
 } from '@house-atlas/shared';
+import { useId, useState } from 'react';
+import { Button } from '@/components/button';
 import { DistributionChart } from '@/components/distribution-chart';
+import { EnergyLabelBar } from '@/components/energy-label-bar';
+import { PanelBody, PanelHeader } from '@/components/map-panel';
+import {
+  BuildingsFigure,
+  PriceFigures,
+  RentFigure,
+} from '@/components/neighbourhood-figures';
 import { NeighbourhoodPrices } from '@/components/neighbourhood-prices';
 import { NeighbourhoodRents } from '@/components/neighbourhood-rents';
 import { periodLabel } from '@/lib/construction-periods';
-import { energyColor } from '@/lib/energy-labels';
 import type { DataState } from '@/lib/use-neighbourhood-data';
 import type { NeighbourhoodSelection } from '@/lib/use-neighbourhood-selection';
-import { Button } from '@/components/button';
 
 interface NeighbourhoodPanelProps {
   selection: NeighbourhoodSelection;
@@ -21,64 +28,94 @@ interface NeighbourhoodPanelProps {
 
 type SheetData = Pick<NeighbourhoodPanelProps, 'prices' | 'rents'>;
 
-const formatCount = (count: number): string => count.toLocaleString('fr-FR');
+const NO_DIAGNOSIS =
+  'Aucun DPE publié dans ce quartier : sa performance énergétique et l’âge de ses logements sont inconnus.';
 
-function NeighbourhoodFacts({
+const communeOf = (neighbourhood: Neighbourhood): string =>
+  neighbourhood.communeName ?? `Commune ${neighbourhood.communeCode}`;
+
+function hasNoDiagnosis({
+  energyLabels,
+  constructionPeriods,
+}: Neighbourhood): boolean {
+  return energyLabels.diagnoses === 0 && constructionPeriods.diagnoses === 0;
+}
+
+function NeighbourhoodDetails({
   neighbourhood,
   prices,
   rents,
 }: SheetData & { neighbourhood: Neighbourhood }) {
-  const { energyLabels, constructionPeriods } = neighbourhood;
-  const commune =
-    neighbourhood.communeName ?? `Commune ${neighbourhood.communeCode}`;
+  const { constructionPeriods } = neighbourhood;
   return (
-    <>
-      <p className="text-muted">
-        {commune} · IRIS {neighbourhood.code}
-      </p>
+    <div>
       <NeighbourhoodPrices state={prices} />
-      <NeighbourhoodRents communeName={commune} state={rents} />
-      <p className="mt-2">
-        <span className="font-semibold">
-          {formatCount(neighbourhood.buildings)} bâtiments
-        </span>{' '}
-        <span className="text-muted">selon le RNB</span>
-      </p>
-      {energyLabels.diagnoses === 0 && constructionPeriods.diagnoses === 0 ? (
-        <p className="mt-3 font-medium">
-          Aucun DPE publié dans ce quartier : sa performance énergétique et
-          l’âge de ses logements sont inconnus.
-        </p>
-      ) : (
-        <>
-          <DistributionChart
-            title="Étiquettes DPE"
-            unit="DPE"
-            total={energyLabels.diagnoses}
-            rows={energyLabels.counts.map(({ label, count }) => ({
-              label,
-              count,
-              color: energyColor(label),
-            }))}
-            emptyMessage="Aucun DPE de ce quartier n’indique d’étiquette énergie."
-          />
-          <DistributionChart
-            title="Période de construction"
-            unit="DPE indiquant l’année"
-            total={constructionPeriods.diagnoses}
-            rows={constructionPeriods.counts.map((period) => ({
-              label: periodLabel(period),
-              count: period.count,
-            }))}
-            emptyMessage="Aucun DPE de ce quartier n’indique l’année de construction."
-          />
-        </>
+      <NeighbourhoodRents
+        communeName={communeOf(neighbourhood)}
+        state={rents}
+      />
+      {hasNoDiagnosis(neighbourhood) ? null : (
+        <DistributionChart
+          title="Période de construction"
+          unit="DPE indiquant l’année"
+          total={constructionPeriods.diagnoses}
+          rows={constructionPeriods.counts.map((period) => ({
+            label: periodLabel(period),
+            count: period.count,
+          }))}
+          emptyMessage="Aucun DPE de ce quartier n’indique l’année de construction."
+        />
       )}
       <p className="mt-3 text-xs text-muted">
         Sources : DPE de l’ADEME (diagnostics de performance énergétique des
         logements), RNB (Référentiel national des bâtiments), contours IRIS de
         l’IGN et de l’Insee (quartiers statistiques).
       </p>
+    </div>
+  );
+}
+
+function NeighbourhoodFacts({
+  neighbourhood,
+  prices,
+  rents,
+}: SheetData & { neighbourhood: Neighbourhood }) {
+  const detailsId = useId();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-2">
+        <PriceFigures prices={prices} />
+        <RentFigure rents={rents} />
+        <BuildingsFigure buildings={neighbourhood.buildings} />
+      </div>
+      <EnergyLabelBar
+        energyLabels={neighbourhood.energyLabels}
+        emptyMessage={
+          hasNoDiagnosis(neighbourhood)
+            ? NO_DIAGNOSIS
+            : 'Aucun DPE de ce quartier n’indique d’étiquette énergie.'
+        }
+      />
+      <div>
+        <Button
+          variant="primary"
+          aria-expanded={open}
+          aria-controls={open ? detailsId : undefined}
+          onClick={() => setOpen(!open)}
+        >
+          Ouvrir la fiche du quartier
+        </Button>
+      </div>
+      {open ? (
+        <div id={detailsId}>
+          <NeighbourhoodDetails
+            neighbourhood={neighbourhood}
+            prices={prices}
+            rents={rents}
+          />
+        </div>
+      ) : null}
     </>
   );
 }
@@ -91,15 +128,13 @@ function SelectionBody({
   switch (selection.status) {
     case 'loading':
       return (
-        <output className="mt-2 block text-muted">
-          Chargement du quartier…
-        </output>
+        <output className="block text-muted">Chargement du quartier…</output>
       );
     case 'not-found':
-      return <output className="mt-2 block">Quartier introuvable</output>;
+      return <output className="block">Quartier introuvable</output>;
     case 'error':
       return (
-        <output className="mt-2 block">
+        <output className="block">
           Les informations de ce quartier sont indisponibles pour le moment.
         </output>
       );
@@ -114,31 +149,26 @@ function SelectionBody({
   }
 }
 
-function heading(selection: NeighbourhoodSelection): string {
-  return selection.status === 'ready'
-    ? selection.neighbourhood.name
-    : 'Quartier';
-}
-
-/** What the open data says about the neighbourhood (IRIS zone) selected on the map. */
 export function NeighbourhoodPanel({
   selection,
   prices,
   rents,
   onClose,
 }: NeighbourhoodPanelProps) {
+  const neighbourhood =
+    selection.status === 'ready' ? selection.neighbourhood : null;
   return (
-    <section
-      aria-label="Quartier sélectionné"
-      className="absolute bottom-4 left-4 z-10 max-h-[calc(100%-6rem)] w-80 overflow-y-auto rounded-lg border border-border bg-surface-raised p-4 text-sm text-foreground shadow-lg"
-    >
-      <div className="flex items-start justify-between gap-2">
-        <h2 className="font-semibold">{heading(selection)}</h2>
-        <Button variant="quiet" onClick={onClose} className="-mt-2 -mr-2">
-          Fermer
-        </Button>
-      </div>
-      <SelectionBody selection={selection} prices={prices} rents={rents} />
+    <section aria-label="Quartier sélectionné">
+      <PanelHeader title={neighbourhood?.name ?? 'Quartier'} onClose={onClose}>
+        {neighbourhood === null ? null : (
+          <p className="text-sm text-muted">
+            {communeOf(neighbourhood)} · IRIS {neighbourhood.code}
+          </p>
+        )}
+      </PanelHeader>
+      <PanelBody>
+        <SelectionBody selection={selection} prices={prices} rents={rents} />
+      </PanelBody>
     </section>
   );
 }

@@ -38,13 +38,19 @@ const building = (rnbId: string) => ({
   addresses: [],
 });
 
-const list = (): HTMLElement =>
-  screen.getByRole('navigation', { name: 'Bâtiments visibles' });
+const list = (hidden = false): HTMLElement =>
+  screen.getByRole('navigation', { name: 'Bâtiments visibles', hidden });
+
+const SKIP_LINK = 'Parcourir les bâtiments visibles au clavier';
+
+function openList(): void {
+  fireEvent.click(screen.getByRole('link', { name: SKIP_LINK }));
+}
 
 const names = (): (string | null)[] =>
   within(list())
-    .getAllByRole('button')
-    .map((button) => button.textContent);
+    .getAllByRole('listitem')
+    .map((item) => item.textContent);
 
 const panel = (): HTMLElement | null =>
   screen.queryByRole('region', { name: 'Bâtiment sélectionné' });
@@ -88,6 +94,7 @@ describe('FranceMap keyboard list', () => {
     fake.features.push(drawn('NEAR', 1.5));
     render(<FranceMap />);
     emit('idle');
+    expect(screen.queryByRole('link', { name: SKIP_LINK })).toBeNull();
     expect(
       screen.queryByRole('navigation', { name: 'Bâtiments visibles' }),
     ).toBeNull();
@@ -102,6 +109,7 @@ describe('FranceMap keyboard list', () => {
     );
     render(<FranceMap />);
     emit('idle');
+    openList();
     expect(names()).toEqual([
       'Bâtiment NEAR, étiquette énergie D',
       'Bâtiment FAR, aucun DPE publié',
@@ -118,6 +126,7 @@ describe('FranceMap keyboard list', () => {
     );
     render(<FranceMap />);
     emit('idle');
+    openList();
     expect(names()).toEqual([
       'Bâtiment EAST, étiquette énergie D',
       'Bâtiment NORTH, étiquette énergie D',
@@ -131,6 +140,7 @@ describe('FranceMap keyboard list', () => {
     fake.features.push(drawn('NEAR', 1.5));
     render(<FranceMap />);
     emit('idle');
+    openList();
     const choice = within(list()).getByRole('button', { name: /NEAR/ });
     choice.focus();
     fireEvent.click(choice);
@@ -148,6 +158,7 @@ describe('FranceMap keyboard list', () => {
     }
     render(<FranceMap />);
     emit('idle');
+    openList();
     expect(names()).toHaveLength(20);
     expect(
       within(list()).getByText(
@@ -159,6 +170,7 @@ describe('FranceMap keyboard list', () => {
   it('shows no list when no building is drawn', () => {
     render(<FranceMap />);
     emit('idle');
+    expect(screen.queryByRole('link', { name: SKIP_LINK })).toBeNull();
     expect(
       screen.queryByRole('navigation', { name: 'Bâtiments visibles' }),
     ).toBeNull();
@@ -169,6 +181,7 @@ describe('FranceMap keyboard list', () => {
     render(<FranceMap />);
     emit('load');
     emit('idle');
+    openList();
     const choice = within(list()).getByRole('button', { name: /FAR/ });
     choice.focus();
     fireEvent.click(choice);
@@ -186,6 +199,8 @@ describe('FranceMap keyboard list', () => {
     render(<FranceMap />);
     emit('load');
     fake.features.push(drawn('CLICKED', 1.5));
+    emit('idle');
+    openList();
     emit('click');
     expect(await screen.findByText('CLICKED')).toBeDefined();
     expect(fake.filters).toContainEqual({
@@ -195,8 +210,8 @@ describe('FranceMap keyboard list', () => {
     expect(document.activeElement).not.toBe(panel());
     emit('idle');
     expect(
-      within(list())
-        .getByRole('button', { name: /CLICKED/ })
+      within(list(true))
+        .getByRole('button', { name: /CLICKED/, hidden: true })
         .getAttribute('aria-current'),
     ).toBe('true');
   });
@@ -222,6 +237,7 @@ describe('FranceMap keyboard list', () => {
     fake.features.push(drawn('NEAR', 1.5));
     render(<FranceMap />);
     emit('idle');
+    openList();
     within(list()).getByRole('button', { name: /NEAR/ }).focus();
     fake.zoom = 15;
     emit('idle');
@@ -229,13 +245,15 @@ describe('FranceMap keyboard list', () => {
     canvas.remove();
   });
 
-  it('gives the focus back to the panel when its building is chosen again', async () => {
+  it('gives the focus to the panel each time its building is chosen in the list', async () => {
     fake.features.push(drawn('NEAR', 1.5));
     render(<FranceMap />);
     emit('idle');
+    openList();
     const choice = within(list()).getByRole('button', { name: /NEAR/ });
     fireEvent.click(choice);
     expect(await screen.findByText('NEAR')).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
     choice.focus();
     fireEvent.click(choice);
     expect(document.activeElement).toBe(panel());
@@ -245,13 +263,15 @@ describe('FranceMap keyboard list', () => {
     fake.features.push(drawn('NEAR', 1.5));
     render(<FranceMap />);
     emit('idle');
+    openList();
     const choice = within(list()).getByRole('button', { name: /NEAR/ });
     choice.focus();
     fireEvent.click(choice);
     expect(await screen.findByText('NEAR')).toBeDefined();
     const close = screen.getByRole('button', { name: 'Fermer' });
-    choice.focus();
-    fireEvent.keyDown(choice, { key: 'Escape' });
+    const search = screen.getByRole('searchbox');
+    search.focus();
+    fireEvent.keyDown(search, { key: 'Escape' });
     expect(panel()).not.toBeNull();
     close.focus();
     fireEvent.keyDown(close, { key: 'Escape' });

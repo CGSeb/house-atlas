@@ -1,154 +1,114 @@
 'use client';
 
-import { type ReactNode, type RefObject, useCallback, useRef } from 'react';
-import { type Map as MapLibreMap, setWorkerUrl } from 'maplibre-gl';
+import { type ReactNode, useRef } from 'react';
+import { setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import {
-  type AddressSuggestion,
-  NeighbourhoodPricesSchema,
-  NeighbourhoodRentsSchema,
-} from '@house-atlas/shared';
 import { AddressPanel } from '@/components/address-panel';
 import { BuildingPanel } from '@/components/building-panel';
+import { CentreNeighbourhood } from '@/components/centre-neighbourhood';
 import { MapFilters } from '@/components/map-filters';
+import { MapPanel } from '@/components/map-panel';
 import { NeighbourhoodPanel } from '@/components/neighbourhood-panel';
 import { SiteHeader } from '@/components/site-header';
 import { VisibleBuildingsList } from '@/components/visible-buildings-list';
 import { VisibleNeighbourhoods } from '@/components/visible-neighbourhoods';
-import { useSearchPrefill } from '@/lib/use-address-search-field';
-import { useBuildingLayer } from '@/lib/use-building-layer';
+import { selectedRnbId } from '@/lib/use-building-selection';
 import {
-  type BuildingSelection,
-  selectedRnbId,
-} from '@/lib/use-building-selection';
-import { useFranceMap } from '@/lib/use-france-map';
-import { useMapFilters } from '@/lib/use-map-filters';
-import { useMapSelection } from '@/lib/use-map-selection';
-import { useNeighbourhoodData } from '@/lib/use-neighbourhood-data';
-import {
-  selectedCode,
-  useNeighbourhoodSelection,
-} from '@/lib/use-neighbourhood-selection';
+  type MapLayers,
+  addressShower,
+  selectionKey,
+  useMapLayers,
+} from '@/lib/use-map-layers';
+import { selectedCode } from '@/lib/use-neighbourhood-selection';
+import { useBuildingsList, usePanelData } from '@/lib/use-panel-data';
 
 setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
 
-const ADDRESS_ZOOM = 18;
-
-interface SelectedPanelProps {
-  selection: BuildingSelection | null;
-  addressOnly: AddressSuggestion | null;
-  focusRequest: number | null;
-  onClose: () => void;
+interface ViewProps {
+  map: MapLayers;
+  canvas: () => HTMLElement | undefined;
 }
 
-function SelectedPanel({
-  selection,
-  addressOnly,
-  focusRequest,
-  onClose,
-}: SelectedPanelProps) {
-  if (selection !== null) {
+function SelectedView({ map, canvas }: ViewProps) {
+  const { selection, neighbourhoods } = map;
+  if (selection.selection !== null) {
     return (
       <BuildingPanel
-        key={selectedRnbId(selection)}
-        selection={selection}
-        focusRequest={focusRequest}
-        onClose={onClose}
+        key={selectedRnbId(selection.selection)}
+        selection={selection.selection}
+        focusRequest={selection.focusRequest}
+        onClose={() => selection.close(canvas())}
       />
     );
   }
-  if (addressOnly !== null) {
-    return <AddressPanel address={addressOnly} onClose={onClose} />;
+  if (selection.addressOnly !== null) {
+    return (
+      <AddressPanel
+        address={selection.addressOnly}
+        onClose={() => selection.close(canvas())}
+      />
+    );
   }
-  return null;
-}
-
-interface SideColumnProps {
-  buildings: ReactNode;
-  neighbourhoods: ReturnType<typeof useNeighbourhoodSelection>;
-  filters: ReturnType<typeof useMapFilters>;
-}
-
-/** The panels stacked at the top right of the map, in their tab order. */
-function SideColumn({ buildings, neighbourhoods, filters }: SideColumnProps) {
+  if (neighbourhoods.selection === null) return null;
   return (
-    <div className="pointer-events-none absolute top-28 right-2.5 bottom-4 z-10 flex w-64 flex-col items-stretch gap-2 *:pointer-events-auto *:min-h-0">
-      {buildings}
+    <NeighbourhoodPanel
+      key={selectedCode(neighbourhoods.selection)}
+      selection={neighbourhoods.selection}
+      prices={map.prices}
+      rents={map.rents}
+      onClose={() => neighbourhoods.close(canvas())}
+    />
+  );
+}
+
+function DefaultView({ map, canvas }: ViewProps) {
+  const { neighbourhoods, selection, filters } = map;
+  const list = useBuildingsList(map.visible);
+  const data = usePanelData({
+    buildingsShown: filters.buildingsShown,
+    neighbourhoods: neighbourhoods.visible,
+    centre: neighbourhoods.centre,
+    buildings: map.visible,
+    listOpen: list.open,
+  });
+  const code = selectedCode(neighbourhoods.selection);
+  if (!filters.buildingsShown) {
+    return (
       <VisibleNeighbourhoods
         neighbourhoods={neighbourhoods.visible}
-        selectedCode={selectedCode(neighbourhoods.selection)}
+        selectedCode={code}
         onSelect={neighbourhoods.select}
+        summaryOf={data.summaryOf}
       />
-      <MapFilters
-        filters={filters.filters}
-        onChange={filters.setFilters}
-        buildingsShown={filters.buildingsShown}
-      />
-    </div>
+    );
+  }
+  const { centre } = neighbourhoods;
+  return (
+    <>
+      <div hidden={list.open}>
+        <CentreNeighbourhood
+          centre={centre}
+          summary={
+            centre === null
+              ? { status: 'loading' }
+              : data.summaryOf(centre.code)
+          }
+          onOpen={neighbourhoods.select}
+          onBrowseBuildings={map.visible.length === 0 ? undefined : list.show}
+        />
+      </div>
+      {list.open ? (
+        <VisibleBuildingsList
+          buildings={map.visible}
+          selectedRnbId={map.selected}
+          addressOf={data.addressOf}
+          onChoose={(rnbId) => selection.pick(rnbId, true)}
+          onClose={() => list.close(canvas())}
+          onLeave={() => canvas()?.focus()}
+        />
+      ) : null}
+    </>
   );
-}
-
-/**
- * The map and what it shows: the building, address or neighbourhood
- * selected, the filters, and the buildings in view.
- */
-function useMapLayers(container: RefObject<HTMLElement | null>) {
-  const search = useSearchPrefill();
-  const selection = useMapSelection(search.showAddresses);
-  const { pick } = selection;
-  const closeBuilding = useCallback(() => pick(null), [pick]);
-  const neighbourhoods = useNeighbourhoodSelection(closeBuilding);
-  const { connect } = neighbourhoods;
-  const code = selectedCode(neighbourhoods.selection);
-  const prices = useNeighbourhoodData(
-    code,
-    'prices',
-    NeighbourhoodPricesSchema,
-  );
-  const rents = useNeighbourhoodData(code, 'rents', NeighbourhoodRentsSchema);
-  const filters = useMapFilters();
-  const { currentFilters, connect: connectFilters } = filters;
-  const selected = selectedRnbId(selection.selection);
-  const buildings = useBuildingLayer(selected, pick);
-  const { connect: connectBuildings } = buildings;
-
-  const connectLayers = useCallback(
-    (map: MapLibreMap): void => {
-      const { origin } = window.location;
-      connectBuildings(map, { origin, filters: () => currentFilters.current });
-      connectFilters(map);
-      connect(map, origin);
-    },
-    [connectBuildings, connect, currentFilters, connectFilters],
-  );
-  const { mapRef, busy } = useFranceMap(container, connectLayers);
-  return {
-    search,
-    selection,
-    selected,
-    neighbourhoods,
-    prices,
-    rents,
-    filters,
-    visible: buildings.visible,
-    mapRef,
-    busy,
-  };
-}
-
-function addressShower({
-  neighbourhoods,
-  selection,
-  mapRef,
-}: ReturnType<typeof useMapLayers>) {
-  return (suggestion: AddressSuggestion): void => {
-    neighbourhoods.select(null);
-    selection.choose(suggestion);
-    mapRef.current?.jumpTo({
-      center: [suggestion.longitude, suggestion.latitude],
-      zoom: ADDRESS_ZOOM,
-    });
-  };
 }
 
 interface FranceMapProps {
@@ -157,8 +117,11 @@ interface FranceMapProps {
 
 export function FranceMap({ banner }: FranceMapProps) {
   const container = useRef<HTMLElement>(null);
+  const area = useRef<HTMLDivElement>(null);
   const map = useMapLayers(container);
-  const { search, selection, neighbourhoods, mapRef } = map;
+  const { search, mapRef } = map;
+  const canvas = (): HTMLElement | undefined => mapRef.current?.getCanvas();
+  const key = selectionKey(map);
 
   // MapLibre forces `position: relative` on its container, so the full-frame
   // positioning is done on a parent element.
@@ -171,43 +134,29 @@ export function FranceMap({ banner }: FranceMapProps) {
         onSelectAddress={addressShower(map)}
       />
       {banner}
-      <main className="relative min-h-0 flex-1">
-        <div className="absolute inset-0">
-          <SideColumn
-            buildings={
-              map.visible.length === 0 ? null : (
-                <VisibleBuildingsList
-                  buildings={map.visible}
-                  selectedRnbId={map.selected}
-                  onChoose={(rnbId) => selection.pick(rnbId, true)}
-                  onLeave={() => mapRef.current?.getCanvas().focus()}
-                />
-              )
-            }
-            neighbourhoods={neighbourhoods}
-            filters={map.filters}
-          />
-          <section
-            ref={container}
-            className="size-full"
-            aria-label="Carte de France"
-            aria-busy={map.busy}
-          />
-          <SelectedPanel
-            selection={selection.selection}
-            addressOnly={selection.addressOnly}
-            focusRequest={selection.focusRequest}
-            onClose={() => selection.close(mapRef.current?.getCanvas())}
-          />
-          {neighbourhoods.selection === null ? null : (
-            <NeighbourhoodPanel
-              selection={neighbourhoods.selection}
-              prices={map.prices}
-              rents={map.rents}
-              onClose={() => neighbourhoods.select(null)}
+      <main className="relative flex min-h-0 flex-1">
+        <div ref={area} className="map-area relative min-w-0 flex-1">
+          <div className="absolute inset-0">
+            <section
+              ref={container}
+              className="size-full"
+              aria-label="Carte de France"
+              aria-busy={map.busy}
             />
-          )}
+          </div>
+          <MapFilters
+            filters={map.filters.filters}
+            onChange={map.filters.setFilters}
+            buildingsShown={map.filters.buildingsShown}
+            area={area}
+          />
         </div>
+        <MapPanel selectionKey={key}>
+          <div hidden={key !== null}>
+            <DefaultView map={map} canvas={canvas} />
+          </div>
+          <SelectedView map={map} canvas={canvas} />
+        </MapPanel>
       </main>
     </>
   );

@@ -1,4 +1,11 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { emit, fake, resetFake } from '../../test/maplibre-fake';
 import { FranceMap } from './france-map';
@@ -68,7 +75,16 @@ function clickCentreAncien(): void {
   emit('click');
 }
 
+async function openSheet(): Promise<void> {
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Ouvrir la fiche du quartier' }),
+  );
+}
+
 const RENTS = 'Loyers de la commune : Balma';
+
+const rentFigure = (): string | undefined =>
+  screen.queryByText('Loyer appartement')?.parentElement?.textContent;
 
 async function rentsBlock(answer: object): Promise<HTMLElement> {
   stubApi(
@@ -77,6 +93,7 @@ async function rentsBlock(answer: object): Promise<HTMLElement> {
   );
   render(<FranceMap />);
   clickCentreAncien();
+  await openSheet();
   return screen.findByRole('region', { name: RENTS });
 }
 
@@ -145,13 +162,44 @@ describe('FranceMap neighbourhood rents', () => {
     stubApi(() => Response.json(centreAncien), failing);
     render(<FranceMap />);
     clickCentreAncien();
+    await openSheet();
 
     expect(
       await screen.findByText(
         'Les loyers de cette commune sont indisponibles pour le moment.',
       ),
     ).toBeDefined();
-    expect(screen.getByText('953 bâtiments')).toBeDefined();
+    expect(rentFigure()).toBe('Loyer appartement–Indisponible pour le moment');
+    expect(screen.getByText('953')).toBeDefined();
+  });
+
+  it('shows the rent of an apartment as a figure of the panel', async () => {
+    stubApi(
+      () => Response.json(centreAncien),
+      () => Response.json(rents(estimate)),
+    );
+    render(<FranceMap />);
+    clickCentreAncien();
+
+    await waitFor(() => {
+      expect(rentFigure()).toBe(
+        'Loyer appartement13,5€/m²charges comprises, commune',
+      );
+    });
+    expect(screen.queryByRole('region', { name: RENTS })).toBeNull();
+  });
+
+  it('says that the commune has no rent estimate for an apartment', async () => {
+    stubApi(
+      () => Response.json(centreAncien),
+      () => Response.json(rents(null)),
+    );
+    render(<FranceMap />);
+    clickCentreAncien();
+
+    await waitFor(() => {
+      expect(rentFigure()).toBe('Loyer appartement–Aucune estimation');
+    });
   });
 
   it('says that an unknown neighbourhood is not found, without rents', async () => {

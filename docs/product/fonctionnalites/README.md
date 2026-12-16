@@ -6,18 +6,18 @@ Une page décrit l'état actuel du produit, pas son histoire. Quand une fonction
 
 ## Pages
 
-| Page                                          | Ce qu'elle couvre                                                               |
-| --------------------------------------------- | ------------------------------------------------------------------------------- |
-| [Accueil](accueil.md)                         | La page d'accueil : couverture, recherche, contenu d'une fiche, territoire      |
-| [Interface commune](interface-commune.md)     | L'en-tête de chaque page, le bandeau d'indisponibilité, l'accessibilité         |
-| [Recherche d'adresse](recherche-adresse.md)   | Le champ « Rechercher une adresse », ses suggestions et ses messages            |
-| [Carte](carte.md)                             | Les bâtiments colorés par DPE, la légende, les filtres, la sélection au clavier |
-| [Quartiers](quartiers.md)                     | La vue quartier de la carte et la fiche « Quartier sélectionné »                |
-| [Prix du quartier](prix-quartier.md)          | Les prix médians de vente au m², leurs seuils et leur masquage                  |
-| [Loyers de la commune](loyers-commune.md)     | Les loyers d'annonce estimés et leur fiabilité                                  |
-| [Fiche habitation](fiche-habitation.md)       | La page d'une adresse : DPE, bâtiment, copropriété, parcelles, quartier         |
-| [Risques de l'adresse](risques-adresse.md)    | Argiles, sismicité, radon, risques recensés, plans de prévention, catastrophes  |
-| [Services à proximité](services-proximite.md) | Écoles, santé, commerces et transports autour de l'adresse                      |
+| Page                                          | Ce qu'elle couvre                                                                                                         |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| [Accueil](accueil.md)                         | La page d'accueil : couverture, recherche, contenu d'une fiche, territoire                                                |
+| [Interface commune](interface-commune.md)     | L'en-tête de chaque page, le bandeau d'indisponibilité, l'accessibilité                                                   |
+| [Recherche d'adresse](recherche-adresse.md)   | Le champ « Rechercher une adresse », ses suggestions et ses messages                                                      |
+| [Carte](carte.md)                             | Le panneau à droite de la carte, les bâtiments colorés par DPE, la barre de légende, les filtres, la sélection au clavier |
+| [Quartiers](quartiers.md)                     | La vue quartier de la carte et le panneau « Quartier sélectionné »                                                        |
+| [Prix du quartier](prix-quartier.md)          | Les prix médians de vente au m², leurs seuils et leur masquage                                                            |
+| [Loyers de la commune](loyers-commune.md)     | Les loyers d'annonce estimés et leur fiabilité                                                                            |
+| [Fiche habitation](fiche-habitation.md)       | La page d'une adresse : DPE, bâtiment, copropriété, parcelles, quartier                                                   |
+| [Risques de l'adresse](risques-adresse.md)    | Argiles, sismicité, radon, risques recensés, plans de prévention, catastrophes                                            |
+| [Services à proximité](services-proximite.md) | Écoles, santé, commerces et transports autour de l'adresse                                                                |
 
 ## Territoire couvert
 

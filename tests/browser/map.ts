@@ -9,8 +9,21 @@ export interface Place {
   lat: number;
 }
 
-function mapRegion(page: Page): Locator {
+export function mapRegion(page: Page): Locator {
   return page.getByRole('region', { name: 'Carte de France' });
+}
+
+export function mapPanel(page: Page): Locator {
+  return page.getByRole('complementary', { name: 'Panneau de la carte' });
+}
+
+export function mapOverlays(page: Page): Locator[] {
+  return [
+    page.getByRole('group', { name: 'Étiquette énergie' }).locator('..'),
+    page.getByRole('banner'),
+    page.locator('.maplibregl-ctrl-group'),
+    page.locator('.maplibregl-ctrl-attrib'),
+  ];
 }
 
 export async function waitForMapIdle(page: Page): Promise<void> {
@@ -31,4 +44,27 @@ export async function clickMap(page: Page, place: Place): Promise<void> {
 export async function mapColors(page: Page, mask: Locator[]): Promise<number> {
   const png = await mapRegion(page).screenshot({ mask });
   return distinctColors(page, png);
+}
+
+export async function colorsAbove(page: Page, bottom: number): Promise<number> {
+  const box = await mapRegion(page).boundingBox();
+  if (box === null) {
+    throw new Error('the map is not on the page');
+  }
+  const png = await page.screenshot({
+    clip: { x: box.x, y: box.y, width: box.width, height: bottom - box.y },
+    mask: mapOverlays(page),
+  });
+  return distinctColors(page, png);
+}
+
+export async function openVisibleBuildings(page: Page): Promise<Locator> {
+  const link = page.getByRole('link', {
+    name: 'Parcourir les bâtiments visibles au clavier',
+  });
+  await link.focus();
+  await page.keyboard.press('Enter');
+  const list = page.getByRole('navigation', { name: 'Bâtiments visibles' });
+  await expect(list).toBeVisible();
+  return list;
 }

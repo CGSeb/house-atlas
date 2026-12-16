@@ -1,48 +1,110 @@
+import { EnergyMiniBar } from '@/components/energy-label-bar';
+import { PanelBody, PanelHeader } from '@/components/map-panel';
+import { formatWholeNumber, plural } from '@/lib/count-format';
+import type { VisibleNeighbourhood } from '@/lib/neighbourhood-map';
+import {
+  type NeighbourhoodSummary,
+  priceOf,
+} from '@/lib/neighbourhood-summary';
+import type { DataState } from '@/lib/use-neighbourhood-data';
 import { useRovingList } from '@/lib/use-roving-list';
 
+type SummaryOf = (code: string) => DataState<NeighbourhoodSummary>;
+
 interface VisibleNeighbourhoodsProps {
-  neighbourhoods: { code: string; name: string; commune: string }[];
+  neighbourhoods: VisibleNeighbourhood[];
   selectedCode: string | null;
   onSelect: (code: string) => void;
+  summaryOf?: SummaryOf;
 }
 
-/**
- * The neighbourhoods drawn on the map, as buttons: the keyboard way to select
- * one. However long, the list is a single tab stop walked with the arrow keys.
- */
+const LOADING = { status: 'loading' } as const;
+const noSummary: SummaryOf = () => LOADING;
+
+function ApartmentPrice({ summary }: { summary: NeighbourhoodSummary }) {
+  const price = priceOf(summary.prices, 'apartment');
+  if (price === null) return null;
+  return (
+    <span className="text-right text-muted tabular-nums">
+      <span className="sr-only">, </span>
+      {formatWholeNumber(price.medianPricePerSqm)} €/m²
+      <small className="block text-xs">appartements</small>
+    </span>
+  );
+}
+
+function Row({
+  neighbourhood,
+  summary,
+}: {
+  neighbourhood: VisibleNeighbourhood;
+  summary: DataState<NeighbourhoodSummary>;
+}) {
+  const ready = summary.status === 'ready' ? summary.data : null;
+  return (
+    <>
+      {ready === null ? (
+        <span className="w-18" />
+      ) : (
+        <EnergyMiniBar energyLabels={ready.neighbourhood.energyLabels} />
+      )}
+      <span className="min-w-0">
+        <span className="font-medium">{neighbourhood.name}</span>
+        <span className="sr-only">, </span>
+        <small className="block text-xs text-muted">
+          {neighbourhood.commune}
+          {ready === null
+            ? null
+            : ` · ${plural(ready.neighbourhood.buildings, 'bâtiment', 'bâtiments')}`}
+        </small>
+      </span>
+      {ready === null ? null : <ApartmentPrice summary={ready} />}
+    </>
+  );
+}
+
 export function VisibleNeighbourhoods({
   neighbourhoods,
   selectedCode,
   onSelect,
+  summaryOf = noSummary,
 }: VisibleNeighbourhoodsProps) {
   const { list, itemProps } = useRovingList(
     neighbourhoods.map(({ code }) => code),
     selectedCode,
   );
 
-  if (neighbourhoods.length === 0) return null;
   return (
-    <nav
-      aria-label="Quartiers visibles"
-      className="shrink overflow-y-auto rounded-lg border border-border bg-surface-raised p-3 text-sm text-foreground shadow-lg"
-    >
-      <h2 className="font-semibold">Quartiers visibles</h2>
-      <p className="text-xs text-muted">Flèches haut et bas pour parcourir.</p>
-      <ul ref={list} className="mt-1">
-        {neighbourhoods.map(({ code, name, commune }) => (
-          <li key={code}>
-            <button
-              type="button"
-              {...itemProps(code)}
-              aria-current={code === selectedCode ? 'true' : undefined}
-              onClick={() => onSelect(code)}
-              className="w-full rounded px-1 py-0.5 text-left underline-offset-2 hover:underline aria-[current=true]:font-semibold aria-[current=true]:text-accent"
-            >
-              {name} <span className="text-muted">– {commune}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+    <nav aria-label="Quartiers visibles">
+      <PanelHeader title="Quartiers visibles">
+        <p className="text-sm text-muted">
+          {neighbourhoods.length === 0
+            ? 'Aucun quartier à l’écran : zoomez sur le territoire pilote pour voir ses quartiers.'
+            : 'Cliquez un quartier sur la carte ou dans la liste. Flèches haut et bas pour parcourir.'}
+        </p>
+      </PanelHeader>
+      <PanelBody>
+        <ul ref={list}>
+          {neighbourhoods.map((neighbourhood) => (
+            <li key={neighbourhood.code}>
+              <button
+                type="button"
+                {...itemProps(neighbourhood.code)}
+                aria-current={
+                  neighbourhood.code === selectedCode ? 'true' : undefined
+                }
+                onClick={() => onSelect(neighbourhood.code)}
+                className="grid w-full cursor-pointer grid-cols-[auto_1fr_auto] items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-surface-sunken focus-visible:bg-surface-sunken aria-[current=true]:text-accent"
+              >
+                <Row
+                  neighbourhood={neighbourhood}
+                  summary={summaryOf(neighbourhood.code)}
+                />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </PanelBody>
     </nav>
   );
 }
