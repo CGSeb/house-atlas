@@ -47,6 +47,22 @@ describe('GET map tile', () => {
     );
   });
 
+  it.each(['commune_map', 'commune_label_map'])(
+    'returns the commune tiles of %s',
+    async (layer) => {
+      const fetchMock = vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(new Response(new Uint8Array([4])));
+      vi.stubGlobal('fetch', fetchMock);
+
+      expect((await tile('10', layer)).status).toBe(200);
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringMatching(new RegExp(`/${layer}/10/1/2$`)),
+        { cache: 'no-store' },
+      );
+    },
+  );
+
   it('refuses a source the map does not draw', async () => {
     const fetchMock = vi.fn<typeof fetch>();
     vi.stubGlobal('fetch', fetchMock);
