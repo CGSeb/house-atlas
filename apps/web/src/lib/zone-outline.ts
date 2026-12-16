@@ -51,6 +51,9 @@ function zoneBox(path: string): Box | null {
   ];
 }
 
+export const joinedPath = (zones: readonly { path: string }[]): string =>
+  zones.map(({ path }) => path).join(' ');
+
 export function zoneViewBox(path: string): string | null {
   return zoneBox(path)?.join(' ') ?? null;
 }

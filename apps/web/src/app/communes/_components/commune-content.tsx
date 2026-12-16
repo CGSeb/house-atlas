@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation';
 import { SheetUnavailable } from '@/components/sheet-page';
 import { ZoneBaseMap } from '../../_components/zone-base-map';
-import { joinedPath, zonesOf } from '../_lib/commune-zones';
+import { joinedPath } from '@/lib/zone-outline';
+import { zonesOf } from '../_lib/commune-zones';
 import { fetchCommuneSheet } from '../_lib/fetch-commune-sheet';
 import { CommuneSheet } from './commune-sheet';
 

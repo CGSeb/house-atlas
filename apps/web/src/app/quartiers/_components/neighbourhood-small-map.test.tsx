@@ -53,6 +53,20 @@ describe('the small map of the neighbourhood page', () => {
     ]);
   });
 
+  it('keeps the outline alone when the small map cannot be created', async () => {
+    fake.creationError = new Error('Failed to initialize WebGL');
+
+    await showSheet({ neighbourhood: laPlaine });
+
+    expect(fake.options).toEqual([]);
+    expect(
+      screen.getByRole('img', { name: 'Contour du quartier La Plaine' }),
+    ).toBeDefined();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'La Plaine' }),
+    ).toBeDefined();
+  });
+
   it('draws no small map when the outlines do not answer', async () => {
     await showSheet({
       neighbourhood: laPlaine,
