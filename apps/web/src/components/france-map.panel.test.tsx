@@ -151,9 +151,10 @@ describe('FranceMap panel', () => {
     );
     open.focus();
     fireEvent.click(open);
-    expect(
-      await view.findByRole('region', { name: 'Quartier sélectionné' }),
-    ).toBeDefined();
+    const selected = await view.findByRole('region', {
+      name: 'Quartier sélectionné',
+    });
+    expect(document.activeElement).toBe(selected);
     expect(new URLSearchParams(window.location.search).get('quartier')).toBe(
       '310440103',
     );
@@ -172,6 +173,18 @@ describe('FranceMap panel', () => {
     expect(
       within(panel()).getByRole('heading', { name: 'Pechbusque' }),
     ).toBeDefined();
+  });
+
+  it('waits for the map before telling where its centre is', () => {
+    stubApi();
+    render(<FranceMap />);
+    emit('load');
+    expect(
+      within(panel()).getByRole('heading', {
+        name: 'Chargement de la carte…',
+      }),
+    ).toBeDefined();
+    expect(within(panel()).queryByText('Hors du territoire pilote')).toBeNull();
   });
 
   it('says when the centre of the map is outside the loaded neighbourhoods', () => {

@@ -73,3 +73,7 @@ export const OutsideThePilotTerritory: Story = {
 export const Loading: Story = { args: { summary: { status: 'loading' } } };
 
 export const ApiDown: Story = { args: { summary: { status: 'error' } } };
+
+export const MapLoading: Story = {
+  args: { centre: undefined, summary: { status: 'loading' } },
+};

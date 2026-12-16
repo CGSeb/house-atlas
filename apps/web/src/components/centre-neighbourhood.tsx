@@ -8,7 +8,7 @@ import type { NeighbourhoodSummary } from '@/lib/neighbourhood-summary';
 import type { DataState } from '@/lib/use-neighbourhood-data';
 
 interface CentreNeighbourhoodProps {
-  centre: VisibleNeighbourhood | null;
+  centre: VisibleNeighbourhood | null | undefined;
   summary: DataState<NeighbourhoodSummary>;
   onOpen: (code: string) => void;
   onBrowseBuildings?: (() => void) | undefined;
@@ -78,6 +78,11 @@ function CentreFigures({
   }
 }
 
+function centreTitle(centre: VisibleNeighbourhood | null | undefined): string {
+  if (centre === undefined) return 'Chargement de la carte…';
+  return centre?.name ?? 'Hors du territoire pilote';
+}
+
 export function CentreNeighbourhood({
   centre,
   summary,
@@ -86,11 +91,8 @@ export function CentreNeighbourhood({
 }: CentreNeighbourhoodProps) {
   return (
     <div>
-      <PanelHeader
-        eyebrow="Vous regardez"
-        title={centre?.name ?? 'Hors du territoire pilote'}
-      >
-        {centre === null ? null : (
+      <PanelHeader eyebrow="Vous regardez" title={centreTitle(centre)}>
+        {centre === null || centre === undefined ? null : (
           <p className="text-sm text-muted">{centre.commune} · quartier IRIS</p>
         )}
       </PanelHeader>
@@ -99,7 +101,7 @@ export function CentreNeighbourhood({
           <BuildingsSkipLink onOpen={onBrowseBuildings} />
         )}
         <Hint />
-        {centre === null ? null : (
+        {centre === null || centre === undefined ? null : (
           <CentreFigures code={centre.code} summary={summary} onOpen={onOpen} />
         )}
       </PanelBody>

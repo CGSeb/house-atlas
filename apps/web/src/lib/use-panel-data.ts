@@ -9,7 +9,7 @@ import type { VisibleBuilding } from '@/lib/visible-buildings';
 interface PanelView {
   buildingsShown: boolean;
   neighbourhoods: VisibleNeighbourhood[];
-  centre: VisibleNeighbourhood | null;
+  centre: VisibleNeighbourhood | null | undefined;
   buildings: VisibleBuilding[];
   listOpen: boolean;
 }
@@ -20,7 +20,7 @@ function neighbourhoodCodes({
   centre,
 }: PanelView): string[] {
   if (!buildingsShown) return neighbourhoods.map(({ code }) => code);
-  return centre === null ? [] : [centre.code];
+  return centre === null || centre === undefined ? [] : [centre.code];
 }
 
 export function usePanelData(view: PanelView) {

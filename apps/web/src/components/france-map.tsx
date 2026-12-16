@@ -54,6 +54,7 @@ function SelectedView({ map, canvas }: ViewProps) {
     <NeighbourhoodPanel
       key={selectedCode(neighbourhoods.selection)}
       selection={neighbourhoods.selection}
+      focusRequest={neighbourhoods.focusRequest}
       prices={map.prices}
       rents={map.rents}
       onClose={() => neighbourhoods.close(canvas())}
@@ -77,7 +78,7 @@ function DefaultView({ map, canvas }: ViewProps) {
       <VisibleNeighbourhoods
         neighbourhoods={neighbourhoods.visible}
         selectedCode={code}
-        onSelect={neighbourhoods.select}
+        onSelect={neighbourhoods.pick}
         summaryOf={data.summaryOf}
       />
     );
@@ -89,11 +90,11 @@ function DefaultView({ map, canvas }: ViewProps) {
         <CentreNeighbourhood
           centre={centre}
           summary={
-            centre === null
+            centre === null || centre === undefined
               ? { status: 'loading' }
               : data.summaryOf(centre.code)
           }
-          onOpen={neighbourhoods.select}
+          onOpen={neighbourhoods.pick}
           onBrowseBuildings={map.visible.length === 0 ? undefined : list.show}
         />
       </div>

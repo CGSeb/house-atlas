@@ -3,7 +3,7 @@ import type {
   NeighbourhoodPrices as Prices,
   NeighbourhoodRents as Rents,
 } from '@house-atlas/shared';
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/components/button';
 import { DistributionChart } from '@/components/distribution-chart';
 import { EnergyLabelBar } from '@/components/energy-label-bar';
@@ -24,6 +24,7 @@ interface NeighbourhoodPanelProps {
   prices: DataState<Prices>;
   rents: DataState<Rents>;
   onClose: () => void;
+  focusRequest?: number | null;
 }
 
 type SheetData = Pick<NeighbourhoodPanelProps, 'prices' | 'rents'>;
@@ -124,7 +125,7 @@ function SelectionBody({
   selection,
   prices,
   rents,
-}: Omit<NeighbourhoodPanelProps, 'onClose'>) {
+}: Omit<NeighbourhoodPanelProps, 'onClose' | 'focusRequest'>) {
   switch (selection.status) {
     case 'loading':
       return (
@@ -154,11 +155,16 @@ export function NeighbourhoodPanel({
   prices,
   rents,
   onClose,
+  focusRequest = null,
 }: NeighbourhoodPanelProps) {
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (focusRequest !== null) panel.current?.focus();
+  }, [focusRequest]);
   const neighbourhood =
     selection.status === 'ready' ? selection.neighbourhood : null;
   return (
-    <section aria-label="Quartier sélectionné">
+    <section ref={panel} tabIndex={-1} aria-label="Quartier sélectionné">
       <PanelHeader title={neighbourhood?.name ?? 'Quartier'} onClose={onClose}>
         {neighbourhood === null ? null : (
           <p className="text-sm text-muted">

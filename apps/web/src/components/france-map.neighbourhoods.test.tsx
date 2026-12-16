@@ -244,6 +244,9 @@ describe('FranceMap neighbourhoods', () => {
     expect(
       await screen.findByRole('heading', { name: 'Centre Ancien' }),
     ).toBeDefined();
+    expect(document.activeElement).toBe(
+      screen.getByRole('region', { name: 'Quartier sélectionné' }),
+    );
     expect(choice.getAttribute('aria-current')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
     expect(document.activeElement).toBe(choice);

@@ -70,7 +70,9 @@ const sameNeighbourhoods = (
 
 function useNeighbourhoodsInView() {
   const [visible, setVisible] = useState<VisibleNeighbourhood[]>([]);
-  const [centre, setCentre] = useState<VisibleNeighbourhood | null>(null);
+  const [centre, setCentre] = useState<VisibleNeighbourhood | null | undefined>(
+    undefined,
+  );
 
   const onVisible = useCallback((next: VisibleNeighbourhood[]): void => {
     setVisible((current) =>
@@ -79,7 +81,9 @@ function useNeighbourhoodsInView() {
   }, []);
 
   const onCentre = useCallback((next: VisibleNeighbourhood | null): void => {
-    setCentre((current) => (current?.code === next?.code ? current : next));
+    setCentre((current) =>
+      current !== undefined && current?.code === next?.code ? current : next,
+    );
   }, []);
 
   return { visible, centre, onVisible, onCentre };
@@ -129,13 +133,23 @@ export function useNeighbourhoodSelection(onPick: () => void) {
   const { onVisible, onCentre } = inView;
   const { remember, restore } = useFocusOrigin();
   const layer = useRef<NeighbourhoodLayer | null>(null);
+  const [focusRequest, setFocusRequest] = useState<number | null>(null);
 
   const select = useCallback(
     (code: string | null): void => {
       if (code !== null) remember();
+      setFocusRequest(null);
       show(code);
     },
     [remember, show],
+  );
+
+  const pick = useCallback(
+    (code: string): void => {
+      select(code);
+      setFocusRequest((current) => (current ?? 0) + 1);
+    },
+    [select],
   );
 
   const close = useCallback(
@@ -167,7 +181,9 @@ export function useNeighbourhoodSelection(onPick: () => void) {
 
   return {
     selection,
+    focusRequest,
     select,
+    pick,
     close,
     visible: inView.visible,
     centre: inView.centre,

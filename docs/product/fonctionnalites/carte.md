@@ -19,7 +19,7 @@ La carte sert à situer une adresse, parcourir les bâtiments et comparer les qu
 
 - En vue quartier, le panneau donne les « Quartiers visibles » (voir [Quartiers](quartiers.md)).
 - À partir du zoom 14, le panneau dit « Vous regardez » et nomme le quartier au centre de la carte, avec sa commune. Il invite à cliquer : « Cliquez un bâtiment pour voir son étiquette énergie et ouvrir sa fiche. » Il donne ensuite les prix médians au m² des maisons et des appartements du quartier, la barre de ses étiquettes énergie et le bouton « Ouvrir la fiche du quartier », qui choisit ce quartier comme un clic sur lui.
-- Ce quartier change à la fin de chaque déplacement de la carte. Quand le centre de la carte n'est dans aucun quartier couvert, le panneau dit « Hors du territoire pilote ».
+- Ce quartier change à la fin de chaque déplacement de la carte. Quand le centre de la carte n'est dans aucun quartier couvert, le panneau dit « Hors du territoire pilote ». Tant que la carte n'a pas fini son premier dessin, il dit « Chargement de la carte… ».
 - Si le service ne répond pas, le nom et la commune du quartier restent, avec « Les informations de ce quartier sont indisponibles pour le moment. ».
 
 ## Bâtiments
