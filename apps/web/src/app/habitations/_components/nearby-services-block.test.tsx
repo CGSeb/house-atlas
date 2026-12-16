@@ -1,6 +1,7 @@
 import type { NearbyServices } from '@house-atlas/shared';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useNearbyServices } from '../_lib/use-nearby-services';
 import { NearbyServicesBlock } from './nearby-services-block';
 
 const none = { nearest: null, withinOneKm: 0 };
@@ -53,6 +54,20 @@ const answering = (response: Response) => {
 
 const SOURCE = 'Insee, données récupérées le 20/11/2026';
 
+function Services() {
+  return (
+    <NearbyServicesBlock
+      state={useNearbyServices('31044_0329_00018')}
+      source={{
+        title: 'Sources',
+        name: 'Insee',
+        date: '20/11/2026',
+        details: [SOURCE],
+      }}
+    />
+  );
+}
+
 describe('NearbyServicesBlock', () => {
   afterEach(() => {
     cleanup();
@@ -62,9 +77,7 @@ describe('NearbyServicesBlock', () => {
   it('shows the four groups of services, in order, with their notes and sources', async () => {
     const fetchMock = answering(Response.json(services));
 
-    render(
-      <NearbyServicesBlock addressId="31044_0329_00018" source={SOURCE} />,
-    );
+    render(<Services />);
 
     const block = screen.getByRole('region', { name: 'Services à proximité' });
     expect(
@@ -104,15 +117,13 @@ describe('NearbyServicesBlock', () => {
         'L’école la plus proche n’est pas forcément celle du secteur de l’adresse : la commune fixe la carte scolaire.',
       ),
     ).toBeDefined();
-    expect(within(block).getByText(`Sources : ${SOURCE}`)).toBeDefined();
+    expect(within(block).getByText(SOURCE)).toBeDefined();
   });
 
   it('says the services are unavailable when they do not answer', async () => {
     answering(new Response(null, { status: 502 }));
 
-    render(
-      <NearbyServicesBlock addressId="31044_0329_00018" source={SOURCE} />,
-    );
+    render(<Services />);
 
     expect((await screen.findByRole('alert')).textContent).toBe(
       'Les services proches de cette adresse sont indisponibles pour le moment.',

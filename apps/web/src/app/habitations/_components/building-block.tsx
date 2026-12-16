@@ -10,12 +10,13 @@ import {
   usageLabel,
   wallMaterialsLabel,
 } from '../_lib/building-format';
+import type { BlockSource } from '../_lib/sheet-sources';
 import { Facts, SheetBlock } from './sheet-block';
 
 interface BuildingBlockProps {
   rnbId: string | null;
   details: DwellingBuildingDetails | null;
-  source: string;
+  source: BlockSource;
 }
 
 function BuildingDetails({ details }: { details: DwellingBuildingDetails }) {
@@ -46,12 +47,7 @@ function BuildingDetails({ details }: { details: DwellingBuildingDetails }) {
 
 export function BuildingBlock({ rnbId, details, source }: BuildingBlockProps) {
   return (
-    <SheetBlock
-      id="building"
-      title="Bâtiment"
-      source={source}
-      sourceTitle="Sources"
-    >
+    <SheetBlock id="batiment" title="Bâtiment" source={source}>
       {rnbId === null ? (
         <p>{MISSING.building}</p>
       ) : (

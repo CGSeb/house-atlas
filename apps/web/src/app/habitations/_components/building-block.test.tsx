@@ -8,6 +8,14 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { BuildingBlock } from './building-block';
 import { CondominiumBlock } from './condominium-block';
 import { DiagnosisBlock } from './diagnosis-block';
+import type { BlockSource } from '../_lib/sheet-sources';
+
+const source = (name: string): BlockSource => ({
+  title: 'Source',
+  name,
+  date: undefined,
+  details: [`Détail de ${name}`],
+});
 
 const details: DwellingBuildingDetails = {
   groupBuildingCount: 1,
@@ -41,7 +49,13 @@ describe('BuildingBlock', () => {
   afterEach(cleanup);
 
   it('describes the building in the order of the spec', () => {
-    render(<BuildingBlock rnbId="29SEZFRXTAXT" details={details} source="x" />);
+    render(
+      <BuildingBlock
+        rnbId="29SEZFRXTAXT"
+        details={details}
+        source={source('x')}
+      />,
+    );
 
     expect(terms()).toEqual([
       'Identifiant RNB',
@@ -65,7 +79,7 @@ describe('BuildingBlock', () => {
       expect(screen.getByText(value)).toBeDefined();
     }
     expect(screen.queryByText(/bâtiments accolés/)).toBeNull();
-    expect(screen.getByText('Sources : x')).toBeDefined();
+    expect(screen.getByText('Détail de x')).toBeDefined();
   });
 
   it('says when the data covers several attached buildings', () => {
@@ -73,7 +87,7 @@ describe('BuildingBlock', () => {
       <BuildingBlock
         rnbId="1K3ZEF251TEQ"
         details={{ ...details, groupBuildingCount: 3 }}
-        source="x"
+        source={source('x')}
       />,
     );
 
@@ -98,7 +112,7 @@ describe('BuildingBlock', () => {
           height: null,
           dwellingCount: null,
         }}
-        source="x"
+        source={source('x')}
       />,
     );
 
@@ -115,7 +129,13 @@ describe('BuildingBlock', () => {
   });
 
   it('says when the BDNB does not hold the building', () => {
-    render(<BuildingBlock rnbId="2187F2EJQ6RM" details={null} source="x" />);
+    render(
+      <BuildingBlock
+        rnbId="2187F2EJQ6RM"
+        details={null}
+        source={source('x')}
+      />,
+    );
 
     expect(terms()).toEqual(['Identifiant RNB']);
     expect(
@@ -124,7 +144,7 @@ describe('BuildingBlock', () => {
   });
 
   it('says when the address has no building', () => {
-    render(<BuildingBlock rnbId={null} details={null} source="x" />);
+    render(<BuildingBlock rnbId={null} details={null} source={source('x')} />);
 
     expect(screen.getByText('Aucun bâtiment rattaché')).toBeDefined();
   });
@@ -138,7 +158,7 @@ describe('CondominiumBlock', () => {
       <CondominiumBlock
         rnbId="FNAQG9CSMXXT"
         condominium={condominium}
-        source="y"
+        source={source('y')}
       />,
     );
 
@@ -158,7 +178,7 @@ describe('CondominiumBlock', () => {
       'syndic professionnel',
       'Mandat en cours',
       REGISTRY_RULE,
-      'Source : y',
+      'Détail de y',
     ]) {
       expect(screen.getByText(value)).toBeDefined();
     }
@@ -166,7 +186,11 @@ describe('CondominiumBlock', () => {
 
   it('says when no condominium is registered for the building', () => {
     render(
-      <CondominiumBlock rnbId="29SEZFRXTAXT" condominium={null} source="y" />,
+      <CondominiumBlock
+        rnbId="29SEZFRXTAXT"
+        condominium={null}
+        source={source('y')}
+      />,
     );
 
     expect(
@@ -178,7 +202,9 @@ describe('CondominiumBlock', () => {
   });
 
   it('says when the address has no building', () => {
-    render(<CondominiumBlock rnbId={null} condominium={null} source="y" />);
+    render(
+      <CondominiumBlock rnbId={null} condominium={null} source={source('y')} />,
+    );
 
     expect(screen.getByText('Aucun bâtiment rattaché')).toBeDefined();
     expect(screen.getByText(REGISTRY_RULE)).toBeDefined();
@@ -195,7 +221,7 @@ describe('CondominiumBlock', () => {
           managerType: null,
           mandate: null,
         }}
-        source="y"
+        source={source('y')}
       />,
     );
 
@@ -229,7 +255,7 @@ describe('DiagnosisBlock of a new dwelling', () => {
       <DiagnosisBlock
         diagnosis={diagnosis}
         constructionYear={2024}
-        source="z"
+        source={source('z')}
       />,
     );
 
@@ -248,7 +274,7 @@ describe('DiagnosisBlock of a new dwelling', () => {
       <DiagnosisBlock
         diagnosis={{ ...diagnosis, issuedOn: null }}
         constructionYear={null}
-        source="z"
+        source={source('z')}
       />,
     );
 

@@ -7,7 +7,7 @@ import type { ComponentType } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 /** Components that need a browser canvas or a server request: their parts have stories. */
-const WITHOUT_STORY = new Set(['api-banner', 'france-map']);
+const WITHOUT_STORY = new Set(['api-banner', 'france-map', 'situation-map']);
 
 type StoryModule = Parameters<typeof composeStories>[0];
 

@@ -1,35 +1,28 @@
 import type { ReactNode } from 'react';
+import { Section } from '@/components/section';
+import type { BlockSource } from '../_lib/sheet-sources';
 
 interface SheetBlockProps {
   id: string;
   title: string;
-  source: string;
-  sourceTitle?: string;
+  source: BlockSource;
   children: ReactNode;
 }
 
-/** One block of a sheet: its title, what it says, and the source it comes from. */
-export function SheetBlock({
-  id,
-  title,
-  source,
-  sourceTitle = 'Source',
-  children,
-}: SheetBlockProps) {
-  const titleId = `${id}-title`;
+export function SheetBlock({ id, title, source, children }: SheetBlockProps) {
   return (
-    <section
-      aria-labelledby={titleId}
-      className="rounded-lg border border-border bg-surface-raised p-4"
+    <Section
+      id={id}
+      title={title}
+      source={{
+        title: source.title,
+        name: source.name,
+        date: source.date,
+        details: source.details.map((detail) => <p key={detail}>{detail}</p>),
+      }}
     >
-      <h2 id={titleId} className="font-semibold">
-        {title}
-      </h2>
-      <div className="mt-2 text-sm">{children}</div>
-      <p className="mt-3 text-xs text-muted">
-        {sourceTitle} : {source}
-      </p>
-    </section>
+      <div className="text-sm">{children}</div>
+    </Section>
   );
 }
 

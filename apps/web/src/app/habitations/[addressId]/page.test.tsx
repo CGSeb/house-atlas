@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { resetFake } from '../../../../test/maplibre-fake';
 import NotFound from './not-found';
 import { DwellingContent } from '../_components/dwelling-content';
 import { SheetLoading } from '../_components/sheet-page';
@@ -40,9 +41,12 @@ function answering(response: Response | Error) {
   return fetchMock;
 }
 
+vi.mock('maplibre-gl', () => import('../../../../test/maplibre-fake'));
+
 describe('the dwelling sheet', () => {
   afterEach(() => {
     cleanup();
+    resetFake();
     vi.unstubAllGlobals();
   });
 
@@ -99,25 +103,23 @@ describe('the dwelling sheet', () => {
     expect(screen.queryByText('Adresse introuvable')).toBeNull();
   });
 
-  it('places the condominium after the building and the risks between the DPE and the parcels', async () => {
+  it('lays the sheet out: summary, small map, contents, then the blocks', async () => {
     answering(Response.json(complete));
 
     render(await DwellingContent(props('31044_0329_00018')));
 
-    expect(
-      screen
-        .getAllByRole('region')
-        .map((region) => region.getAttribute('aria-labelledby')),
-    ).toEqual([
-      'address-title',
-      'building-title',
-      'condominium-title',
-      'diagnosis-title',
-      'risks-title',
-      'services-title',
-      'parcel-title',
-      'iris-title',
-    ]);
+    const main = screen.getByRole('main');
+    const parts = [
+      screen.getByRole('region', { name: 'En bref' }),
+      screen.getByRole('figure', { name: /^Petite carte/ }),
+      screen.getByRole('navigation', { name: 'Sommaire de la fiche' }),
+      screen.getByRole('region', { name: 'Énergie' }),
+    ];
+    for (const part of parts) expect(main.contains(part)).toBe(true);
+    const positions = parts.map((part) =>
+      [...main.querySelectorAll('*')].indexOf(part),
+    );
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
   });
 
   it('names the address in the title and keeps search engines away', async () => {

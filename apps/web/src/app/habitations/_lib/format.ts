@@ -1,4 +1,7 @@
+import type { DwellingDiagnosis } from '@house-atlas/shared';
 import { dayLabel } from '@/lib/day-label';
+
+export const UNKNOWN_LABEL = 'Étiquette non renseignée';
 
 const DWELLING_TYPES: Record<string, string> = {
   maison: 'Maison',
@@ -50,4 +53,14 @@ export function latestRetrieval(
     .filter((date) => date !== undefined)
     .sort();
   return dates.at(-1) ?? null;
+}
+
+export function diagnosisTitle({
+  issuedOn,
+  isNew,
+}: Pick<DwellingDiagnosis, 'issuedOn' | 'isNew'>): string {
+  const name = isNew ? 'DPE de logement neuf' : 'DPE';
+  return issuedOn === null
+    ? `${name} non daté`
+    : `${name} du ${dayLabel(issuedOn)}`;
 }

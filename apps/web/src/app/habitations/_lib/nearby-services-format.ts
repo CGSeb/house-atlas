@@ -169,3 +169,16 @@ export function trainStationLine({ nearest }: NearbyAmenity): string {
     ? `Aucune gare ${OUT_OF_REACH}`
     : `${nearest.name === null ? 'Gare' : `Gare ${nearest.name},`} à ${distanceLabel(nearest.distance)}`;
 }
+
+export function modesLabel(lines: readonly TransitLine[]): string | null {
+  const modes = [...new Set(lines.map(({ mode }) => MODES[mode]))].join(', ');
+  return modes === ''
+    ? null
+    : modes.charAt(0).toLocaleUpperCase('fr-FR') + modes.slice(1);
+}
+
+export function nearestStopLabel(stop: NearbyStop | null): string {
+  return stop === null
+    ? `Aucun arrêt Tisséo ${OUT_OF_REACH}`
+    : distanceLabel(stop.distance);
+}

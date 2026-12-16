@@ -5,13 +5,20 @@ interface EnergyLabelBadgeProps {
   label: string | null | undefined;
   scale?: LabelScale;
   missing?: string;
+  size?: keyof typeof SIZES;
 }
+
+const SIZES = {
+  regular: 'min-w-6 rounded px-1.5',
+  large: 'min-w-12 rounded-lg px-3 py-1 text-key-figure leading-tight',
+} as const;
 
 /** A DPE label, energy or climate, on its official color, or the absence of a published diagnosis. */
 export function EnergyLabelBadge({
   label,
   scale = 'energy',
   missing = MISSING.diagnosis,
+  size = 'regular',
 }: EnergyLabelBadgeProps) {
   const colors =
     label === null || label === undefined
@@ -22,7 +29,7 @@ export function EnergyLabelBadge({
   }
   return (
     <span
-      className="inline-block min-w-6 rounded px-1.5 text-center font-semibold"
+      className={`inline-block text-center font-semibold ${SIZES[size]}`}
       style={{ backgroundColor: colors.background, color: colors.text }}
     >
       {label}

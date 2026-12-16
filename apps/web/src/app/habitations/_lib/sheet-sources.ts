@@ -1,0 +1,96 @@
+import { dayLabel } from '@/lib/day-label';
+import { latestRetrieval, sourceLabel } from './format';
+
+export interface BlockSource {
+  title: 'Source' | 'Sources';
+  name: string;
+  date: string | undefined;
+  details: string[];
+}
+
+interface BlockSourceSpec {
+  title?: 'Sources';
+  name: string;
+  parts: readonly SourcePart[];
+}
+
+interface SourcePart {
+  name: string;
+  ids: readonly string[];
+}
+
+const BLOCK_SOURCES = {
+  energy: {
+    name: 'DPE – ADEME',
+    parts: [{ name: 'DPE – ADEME', ids: ['dpe'] }],
+  },
+  building: {
+    title: 'Sources',
+    name: 'RNB, BDNB (CSTB)',
+    parts: [
+      {
+        name: 'Référentiel national des bâtiments ; BDNB (CSTB), à partir des fichiers fonciers (DGFiP) et de la BD TOPO (IGN)',
+        ids: ['rnb', 'bdnb'],
+      },
+    ],
+  },
+  condominium: {
+    name: 'RNIC (Anah)',
+    parts: [
+      {
+        name: 'Registre national d’immatriculation des copropriétés (Anah), fichier du 3e trimestre 2025',
+        ids: ['rnic'],
+      },
+    ],
+  },
+  services: {
+    title: 'Sources',
+    name: 'BPE (Insee), Éducation nationale, Tisséo',
+    parts: [
+      {
+        name: 'Base permanente des équipements 2025 (Insee), Annuaire de l’éducation (ministère de l’Éducation nationale), réseau Tisséo (licence ODbL)',
+        ids: ['bpe', 'education', 'tisseo'],
+      },
+    ],
+  },
+  risks: {
+    name: 'Géorisques',
+    parts: [
+      {
+        name: 'Géorisques (BRGM, ministère de la Transition écologique)',
+        ids: ['clay', 'hazard-zoning', 'gaspar'],
+      },
+    ],
+  },
+  references: {
+    title: 'Sources',
+    name: 'BAN, RNB, Cadastre, IRIS',
+    parts: [
+      { name: 'Base Adresse Nationale', ids: ['ban'] },
+      { name: 'Référentiel national des bâtiments', ids: ['rnb'] },
+      { name: 'Cadastre (Etalab)', ids: ['parcels'] },
+      { name: 'IRIS – Insee', ids: ['iris'] },
+    ],
+  },
+} satisfies Record<string, BlockSourceSpec>;
+
+export type SheetBlockKey = keyof typeof BLOCK_SOURCES;
+
+export function blockSource(
+  retrievedOn: Readonly<Record<string, string>>,
+  block: SheetBlockKey,
+): BlockSource {
+  const spec: BlockSourceSpec = BLOCK_SOURCES[block];
+  const latest = latestRetrieval(
+    retrievedOn,
+    spec.parts.flatMap((part) => part.ids),
+  );
+  return {
+    title: spec.title ?? 'Source',
+    name: spec.name,
+    date: latest === null ? undefined : dayLabel(latest),
+    details: spec.parts.map((part) =>
+      sourceLabel(part.name, latestRetrieval(retrievedOn, part.ids)),
+    ),
+  };
+}

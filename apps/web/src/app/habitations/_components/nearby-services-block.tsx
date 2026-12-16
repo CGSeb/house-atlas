@@ -1,5 +1,3 @@
-'use client';
-
 import type { NearbyServices } from '@house-atlas/shared';
 import type { ReactNode } from 'react';
 import {
@@ -10,7 +8,8 @@ import {
   stopLine,
   trainStationLine,
 } from '../_lib/nearby-services-format';
-import { useNearbyServices } from '../_lib/use-nearby-services';
+import type { BlockSource } from '../_lib/sheet-sources';
+import type { NearbyServicesState } from '../_lib/use-nearby-services';
 import { SheetBlock } from './sheet-block';
 
 interface ServiceLine {
@@ -87,20 +86,14 @@ function NearbyServicesList({ services }: { services: NearbyServices }) {
 }
 
 export function NearbyServicesBlock({
-  addressId,
+  state,
   source,
 }: {
-  addressId: string;
-  source: string;
+  state: NearbyServicesState;
+  source: BlockSource;
 }) {
-  const state = useNearbyServices(addressId);
   return (
-    <SheetBlock
-      id="services"
-      title="Services à proximité"
-      source={source}
-      sourceTitle="Sources"
-    >
+    <SheetBlock id="services" title="Services à proximité" source={source}>
       {state.status === 'loading' ? (
         <output className="block text-muted">
           Chargement des services à proximité…

@@ -1,21 +1,22 @@
 import type { DwellingDiagnosis } from '@house-atlas/shared';
 import { EnergyLabelBadge } from '@/components/energy-label-badge';
 import {
+  UNKNOWN_LABEL,
   areaLabel,
+  diagnosisTitle,
   dwellingTypeLabel,
   otherDiagnosesLabel,
 } from '../_lib/format';
-import { dayLabel } from '@/lib/day-label';
+import type { BlockSource } from '../_lib/sheet-sources';
 import { MISSING } from '@/lib/missing-data';
 import { Facts, SheetBlock } from './sheet-block';
 
-const UNKNOWN_LABEL = 'Étiquette non renseignée';
 const UNKNOWN_TYPE = 'Type non renseigné';
 
 interface DiagnosisBlockProps {
   diagnosis: DwellingDiagnosis | null;
   constructionYear: number | null;
-  source: string;
+  source: BlockSource;
 }
 
 function diagnosisFacts(
@@ -40,13 +41,6 @@ function diagnosisFacts(
       livingArea === null ? MISSING.area : areaLabel(livingArea),
     'Année de construction (DPE)': constructionYear ?? MISSING.year,
   });
-}
-
-function diagnosisTitle({ issuedOn, isNew }: DwellingDiagnosis): string {
-  const name = isNew ? 'DPE de logement neuf' : 'DPE';
-  return issuedOn === null
-    ? `${name} non daté`
-    : `${name} du ${dayLabel(issuedOn)}`;
 }
 
 function DiagnosisHeading({ diagnosis }: { diagnosis: DwellingDiagnosis }) {
@@ -75,11 +69,7 @@ export function DiagnosisBlock({
   source,
 }: DiagnosisBlockProps) {
   return (
-    <SheetBlock
-      id="diagnosis"
-      title="Diagnostic de performance énergétique (DPE)"
-      source={source}
-    >
+    <SheetBlock id="energie" title="Énergie" source={source}>
       <p className="mb-2 text-muted">
         Le DPE estime la consommation d’énergie d’un logement (étiquette
         énergie) et ses émissions de gaz à effet de serre (étiquette climat), de

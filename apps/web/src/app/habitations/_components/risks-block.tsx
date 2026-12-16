@@ -1,5 +1,3 @@
-'use client';
-
 import type {
   AddressRisks,
   AddressSuggestion,
@@ -15,7 +13,8 @@ import {
   radonLabel,
   seismicLabel,
 } from '../_lib/risk-labels';
-import { type RisksState, useAddressRisks } from '../_lib/use-address-risks';
+import type { BlockSource } from '../_lib/sheet-sources';
+import type { RisksState } from '../_lib/use-address-risks';
 import { SheetBlock } from './sheet-block';
 
 interface RiskPartProps {
@@ -176,13 +175,13 @@ function RisksContent({
 
 interface RisksBlockProps {
   address: AddressSuggestion;
-  source: string;
+  source: BlockSource;
+  state: RisksState;
 }
 
-export function RisksBlock({ address, source }: RisksBlockProps) {
-  const state = useAddressRisks(address.id);
+export function RisksBlock({ address, source, state }: RisksBlockProps) {
   return (
-    <SheetBlock id="risks" title="Risques" source={source}>
+    <SheetBlock id="risques" title="Risques" source={source}>
       <RisksContent state={state} address={address} />
     </SheetBlock>
   );
