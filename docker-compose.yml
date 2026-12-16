@@ -1,3 +1,14 @@
+x-database-url: &database-url postgres://${POSTGRES_USER:-house_atlas}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-house_atlas}
+
+x-dev: &dev
+  image: house-atlas-dev
+  build:
+    context: .
+    target: dev
+  working_dir: /repo
+  volumes:
+    - .:/repo
+
 services:
   db:
     image: postgis/postgis:18-3.6
@@ -38,47 +49,78 @@ services:
         condition: service_healthy
 
   migrate:
-    profiles: [app]
-    build:
-      context: .
-      target: migrate
+    <<: *dev
+    command: ['pnpm', '--filter', '@house-atlas/api', 'db:migrate']
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-house_atlas}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-house_atlas}
+      DATABASE_URL: *database-url
     depends_on:
       db:
         condition: service_healthy
 
-  api:
-    profiles: [app]
-    build:
-      context: .
-      target: api
+  shared:
+    <<: *dev
     restart: unless-stopped
+    command: ['pnpm', '--filter', '@house-atlas/shared', 'dev']
+    healthcheck:
+      test: ['CMD', 'test', '-f', 'packages/shared/dist/index.js']
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  api:
+    <<: *dev
+    restart: unless-stopped
+    command: ['pnpm', '--filter', '@house-atlas/api', 'dev']
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-house_atlas}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-house_atlas}
+      DATABASE_URL: *database-url
       PORT: 4000
       WEB_ORIGIN: http://localhost:${APP_WEB_PORT:-3000}
     ports:
       - '127.0.0.1:${APP_API_PORT:-4000}:4000'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:4000/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
     depends_on:
       migrate:
         condition: service_completed_successfully
+      shared:
+        condition: service_healthy
 
   web:
-    profiles: [app]
-    build:
-      context: .
-      target: web
-      args:
-        NEXT_PUBLIC_MAP_STYLE_URL: ${NEXT_PUBLIC_MAP_STYLE_URL:-}
+    <<: *dev
     restart: unless-stopped
+    command:
+      ['pnpm', '--filter', '@house-atlas/web', 'dev', '--hostname', '0.0.0.0']
     environment:
       API_URL: http://api:4000
       MARTIN_URL: http://tiles:3000
     ports:
       - '127.0.0.1:${APP_WEB_PORT:-3000}:3000'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 30s
+      retries: 3
+      start_period: 120s
+      start_interval: 2s
     depends_on:
-      api:
+      shared:
         condition: service_healthy
       tiles:
         condition: service_started

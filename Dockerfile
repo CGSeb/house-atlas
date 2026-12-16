@@ -6,6 +6,13 @@ ENV PATH=$PNPM_HOME:$PATH
 RUN npm install --global pnpm@12.21.0
 WORKDIR /repo
 
+FROM base AS dev
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends procps \
+    && rm -rf /var/lib/apt/lists/*
+ENV NEXT_TELEMETRY_DISABLED=1
+USER node
+
 FROM base AS build
 COPY pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm fetch
