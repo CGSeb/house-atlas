@@ -138,6 +138,8 @@ describe('GET /buildings/:rnbId of the territory (e2e, real PostGIS)', () => {
       rnbId: 'NOADDRESS001',
       energyLabel: null,
       constructionYear: null,
+      height: null,
+      levelCount: null,
       addresses: [],
     });
   });

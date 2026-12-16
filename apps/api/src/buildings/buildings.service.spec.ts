@@ -14,8 +14,9 @@ const address = {
 
 function serviceFinding(rows: unknown[]) {
   const where = vi.fn<() => Promise<unknown[]>>().mockResolvedValue(rows);
-  const leftJoin = vi.fn<() => unknown>().mockReturnValue({ where });
-  const from = vi.fn<() => unknown>().mockReturnValue({ leftJoin });
+  const joined = { leftJoin: vi.fn<() => unknown>(), where };
+  joined.leftJoin.mockReturnValue(joined);
+  const from = vi.fn<() => unknown>().mockReturnValue(joined);
   const ofBuilding = vi
     .fn<AddressSearchService['ofBuilding']>()
     .mockResolvedValue([address]);
@@ -31,7 +32,13 @@ function serviceFinding(rows: unknown[]) {
 describe('BuildingsService', () => {
   it('gives a building with its latest labels and its addresses', async () => {
     const { service, ofBuilding } = serviceFinding([
-      { rnbId: '1K3ZEF251TEQ', energyLabel: 'D', constructionYear: 2000 },
+      {
+        rnbId: '1K3ZEF251TEQ',
+        energyLabel: 'D',
+        constructionYear: 2000,
+        height: 7.5,
+        levelCount: 2,
+      },
     ]);
 
     const building = await service.findOne('1K3ZEF251TEQ');
@@ -40,6 +47,8 @@ describe('BuildingsService', () => {
       rnbId: '1K3ZEF251TEQ',
       energyLabel: 'D',
       constructionYear: 2000,
+      height: 7.5,
+      levelCount: 2,
       addresses: [address],
     });
     expect(BuildingSchema.parse(building)).toEqual(building);

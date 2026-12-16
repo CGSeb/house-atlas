@@ -4,7 +4,21 @@ import type { Building } from '@house-atlas/shared';
 import { eq, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { AddressSearchService } from '../address-search/address-search.service.js';
-import { building, energyDiagnosis } from '../db/schema.js';
+import {
+  building,
+  buildingCharacteristics,
+  energyDiagnosis,
+} from '../db/schema.js';
+
+const knownHeight = sql<
+  number | null
+>`CASE WHEN ${buildingCharacteristics.height} >= 0.5 THEN ${buildingCharacteristics.height} END`;
+
+const buildingLevelCount = sql<number | null>`CASE
+  WHEN ${buildingCharacteristics.levelCount} >= 1
+    AND ${buildingCharacteristics.groupBuildingCount} = 1
+  THEN ${buildingCharacteristics.levelCount}
+END`;
 
 @Injectable()
 export class BuildingsService {
@@ -22,8 +36,14 @@ export class BuildingsService {
         constructionYear: sql<number | null>`latest.construction_year`.mapWith(
           Number,
         ),
+        height: knownHeight,
+        levelCount: buildingLevelCount,
       })
       .from(building)
+      .leftJoin(
+        buildingCharacteristics,
+        eq(buildingCharacteristics.rnbId, building.rnbId),
+      )
       .leftJoin(
         sql`LATERAL (
           SELECT ${energyDiagnosis.energyLabel} AS energy_label,

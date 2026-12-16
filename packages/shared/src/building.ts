@@ -13,6 +13,8 @@ export const BuildingSchema = z.object({
   rnbId: z.string(),
   energyLabel: z.string().nullable(),
   constructionYear: z.number().int().nullable(),
+  height: z.number().positive().nullable(),
+  levelCount: z.number().int().positive().nullable(),
   addresses: z.array(AddressSuggestionSchema),
 });
 
