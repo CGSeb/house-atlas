@@ -74,7 +74,7 @@ export function SheetContents({ entries }: SheetContentsProps) {
   return (
     <nav
       aria-label="Sommaire de la fiche"
-      className="sticky top-0 z-10 -mx-4 border-b border-border bg-background px-4 min-[960px]:static min-[960px]:mx-0 min-[960px]:border-0 min-[960px]:bg-transparent min-[960px]:px-0"
+      className="sticky top-0 z-10 -mx-4 border-b border-border bg-background px-4 min-[720px]:-mx-6 min-[720px]:px-6 min-[960px]:static min-[960px]:mx-0 min-[960px]:border-0 min-[960px]:bg-transparent min-[960px]:px-0"
     >
       <ul className="flex gap-1 overflow-x-auto py-2 min-[960px]:flex-col min-[960px]:overflow-visible">
         {entries.map(({ id, label }) => (

@@ -1,9 +1,9 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { emit, fake, resetFake } from '../../test/maplibre-fake';
+import { emit, fake, resetFake } from '../../../../test/maplibre-fake';
 import { SituationMap } from './situation-map';
 
-vi.mock('maplibre-gl', () => import('../../test/maplibre-fake'));
+vi.mock('maplibre-gl', () => import('../../../../test/maplibre-fake'));
 
 const FLOREAL = { longitude: 1.49562, latitude: 43.61436 };
 

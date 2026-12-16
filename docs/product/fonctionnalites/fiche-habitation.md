@@ -93,7 +93,6 @@ Chaque bloc se termine par sa source, repliée sur une ligne avec sa date (« So
 - L'identifiant de l'adresse dans la Base Adresse Nationale (BAN) et celui du bâtiment dans le RNB.
 - Chaque parcelle cadastrale citée par l'adresse (« Section AB, n° 123 »), avec sa surface en m². Une parcelle absente du cadastre est listée sans surface.
 - Le quartier IRIS de l'adresse : son nom, sa commune et son code (« Le Château, Balma (310440104) »), et ce qu'est un IRIS en une phrase. Un IRIS d'activités ou une commune non découpée est présenté comme tel ; un IRIS divers est présenté comme « une grande zone peu habitée (parc, bois, zone portuaire…) ».
-- Il n'y a plus de bloc « Adresse » : l'adresse est le titre de la fiche.
 - Sources : « BAN, RNB, Cadastre, IRIS », dépliées en une ligne par source avec sa date (« Base Adresse Nationale », « Référentiel national des bâtiments », « Cadastre (Etalab) », « IRIS – Insee »).
 
 La date d'une source repliée est la plus récente de ses données.

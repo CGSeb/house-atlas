@@ -4,7 +4,7 @@ import type { Dwelling } from '@house-atlas/shared';
 import { DwellingSummary } from '@/components/dwelling-summary';
 import { SheetHeader } from '@/components/sheet-header';
 import { SheetLayout } from '@/components/sheet-layout';
-import { SituationMap } from '@/components/situation-map';
+import { SituationMap } from './situation-map';
 import { type SheetBlockKey, blockSource } from '../_lib/sheet-sources';
 import {
   SHEET_ENTRIES,

@@ -1,6 +1,7 @@
 import { TriangleAlert } from 'lucide-react';
 import { Alert } from '@/components/alert';
 import { EnergyLabelBadge } from '@/components/energy-label-badge';
+import { KeyFigure } from '@/components/key-figure';
 
 export interface SummaryAlert {
   text: string;
@@ -64,22 +65,6 @@ function ClimateTile({ climate }: { climate: SummaryLabel }) {
   );
 }
 
-function FigureTile({ figure }: { figure: SummaryFigure }) {
-  const valueStyle =
-    figure.missing === true
-      ? 'font-medium'
-      : 'text-key-figure leading-tight font-semibold tabular-nums';
-  return (
-    <div className={TILE}>
-      <p className="text-muted">{figure.title}</p>
-      <p className={`mt-1 ${valueStyle}`}>{figure.value}</p>
-      {figure.context === undefined ? null : (
-        <p className="mt-0.5 text-muted">{figure.context}</p>
-      )}
-    </div>
-  );
-}
-
 export function DwellingSummary({
   alerts,
   energy,
@@ -106,7 +91,13 @@ export function DwellingSummary({
         <EnergyTile energy={energy} />
         <ClimateTile climate={climate} />
         {figures.map((figure) => (
-          <FigureTile key={figure.title} figure={figure} />
+          <KeyFigure
+            key={figure.title}
+            label={figure.title}
+            value={figure.value}
+            missing={figure.missing}
+            context={figure.context}
+          />
         ))}
       </div>
     </section>
