@@ -24,6 +24,7 @@
     "data:extract": "pnpm --filter @house-atlas/pipeline extract",
     "data:load": "pnpm --filter @house-atlas/pipeline load",
     "data:validate": "pnpm --filter @house-atlas/pipeline validate",
+    "data:toulouse": "export TERRITORY=toulouse && pnpm data:extract && pnpm data:load && pnpm data:validate",
     "verify": "node .claude/skills/verify-house-atlas/helpers/verify.ts",
     "lint:root": "oxlint --type-aware --deny-warnings .claude scripts",
     "typecheck:root": "tsc --noEmit",

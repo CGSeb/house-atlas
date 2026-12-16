@@ -10,6 +10,7 @@ Un atlas des habitations françaises construit à partir des données publiques 
 | `apps/api`          | API [NestJS](https://nestjs.com/) (adaptateur Node), base via [Drizzle](https://orm.drizzle.team/) |
 | `apps/pipeline`     | Pipeline de données (DuckDB puis PostGIS) : extrait, charge et contrôle le territoire pilote       |
 | `data/pilot`        | Extrait figé du territoire pilote (Balma et Pechbusque), au format Parquet                         |
+| `data/local`        | Extraits locaux non versionnés, comme `toulouse` (Toulouse et ses voisines, plus le pilote)        |
 | `packages/tsconfig` | Configurations TypeScript partagées (base stricte, Node, NestJS, Next.js)                          |
 | `packages/shared`   | Schémas [Zod](https://zod.dev/) et types partagés entre l'API et le front                          |
 | `research`          | Recherche sur les sources de données : inventaire, clés de jointure et graphe interactif           |
@@ -34,25 +35,26 @@ pnpm dev                 # front sur :3000, API sur :4000
 
 ## Commandes
 
-| Commande                      | Effet                                                                                                                                                                                            |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `pnpm dev`                    | Lance le front, l'API et le paquet partagé en mode développement                                                                                                                                 |
-| `pnpm build`                  | Compile tous les paquets                                                                                                                                                                         |
-| `pnpm check`                  | Vérifie tout avant un commit : format, lint, types, tests, architecture et code inutilisé (demande `pnpm db:up` : les tests e2e de l'API créent leur propre base PostGIS, migrée puis supprimée) |
-| `pnpm fix`                    | Formate le code et corrige ce que le linter sait corriger                                                                                                                                        |
-| `pnpm lint`                   | Vérifie le code avec oxlint (règles typées, avertissements bloquants)                                                                                                                            |
-| `pnpm typecheck`              | Vérifie les types                                                                                                                                                                                |
-| `pnpm deps`                   | Vérifie les règles d'architecture (dependency-cruiser)                                                                                                                                           |
-| `pnpm knip`                   | Cherche les fichiers, exports et dépendances inutilisés                                                                                                                                          |
-| `pnpm structure`              | Vérifie l'organisation des dossiers (un module Nest par fonctionnalité, dossiers permis dans le front)                                                                                           |
-| `pnpm test`                   | Lance les tests                                                                                                                                                                                  |
-| `pnpm test:e2e`               | Lance les tests de bout en bout de l'API                                                                                                                                                         |
-| `pnpm agent:setup`            | Prépare un worktree git : partage le `.env` du dépôt principal, installe les dépendances et vérifie que Postgres répond                                                                          |
-| `pnpm coverage:changed`       | Vérifie qu'au moins 80 % des lignes modifiées du front et de l'API sont exécutées par un test                                                                                                    |
-| `pnpm data:load`              | Charge le territoire pilote dans la base (`pnpm data:validate` contrôle ses jointures, `pnpm data:extract` le reconstruit depuis les sources)                                                    |
-| `pnpm db:up` / `pnpm db:down` | Démarre ou arrête PostGIS et Martin                                                                                                                                                              |
-| `pnpm db:migrate`             | Applique les migrations Drizzle à la base locale                                                                                                                                                 |
-| `pnpm verify <commande>`      | Lance l'appli depuis une base vide et la pilote dans un vrai navigateur (Docker) pour regarder un changement ; voir `.claude/skills/verify-house-atlas/SKILL.md`                                 |
+| Commande                      | Effet                                                                                                                                                                                                 |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                    | Lance le front, l'API et le paquet partagé en mode développement                                                                                                                                      |
+| `pnpm build`                  | Compile tous les paquets                                                                                                                                                                              |
+| `pnpm check`                  | Vérifie tout avant un commit : format, lint, types, tests, architecture et code inutilisé (demande `pnpm db:up` : les tests e2e de l'API créent leur propre base PostGIS, migrée puis supprimée)      |
+| `pnpm fix`                    | Formate le code et corrige ce que le linter sait corriger                                                                                                                                             |
+| `pnpm lint`                   | Vérifie le code avec oxlint (règles typées, avertissements bloquants)                                                                                                                                 |
+| `pnpm typecheck`              | Vérifie les types                                                                                                                                                                                     |
+| `pnpm deps`                   | Vérifie les règles d'architecture (dependency-cruiser)                                                                                                                                                |
+| `pnpm knip`                   | Cherche les fichiers, exports et dépendances inutilisés                                                                                                                                               |
+| `pnpm structure`              | Vérifie l'organisation des dossiers (un module Nest par fonctionnalité, dossiers permis dans le front)                                                                                                |
+| `pnpm test`                   | Lance les tests                                                                                                                                                                                       |
+| `pnpm test:e2e`               | Lance les tests de bout en bout de l'API                                                                                                                                                              |
+| `pnpm agent:setup`            | Prépare un worktree git : partage le `.env` du dépôt principal, installe les dépendances et vérifie que Postgres répond                                                                               |
+| `pnpm coverage:changed`       | Vérifie qu'au moins 80 % des lignes modifiées du front et de l'API sont exécutées par un test                                                                                                         |
+| `pnpm data:load`              | Charge le territoire pilote dans la base (`pnpm data:validate` contrôle ses jointures, `pnpm data:extract` le reconstruit depuis les sources)                                                         |
+| `pnpm data:toulouse`          | Extrait, charge et contrôle le territoire local `toulouse` (pilote, Toulouse, L'Union, Aucamville, Blagnac, Tournefeuille) dans `data/local` ; `TERRITORY=toulouse` vaut pour chaque commande `data:` |
+| `pnpm db:up` / `pnpm db:down` | Démarre ou arrête PostGIS et Martin                                                                                                                                                                   |
+| `pnpm db:migrate`             | Applique les migrations Drizzle à la base locale                                                                                                                                                      |
+| `pnpm verify <commande>`      | Lance l'appli depuis une base vide et la pilote dans un vrai navigateur (Docker) pour regarder un changement ; voir `.claude/skills/verify-house-atlas/SKILL.md`                                      |
 
 La CI (GitHub Actions) relance `pnpm check` (avec les scripts de `.claude/hooks` et `scripts/`) et le build sur chaque pull request et sur `main`, et bloque les failles graves des dépendances de production (`pnpm audit --prod`). Dependabot propose chaque semaine les mises à jour des dépendances, des actions et des images Docker.
 

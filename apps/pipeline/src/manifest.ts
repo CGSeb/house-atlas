@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
-import { PILOT_DIR } from './config.ts';
+import { EXTRACT_DIR } from './config.ts';
 
 const ManifestSchema = z.object({
   communes: z.array(z.object({ code: z.string(), name: z.string() })),
@@ -20,10 +20,10 @@ const ManifestSchema = z.object({
 
 export type Manifest = z.infer<typeof ManifestSchema>;
 
-export const MANIFEST_FILE = join(PILOT_DIR, 'manifest.json');
+export const MANIFEST_FILE = join(EXTRACT_DIR, 'manifest.json');
 
 export const parquetFile = (table: string): string =>
-  join(PILOT_DIR, `${table}.parquet`);
+  join(EXTRACT_DIR, `${table}.parquet`);
 
 export function fileHash(path: string): string {
   return createHash('sha256').update(readFileSync(path)).digest('hex');

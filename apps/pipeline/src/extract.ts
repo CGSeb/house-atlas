@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { DuckDBConnection } from '@duckdb/node-api';
-import { COMMUNES, PILOT_DIR, RAW_DIR } from './config.ts';
+import { COMMUNES, EXTRACT_DIR, RAW_DIR } from './config.ts';
 import { withDuckDb } from './duckdb.ts';
 import {
   MANIFEST_FILE,
@@ -98,10 +98,9 @@ export function mergeTables(
   ].toSorted((a, b) => a.table.localeCompare(b.table));
 }
 
-/** Downloads the sources and freezes the pilot territory in `data/pilot`. */
 export async function extract(ids: readonly string[] = []): Promise<Manifest> {
   const sources = selectSources(ids);
-  mkdirSync(PILOT_DIR, { recursive: true });
+  mkdirSync(EXTRACT_DIR, { recursive: true });
   const retrievedOn = new Date().toISOString().slice(0, 10);
   const extracted = await withDuckDb(async (connection) => {
     const tables: Manifest['tables'] = [];
