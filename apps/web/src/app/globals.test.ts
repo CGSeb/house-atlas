@@ -49,39 +49,89 @@ const TEXT_ON_SURFACE: [string, string][] = [
   ['background', 'accent'],
 ];
 
+const TONES = [
+  'energy',
+  'building',
+  'transport',
+  'education',
+  'health',
+  'shops',
+] as const;
+
+const TONE_TOKENS = TONES.flatMap((tone) => [
+  `tone-${tone}`,
+  `tone-${tone}-surface`,
+]);
+
+const TONE_TEXT: [string, string][] = TONES.flatMap(
+  (tone): [string, string][] => [
+    [`tone-${tone}`, `tone-${tone}-surface`],
+    [`tone-${tone}`, 'surface-raised'],
+    ['foreground', `tone-${tone}-surface`],
+    ['muted', `tone-${tone}-surface`],
+  ],
+);
+
+const LINE_TOKENS = [
+  'line-text',
+  'line-metro',
+  'line-tram',
+  'line-cable-car',
+  'line-bus',
+];
+
+const THEMED_TOKENS = [
+  'accent',
+  'background',
+  'border',
+  'foreground',
+  'muted',
+  'surface-raised',
+  'surface-sunken',
+  'warning',
+  'warning-surface',
+  ...TONE_TOKENS,
+];
+
+const ratioIn = (
+  tokens: Map<string, string>,
+  text: string,
+  surface: string,
+): number => contrast(tokens.get(text) ?? '', tokens.get(surface) ?? '');
+
 describe('design tokens', () => {
-  it.each(Object.entries(THEMES))(
-    'defines every token of the design direction in the %s theme',
-    (_, tokens) => {
-      expect([...tokens.keys()].sort()).toEqual(
-        [
-          'accent',
-          'background',
-          'border',
-          'foreground',
-          'muted',
-          'surface-raised',
-          'surface-sunken',
-          'warning',
-          'warning-surface',
-        ].sort(),
-      );
-    },
-  );
+  it('defines every token of the design direction in the light theme', () => {
+    expect([...THEMES.light.keys()].sort()).toEqual(
+      [...THEMED_TOKENS, ...LINE_TOKENS].sort(),
+    );
+  });
+
+  it('redefines every themed token in the dark theme', () => {
+    expect([...THEMES.dark.keys()].sort()).toEqual([...THEMED_TOKENS].sort());
+  });
 
   it.each(
     Object.entries(THEMES).flatMap(([theme, tokens]) =>
-      TEXT_ON_SURFACE.map(([text, surface]) => ({
+      [...TEXT_ON_SURFACE, ...TONE_TEXT].map(([text, surface]) => ({
         theme,
         text,
         surface,
-        ratio: contrast(tokens.get(text) ?? '', tokens.get(surface) ?? ''),
+        ratio: ratioIn(tokens, text, surface),
       })),
     ),
   )(
     'reads $text on $surface in the $theme theme at AA contrast',
     ({ ratio }) => {
       expect(ratio).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+
+  it.each(LINE_TOKENS.filter((token) => token !== 'line-text'))(
+    'reads the name of a transit line on %s at AA contrast',
+    (line) => {
+      expect(ratioIn(THEMES.light, 'line-text', line)).toBeGreaterThanOrEqual(
+        4.5,
+      );
     },
   );
 });

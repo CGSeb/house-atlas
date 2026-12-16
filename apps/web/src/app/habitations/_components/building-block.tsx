@@ -1,4 +1,17 @@
 import type { DwellingBuildingDetails } from '@house-atlas/shared';
+import {
+  BrickWall,
+  Building2,
+  Clock,
+  DoorOpen,
+  House,
+  Layers,
+  Ruler,
+  Warehouse,
+} from 'lucide-react';
+import { Callout } from '@/components/callout';
+import { CardGroup } from '@/components/card-group';
+import { FactCard } from '@/components/fact-card';
 import { MISSING } from '@/lib/missing-data';
 import {
   MISSING_BUILDING,
@@ -11,7 +24,7 @@ import {
   wallMaterialsLabel,
 } from '../_lib/building-format';
 import type { BlockSource } from '../_lib/sheet-sources';
-import { Facts, SheetBlock } from './sheet-block';
+import { SheetBlock } from './sheet-block';
 
 interface BuildingBlockProps {
   rnbId: string | null;
@@ -19,28 +32,101 @@ interface BuildingBlockProps {
   source: BlockSource;
 }
 
-function BuildingDetails({ details }: { details: DwellingBuildingDetails }) {
+function BuildingIdentity({
+  rnbId,
+  groupBuildingCount,
+}: {
+  rnbId: string;
+  groupBuildingCount: number;
+}) {
+  const identifier = (
+    <span className="text-muted">Identifiant RNB {rnbId}</span>
+  );
+  if (groupBuildingCount <= 1) return <p>{identifier}</p>;
+  return (
+    <Callout icon={Building2} tone="building">
+      <p>{attachedBuildingsLabel(groupBuildingCount)}</p>
+      <p className="text-sm">{identifier}</p>
+    </Callout>
+  );
+}
+
+function BuildingCards({ details }: { details: DwellingBuildingDetails }) {
   return (
     <>
-      {details.groupBuildingCount > 1 ? (
-        <p className="my-2">
-          {attachedBuildingsLabel(details.groupBuildingCount)}
-        </p>
-      ) : null}
-      <Facts
-        facts={[
-          ['Usage', usageLabel(details.usage)],
-          [
-            'Année de construction (fichiers fonciers)',
-            details.constructionYear ?? MISSING.year,
-          ],
-          ['Murs', wallMaterialsLabel(details.wallMaterials)],
-          ['Toit', roofMaterialsLabel(details.roofMaterials)],
-          ['Niveaux', levelsLabel(details.levelCount)],
-          ['Hauteur', heightLabel(details.height)],
-          ['Logements', dwellingsLabel(details.dwellingCount)],
-        ]}
+      <CardGroup title="Construction" tone="building">
+        <FactCard
+          icon={House}
+          tone="building"
+          label="Usage"
+          value={usageLabel(details.usage)}
+        />
+        <FactCard
+          icon={Clock}
+          tone="building"
+          label="Année de construction"
+          value={details.constructionYear ?? MISSING.year}
+          detail="Selon les fichiers fonciers"
+        />
+        <FactCard
+          icon={BrickWall}
+          tone="building"
+          label="Murs"
+          value={wallMaterialsLabel(details.wallMaterials)}
+        />
+        <FactCard
+          icon={Warehouse}
+          tone="building"
+          label="Toit"
+          value={roofMaterialsLabel(details.roofMaterials)}
+        />
+      </CardGroup>
+      <CardGroup title="Dimensions" tone="building">
+        <FactCard
+          icon={Layers}
+          tone="building"
+          label="Niveaux"
+          value={levelsLabel(details.levelCount)}
+        />
+        <FactCard
+          icon={Ruler}
+          tone="building"
+          label="Hauteur"
+          value={heightLabel(details.height)}
+        />
+        <FactCard
+          icon={DoorOpen}
+          tone="building"
+          label="Logements"
+          value={dwellingsLabel(details.dwellingCount)}
+        />
+      </CardGroup>
+    </>
+  );
+}
+
+function BuildingContent({
+  rnbId,
+  details,
+}: Omit<BuildingBlockProps, 'source'>) {
+  if (rnbId === null) return <p>{MISSING.building}</p>;
+  if (details === null) {
+    return (
+      <>
+        <BuildingIdentity rnbId={rnbId} groupBuildingCount={1} />
+        <p className="mt-2">{MISSING_BUILDING.bdnb}</p>
+      </>
+    );
+  }
+  return (
+    <>
+      <BuildingIdentity
+        rnbId={rnbId}
+        groupBuildingCount={details.groupBuildingCount}
       />
+      <div className="mt-4 space-y-5">
+        <BuildingCards details={details} />
+      </div>
     </>
   );
 }
@@ -48,18 +134,7 @@ function BuildingDetails({ details }: { details: DwellingBuildingDetails }) {
 export function BuildingBlock({ rnbId, details, source }: BuildingBlockProps) {
   return (
     <SheetBlock id="batiment" title="Bâtiment" source={source}>
-      {rnbId === null ? (
-        <p>{MISSING.building}</p>
-      ) : (
-        <>
-          <Facts facts={[['Identifiant RNB', rnbId]]} />
-          {details === null ? (
-            <p className="mt-2">{MISSING_BUILDING.bdnb}</p>
-          ) : (
-            <BuildingDetails details={details} />
-          )}
-        </>
-      )}
+      <BuildingContent rnbId={rnbId} details={details} />
     </SheetBlock>
   );
 }

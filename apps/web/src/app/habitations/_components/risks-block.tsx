@@ -3,15 +3,19 @@ import type {
   AddressSuggestion,
   ListedRisk,
 } from '@house-atlas/shared';
+import { Activity, Mountain, Radiation, TriangleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { CardGroup } from '@/components/card-group';
+import { FactCard } from '@/components/fact-card';
 import {
-  clayLabel,
+  clayValue,
   disasterLabel,
   georisquesReportUrl,
   listedRiskLabel,
+  plansAndDisastersLabel,
   preventionPlanLabel,
-  radonLabel,
-  seismicLabel,
+  radonValue,
+  seismicValue,
 } from '../_lib/risk-labels';
 import type { BlockSource } from '../_lib/sheet-sources';
 import type { RisksState } from '../_lib/use-address-risks';
@@ -64,28 +68,60 @@ function ListedRisks({ title, risks, empty }: ListedRisksProps) {
 const DISCLAIMER =
   'Ces informations ne remplacent pas l’état des risques obligatoire lors d’une vente ou d’une location.';
 
-function GroundParts({ risks }: { risks: AddressRisks }) {
+function GroundCards({ risks }: { risks: AddressRisks }) {
+  const high = risks.clayExposure === 'high';
   return (
-    <>
-      <RiskPart
-        title="Argiles"
-        explanation="Un sol argileux gonfle quand il est humide et se rétracte quand il sèche, ce qui peut fissurer les maisons."
-      >
-        <p>{clayLabel(risks.clayExposure)}</p>
-      </RiskPart>
-      <RiskPart
-        title="Sismicité"
-        explanation="La France est découpée en 5 zones de sismicité, qui fixent les règles de construction parasismique."
-      >
-        <p>{seismicLabel(risks.seismicZone)}</p>
-      </RiskPart>
-      <RiskPart
-        title="Radon"
-        explanation="Le radon est un gaz radioactif naturel qui sort du sol et peut s’accumuler dans les bâtiments."
-      >
-        <p>{radonLabel(risks.radonClass)}</p>
-      </RiskPart>
-    </>
+    <CardGroup>
+      <FactCard
+        icon={high ? TriangleAlert : Mountain}
+        tone={high ? 'warning' : 'neutral'}
+        label="Argiles, à l’adresse"
+        value={clayValue(risks.clayExposure)}
+        detail="Un sol argileux gonfle quand il est humide et se rétracte quand il sèche, ce qui peut fissurer les maisons."
+      />
+      <FactCard
+        icon={Activity}
+        label="Sismicité de la commune"
+        value={seismicValue(risks.seismicZone)}
+        detail="La France est découpée en 5 zones de sismicité, qui fixent les règles de construction parasismique."
+      />
+      <FactCard
+        icon={Radiation}
+        label="Potentiel radon de la commune"
+        value={radonValue(risks.radonClass)}
+        detail="Le radon est un gaz radioactif naturel qui sort du sol et peut s’accumuler dans les bâtiments."
+      />
+    </CardGroup>
+  );
+}
+
+function PlansAndDisasters({ risks }: { risks: AddressRisks }) {
+  return (
+    <details>
+      <summary className="cursor-pointer font-medium text-accent">
+        {plansAndDisastersLabel(risks)}
+      </summary>
+      <div className="mt-3 space-y-4">
+        <RiskPart
+          title="Plans de prévention de la commune"
+          explanation="Un plan de prévention des risques (PPR) délimite les zones exposées et y fixe des règles de construction."
+        >
+          <Lines
+            lines={risks.preventionPlans.map(preventionPlanLabel)}
+            empty="Aucun plan de prévention des risques pour la commune"
+          />
+        </RiskPart>
+        <RiskPart
+          title="Catastrophes naturelles de la commune"
+          explanation="Un arrêté de catastrophe naturelle reconnaît qu’un événement a causé des dégâts exceptionnels dans la commune ; il permet aux sinistrés d’être indemnisés par leur assurance."
+        >
+          <Lines
+            lines={risks.disasters.map(disasterLabel)}
+            empty="Aucun arrêté de catastrophe naturelle publié pour la commune"
+          />
+        </RiskPart>
+      </div>
+    </details>
   );
 }
 
@@ -104,24 +140,7 @@ function CommuneParts({ risks }: { risks: AddressRisks }) {
           empty="Aucun risque technologique recensé pour la commune"
         />
       </RiskPart>
-      <RiskPart
-        title="Plans de prévention de la commune"
-        explanation="Un plan de prévention des risques (PPR) délimite les zones exposées et y fixe des règles de construction."
-      >
-        <Lines
-          lines={risks.preventionPlans.map(preventionPlanLabel)}
-          empty="Aucun plan de prévention des risques pour la commune"
-        />
-      </RiskPart>
-      <RiskPart
-        title="Catastrophes naturelles de la commune"
-        explanation="Un arrêté de catastrophe naturelle reconnaît qu’un événement a causé des dégâts exceptionnels dans la commune ; il permet aux sinistrés d’être indemnisés par leur assurance."
-      >
-        <Lines
-          lines={risks.disasters.map(disasterLabel)}
-          empty="Aucun arrêté de catastrophe naturelle publié pour la commune"
-        />
-      </RiskPart>
+      <PlansAndDisasters risks={risks} />
     </>
   );
 }
@@ -136,7 +155,7 @@ function RiskParts({
   return (
     <div className="space-y-4">
       <p className="font-medium">{DISCLAIMER}</p>
-      <GroundParts risks={risks} />
+      <GroundCards risks={risks} />
       <CommuneParts risks={risks} />
       <p>
         <a

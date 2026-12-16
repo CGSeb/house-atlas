@@ -1,6 +1,7 @@
 import type { NearbyServices } from '@house-atlas/shared';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { BlockSource } from '../_lib/sheet-sources';
 import { useNearbyServices } from '../_lib/use-nearby-services';
 import { NearbyServicesBlock } from './nearby-services-block';
 
@@ -54,16 +55,60 @@ const answering = (response: Response) => {
 
 const SOURCE = 'Insee, données récupérées le 20/11/2026';
 
+const SOURCE_OF_BLOCK: BlockSource = {
+  title: 'Sources',
+  name: 'Insee',
+  date: '20/11/2026',
+  details: [SOURCE],
+};
+
+function showReady(ready: NearbyServices) {
+  render(
+    <NearbyServicesBlock
+      state={{ status: 'ready', services: ready }}
+      source={SOURCE_OF_BLOCK}
+    />,
+  );
+  return screen.getByRole('region', { name: 'Services à proximité' });
+}
+
+function card(block: HTMLElement, label: string): HTMLElement {
+  const item = within(block).getByText(label).closest('li');
+  if (item === null) throw new Error(`No card ${label}`);
+  return item;
+}
+
+const cardTexts = (group: HTMLElement): (string | null)[] =>
+  [...group.querySelectorAll(':scope > ul > li')].map(
+    ({ textContent }) => textContent,
+  );
+
+const groupOf = (block: HTMLElement, title: string): HTMLElement => {
+  const group = within(block).getByRole('heading', {
+    name: title,
+  }).parentElement;
+  if (group === null) throw new Error(`No group ${title}`);
+  return group;
+};
+
+const pills = (item: HTMLElement): (string | null)[] =>
+  [...item.querySelectorAll('ul li')].map(({ textContent }) => textContent);
+
+const gramont = {
+  id: 'stop_area:SA_1068',
+  name: 'Balma-Gramont',
+  distance: 1404,
+  lines: [
+    { mode: 'metro' as const, name: 'A' },
+    { mode: 'bus' as const, name: '20' },
+  ],
+};
+
 function Services() {
   return (
     <NearbyServicesBlock
       state={useNearbyServices('31044_0329_00018')}
-      source={{
-        title: 'Sources',
-        name: 'Insee',
-        date: '20/11/2026',
-        details: [SOURCE],
-      }}
+      source={SOURCE_OF_BLOCK}
     />
   );
 }
@@ -93,24 +138,27 @@ describe('NearbyServicesBlock', () => {
       within(block)
         .getAllByRole('heading', { level: 3 })
         .map(({ textContent }) => textContent),
-    ).toEqual(['Éducation', 'Santé', 'Commerces et services', 'Transports']);
-    const lines = within(block)
-      .getAllByRole('listitem')
-      .map(({ textContent }) => textContent);
-    expect(lines).toEqual([
-      'Crèche : la plus proche à 300 m, 2 à moins de 1 km',
-      'École maternelle : Aucune école maternelle à moins de 5 km',
-      'École élémentaire : Aucune école élémentaire à moins de 5 km',
-      'Collège : Collège Jean Rostand (public), à 1,1 km',
-      'Lycée : Aucun lycée à moins de 5 km',
-      'Médecin généraliste : Aucun médecin généraliste à moins de 5 km',
-      'Pharmacie : Aucune pharmacie à moins de 5 km',
-      'Service d’urgences : Aucun service d’urgences à moins de 5 km',
-      'Boulangerie : la plus proche à 450 m, 3 à moins de 1 km',
-      'Commerce alimentaire : Aucun commerce alimentaire à moins de 5 km',
-      'Bureau de poste : Aucun bureau de poste à moins de 5 km',
-      'Arrêt : Arrêt Aérostiers, à 210 m : bus 51',
-      'Gare : Gare Montrabé, à 4,3 km',
+    ).toEqual(['Transports', 'Éducation', 'Santé', 'Commerces et services']);
+    expect(cardTexts(groupOf(block, 'Transports'))).toEqual([
+      'Arrêt210 mAérostiersBus 51',
+      'Gare4,3 kmMontrabé',
+    ]);
+    expect(cardTexts(groupOf(block, 'Éducation'))).toEqual([
+      'Crèche300 m2 à moins de 1 km',
+      'École maternelleAucune école maternelle à moins de 5 km',
+      'École élémentaireAucune école élémentaire à moins de 5 km',
+      'Collège1,1 kmCollège Jean Rostand (public)',
+      'LycéeAucun lycée à moins de 5 km',
+    ]);
+    expect(cardTexts(groupOf(block, 'Santé'))).toEqual([
+      'Médecin généralisteAucun médecin généraliste à moins de 5 km',
+      'PharmacieAucune pharmacie à moins de 5 km',
+      'Service d’urgencesAucun service d’urgences à moins de 5 km',
+    ]);
+    expect(cardTexts(groupOf(block, 'Commerces et services'))).toEqual([
+      'Boulangerie450 m3 à moins de 1 km',
+      'Commerce alimentaireAucun commerce alimentaire à moins de 5 km',
+      'Bureau de posteAucun bureau de poste à moins de 5 km',
     ]);
     expect(
       within(block).getByText(
@@ -118,6 +166,70 @@ describe('NearbyServicesBlock', () => {
       ),
     ).toBeDefined();
     expect(within(block).getByText(SOURCE)).toBeDefined();
+  });
+
+  it('writes a distance of more than 1 km as secondary text', () => {
+    const block = showReady(services);
+
+    expect(
+      within(card(block, 'Collège')).getByText('1,1 km').className,
+    ).toContain('text-muted');
+    expect(within(card(block, 'Gare')).getByText('4,3 km').className).toContain(
+      'text-muted',
+    );
+    expect(
+      within(card(block, 'Crèche')).getByText('300 m').className,
+    ).not.toContain('text-muted');
+  });
+
+  it('shows the station apart from the stop, with its metro and tram lines only', () => {
+    const block = showReady({ ...services, station: gramont });
+
+    expect(cardTexts(groupOf(block, 'Transports'))).toEqual([
+      'Arrêt210 mAérostiersBus 51',
+      'Station de métro ou de tram1,4 kmBalma-GramontMétro A',
+      'Gare4,3 kmMontrabé',
+    ]);
+    expect(pills(card(block, 'Station de métro ou de tram'))).toEqual([
+      'Métro A',
+    ]);
+  });
+
+  it('names each line by its mode and its name', () => {
+    const block = showReady({
+      ...services,
+      stop: {
+        ...aerostiers,
+        lines: [
+          { mode: 'metro', name: 'A' },
+          { mode: 'tram', name: 'T1' },
+          { mode: 'cableCar', name: 'TELEO' },
+          { mode: 'bus', name: '72' },
+        ],
+      },
+    });
+
+    expect(pills(card(block, 'Arrêt'))).toEqual([
+      'Métro A',
+      'Tram T1',
+      'Téléphérique TELEO',
+      'Bus 72',
+    ]);
+  });
+
+  it('says a missing stop, station and train station in their own words', () => {
+    const block = showReady({
+      ...services,
+      stop: null,
+      station: null,
+      amenities: { ...services.amenities, trainStation: none },
+    });
+
+    expect(cardTexts(groupOf(block, 'Transports'))).toEqual([
+      'ArrêtAucun arrêt Tisséo à moins de 5 km',
+      'Station de métro ou de tramAucune station de métro ou de tram à moins de 5 km',
+      'GareAucune gare à moins de 5 km',
+    ]);
   });
 
   it('says the services are unavailable when they do not answer', async () => {

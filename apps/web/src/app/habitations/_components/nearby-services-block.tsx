@@ -1,87 +1,83 @@
-import type { NearbyServices } from '@house-atlas/shared';
-import type { ReactNode } from 'react';
+import type { AmenityKind, NearbyServices } from '@house-atlas/shared';
+import {
+  Baby,
+  Blocks,
+  BookOpen,
+  Croissant,
+  GraduationCap,
+  type LucideIcon,
+  Mail,
+  Pill,
+  School,
+  ShoppingBasket,
+  Siren,
+  Stethoscope,
+} from 'lucide-react';
+import { CardGroup } from '@/components/card-group';
 import {
   AMENITY_GROUPS,
+  amenityDetail,
   amenityLabel,
-  amenityLine,
-  stationLine,
-  stopLine,
-  trainStationLine,
+  amenityMissing,
 } from '../_lib/nearby-services-format';
 import type { BlockSource } from '../_lib/sheet-sources';
 import type { NearbyServicesState } from '../_lib/use-nearby-services';
+import { PlaceCard } from './place-card';
 import { SheetBlock } from './sheet-block';
+import { TransitCards } from './transit-cards';
 
-interface ServiceLine {
-  label: string;
-  text: string;
-}
+const ICONS: Record<Exclude<AmenityKind, 'trainStation'>, LucideIcon> = {
+  nursery: Baby,
+  nurserySchool: Blocks,
+  elementarySchool: BookOpen,
+  middleSchool: School,
+  highSchool: GraduationCap,
+  generalPractitioner: Stethoscope,
+  pharmacy: Pill,
+  emergency: Siren,
+  bakery: Croissant,
+  grocery: ShoppingBasket,
+  postOffice: Mail,
+};
 
-function ServiceGroup({
-  title,
-  lines,
-  children,
-}: {
-  title: string;
-  lines: ServiceLine[];
-  children?: ReactNode;
-}) {
-  return (
-    <div className="mt-3">
-      <h3 className="font-medium">{title}</h3>
-      <ul className="mt-1 space-y-1">
-        {lines.map(({ label, text }) => (
-          <li key={label}>
-            <span className="text-muted">{label}</span> : {text}
-          </li>
-        ))}
-      </ul>
-      {children}
+function AmenityGroups({ services }: { services: NearbyServices }) {
+  return AMENITY_GROUPS.map(({ title, tone, kinds }) => (
+    <div key={title}>
+      <CardGroup title={title} tone={tone}>
+        {kinds.map((kind) => {
+          const amenity = services.amenities[kind];
+          return (
+            <PlaceCard
+              key={kind}
+              icon={ICONS[kind]}
+              tone={tone}
+              label={amenityLabel(kind)}
+              distance={amenity.nearest?.distance ?? null}
+              missing={amenityMissing(kind)}
+              detail={amenityDetail(amenity)}
+            />
+          );
+        })}
+      </CardGroup>
+      {tone === 'education' ? (
+        <p className="mt-2 text-muted">
+          L’école la plus proche n’est pas forcément celle du secteur de
+          l’adresse : la commune fixe la carte scolaire.
+        </p>
+      ) : null}
     </div>
-  );
-}
-
-function transitLines({
-  amenities,
-  stop,
-  station,
-}: NearbyServices): ServiceLine[] {
-  const stationText = stationLine(station, stop);
-  return [
-    { label: 'Arrêt', text: stopLine(stop) },
-    ...(stationText === null
-      ? []
-      : [{ label: 'Station de métro ou de tram', text: stationText }]),
-    { label: 'Gare', text: trainStationLine(amenities.trainStation) },
-  ];
+  ));
 }
 
 function NearbyServicesList({ services }: { services: NearbyServices }) {
-  const [education, ...others] = AMENITY_GROUPS.map(({ title, kinds }) => ({
-    title,
-    lines: kinds.map((kind) => ({
-      label: amenityLabel(kind),
-      text: amenityLine(kind, services.amenities[kind]),
-    })),
-  }));
   return (
-    <>
+    <div className="space-y-5">
       <p className="text-muted">
         Distances à vol d’oiseau, le trajet réel est plus long.
       </p>
-      {education === undefined ? null : (
-        <ServiceGroup title={education.title} lines={education.lines}>
-          <p className="mt-1 text-muted">
-            L’école la plus proche n’est pas forcément celle du secteur de
-            l’adresse : la commune fixe la carte scolaire.
-          </p>
-        </ServiceGroup>
-      )}
-      {others.map(({ title, lines }) => (
-        <ServiceGroup key={title} title={title} lines={lines} />
-      ))}
-      <ServiceGroup title="Transports" lines={transitLines(services)} />
-    </>
+      <TransitCards services={services} />
+      <AmenityGroups services={services} />
+    </div>
   );
 }
 

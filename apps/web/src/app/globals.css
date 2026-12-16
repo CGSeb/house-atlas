@@ -11,6 +11,23 @@
   --accent: #1f4fd1;
   --warning-surface: #fff4e0;
   --warning: #8a4b00;
+  --tone-energy: #15803d;
+  --tone-energy-surface: #dcfce7;
+  --tone-building: #0f766e;
+  --tone-building-surface: #ccfbf1;
+  --tone-transport: #1d4ed8;
+  --tone-transport-surface: #dbeafe;
+  --tone-education: #6d28d9;
+  --tone-education-surface: #ede9fe;
+  --tone-health: #be123c;
+  --tone-health-surface: #ffe4e6;
+  --tone-shops: #b45309;
+  --tone-shops-surface: #fef3c7;
+  --line-text: #ffffff;
+  --line-metro: #c2185b;
+  --line-tram: #047857;
+  --line-cable-car: #7c3aed;
+  --line-bus: #455a64;
 }
 
 @theme inline {
@@ -23,6 +40,23 @@
   --color-accent: var(--accent);
   --color-warning-surface: var(--warning-surface);
   --color-warning: var(--warning);
+  --color-tone-energy: var(--tone-energy);
+  --color-tone-energy-surface: var(--tone-energy-surface);
+  --color-tone-building: var(--tone-building);
+  --color-tone-building-surface: var(--tone-building-surface);
+  --color-tone-transport: var(--tone-transport);
+  --color-tone-transport-surface: var(--tone-transport-surface);
+  --color-tone-education: var(--tone-education);
+  --color-tone-education-surface: var(--tone-education-surface);
+  --color-tone-health: var(--tone-health);
+  --color-tone-health-surface: var(--tone-health-surface);
+  --color-tone-shops: var(--tone-shops);
+  --color-tone-shops-surface: var(--tone-shops-surface);
+  --color-line-text: var(--line-text);
+  --color-line-metro: var(--line-metro);
+  --color-line-tram: var(--line-tram);
+  --color-line-cable-car: var(--line-cable-car);
+  --color-line-bus: var(--line-bus);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --text-page-title: 2rem;
@@ -42,6 +76,18 @@
     --accent: #8fb2ff;
     --warning-surface: #3a2a12;
     --warning: #ffc46b;
+    --tone-energy: #86efac;
+    --tone-energy-surface: #14351f;
+    --tone-building: #5eead4;
+    --tone-building-surface: #0f3532;
+    --tone-transport: #93c5fd;
+    --tone-transport-surface: #1b2b52;
+    --tone-education: #c4b5fd;
+    --tone-education-surface: #2e1f5e;
+    --tone-health: #fda4af;
+    --tone-health-surface: #4c1424;
+    --tone-shops: #fcd34d;
+    --tone-shops-surface: #45300c;
   }
 }
 

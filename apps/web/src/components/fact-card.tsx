@@ -1,25 +1,46 @@
 import type { LucideIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { CARD_TONES, type CardTone } from '@/lib/card-tones';
 
 interface FactCardProps {
   icon: LucideIcon;
   label: string;
-  value: string;
-  detail?: string | undefined;
+  value: ReactNode;
+  detail?: ReactNode;
+  tone?: CardTone;
+  secondary?: boolean;
+  children?: ReactNode;
 }
 
-export function FactCard({ icon: Icon, label, value, detail }: FactCardProps) {
+export function FactCard({
+  icon: Icon,
+  label,
+  value,
+  detail,
+  tone = 'neutral',
+  secondary = false,
+  children,
+}: FactCardProps) {
+  const classes = CARD_TONES[tone];
   return (
-    <div className="grid grid-cols-[2.5rem_1fr] items-start gap-x-3 gap-y-1 rounded-xl bg-surface-sunken p-3">
-      <span className="row-span-3 grid size-10 place-items-center rounded-lg bg-surface-raised text-accent">
+    <div
+      className={`grid h-full grid-cols-[2.5rem_1fr] content-start items-start gap-x-3 gap-y-1 rounded-xl p-3 ${classes.card}`}
+    >
+      <span
+        className={`row-span-4 grid size-10 place-items-center rounded-lg ${classes.icon}`}
+      >
         <Icon aria-hidden className="size-5" />
       </span>
-      <span className="text-sm text-muted">{label}</span>
-      <span className="text-xl leading-tight font-semibold tabular-nums">
+      <span className={`text-sm ${classes.label}`}>{label}</span>
+      <span
+        className={`text-lg leading-tight font-semibold tabular-nums ${secondary ? 'text-muted' : ''}`}
+      >
         {value}
       </span>
       {detail === undefined ? null : (
-        <span className="text-sm text-muted">{detail}</span>
+        <span className={`text-sm ${classes.label}`}>{detail}</span>
       )}
+      {children}
     </div>
   );
 }

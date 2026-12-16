@@ -3,7 +3,7 @@ import type {
   DwellingCondominium,
   DwellingDiagnosis,
 } from '@house-atlas/shared';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BuildingBlock } from './building-block';
 import { CondominiumBlock } from './condominium-block';
@@ -39,8 +39,24 @@ const condominium: DwellingCondominium = {
   mandate: 'current',
 };
 
-const terms = (): string[] =>
-  screen.getAllByRole('term').map(({ textContent }) => textContent);
+const cardLabels = (): (string | null | undefined)[] =>
+  screen
+    .queryAllByRole('listitem')
+    .map((item) => item.firstElementChild?.children[1]?.textContent);
+
+function card(label: string): HTMLElement {
+  const item = screen.getByText(label).closest('li');
+  if (item === null) throw new Error(`No card ${label}`);
+  return item;
+}
+
+const cardValue = (label: string): string | null =>
+  within(card(label)).getByText(label).nextElementSibling?.textContent ?? null;
+
+const headings = (): string[] =>
+  screen
+    .getAllByRole('heading', { level: 3 })
+    .map(({ textContent }) => textContent);
 
 const REGISTRY_RULE =
   'Toute copropriété qui compte des logements doit être immatriculée au registre national des copropriétés.';
@@ -57,17 +73,18 @@ describe('BuildingBlock', () => {
       />,
     );
 
-    expect(terms()).toEqual([
-      'Identifiant RNB',
+    expect(screen.getByText('Identifiant RNB 29SEZFRXTAXT')).toBeDefined();
+    expect(headings()).toEqual(['Construction', 'Dimensions']);
+    expect(cardLabels()).toEqual([
       'Usage',
-      'Année de construction (fichiers fonciers)',
+      'Année de construction',
       'Murs',
       'Toit',
       'Niveaux',
       'Hauteur',
       'Logements',
     ]);
-    for (const value of [
+    expect(cardLabels().map((label) => cardValue(label ?? ''))).toEqual([
       'habitat individuel',
       '1995',
       'aggloméré (parpaings) et briques',
@@ -75,9 +92,12 @@ describe('BuildingBlock', () => {
       '2 niveaux (rez-de-chaussée + 1 étage)',
       'environ 5 m',
       '1 logement',
-    ]) {
-      expect(screen.getByText(value)).toBeDefined();
-    }
+    ]);
+    expect(
+      within(card('Année de construction')).getByText(
+        'Selon les fichiers fonciers',
+      ),
+    ).toBeDefined();
     expect(screen.queryByText(/bâtiments accolés/)).toBeNull();
     expect(screen.getByText('Détail de x')).toBeDefined();
   });
@@ -91,11 +111,14 @@ describe('BuildingBlock', () => {
       />,
     );
 
-    expect(
-      screen.getByText(
-        'Ces informations portent sur un ensemble de 3 bâtiments accolés.',
-      ),
-    ).toBeDefined();
+    const callout = screen.getByText(
+      'Ces informations portent sur un ensemble de 3 bâtiments accolés.',
+    ).parentElement;
+
+    expect(callout?.textContent).toBe(
+      'Ces informations portent sur un ensemble de 3 bâtiments accolés.Identifiant RNB 1K3ZEF251TEQ',
+    );
+    expect(cardLabels()).toHaveLength(7);
   });
 
   it('says each missing piece of the building in its own words', () => {
@@ -137,7 +160,8 @@ describe('BuildingBlock', () => {
       />,
     );
 
-    expect(terms()).toEqual(['Identifiant RNB']);
+    expect(screen.getByText('Identifiant RNB 2187F2EJQ6RM')).toBeDefined();
+    expect(cardLabels()).toEqual([]);
     expect(
       screen.getByText('Aucune donnée de la BDNB pour ce bâtiment'),
     ).toBeDefined();
@@ -162,25 +186,25 @@ describe('CondominiumBlock', () => {
       />,
     );
 
-    expect(terms()).toEqual([
+    expect(cardLabels()).toEqual([
       'Nom',
-      'Numéro d’immatriculation',
       'Lots',
       'Période de construction',
       'Syndic',
       'Mandat',
     ]);
-    for (const value of [
+    expect(cardLabels().map((label) => cardValue(label ?? ''))).toEqual([
       'BOTANICA',
-      'AA2582104',
       '44 lots, dont 18 d’habitation et 26 de stationnement',
       'depuis 2011',
       'syndic professionnel',
       'Mandat en cours',
-      REGISTRY_RULE,
-      'Détail de y',
-    ]) {
-      expect(screen.getByText(value)).toBeDefined();
+    ]);
+    expect(
+      within(card('Nom')).getByText('Numéro d’immatriculation AA2582104'),
+    ).toBeDefined();
+    for (const text of [REGISTRY_RULE, 'Détail de y']) {
+      expect(screen.getByText(text)).toBeDefined();
     }
   });
 
@@ -265,8 +289,10 @@ describe('DiagnosisBlock of a new dwelling', () => {
     expect(
       screen.getByText('47 autres DPE publiés à cette adresse'),
     ).toBeDefined();
-    expect(screen.getByText('Année de construction (DPE)')).toBeDefined();
-    expect(screen.getByText('2024')).toBeDefined();
+    expect(cardValue('Année de construction')).toBe('2024');
+    expect(
+      within(card('Année de construction')).getByText('Indiquée par le DPE'),
+    ).toBeDefined();
   });
 
   it('says an undated new diagnosis as such', () => {
