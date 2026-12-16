@@ -11,7 +11,7 @@ import { vi } from 'vitest';
 const total = (counts: number[]): number =>
   counts.reduce((sum, count) => sum + count, 0);
 
-const labels = (...counts: number[]): Neighbourhood['energyLabels'] => ({
+export const labels = (...counts: number[]): Neighbourhood['energyLabels'] => ({
   diagnoses: total(counts),
   counts: ENERGY_LABELS.map((label, index) => ({
     label,
@@ -19,7 +19,7 @@ const labels = (...counts: number[]): Neighbourhood['energyLabels'] => ({
   })),
 });
 
-const periods = (
+export const periods = (
   ...counts: number[]
 ): Neighbourhood['constructionPeriods'] => ({
   diagnoses: total(counts),
@@ -31,7 +31,7 @@ const periods = (
 
 type Years = NeighbourhoodPrices['propertyTypes'][number]['years'];
 
-const years = (...prices: ([number, number] | null)[]): Years =>
+export const years = (...prices: ([number, number] | null)[]): Years =>
   prices.map((price, index) => ({
     year: 2021 + index,
     price:
@@ -222,7 +222,7 @@ const ZONES = [
   ['314110000', 'Pechbusque'],
 ] as const;
 
-const territory: Territory = {
+export const territory: Territory = {
   neighbourhoods: ZONES.length,
   buildings: 8186,
   diagnoses: 3700,
@@ -262,9 +262,9 @@ function pick(path: string, answers: Answers): Answer {
   return answers.neighbourhood;
 }
 
-export function stubNeighbourhoodApi(answers: Answers) {
+export function stubApi(pickAnswer: (path: string) => Answer) {
   const fetchMock = vi.fn<typeof fetch>().mockImplementation((input) => {
-    const answer = pick(pathOf(input), answers);
+    const answer = pickAnswer(pathOf(input));
     if (answer instanceof Error) return Promise.reject(answer);
     return Promise.resolve(
       answer instanceof Response ? answer : Response.json(answer),
@@ -272,4 +272,8 @@ export function stubNeighbourhoodApi(answers: Answers) {
   });
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
+}
+
+export function stubNeighbourhoodApi(answers: Answers) {
+  return stubApi((path) => pick(path, answers));
 }

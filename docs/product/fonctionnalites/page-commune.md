@@ -1,0 +1,61 @@
+# Page commune
+
+Une commune a sa propre page, comme un quartier : j'y lis les prix de vente, les loyers et le parc de logements de toute la ville, je vois comment ses prix ont évolué, et je passe de là à chacun de ses quartiers.
+
+## Accès
+
+- La commune du fil d'Ariane de la [page quartier](page-quartier.md).
+- La commune du fil d'Ariane de la [fiche habitation](fiche-habitation.md), quand l'adresse a un quartier connu.
+- Son lien partagé : l'adresse de la page porte le code Insee de la commune.
+
+## Ce qu'est une commune ici
+
+Une commune du territoire chargé est la réunion de ses quartiers : son contour est celui de l'ensemble de ses quartiers, et ses chiffres comptent chaque bâtiment, chaque DPE et chaque vente de ses quartiers une seule fois. Une commune que l'Insee ne découpe pas en quartiers, comme Pechbusque, n'en a qu'un, qui porte sur toute la commune.
+
+## En-tête
+
+- Le titre est le nom de la commune. Dessous : « Commune · code Insee 31044 · 8 quartiers » (« 1 quartier » au singulier).
+- Pour une commune non découpée, cette ligne devient « Pechbusque n'est pas découpée en quartiers : sa fiche de quartier porte sur toute la commune. », et un bouton « Voir la fiche du quartier » ouvre la page de ce quartier.
+- Quatre tuiles :
+
+| Tuile                     | Ce qu'elle montre                                              | Sans donnée                             |
+| ------------------------- | -------------------------------------------------------------- | --------------------------------------- |
+| Maisons, prix médian      | le prix médian au m² sur la période, avec son nombre de ventes | « Données insuffisantes » sous 5 ventes |
+| Appartements, prix médian | le prix médian au m² sur la période, avec son nombre de ventes | « Données insuffisantes » sous 5 ventes |
+| Loyer maison              | le loyer estimé au m² d'une maison, charges comprises          | « Aucune estimation »                   |
+| Bâtiments                 | le nombre de bâtiments de la commune                           |                                         |
+
+- « Copier le lien » copie l'adresse de la page et annonce « Lien copié ».
+- À côté de l'en-tête sur desktop, dessous sur téléphone : une petite carte fixe sur le plan IGN, cadrée sur la commune. Son contour est mis en évidence, les contours de ses quartiers sont tracés finement à l'intérieur, et ceux des autres communes du territoire, plus discrètement.
+
+## Blocs, dans l'ordre
+
+1. **Prix de vente** : le graphique des prix médians au m² de la commune par année et leur détail, avec les règles de [Prix du quartier](prix-quartier.md) appliquées à la commune.
+2. **Loyers de la commune** et **Énergie des logements**, côte à côte sur desktop, avec les mêmes contenus et sources que sur la [page quartier](page-quartier.md), calculés pour la commune.
+3. **Quartiers de <commune>** : chaque quartier par ordre alphabétique, avec un lien vers sa page et le prix médian au m² de ses appartements sur la période (« 3 610 €/m² »), ou « Données insuffisantes » sous 5 ventes. Ce bloc n'apparaît pas pour une commune non découpée.
+
+## Règles
+
+- La page ne montre que des agrégats : aucune vente individuelle, ni sa date ni son prix. Un prix médian repose toujours sur au moins 5 ventes.
+- Le prix d'un quartier dans la liste est donné sans son nombre de ventes.
+- La page n'est pas indexée par les moteurs de recherche.
+
+## Messages
+
+| Situation                                   | Ce qui s'affiche                                                                                                                                                   |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Code de commune inconnu ou mal formé        | « Commune introuvable », avec « Cette commune n'est pas dans le territoire chargé. Ouvrez-la depuis la fiche d'un de ses quartiers. »                              |
+| Le service ne répond pas                    | « Informations indisponibles pour le moment », et un lien pour revenir à la carte                                                                                  |
+| Les prix ne répondent pas                   | « Les prix de cette commune sont indisponibles pour le moment. », « Indisponible pour le moment » dans les tuiles de prix et à la place du prix de chaque quartier |
+| Les loyers ne répondent pas                 | « Les loyers de cette commune sont indisponibles pour le moment. »                                                                                                 |
+| Les contours des quartiers ne répondent pas | Pas de petite carte                                                                                                                                                |
+| Le plan IGN ne répond pas                   | La petite carte montre les contours seuls, sans fond de carte                                                                                                      |
+| Aucun DPE dans la commune                   | « Aucun DPE publié dans cette commune : sa performance énergétique et l'âge de ses logements sont inconnus. »                                                      |
+| Aucun DPE n'indique l'étiquette ou l'année  | « Aucun DPE de cette commune n'indique d'étiquette énergie. », « Aucun DPE de cette commune n'indique l'année de construction. »                                   |
+
+## Limites
+
+- La commune n'est pas encore sélectionnable sur la carte, et la page n'a pas de bouton « Voir sur la carte ».
+- Pas de comparaison entre deux communes.
+- Pas d'évolution des loyers : l'ANIL dit ses millésimes non comparables.
+- Les arrondissements de Paris, Lyon et Marseille ne sont pas traités.

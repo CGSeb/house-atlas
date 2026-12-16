@@ -55,7 +55,6 @@ export const RentAndBuildings: Story = {
           status: 'ready',
           data: {
             code: '310440103',
-            communeCode: '31044',
             propertyTypes: [
               {
                 propertyType: 'apartment',
@@ -84,7 +83,6 @@ export const NoRentEstimate: Story = {
         status: 'ready',
         data: {
           code: '314110000',
-          communeCode: '31411',
           propertyTypes: [{ propertyType: 'apartment', estimate: null }],
           retrievedOn: null,
         },
@@ -130,5 +128,33 @@ export const RentsOfTheCommune: Story = {
       <RentFigure rents={balmaRents} propertyType="apartment" communeInLabel />
       <RentFigure rents={balmaRents} propertyType="house" communeInLabel />
     </>
+  ),
+};
+
+export const CommuneHouseRent: Story = {
+  render: () => (
+    <RentFigure
+      rents={{
+        status: 'ready',
+        data: {
+          code: '31044',
+          propertyTypes: [
+            {
+              propertyType: 'house',
+              estimate: {
+                rentPerSqm: 14.9235,
+                lowerPerSqm: 11.4391,
+                upperPerSqm: 19.4691,
+                scale: 'commune',
+                reliability: 'reliable',
+              },
+            },
+          ],
+          retrievedOn: '2026-11-20',
+        },
+      }}
+      propertyType="house"
+      aboutCommune
+    />
   ),
 };

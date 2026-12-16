@@ -1,6 +1,6 @@
 import type {
+  CommuneRents,
   NeighbourhoodPrices,
-  NeighbourhoodRents,
   PropertyType,
 } from '@house-atlas/shared';
 import { KeyFigure } from '@/components/key-figure';
@@ -52,7 +52,7 @@ const COMMUNE_RENT_LABELS: Record<PropertyType, string> = {
 };
 
 function rentText(
-  rents: NeighbourhoodRents,
+  rents: CommuneRents,
   type: PropertyType,
   context: string,
 ): FigureText {
@@ -101,19 +101,25 @@ export function PriceFigures({
   ));
 }
 
+function rentContext(communeInLabel: boolean, aboutCommune: boolean): string {
+  return communeInLabel || aboutCommune
+    ? 'charges comprises'
+    : 'charges comprises, commune';
+}
+
 export function RentFigure({
   rents,
   propertyType = 'apartment',
   communeInLabel = false,
+  aboutCommune = false,
 }: {
-  rents: DataState<NeighbourhoodRents>;
+  rents: DataState<CommuneRents>;
   propertyType?: PropertyType;
   communeInLabel?: boolean;
+  aboutCommune?: boolean;
 }) {
   const labels = communeInLabel ? COMMUNE_RENT_LABELS : RENT_LABELS;
-  const context = communeInLabel
-    ? 'charges comprises'
-    : 'charges comprises, commune';
+  const context = rentContext(communeInLabel, aboutCommune);
   return (
     <Figure
       label={labels[propertyType]}

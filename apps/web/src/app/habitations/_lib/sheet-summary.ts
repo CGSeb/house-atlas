@@ -83,14 +83,19 @@ export function summaryLine(dwelling: Dwelling): string {
 
 const COMMUNE_IN_LABEL = /\b\d{5} (.+)$/;
 
+const COMMUNE_CODE_LENGTH = 5;
+
 export function sheetCrumbs(dwelling: Dwelling): SheetCrumbs | null {
   const neighbourhood = neighbourhoodOf(dwelling);
-  const commune =
+  const name =
     dwelling.iris?.commune ??
     COMMUNE_IN_LABEL.exec(dwelling.address.label)?.[1];
-  if (commune === undefined) return null;
+  if (name === undefined) return null;
   return {
-    commune,
+    commune: {
+      name,
+      code: dwelling.iris?.code.slice(0, COMMUNE_CODE_LENGTH) ?? null,
+    },
     neighbourhood:
       neighbourhood === null
         ? null

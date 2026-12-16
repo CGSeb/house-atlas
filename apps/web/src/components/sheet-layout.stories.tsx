@@ -182,7 +182,7 @@ type Story = StoryObj<typeof SheetLayout>;
 const PHONE = { viewport: { value: 'mobile1', isRotated: false } };
 
 const LE_CHATEAU: SheetCrumbs = {
-  commune: 'Balma',
+  commune: { name: 'Balma', code: '31044' },
   neighbourhood: { name: 'Le Château', code: '310440104' },
 };
 
@@ -203,7 +203,10 @@ const withoutAlert = {
 const withoutBuilding = sheet({
   title: '49 Route des Pyrénées, 31320 Pechbusque',
   summaryLine: '',
-  crumbs: { commune: 'Pechbusque', neighbourhood: null },
+  crumbs: {
+    commune: { name: 'Pechbusque', code: '31411' },
+    neighbourhood: null,
+  },
   position: { latitude: 43.516535, longitude: 1.462488 },
   summary: PECHBUSQUE,
   building: 'Aucun bâtiment rattaché',

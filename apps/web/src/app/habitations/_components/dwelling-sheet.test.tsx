@@ -34,30 +34,46 @@ describe('DwellingSheet header', () => {
     vi.unstubAllGlobals();
   });
 
-  it('gives the commune and the neighbourhood, linked to its page', () => {
+  it('gives the commune and the neighbourhood, each linked to its page', () => {
     stubSheetApi();
     render(<DwellingSheet dwelling={florealDwelling} />);
 
     expect(breadcrumb().textContent).toBe('Balma›Le Château');
     expect(
+      within(breadcrumb()).getByRole('link', { name: 'Balma' }),
+    ).toHaveProperty('href', 'http://localhost:3000/communes/31044');
+    expect(
       within(breadcrumb()).getByRole('link', { name: 'Le Château' }),
     ).toHaveProperty('href', 'http://localhost:3000/quartiers/310440104');
   });
 
-  it.each([
-    ['without a known neighbourhood', null],
-    [
-      'for a commune Insee does not split',
-      {
-        code: '311130000',
-        name: 'Balma',
-        kind: 'wholeCommune',
-        commune: 'Balma',
-      } as const,
-    ],
-  ])('gives the commune alone %s', (_, iris) => {
+  it('links the commune alone for a commune Insee does not split, by the first 5 characters of its IRIS code', () => {
     stubSheetApi();
-    render(<DwellingSheet dwelling={{ ...florealDwelling, iris }} />);
+    render(
+      <DwellingSheet
+        dwelling={{
+          ...florealDwelling,
+          iris: {
+            code: '314110000',
+            name: 'Pechbusque',
+            kind: 'wholeCommune',
+            commune: 'Pechbusque',
+          },
+        }}
+      />,
+    );
+
+    expect(breadcrumb().textContent).toBe('Pechbusque');
+    expect(
+      within(breadcrumb())
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href')),
+    ).toEqual(['/communes/31411']);
+  });
+
+  it('keeps the commune as text without a known neighbourhood', () => {
+    stubSheetApi();
+    render(<DwellingSheet dwelling={{ ...florealDwelling, iris: null }} />);
 
     expect(breadcrumb().textContent).toBe('Balma');
     expect(within(breadcrumb()).queryByRole('link')).toBeNull();

@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { NeighbourhoodSheet } from '@/components/neighbourhood-sheet';
 import { SheetUnavailable } from '@/components/sheet-page';
 import { fetchNeighbourhoodSheet } from '../_lib/fetch-neighbourhood-sheet';
-import { NeighbourhoodBaseMap } from './neighbourhood-base-map';
+import { ZoneBaseMap } from '../../_components/zone-base-map';
 
 interface NeighbourhoodContentProps {
   params: Promise<{ code: string }>;
@@ -25,9 +25,7 @@ export async function NeighbourhoodContent({
       prices={result.prices}
       rents={result.rents}
       territory={result.territory}
-      baseMap={
-        zone === undefined ? null : <NeighbourhoodBaseMap path={zone.path} />
-      }
+      baseMap={zone === undefined ? null : <ZoneBaseMap path={zone.path} />}
     />
   );
 }

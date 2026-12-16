@@ -8,11 +8,11 @@ import { zoneBounds } from '@/lib/zone-outline';
 
 setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
 
-interface NeighbourhoodBaseMapProps {
+interface ZoneBaseMapProps {
   path: string;
 }
 
-export function NeighbourhoodBaseMap({ path }: NeighbourhoodBaseMapProps) {
+export function ZoneBaseMap({ path }: ZoneBaseMapProps) {
   const container = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

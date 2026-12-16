@@ -1,5 +1,5 @@
 import type {
-  NeighbourhoodRents as Rents,
+  CommuneRents as Rents,
   PropertyType,
   PropertyTypeRent,
   RentEstimate,

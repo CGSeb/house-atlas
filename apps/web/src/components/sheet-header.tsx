@@ -7,7 +7,7 @@ import { CopyLinkButton } from '@/components/copy-link-button';
 const MAP_ZOOM = 18;
 
 export interface SheetCrumbs {
-  commune: string;
+  commune: { name: string; code: string | null };
   neighbourhood: { name: string; code: string } | null;
 }
 
@@ -18,8 +18,23 @@ interface SheetHeaderProps {
   position: { latitude: number; longitude: number };
 }
 
+function communeCrumb({ name, code }: SheetCrumbs['commune']): BreadcrumbItem {
+  if (code === null) return { key: 'commune', content: name };
+  return {
+    key: 'commune',
+    content: (
+      <Link
+        href={`/communes/${encodeURIComponent(code)}`}
+        className="text-accent underline"
+      >
+        {name}
+      </Link>
+    ),
+  };
+}
+
 function crumbItems({ commune, neighbourhood }: SheetCrumbs): BreadcrumbItem[] {
-  const communeItem = { key: 'commune', content: commune };
+  const communeItem = communeCrumb(commune);
   if (neighbourhood === null) return [communeItem];
   return [
     communeItem,

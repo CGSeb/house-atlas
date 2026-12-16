@@ -11,7 +11,7 @@ Un quartier a sa propre page, que je peux partager comme celle d'une adresse : j
 
 ## En-tête
 
-- Un fil d'Ariane : la commune, puis le quartier.
+- Un fil d'Ariane : la commune, qui ouvre la [page de la commune](page-commune.md), puis le quartier.
 - Le titre est le nom du quartier. Dessous : « Quartier de Balma · IRIS 310440102 ». Pour une commune que l'Insee ne découpe pas en quartiers : « Pechbusque n'est pas découpée en quartiers : la fiche porte sur toute la commune. »
 - Un quartier d'activités ajoute « Ce quartier est une zone d'activités : il accueille surtout des entreprises et compte peu d'habitants. » ; un quartier divers, « Ce quartier est une grande zone peu habitée (parc, bois, zone portuaire…). »
 - Quatre tuiles :

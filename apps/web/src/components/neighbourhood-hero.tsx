@@ -46,6 +46,31 @@ function mapHref(
   return position === null ? search : `${search}#${position}`;
 }
 
+function NeighbourhoodCrumbs({
+  neighbourhood,
+}: {
+  neighbourhood: Neighbourhood;
+}) {
+  return (
+    <Breadcrumb
+      items={[
+        {
+          key: 'commune',
+          content: (
+            <Link
+              href={`/communes/${encodeURIComponent(neighbourhood.communeCode)}`}
+              className="text-accent underline"
+            >
+              {communeOf(neighbourhood)}
+            </Link>
+          ),
+        },
+        { key: 'neighbourhood', content: neighbourhood.name, current: true },
+      ]}
+    />
+  );
+}
+
 export function NeighbourhoodHero({
   neighbourhood,
   prices,
@@ -58,16 +83,7 @@ export function NeighbourhoodHero({
   return (
     <div className="grid grid-cols-1 gap-6 min-[960px]:grid-cols-[minmax(0,1fr)_24rem] min-[960px]:items-start">
       <header className="space-y-4">
-        <Breadcrumb
-          items={[
-            { key: 'commune', content: communeOf(neighbourhood) },
-            {
-              key: 'neighbourhood',
-              content: neighbourhood.name,
-              current: true,
-            },
-          ]}
-        />
+        <NeighbourhoodCrumbs neighbourhood={neighbourhood} />
         <div>
           <h1 className="text-2xl font-semibold min-[720px]:text-page-title">
             {neighbourhood.name}
