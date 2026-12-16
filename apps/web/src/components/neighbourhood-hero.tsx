@@ -17,6 +17,7 @@ import {
 import { NeighbourhoodOutline } from '@/components/neighbourhood-outline';
 import { sparselyInhabitedNote } from '@/lib/iris-kinds';
 import { communeOf } from '@/lib/neighbourhood-summary';
+import { zoneMapPosition } from '@/lib/zone-outline';
 import type { DataState } from '@/lib/use-neighbourhood-data';
 
 export interface NeighbourhoodHeroProps {
@@ -31,6 +32,16 @@ function subtitleOf(neighbourhood: Neighbourhood): string {
   return neighbourhood.kind === 'wholeCommune'
     ? `${commune} n’est pas découpée en quartiers : la fiche porte sur toute la commune.`
     : `Quartier de ${commune} · IRIS ${neighbourhood.code}`;
+}
+
+function mapHref(
+  code: string,
+  outline: Territory['outline'],
+): `/carte?quartier=${string}` {
+  const zone = outline?.zones.find((candidate) => candidate.code === code);
+  const position = zone === undefined ? null : zoneMapPosition(zone.path);
+  const search = `/carte?quartier=${encodeURIComponent(code)}` as const;
+  return position === null ? search : `${search}#${position}`;
 }
 
 export function NeighbourhoodHero({
@@ -68,7 +79,7 @@ export function NeighbourhoodHero({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link
-            href={`/carte?quartier=${encodeURIComponent(neighbourhood.code)}`}
+            href={mapHref(neighbourhood.code, outline)}
             className={buttonStyle('primary')}
           >
             <MapIcon aria-hidden className="size-4" />

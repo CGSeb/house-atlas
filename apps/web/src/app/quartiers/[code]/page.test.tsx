@@ -87,7 +87,10 @@ describe('the neighbourhood page', () => {
     expect(figure('Bâtiments')).toBe('Bâtiments481selon le RNB');
     expect(
       screen.getByRole('link', { name: 'Voir sur la carte' }),
-    ).toHaveProperty('href', 'http://localhost:3000/carte?quartier=310440102');
+    ).toHaveProperty(
+      'href',
+      'http://localhost:3000/carte?quartier=310440102#13/0.00449/0.01347',
+    );
     expect(
       screen.getByRole('img', { name: 'Contour du quartier La Plaine' }),
     ).toBeDefined();

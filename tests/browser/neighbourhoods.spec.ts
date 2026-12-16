@@ -46,6 +46,20 @@ test('Fiche du quartier', async ({ page }) => {
   );
 });
 
+test('Voir sur la carte depuis la fiche du quartier', async ({ page }) => {
+  await page.goto('/quartiers/310440102');
+  await page.getByRole('link', { name: 'Voir sur la carte' }).click();
+  await waitForMapIdle(page);
+  await expect(page).toHaveURL(
+    /\/carte\?quartier=310440102#1[0-3](\.\d+)?\/43\.6\d*\/1\.\d+$/,
+  );
+  const panel = page.getByRole('region', { name: 'Quartier sélectionné' });
+  await expect(
+    panel.getByRole('heading', { name: 'La Plaine', exact: true }),
+  ).toBeVisible();
+  expect(await pixelsOfColor(page, NEIGHBOURHOOD_OUTLINE)).toBeGreaterThan(0);
+});
+
 test('Contour du quartier sélectionné', async ({ page }) => {
   await page.goto(PECHBUSQUE_VIEW);
   await waitForMapIdle(page);
