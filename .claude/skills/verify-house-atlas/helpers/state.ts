@@ -48,12 +48,16 @@ export function newRunId(): string {
   return `${stamp}-${Math.random().toString(16).slice(2, 6)}`;
 }
 
-export function writeState(state: RunState): void {
+export function saveState(state: RunState): void {
   mkdirSync(evidenceRoot(state.runId), { recursive: true });
   writeFileSync(
     join(runDir(state.runId), 'state.json'),
     JSON.stringify(state, null, 2),
   );
+}
+
+export function writeState(state: RunState): void {
+  saveState(state);
   writeFileSync(CURRENT_FILE, state.runId);
 }
 

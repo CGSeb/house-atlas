@@ -31,6 +31,9 @@ npm-debug.log*
 # Preuves de la skill verify-house-atlas (jamais versionnées)
 .verify/
 
+# Traces and screenshots of the failed browser tests
+tests/browser/test-results/
+
 # Réglages locaux de Claude Code
 .claude/settings.local.json
 
