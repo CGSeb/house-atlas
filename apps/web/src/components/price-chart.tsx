@@ -1,7 +1,7 @@
 'use client';
 
 import type { NeighbourhoodPrices, PropertyType } from '@house-atlas/shared';
-import { type CSSProperties, useState } from 'react';
+import { type CSSProperties, useEffect, useState } from 'react';
 import { formatWholeNumber } from '@/lib/count-format';
 import {
   CHART_BOX,
@@ -208,8 +208,23 @@ function Guide({ model, year }: { model: PriceChartModel; year: number }) {
   );
 }
 
+function useHideOnEscape(
+  shown: boolean,
+  setActive: (year: number | null) => void,
+): void {
+  useEffect(() => {
+    if (!shown) return undefined;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setActive(null);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [shown, setActive]);
+}
+
 export function PriceChart({ prices }: { prices: NeighbourhoodPrices }) {
   const [active, setActive] = useState<number | null>(null);
+  useHideOnEscape(active !== null, setActive);
   const model = priceChartModel(prices);
   if (model === null) {
     return (

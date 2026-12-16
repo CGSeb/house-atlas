@@ -138,9 +138,10 @@ describe('FranceMap panel', () => {
         'Cliquez un bâtiment pour voir son étiquette énergie et ouvrir sa fiche.',
       ),
     ).toBeDefined();
-    const open = await view.findByRole('button', {
+    const open = await view.findByRole('link', {
       name: 'Ouvrir la fiche du quartier',
     });
+    expect(open.getAttribute('href')).toBe('/quartiers/310440103');
     expect(
       view.getByText('Maisons, prix médian').parentElement?.textContent,
     ).toMatch(/4\s230/);
@@ -150,17 +151,6 @@ describe('FranceMap panel', () => {
     expect(view.getByText(/Étiquettes énergie/).textContent).toBe(
       'Étiquettes énergie sur 512 DPE',
     );
-    open.focus();
-    fireEvent.click(open);
-    const selected = await view.findByRole('region', {
-      name: 'Quartier sélectionné',
-    });
-    expect(document.activeElement).toBe(selected);
-    expect(new URLSearchParams(window.location.search).get('quartier')).toBe(
-      '310440103',
-    );
-    fireEvent.click(view.getByRole('button', { name: 'Fermer' }));
-    expect(document.activeElement).toBe(open);
   });
 
   it('follows the centre of the map at the end of each move', () => {
@@ -198,7 +188,7 @@ describe('FranceMap panel', () => {
       }),
     ).toBeDefined();
     expect(
-      within(panel()).queryByRole('button', {
+      within(panel()).queryByRole('link', {
         name: 'Ouvrir la fiche du quartier',
       }),
     ).toBeNull();

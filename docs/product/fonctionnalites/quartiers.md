@@ -11,7 +11,7 @@ Un quartier est une zone IRIS de l'Insee : le découpage statistique des commune
 - Tant que ses chiffres se chargent, ou si le service ne répond pas, un quartier garde son nom et sa commune, sans chiffre et sans message.
 - Sans quartier à l'écran, le panneau invite à zoomer sur le territoire pilote.
 - La liste forme un seul arrêt de tabulation et se parcourt avec les flèches, Début et Fin.
-- Cliquer un quartier, ou le choisir dans la liste, le met en évidence et remplace le contenu du panneau par « Quartier sélectionné », sans changer de page. Choisi dans la liste ou avec « Ouvrir la fiche du quartier », le panneau prend le focus. Le quartier choisi est marqué comme actuel dans la liste.
+- Cliquer un quartier, ou le choisir dans la liste, le met en évidence et remplace le contenu du panneau par « Quartier sélectionné », sans changer de page. Choisi dans la liste, le panneau prend le focus. Le quartier choisi est marqué comme actuel dans la liste.
 - « Fermer », ou un clic hors de tout quartier, rend au panneau sa liste et le focus à l'élément d'origine. Une seule sélection à la fois : choisir un quartier ferme celle d'un bâtiment ou d'une adresse.
 - Le quartier sélectionné est gardé dans l'adresse de la page : recharger ou partager le lien rouvre la même fiche.
 - À partir du zoom 14, le panneau nomme le quartier au centre de la carte (« Vous regardez », voir [Carte](carte.md)).

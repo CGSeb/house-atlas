@@ -98,6 +98,25 @@ describe('PriceChart', () => {
     expect(tooltipLines()[0]).toBe('2024');
   });
 
+  it('hides the year shown under the focus or the pointer on Escape', () => {
+    render(<PriceChart prices={laPlainePrices} />);
+
+    zone(2022).focus();
+    fireEvent.focus(zone(2022));
+    expect(tooltipLines()[0]).toBe('2022');
+    fireEvent.keyDown(zone(2022), { key: 'Enter' });
+    expect(screen.getByRole('tooltip')).toBeDefined();
+    fireEvent.keyDown(zone(2022), { key: 'Escape' });
+    expect(screen.queryByRole('tooltip')).toBeNull();
+    expect(document.querySelector('[data-guide]')).toBeNull();
+    expect(document.activeElement).toBe(zone(2022));
+
+    fireEvent.pointerEnter(zone(2023));
+    expect(tooltipLines()[0]).toBe('2023');
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
   it('draws no line for a type without any year of 5 sales', () => {
     render(<PriceChart prices={pechbusquePrices} />);
 

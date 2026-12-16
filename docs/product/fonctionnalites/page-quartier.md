@@ -4,7 +4,7 @@ Un quartier a sa propre page, que je peux partager comme celle d'une adresse : j
 
 ## Accès
 
-- Le lien « Ouvrir la fiche du quartier » du panneau « Quartier sélectionné » de la [carte](quartiers.md).
+- Le lien « Ouvrir la fiche du quartier » du panneau de la [carte](quartiers.md), dans « Quartier sélectionné » comme dans « Vous regardez ».
 - Le quartier du fil d'Ariane et le lien « Voir la fiche du quartier » du bloc Quartier de la [fiche habitation](fiche-habitation.md).
 - Les autres quartiers de la même commune, en bas de la page.
 - Son lien partagé : l'adresse de la page porte le code IRIS du quartier.

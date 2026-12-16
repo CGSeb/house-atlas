@@ -46,7 +46,6 @@ const meta: Meta<typeof CentreNeighbourhood> = {
   args: {
     centre: { code: '310440103', name: 'Centre Ancien', commune: 'Balma' },
     summary: { status: 'ready', data: { neighbourhood: centreAncien, prices } },
-    onOpen: () => undefined,
   },
   decorators: [
     (Story) => (

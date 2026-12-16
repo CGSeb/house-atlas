@@ -6,6 +6,7 @@ import type {
 } from '@house-atlas/shared';
 import { Map as MapIcon } from 'lucide-react';
 import Link from 'next/link';
+import { Breadcrumb } from '@/components/breadcrumb';
 import { buttonStyle } from '@/components/button';
 import { CopyLinkButton } from '@/components/copy-link-button';
 import {
@@ -32,22 +33,6 @@ function subtitleOf(neighbourhood: Neighbourhood): string {
     : `Quartier de ${commune} · IRIS ${neighbourhood.code}`;
 }
 
-function Breadcrumb({ neighbourhood }: { neighbourhood: Neighbourhood }) {
-  return (
-    <nav aria-label="Fil d’Ariane" className="text-sm text-muted">
-      <ol className="flex flex-wrap gap-x-1.5">
-        <li>{communeOf(neighbourhood)}</li>
-        <li aria-current="page">
-          <span aria-hidden className="mr-1.5">
-            ›
-          </span>
-          {neighbourhood.name}
-        </li>
-      </ol>
-    </nav>
-  );
-}
-
 export function NeighbourhoodHero({
   neighbourhood,
   prices,
@@ -59,7 +44,16 @@ export function NeighbourhoodHero({
   return (
     <div className="grid grid-cols-1 gap-6 min-[960px]:grid-cols-[minmax(0,1fr)_24rem] min-[960px]:items-start">
       <header className="space-y-4">
-        <Breadcrumb neighbourhood={neighbourhood} />
+        <Breadcrumb
+          items={[
+            { key: 'commune', content: communeOf(neighbourhood) },
+            {
+              key: 'neighbourhood',
+              content: neighbourhood.name,
+              current: true,
+            },
+          ]}
+        />
         <div>
           <h1 className="text-2xl font-semibold min-[720px]:text-page-title">
             {neighbourhood.name}
