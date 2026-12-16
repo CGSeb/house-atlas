@@ -6,13 +6,16 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { AddressPanel } from '@/components/address-panel';
 import { BuildingPanel } from '@/components/building-panel';
 import { CentreNeighbourhood } from '@/components/centre-neighbourhood';
+import { CommunePanel } from '@/components/commune-panel';
 import { MapFilters } from '@/components/map-filters';
 import { MapPanel } from '@/components/map-panel';
 import { NeighbourhoodPanel } from '@/components/neighbourhood-panel';
 import { SiteHeader } from '@/components/site-header';
 import { VisibleBuildingsList } from '@/components/visible-buildings-list';
+import { VisibleCommunes } from '@/components/visible-communes';
 import { VisibleNeighbourhoods } from '@/components/visible-neighbourhoods';
 import { selectedRnbId } from '@/lib/use-building-selection';
+import { selectedCommuneCode } from '@/lib/use-commune-selection';
 import {
   type MapLayers,
   addressShower,
@@ -27,6 +30,21 @@ setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
 interface ViewProps {
   map: MapLayers;
   canvas: () => HTMLElement | undefined;
+}
+
+function CommuneView({ map, canvas }: ViewProps) {
+  const { communes, communeData } = map;
+  if (communes.selection === null) return null;
+  return (
+    <CommunePanel
+      key={selectedCommuneCode(communes.selection)}
+      selection={communes.selection}
+      focusRequest={communes.focusRequest}
+      prices={communeData.prices}
+      rents={communeData.rents}
+      onClose={() => communes.close(canvas())}
+    />
+  );
 }
 
 function SelectedView({ map, canvas }: ViewProps) {
@@ -49,7 +67,9 @@ function SelectedView({ map, canvas }: ViewProps) {
       />
     );
   }
-  if (neighbourhoods.selection === null) return null;
+  if (neighbourhoods.selection === null) {
+    return <CommuneView map={map} canvas={canvas} />;
+  }
   return (
     <NeighbourhoodPanel
       key={selectedCode(neighbourhoods.selection)}
@@ -74,13 +94,22 @@ function DefaultView({ map, canvas }: ViewProps) {
   });
   const code = selectedCode(neighbourhoods.selection);
   if (!filters.buildingsShown) {
+    const { communes } = map;
     return (
-      <VisibleNeighbourhoods
-        neighbourhoods={neighbourhoods.visible}
-        selectedCode={code}
-        onSelect={neighbourhoods.pick}
-        summaryOf={data.summaryOf}
-      />
+      <>
+        <VisibleCommunes
+          communes={communes.visible}
+          selectedCode={selectedCommuneCode(communes.selection)}
+          onSelect={communes.pick}
+        />
+        <VisibleNeighbourhoods
+          neighbourhoods={neighbourhoods.visible}
+          selectedCode={code}
+          onSelect={neighbourhoods.pick}
+          summaryOf={data.summaryOf}
+          communesListed={communes.visible.length > 0}
+        />
+      </>
     );
   }
   const { centre } = neighbourhoods;

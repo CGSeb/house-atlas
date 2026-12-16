@@ -10,7 +10,11 @@ import {
   type VisibleNeighbourhood,
   connectNeighbourhoods,
 } from '@/lib/neighbourhood-map';
-import { NEIGHBOURHOOD_URL_PARAM } from '@/lib/map-url';
+import {
+  NEIGHBOURHOOD_URL_PARAM,
+  writeZoneInUrl,
+  zoneCodeInUrl,
+} from '@/lib/map-url';
 import { useFocusOrigin } from '@/lib/use-focus-origin';
 
 export type NeighbourhoodSelection =
@@ -34,29 +38,11 @@ export async function fetchNeighbourhood(
   return NeighbourhoodSchema.parse(await response.json());
 }
 
-function codeInUrl(): string | null {
+export function neighbourhoodCodeInUrl(): string | null {
   const parsed = NeighbourhoodParamsSchema.safeParse({
-    code: new URLSearchParams(window.location.search).get(
-      NEIGHBOURHOOD_URL_PARAM,
-    ),
+    code: zoneCodeInUrl(NEIGHBOURHOOD_URL_PARAM),
   });
   return parsed.success ? parsed.data.code : null;
-}
-
-function writeCodeInUrl(code: string | null): void {
-  if (
-    code ===
-    new URLSearchParams(window.location.search).get(NEIGHBOURHOOD_URL_PARAM)
-  ) {
-    return;
-  }
-  const url = new URL(window.location.href);
-  if (code === null) {
-    url.searchParams.delete(NEIGHBOURHOOD_URL_PARAM);
-  } else {
-    url.searchParams.set(NEIGHBOURHOOD_URL_PARAM, code);
-  }
-  window.history.replaceState(null, '', url);
 }
 
 export function selectedCode(
@@ -104,7 +90,7 @@ function useSelectedNeighbourhood(onPick: () => void) {
   const select = useCallback(
     (code: string | null): void => {
       pending.current?.abort();
-      writeCodeInUrl(code);
+      writeZoneInUrl(NEIGHBOURHOOD_URL_PARAM, code);
       if (code === null) {
         setSelection(null);
         return;
@@ -173,7 +159,7 @@ export function useNeighbourhoodSelection(onPick: () => void) {
         onVisible,
         onCentre,
       });
-      const code = codeInUrl();
+      const code = neighbourhoodCodeInUrl();
       layer.current.highlight(code);
       if (code !== null) show(code);
     },

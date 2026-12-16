@@ -103,3 +103,7 @@ export const ManyInView: Story = {
     })),
   },
 };
+
+export const OnlyCommunesInView: Story = {
+  args: { neighbourhoods: [], communesListed: true },
+};

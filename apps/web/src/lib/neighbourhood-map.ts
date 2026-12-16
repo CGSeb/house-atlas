@@ -1,5 +1,6 @@
 import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl';
 import { z } from 'zod';
+import { communeLabelAt } from '@/lib/commune-map';
 
 const SOURCE_ID = 'neighbourhoods';
 const SOURCE_LAYER = 'iris_map';
@@ -120,6 +121,7 @@ export function connectNeighbourhoods(
     applyHighlight();
   });
   map.on('click', (event: MapMouseEvent) => {
+    if (communeLabelAt(map, event.point) !== null) return;
     const [feature] = map.queryRenderedFeatures(event.point, {
       layers: [FILL_LAYER_ID],
     });

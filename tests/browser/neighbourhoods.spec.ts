@@ -7,13 +7,14 @@ import {
 } from './map.ts';
 
 const PECHBUSQUE_VIEW = '/carte#13/43.5265/1.458';
+const PECHBUSQUE_AWAY_FROM_ITS_LABEL = { lon: 1.458, lat: 43.5225 };
 const NEIGHBOURHOOD_OUTLINE = '#1d4ed8';
 const OFFLINE_PLAN_OVER_BALMA = '#c3a5be';
 
 test('Clic sur un quartier', async ({ page }) => {
   await page.goto(PECHBUSQUE_VIEW);
   await waitForMapIdle(page);
-  await clickMap(page, { lon: 1.458066, lat: 43.526542 });
+  await clickMap(page, PECHBUSQUE_AWAY_FROM_ITS_LABEL);
   await expect(
     page.getByRole('heading', { name: 'Pechbusque', exact: true }),
   ).toBeVisible();
@@ -71,7 +72,7 @@ test('Contour du quartier sélectionné', async ({ page }) => {
   await waitForMapIdle(page);
   const before = await pixelsOfColor(page, NEIGHBOURHOOD_OUTLINE);
   expect(before).toBeGreaterThan(0);
-  await clickMap(page, { lon: 1.458066, lat: 43.526542 });
+  await clickMap(page, PECHBUSQUE_AWAY_FROM_ITS_LABEL);
   const panel = page.getByRole('region', { name: 'Quartier sélectionné' });
   await expect(
     panel.getByRole('heading', { name: 'Pechbusque', exact: true }),

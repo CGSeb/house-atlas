@@ -3,6 +3,7 @@ import { distinctColors } from '@house-atlas/verify/browser-actions.ts';
 import { pagePoint, parseMapView } from '@house-atlas/verify/map-view.ts';
 
 const MAP_IDLE_TIMEOUT_MS = 30_000;
+const STRIP_MARGIN_PX = 8;
 
 export interface Place {
   lon: number;
@@ -105,4 +106,28 @@ export async function openVisibleBuildings(page: Page): Promise<Locator> {
   const list = page.getByRole('navigation', { name: 'Bâtiments visibles' });
   await expect(list).toBeVisible();
   return list;
+}
+
+export async function pixelsOfColorAlong(
+  page: Page,
+  hex: string,
+  [west, east]: [Place, Place],
+): Promise<number> {
+  const box = await mapRegion(page).boundingBox();
+  if (box === null) {
+    throw new Error('the map is not on the page');
+  }
+  const view = parseMapView(page.url());
+  const start = pagePoint(view, box, west);
+  const end = pagePoint(view, box, east);
+  const png = await page.screenshot({
+    clip: {
+      x: start.x,
+      y: Math.min(start.y, end.y) - STRIP_MARGIN_PX,
+      width: end.x - start.x,
+      height: Math.abs(end.y - start.y) + 2 * STRIP_MARGIN_PX,
+    },
+    mask: mapOverlays(page),
+  });
+  return pixelsOfColorIn(page, png, hex);
 }

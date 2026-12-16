@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Section } from '@/components/section';
 import { formatWholeNumber } from '@/lib/count-format';
 import type { DataState } from '@/lib/use-neighbourhood-data';
-import { wholeCommuneOf } from '../_lib/commune-zones';
+import { wholeCommuneOf } from '@/lib/commune';
 
 interface CommuneNeighbourhoodsProps {
   commune: Commune;

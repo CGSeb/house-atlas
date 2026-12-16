@@ -13,6 +13,7 @@ Une page décrit l'état actuel du produit, pas son histoire. Quand une fonction
 | [Recherche d'adresse](recherche-adresse.md)   | Le champ « Rechercher une adresse », ses suggestions et ses messages                                                      |
 | [Carte](carte.md)                             | Le panneau à droite de la carte, les bâtiments colorés par DPE, la barre de légende, les filtres, la sélection au clavier |
 | [Quartiers](quartiers.md)                     | La vue quartier de la carte et le panneau « Quartier sélectionné »                                                        |
+| [Communes](communes.md)                       | Les étiquettes des communes sur la carte, la liste « Communes visibles » et le panneau « Commune sélectionnée »           |
 | [Page quartier](page-quartier.md)             | La page d'un quartier : en-tête et tuiles, graphique des prix, loyers, énergie, autres quartiers de la commune            |
 | [Page commune](page-commune.md)               | La page d'une commune : en-tête et tuiles, petite carte, graphique des prix, loyers, énergie, ses quartiers et leurs prix |
 | [Prix du quartier](prix-quartier.md)          | Les prix médians de vente au m², leurs seuils et leur masquage                                                            |
