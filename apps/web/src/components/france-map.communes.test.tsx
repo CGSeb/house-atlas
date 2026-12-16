@@ -6,7 +6,10 @@ import {
   within,
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { pechbusqueCommune } from '../../test/commune-fixtures';
+import {
+  pechbusqueCommune,
+  pechbusqueCommuneWithoutRents,
+} from '../../test/commune-fixtures';
 import { pathOf } from '../../test/neighbourhood-fixtures';
 import {
   balmaLabel,
@@ -150,12 +153,13 @@ describe('FranceMap communes', () => {
   });
 
   it('says when a commune is not split and has too few sales or no rent estimate', async () => {
-    stubMapApi();
+    stubMapApi(undefined, pechbusqueCommuneWithoutRents);
     render(<FranceMap />);
     emit('load');
     clickOn({ properties: { code: '31411', name: 'Pechbusque' } });
     expect(await sheet().findByText('Non découpée en quartiers')).toBeDefined();
     expect(await sheet().findByText('Données insuffisantes')).toBeDefined();
+    expect(await sheet().findByText('Aucune estimation')).toBeDefined();
     expect(sheet().getByRole('figure').textContent).toContain(
       'Étiquettes énergie sur 86 DPE',
     );

@@ -2,10 +2,12 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import { pagePoint, parseMapView } from '@house-atlas/verify/map-view.ts';
 import {
+  type Place,
   clickMap,
   mapPanel,
   mapRegion,
   pixelsOfColor,
+  pixelsOfColorAlong,
   waitForMapIdle,
 } from './map.ts';
 
@@ -13,9 +15,14 @@ const COMMUNES_VIEW = '#11/43.57/1.48';
 const BALMA_LABEL = { lon: 1.50316, lat: 43.61056 };
 const BALMA_CLOSE_VIEW = '#15/43.61056/1.50316';
 const OUTLINE = '#1d4ed8';
+const MIN_EDGE_PIXELS = 60;
 const BALMA_CORNERS = [
   { lon: 1.47984, lat: 43.57982 },
   { lon: 1.52754, lat: 43.64184 },
+];
+const BALMA_SOUTH_EDGE: [Place, Place] = [
+  { lon: 1.47984, lat: 43.57982 },
+  { lon: 1.52754, lat: 43.57982 },
 ];
 
 const communeList = (page: Page) =>
@@ -41,7 +48,7 @@ test('Clic sur une commune', async ({ page }) => {
   await page.goto(`/carte${COMMUNES_VIEW}`);
   await waitForMapIdle(page);
   await expect(communeList(page)).toBeVisible();
-  const before = await pixelsOfColor(page, OUTLINE);
+  const before = await pixelsOfColorAlong(page, OUTLINE, BALMA_SOUTH_EDGE);
   await clickMap(page, BALMA_LABEL);
   await expect(
     communePanel(page).getByRole('heading', { name: 'Balma', exact: true }),
@@ -52,8 +59,8 @@ test('Clic sur une commune', async ({ page }) => {
     page.getByRole('region', { name: 'Quartier sélectionné' }),
   ).toHaveCount(0);
   await expect
-    .poll(() => pixelsOfColor(page, OUTLINE))
-    .toBeGreaterThan(before + 1000);
+    .poll(() => pixelsOfColorAlong(page, OUTLINE, BALMA_SOUTH_EDGE))
+    .toBeGreaterThan(before + MIN_EDGE_PIXELS);
 });
 
 test('Lien direct vers une commune', async ({ page }) => {
@@ -84,7 +91,9 @@ test('Voir sur la carte depuis la page de la commune', async ({ page }) => {
   await expect(
     communePanel(page).getByRole('heading', { name: 'Balma', exact: true }),
   ).toBeVisible();
-  expect(await pixelsOfColor(page, OUTLINE)).toBeGreaterThan(0);
+  await expect
+    .poll(() => pixelsOfColorAlong(page, OUTLINE, BALMA_SOUTH_EDGE))
+    .toBeGreaterThan(MIN_EDGE_PIXELS);
   const box = await mapRegion(page).boundingBox();
   if (box === null) {
     throw new Error('the map is not on the page');

@@ -84,6 +84,14 @@ export const pechbusqueCommuneRents: CommuneRents = {
   retrievedOn: pechbusqueRents.retrievedOn,
 };
 
+export const pechbusqueCommuneWithoutRents: CommuneRents = {
+  ...pechbusqueCommuneRents,
+  propertyTypes: pechbusqueCommuneRents.propertyTypes.map((type) => ({
+    ...type,
+    estimate: null,
+  })),
+};
+
 export const pechbusqueCommune: Commune = {
   code: '31411',
   name: 'Pechbusque',

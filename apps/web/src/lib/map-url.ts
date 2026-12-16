@@ -8,11 +8,7 @@ export const COMMUNE_URL_PARAM = 'commune';
 
 type ZoneUrlParam = typeof NEIGHBOURHOOD_URL_PARAM | typeof COMMUNE_URL_PARAM;
 
-const MAP_SEARCH_PARAMS = [
-  NEIGHBOURHOOD_URL_PARAM,
-  COMMUNE_URL_PARAM,
-  ...FILTER_URL_PARAMS,
-];
+const MAP_SEARCH_PARAMS = [NEIGHBOURHOOD_URL_PARAM, ...FILTER_URL_PARAMS];
 
 const MAP_POSITION = /^#\d+(\.\d+)?(\/-?\d+(\.\d+)?){2,4}$/;
 

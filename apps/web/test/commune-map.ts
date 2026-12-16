@@ -39,13 +39,18 @@ const COMMUNES: Record<string, [object, object, object]> = {
   '31411': [pechbusqueCommune, pechbusqueCommunePrices, pechbusqueCommuneRents],
 };
 
-function communeAnswer(path: string, figures?: Answer): Answer {
+interface CommuneAnswers {
+  figures?: Answer | undefined;
+  rents?: Answer | undefined;
+}
+
+function communeAnswer(path: string, answers: CommuneAnswers): Answer {
   const [, , code = '', resource = ''] = path.split('/');
   const [commune, prices, rents] = COMMUNES[code] ?? [];
-  if (resource === 'prices')
-    return prices ?? new Response(null, { status: 404 });
-  if (resource === 'rents') return rents ?? new Response(null, { status: 404 });
-  return figures ?? commune ?? new Response(null, { status: 404 });
+  const missing = new Response(null, { status: 404 });
+  if (resource === 'prices') return prices ?? missing;
+  if (resource === 'rents') return answers.rents ?? rents ?? missing;
+  return answers.figures ?? commune ?? missing;
 }
 
 function neighbourhoodAnswer(path: string): Answer {
@@ -54,9 +59,10 @@ function neighbourhoodAnswer(path: string): Answer {
   return laPlaine;
 }
 
-export function stubMapApi(figures?: () => Answer) {
+export function stubMapApi(figures?: () => Answer, rents?: Answer) {
   return stubApi((path) => {
-    if (path.startsWith('/communes/')) return communeAnswer(path, figures?.());
+    if (path.startsWith('/communes/'))
+      return communeAnswer(path, { figures: figures?.(), rents });
     if (path.startsWith('/neighbourhoods/')) return neighbourhoodAnswer(path);
     return { suggestions: [floreal] };
   });
