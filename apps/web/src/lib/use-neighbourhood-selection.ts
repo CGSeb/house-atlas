@@ -10,15 +10,13 @@ import {
   type VisibleNeighbourhood,
   connectNeighbourhoods,
 } from '@/lib/neighbourhood-map';
+import { NEIGHBOURHOOD_URL_PARAM } from '@/lib/map-url';
 
 export type NeighbourhoodSelection =
   | { status: 'loading'; code: string }
   | { status: 'ready'; neighbourhood: Neighbourhood }
   | { status: 'not-found'; code: string }
   | { status: 'error'; code: string };
-
-/** Search parameter that holds the selected neighbourhood, so that a link reopens it. */
-const URL_PARAM = 'quartier';
 
 /** The neighbourhood, or null when the loaded territory has no such IRIS zone. */
 async function fetchNeighbourhood(
@@ -37,7 +35,9 @@ async function fetchNeighbourhood(
 
 function codeInUrl(): string | null {
   const parsed = NeighbourhoodParamsSchema.safeParse({
-    code: new URLSearchParams(window.location.search).get(URL_PARAM),
+    code: new URLSearchParams(window.location.search).get(
+      NEIGHBOURHOOD_URL_PARAM,
+    ),
   });
   return parsed.success ? parsed.data.code : null;
 }
@@ -45,9 +45,9 @@ function codeInUrl(): string | null {
 function writeCodeInUrl(code: string | null): void {
   const url = new URL(window.location.href);
   if (code === null) {
-    url.searchParams.delete(URL_PARAM);
+    url.searchParams.delete(NEIGHBOURHOOD_URL_PARAM);
   } else {
-    url.searchParams.set(URL_PARAM, code);
+    url.searchParams.set(NEIGHBOURHOOD_URL_PARAM, code);
   }
   window.history.replaceState(null, '', url);
 }

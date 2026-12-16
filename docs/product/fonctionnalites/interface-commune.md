@@ -5,8 +5,14 @@ Sur toutes les pages, on reconnaît le même site : même en-tête, mêmes coule
 ## En-tête
 
 - L'en-tête de chaque page montre la marque « House Atlas », qui ramène à l'accueil, le champ « Rechercher une adresse » et un lien « Carte ».
+- Sur l'[accueil](accueil.md), l'en-tête ne répète pas la recherche, déjà en grand dans la page : il garde la marque et « Carte ».
+- Sur la carte, le lien « Carte » est marqué comme page actuelle, pour les lecteurs d'écran comme à l'écran ; il ne l'est sur aucune autre page.
 - Sur téléphone (moins de 720 px de large), l'en-tête garde la marque et « Carte », et remplace le champ par un bouton loupe « Rechercher une adresse ». Ce bouton ouvre la recherche en plein écran ; Échap ou « Fermer » la referme et rend le focus à la loupe.
 - Sur la carte, choisir une adresse dans la recherche centre la carte sur elle (voir [Recherche d'adresse](recherche-adresse.md)). Sur toute autre page, cela ouvre la [fiche de l'adresse](fiche-habitation.md).
+
+## Page introuvable
+
+Une adresse inconnue du site (une faute de frappe, un lien périmé) affiche, sous l'en-tête, la page « Page introuvable » : « Cette page n'existe pas ou a été déplacée. », puis les liens « Revenir à l'accueil » et « Ouvrir la carte ». La fiche d'une adresse inconnue garde sa propre page « Adresse introuvable » (voir [Fiche habitation](fiche-habitation.md)).
 
 ## Service indisponible
 

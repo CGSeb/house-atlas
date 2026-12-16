@@ -20,7 +20,7 @@ export async function DwellingContent({ params }: DwellingContentProps) {
           moment. Réessayez plus tard.
         </p>
         <p>
-          <Link href="/" className="text-accent underline">
+          <Link href="/carte" className="text-accent underline">
             Revenir à la carte
           </Link>
         </p>

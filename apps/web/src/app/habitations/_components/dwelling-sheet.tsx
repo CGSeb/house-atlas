@@ -45,7 +45,7 @@ export function DwellingSheet({ dwelling }: { dwelling: Dwelling }) {
     <SheetPage title={address.label}>
       <p className="text-sm">
         <Link
-          href={`/#${MAP_ZOOM}/${address.latitude}/${address.longitude}`}
+          href={`/carte#${MAP_ZOOM}/${address.latitude}/${address.longitude}`}
           className="text-accent underline"
         >
           Voir sur la carte

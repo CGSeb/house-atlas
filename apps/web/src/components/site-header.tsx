@@ -3,15 +3,23 @@
 import type { AddressSuggestion } from '@house-atlas/shared';
 import { Search } from 'lucide-react';
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { AddressSearch } from '@/components/address-search';
 import { Button } from '@/components/button';
 import type { AddressSearchPrefill } from '@/lib/use-address-search-field';
+import { MAP_PATH } from '@/lib/map-url';
 
 interface SiteHeaderProps {
-  onSelectAddress: (suggestion: AddressSuggestion) => void;
+  onSelectAddress?: ((suggestion: AddressSuggestion) => void) | undefined;
   prefill?: { key: number; value?: AddressSearchPrefill | undefined };
   brandAsHeading?: boolean;
+  onMap?: boolean;
 }
 
 function Brand({ asHeading }: { asHeading: boolean }) {
@@ -74,16 +82,40 @@ function useSearchOverlay() {
   return { open, opener, panel, show: (): void => setOpen(true), close };
 }
 
-export function SiteHeader({
-  onSelectAddress,
-  prefill,
-  brandAsHeading = false,
-}: SiteHeaderProps) {
+interface SiteNavProps {
+  onMap: boolean;
+  children?: ReactNode;
+}
+
+function SiteNav({ onMap, children }: SiteNavProps) {
+  return (
+    <nav
+      aria-label="Navigation du site"
+      className="ml-auto flex items-center gap-2"
+    >
+      {children}
+      <Link
+        href={MAP_PATH}
+        aria-current={onMap ? 'page' : undefined}
+        className="rounded-full px-3 py-2 font-medium text-foreground hover:bg-surface-sunken aria-[current=page]:bg-surface-sunken"
+      >
+        Carte
+      </Link>
+    </nav>
+  );
+}
+
+interface HeaderSearchProps {
+  onSelectAddress: (suggestion: AddressSuggestion) => void;
+  prefill: SiteHeaderProps['prefill'];
+  onMap: boolean;
+}
+
+function HeaderSearch({ onSelectAddress, prefill, onMap }: HeaderSearchProps) {
   const { open, opener, panel, show, close } = useSearchOverlay();
 
   return (
-    <header className="relative z-30 flex h-15 flex-none items-center gap-3 border-b border-border bg-surface-raised px-4 min-[720px]:gap-6 min-[720px]:px-6">
-      <Brand asHeading={brandAsHeading} />
+    <>
       <div
         ref={panel}
         role={open ? 'dialog' : undefined}
@@ -109,10 +141,7 @@ export function SiteHeader({
           </Button>
         ) : null}
       </div>
-      <nav
-        aria-label="Navigation du site"
-        className="ml-auto flex items-center gap-2"
-      >
+      <SiteNav onMap={onMap}>
         <Button
           ref={opener}
           variant="quiet"
@@ -123,13 +152,29 @@ export function SiteHeader({
         >
           <Search aria-hidden className="size-5" />
         </Button>
-        <Link
-          href="/"
-          className="rounded-full px-3 py-2 font-medium text-foreground hover:bg-surface-sunken"
-        >
-          Carte
-        </Link>
-      </nav>
+      </SiteNav>
+    </>
+  );
+}
+
+export function SiteHeader({
+  onSelectAddress,
+  prefill,
+  brandAsHeading = false,
+  onMap = false,
+}: SiteHeaderProps) {
+  return (
+    <header className="relative z-30 flex h-15 flex-none items-center gap-3 border-b border-border bg-surface-raised px-4 min-[720px]:gap-6 min-[720px]:px-6">
+      <Brand asHeading={brandAsHeading} />
+      {onSelectAddress === undefined ? (
+        <SiteNav onMap={onMap} />
+      ) : (
+        <HeaderSearch
+          onSelectAddress={onSelectAddress}
+          prefill={prefill}
+          onMap={onMap}
+        />
+      )}
     </header>
   );
 }

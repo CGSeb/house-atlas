@@ -16,6 +16,10 @@ interface ButtonProps extends Omit<
   ref?: Ref<HTMLButtonElement>;
 }
 
+export function buttonStyle(variant: keyof typeof VARIANTS): string {
+  return `inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${VARIANTS[variant]}`;
+}
+
 export function Button({
   variant = 'secondary',
   className = '',
@@ -25,7 +29,7 @@ export function Button({
     <button
       {...props}
       type="button"
-      className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${VARIANTS[variant]} ${className}`}
+      className={`${buttonStyle(variant)} ${className}`}
     />
   );
 }

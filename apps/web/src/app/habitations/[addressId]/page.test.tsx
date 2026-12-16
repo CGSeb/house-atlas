@@ -95,7 +95,7 @@ describe('the dwelling sheet', () => {
     expect(screen.getByRole('alert')).toBeDefined();
     expect(
       screen.getByRole('link', { name: 'Revenir à la carte' }),
-    ).toHaveProperty('pathname', '/');
+    ).toHaveProperty('pathname', '/carte');
     expect(screen.queryByText('Adresse introuvable')).toBeNull();
   });
 

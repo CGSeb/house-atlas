@@ -43,7 +43,7 @@ describe('SiteHeader', () => {
     vi.unstubAllGlobals();
   });
 
-  it('links the brand and the map to the map page', () => {
+  it('links the brand to the home page and Carte to the map page', () => {
     render(<SiteHeader onSelectAddress={selectSpy()} />);
 
     expect(
@@ -51,8 +51,37 @@ describe('SiteHeader', () => {
     ).toBe('/');
     expect(
       screen.getByRole('link', { name: 'Carte' }).getAttribute('href'),
-    ).toBe('/');
+    ).toBe('/carte');
     expect(screen.queryByRole('heading')).toBeNull();
+  });
+
+  it('marks Carte as the current page on the map', () => {
+    render(<SiteHeader onMap onSelectAddress={selectSpy()} />);
+
+    expect(
+      screen.getByRole('link', { name: 'Carte' }).getAttribute('aria-current'),
+    ).toBe('page');
+  });
+
+  it.each([
+    ['with the search', selectSpy()],
+    ['without the search', undefined],
+  ])('does not mark Carte as the current page elsewhere, %s', (_, onSelect) => {
+    render(<SiteHeader onSelectAddress={onSelect} />);
+
+    expect(
+      screen.getByRole('link', { name: 'Carte' }).hasAttribute('aria-current'),
+    ).toBe(false);
+  });
+
+  it('leaves the search out when no address can be chosen', () => {
+    render(<SiteHeader />);
+
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Rechercher une adresse' }),
+    ).toBeNull();
+    expect(screen.getByRole('link', { name: 'Carte' })).toBeDefined();
   });
 
   it('makes the brand the page heading when asked', () => {

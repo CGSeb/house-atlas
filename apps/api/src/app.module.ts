@@ -12,6 +12,7 @@ import { NearbyServicesModule } from './nearby-services/nearby-services.module.j
 import { NeighbourhoodPricesModule } from './neighbourhood-prices/neighbourhood-prices.module.js';
 import { NeighbourhoodRentsModule } from './neighbourhood-rents/neighbourhood-rents.module.js';
 import { NeighbourhoodsModule } from './neighbourhoods/neighbourhoods.module.js';
+import { TerritoryModule } from './territory/territory.module.js';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { NeighbourhoodsModule } from './neighbourhoods/neighbourhoods.module.js'
     NeighbourhoodPricesModule,
     NeighbourhoodRentsModule,
     NeighbourhoodsModule,
+    TerritoryModule,
   ],
 })
 export class AppModule {}

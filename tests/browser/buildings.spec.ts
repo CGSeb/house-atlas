@@ -1,15 +1,16 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import { clickMap, mapColors, waitForMapIdle } from './map.ts';
 
-const FLOREAL_VIEW = '/#18/43.614343/1.495622';
+const FLOREAL_POSITION = '#18/43.614343/1.495622';
+const FLOREAL_VIEW = `/carte${FLOREAL_POSITION}`;
 const FLOREAL = { lon: 1.495622, lat: 43.614343 };
 const NEIGHBOUR_WITHOUT_DIAGNOSIS = { lon: 1.495747, lat: 43.6142 };
 const OUTSIDE_ANY_BUILDING = { lon: 1.495782, lat: 43.614103 };
 const FLOREAL_ENTRY = 'Bâtiment 1K3ZEF251TEQ, étiquette énergie D';
 const FLOREAL_ADDRESS = '14 Rue Floréal, 31130 Balma (+3 adresses)';
 
-test('Carte dessinée', async ({ page }) => {
-  await page.goto(FLOREAL_VIEW);
+async function expectMapDrawn(page: Page): Promise<void> {
   await waitForMapIdle(page);
   const mask = [
     page.getByRole('region', { name: 'Légende et filtres' }).locator('..'),
@@ -18,6 +19,17 @@ test('Carte dessinée', async ({ page }) => {
     page.locator('.maplibregl-ctrl-attrib'),
   ];
   await expect.poll(() => mapColors(page, mask)).toBeGreaterThanOrEqual(60);
+}
+
+test('Carte dessinée', async ({ page }) => {
+  await page.goto(FLOREAL_VIEW);
+  await expectMapDrawn(page);
+});
+
+test('Ancien lien vers la carte', async ({ page }) => {
+  await page.goto(`/${FLOREAL_POSITION}`);
+  await expect(page).toHaveURL(FLOREAL_VIEW);
+  await expectMapDrawn(page);
 });
 
 test('Clic sur un bâtiment', async ({ page }) => {
@@ -38,7 +50,7 @@ test('Filtre', async ({ page }) => {
       florealRequests.push(request.url());
     }
   });
-  await page.goto('/?dpe=A,B,C,E,F,G,aucun#18/43.614343/1.495622');
+  await page.goto('/carte?dpe=A,B,C,E,F,G,aucun#18/43.614343/1.495622');
   await waitForMapIdle(page);
   const list = page.getByRole('navigation', { name: 'Bâtiments visibles' });
   await expect(list.getByRole('button').first()).toBeVisible();
