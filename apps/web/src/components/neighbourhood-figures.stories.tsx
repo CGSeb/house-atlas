@@ -1,0 +1,92 @@
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import {
+  BuildingsFigure,
+  PriceFigures,
+  RentFigure,
+} from './neighbourhood-figures';
+
+const meta: Meta<typeof PriceFigures> = {
+  component: PriceFigures,
+  args: {
+    prices: {
+      status: 'ready',
+      data: {
+        code: '314110000',
+        period: { from: 2021, to: 2025 },
+        propertyTypes: [
+          {
+            propertyType: 'house',
+            price: { medianPricePerSqm: 3490, sales: 21 },
+            years: [],
+          },
+          { propertyType: 'apartment', price: null, years: [] },
+        ],
+      },
+    },
+  },
+  decorators: [
+    (Story) => (
+      <div className="grid w-90 grid-cols-2 gap-2">
+        <Story />
+      </div>
+    ),
+  ],
+};
+
+export default meta;
+
+type Story = StoryObj<typeof PriceFigures>;
+
+export const Prices: Story = {};
+
+export const PricesLoading: Story = { args: { prices: { status: 'loading' } } };
+
+export const PricesUnavailable: Story = {
+  args: { prices: { status: 'error' } },
+};
+
+export const RentAndBuildings: Story = {
+  render: () => (
+    <>
+      <RentFigure
+        rents={{
+          status: 'ready',
+          data: {
+            code: '310440103',
+            communeCode: '31044',
+            propertyTypes: [
+              {
+                propertyType: 'apartment',
+                estimate: {
+                  rentPerSqm: 13.5358,
+                  lowerPerSqm: 11.7484,
+                  upperPerSqm: 15.5953,
+                  scale: 'commune',
+                  reliability: 'reliable',
+                },
+              },
+            ],
+            retrievedOn: '2026-11-20',
+          },
+        }}
+      />
+      <BuildingsFigure buildings={953} />
+    </>
+  ),
+};
+
+export const NoRentEstimate: Story = {
+  render: () => (
+    <RentFigure
+      rents={{
+        status: 'ready',
+        data: {
+          code: '314110000',
+          communeCode: '31411',
+          propertyTypes: [{ propertyType: 'apartment', estimate: null }],
+          retrievedOn: null,
+        },
+      }}
+    />
+  ),
+};

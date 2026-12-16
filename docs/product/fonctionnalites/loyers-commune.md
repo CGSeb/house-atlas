@@ -4,7 +4,7 @@ Sur la fiche d'un quartier, je connais l'ordre de grandeur des loyers de sa comm
 
 ## Le bloc « Loyers de la commune »
 
-- Le bloc suit le bloc « Prix » sur la fiche d'un [quartier](quartiers.md). Son titre nomme la commune : « Loyers de la commune : Balma ». Tous les quartiers d'une commune montrent donc les mêmes loyers : la source ne descend pas plus bas.
+- Le bloc suit le bloc « Prix » sur la fiche d'un [quartier](quartiers.md), que déplie « Ouvrir la fiche du quartier ». Au-dessus, le panneau de la carte reprend en chiffres le loyer estimé au m² d'un appartement. Son titre nomme la commune : « Loyers de la commune : Balma ». Tous les quartiers d'une commune montrent donc les mêmes loyers : la source ne descend pas plus bas.
 - Il donne le loyer estimé au m² d'un appartement, puis d'une maison, avec sa fourchette : « Appartement : 13,5 €/m² charges comprises (entre 11,7 et 15,6 €/m²) ». Les montants sont arrondis au dixième d'euro.
 - Sous le titre : « Loyer d'annonce estimé pour un logement non meublé mis en location au 3e trimestre 2025 : ce n'est pas le loyer moyen des locataires en place. Dans 95 % des cas, le loyer réel du logement type est dans la fourchette indiquée. »
 - Le logement type est un appartement de 52 m² ou une maison de 92 m².

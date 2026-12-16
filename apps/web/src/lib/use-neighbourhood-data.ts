@@ -6,7 +6,7 @@ export type DataState<T> =
 
 type Resource = 'prices' | 'rents';
 
-async function fetchData<T>(
+export async function fetchData<T>(
   code: string,
   resource: Resource,
   schema: z.ZodType<T>,

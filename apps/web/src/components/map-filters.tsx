@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, useSyncExternalStore } from 'react';
+import { type RefObject, useId, useEffect, useRef, useState } from 'react';
 import {
   ENERGY_OPTIONS,
   type EnergyOption,
@@ -15,54 +15,8 @@ import {
 interface MapFiltersProps {
   filters: Filters;
   onChange: (filters: Filters) => void;
-  /** Open at first; by default, only on screens at least 40rem wide. */
-  defaultOpen?: boolean;
-  /** False while the map is zoomed out to the neighbourhoods and draws no building. */
   buildingsShown?: boolean;
-}
-
-const WIDE_SCREEN = '(min-width: 40rem)';
-
-function subscribeToWidth(listener: () => void): () => void {
-  const query = window.matchMedia(WIDE_SCREEN);
-  query.addEventListener('change', listener);
-  return () => query.removeEventListener('change', listener);
-}
-
-function useWideScreen(): boolean {
-  return useSyncExternalStore(
-    subscribeToWidth,
-    () => window.matchMedia(WIDE_SCREEN).matches,
-    () => false,
-  );
-}
-
-interface ChoiceProps {
-  label: string;
-  checked: boolean;
-  onToggle: () => void;
-  color?: string;
-}
-
-function Choice({ label, checked, onToggle, color }: ChoiceProps) {
-  return (
-    <label className="flex cursor-pointer items-center gap-1.5">
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={onToggle}
-        className="size-4 accent-accent"
-      />
-      {color === undefined ? null : (
-        <span
-          aria-hidden="true"
-          className="inline-block size-3.5 rounded-sm border border-muted"
-          style={{ backgroundColor: color }}
-        />
-      )}
-      <span>{label}</span>
-    </label>
-  );
+  area?: RefObject<HTMLElement | null>;
 }
 
 interface GroupProps {
@@ -70,34 +24,35 @@ interface GroupProps {
   onChange: (filters: Filters) => void;
 }
 
-function energyChoice(option: EnergyOption, { filters, onChange }: GroupProps) {
-  return (
-    <li
-      key={option.value}
-      className={option.label.length > 1 ? 'col-span-4' : undefined}
-    >
-      <Choice
-        label={option.label}
-        color={option.color}
-        checked={filters.labels.includes(option.value)}
-        onToggle={() => onChange(toggleFilter(filters, 'labels', option.value))}
-      />
-    </li>
-  );
-}
+const GROUPS: FilterGroup[] = ['labels', 'periods'];
 
-function EnergyGroup(props: GroupProps) {
+const LEGEND_GAP_PX = 8;
+
+const toggleStyle =
+  'grid h-7 min-w-7 cursor-pointer place-items-center rounded-md px-1.5 max-panel:min-w-6 max-panel:px-1 font-bold text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[pressed=false]:line-through aria-[pressed=false]:opacity-30';
+
+function LabelToggle({
+  option,
+  filters,
+  onChange,
+}: GroupProps & { option: EnergyOption }) {
+  const short = option.label.length === 1;
   return (
-    <fieldset>
-      <legend className="font-semibold">Étiquette énergie (DPE)</legend>
-      <p className="text-muted">
-        Diagnostic de performance énergétique, de A (économe) à G (énergivore).
-        Les bâtiments sans DPE publié sont en gris.
-      </p>
-      <ul className="mt-1 grid grid-cols-4 gap-x-2 gap-y-1">
-        {ENERGY_OPTIONS.map((option) => energyChoice(option, props))}
-      </ul>
-    </fieldset>
+    <button
+      type="button"
+      aria-pressed={filters.labels.includes(option.value)}
+      onClick={() => onChange(toggleFilter(filters, 'labels', option.value))}
+      className={`${toggleStyle} ${short ? '' : 'text-xs font-semibold'}`}
+      style={{ backgroundColor: option.color }}
+    >
+      {short ? (
+        option.label
+      ) : (
+        <span>
+          Sans DPE<span className="sr-only"> publié</span>
+        </span>
+      )}
+    </button>
   );
 }
 
@@ -109,11 +64,17 @@ function PeriodGroup({ filters, onChange }: GroupProps) {
       <ul className="mt-1 grid gap-y-1">
         {PERIOD_OPTIONS.map(({ value, label }) => (
           <li key={value}>
-            <Choice
-              label={label}
-              checked={filters.periods.includes(value)}
-              onToggle={() => onChange(toggleFilter(filters, 'periods', value))}
-            />
+            <label className="flex cursor-pointer items-center gap-1.5">
+              <input
+                type="checkbox"
+                checked={filters.periods.includes(value)}
+                onChange={() =>
+                  onChange(toggleFilter(filters, 'periods', value))
+                }
+                className="size-4 accent-accent"
+              />
+              <span>{label}</span>
+            </label>
           </li>
         ))}
       </ul>
@@ -121,72 +82,122 @@ function PeriodGroup({ filters, onChange }: GroupProps) {
   );
 }
 
-const GROUPS: FilterGroup[] = ['labels', 'periods'];
-
-function FilterStatus({ filters, onChange }: GroupProps) {
+function FilterDetails({ id, filters, onChange }: GroupProps & { id: string }) {
   const filtered = GROUPS.some((group) => isGroupFiltered(filters, group));
-  const empty = GROUPS.some((group) => filters[group].length === 0);
   return (
-    <>
-      <output className="mt-3 block empty:hidden">
-        {empty
-          ? 'Aucun bâtiment affiché : cochez au moins une étiquette et une période.'
-          : null}
-      </output>
+    <div
+      id={id}
+      className="pointer-events-auto max-h-[60dvh] w-80 max-w-full overflow-y-auto rounded-2xl border border-border bg-surface-raised p-3 text-sm text-foreground shadow-lg"
+    >
+      <p className="text-muted">
+        Étiquette énergie du DPE (diagnostic de performance énergétique), de A
+        (économe) à G (énergivore). Les bâtiments sans DPE publié sont en gris.
+      </p>
+      <PeriodGroup filters={filters} onChange={onChange} />
       {filtered ? (
         <button
           type="button"
           onClick={() => onChange(NO_FILTER)}
-          className="mt-3 underline"
+          className="mt-3 cursor-pointer underline"
         >
           Tout afficher
         </button>
       ) : null}
-    </>
+      <p className="mt-3 text-muted">Source : DPE publiés par l’ADEME.</p>
+    </div>
   );
 }
 
-/** Legend of the building colors, and the filters that choose which buildings the map draws. */
+function useLegendBottom(
+  bar: RefObject<HTMLElement | null>,
+  area: RefObject<HTMLElement | null> | undefined,
+): void {
+  useEffect(() => {
+    const element = bar.current;
+    const target = area?.current;
+    if (!element || !target) return undefined;
+    const update = (): void => {
+      const bottom =
+        element.getBoundingClientRect().bottom -
+        target.getBoundingClientRect().top;
+      target.style.setProperty(
+        '--legend-bottom',
+        `${bottom + LEGEND_GAP_PX}px`,
+      );
+    };
+    update();
+    window.addEventListener('resize', update);
+    const observer =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+    observer?.observe(element);
+    return () => {
+      window.removeEventListener('resize', update);
+      observer?.disconnect();
+    };
+  }, [bar, area]);
+}
+
+function EmptyNotice({ filters }: { filters: Filters }) {
+  const empty = GROUPS.some((group) => filters[group].length === 0);
+  return (
+    <output className="pointer-events-auto rounded-full bg-surface-raised px-3 py-1 text-sm text-foreground shadow-lg empty:hidden">
+      {empty
+        ? 'Aucun bâtiment affiché : choisissez au moins une étiquette et une période.'
+        : null}
+    </output>
+  );
+}
+
 export function MapFilters({
   filters,
   onChange,
-  defaultOpen,
   buildingsShown = true,
+  area,
 }: MapFiltersProps) {
-  const bodyId = useId();
-  const wide = useWideScreen();
-  const [chosen, setOpen] = useState<boolean | undefined>(defaultOpen);
-  const open = chosen ?? wide;
+  const detailsId = useId();
+  const [open, setOpen] = useState(false);
+  const bar = useRef<HTMLDivElement>(null);
+  useLegendBottom(bar, area);
 
   return (
-    <section
-      aria-label="Légende et filtres"
-      className="shrink overflow-y-auto rounded-lg border border-border bg-surface-raised text-sm text-foreground shadow-lg"
-    >
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={open ? bodyId : undefined}
-        onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between px-3 py-2 font-semibold"
+    <div className="pointer-events-none absolute inset-x-3 bottom-5 z-10 flex flex-col-reverse items-center gap-2 max-panel:top-3 max-panel:bottom-auto max-panel:flex-col">
+      <div
+        ref={bar}
+        className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1 rounded-2xl bg-surface-raised px-2 py-1.5 text-sm text-foreground shadow-lg"
       >
-        Légende et filtres
-        <span aria-hidden="true">{open ? '−' : '+'}</span>
-      </button>
+        <fieldset className="flex min-w-0 items-center gap-1">
+          <legend className="sr-only">Étiquette énergie</legend>
+          <span aria-hidden="true" className="px-1 text-muted max-panel:hidden">
+            Étiquette énergie
+          </span>
+          {ENERGY_OPTIONS.map((option) => (
+            <LabelToggle
+              key={option.value}
+              option={option}
+              filters={filters}
+              onChange={onChange}
+            />
+          ))}
+        </fieldset>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={open ? detailsId : undefined}
+          onClick={() => setOpen(!open)}
+          className="h-7 cursor-pointer rounded-md px-2 max-panel:px-1 font-medium hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          Filtres
+        </button>
+        {buildingsShown ? null : (
+          <span className="px-1 text-muted">
+            Zoomez pour voir les bâtiments
+          </span>
+        )}
+      </div>
+      <EmptyNotice filters={filters} />
       {open ? (
-        <div id={bodyId} className="border-t border-border px-3 pt-2 pb-3">
-          {buildingsShown ? null : (
-            <p className="mb-2 font-medium">
-              Zoomez pour voir les bâtiments : en vue quartier, la carte ne les
-              dessine pas.
-            </p>
-          )}
-          <EnergyGroup filters={filters} onChange={onChange} />
-          <PeriodGroup filters={filters} onChange={onChange} />
-          <FilterStatus filters={filters} onChange={onChange} />
-          <p className="mt-3 text-muted">Source : DPE publiés par l’ADEME.</p>
-        </div>
+        <FilterDetails id={detailsId} filters={filters} onChange={onChange} />
       ) : null}
-    </section>
+    </div>
   );
 }

@@ -6,6 +6,7 @@ const SOURCE_LAYER = 'iris_map';
 const FILL_LAYER_ID = 'neighbourhoods-fill';
 const OUTLINE_LAYER_ID = 'neighbourhoods-outline';
 const SELECTED_LAYER_ID = 'neighbourhoods-selected';
+const CENTRE_LAYER_ID = 'neighbourhoods-centre';
 const MIN_ZOOM = 10;
 /** Buildings take over from this zoom. */
 const MAX_ZOOM = 14;
@@ -22,6 +23,7 @@ export type VisibleNeighbourhood = z.infer<typeof NeighbourhoodFeatureSchema>;
 export interface NeighbourhoodHandlers {
   onSelect: (code: string | null) => void;
   onVisible: (neighbourhoods: VisibleNeighbourhood[]) => void;
+  onCentre: (neighbourhood: VisibleNeighbourhood | null) => void;
 }
 
 export interface NeighbourhoodLayer {
@@ -60,6 +62,13 @@ function addNeighbourhoods(map: MapLibreMap, origin: string): void {
     filter: ['==', ['get', 'code'], ''],
     paint: { 'line-color': OUTLINE_COLOR, 'line-width': 5 },
   });
+  map.addLayer({
+    id: CENTRE_LAYER_ID,
+    type: 'fill',
+    ...layer,
+    minzoom: MIN_ZOOM,
+    paint: { 'fill-opacity': 0 },
+  });
 }
 
 function neighbourhoodOf(properties: unknown): VisibleNeighbourhood | null {
@@ -81,14 +90,21 @@ function visibleNeighbourhoods(map: MapLibreMap): VisibleNeighbourhood[] {
   );
 }
 
-/**
- * Draws the outlines of the IRIS zones from zoom 10 to 14, reports the one under
- * each click and the ones in view, and highlights the selected one.
- */
+function centreNeighbourhood(map: MapLibreMap): VisibleNeighbourhood | null {
+  for (const feature of map.queryRenderedFeatures(
+    map.project(map.getCenter()),
+    { layers: [CENTRE_LAYER_ID] },
+  )) {
+    const neighbourhood = neighbourhoodOf(feature.properties);
+    if (neighbourhood !== null) return neighbourhood;
+  }
+  return null;
+}
+
 export function connectNeighbourhoods(
   map: MapLibreMap,
   origin: string,
-  { onSelect, onVisible }: NeighbourhoodHandlers,
+  { onSelect, onVisible, onCentre }: NeighbourhoodHandlers,
 ): NeighbourhoodLayer {
   let highlighted: string | null = null;
   const applyHighlight = (): void => {
@@ -109,7 +125,10 @@ export function connectNeighbourhoods(
     });
     onSelect(neighbourhoodOf(feature?.properties)?.code ?? null);
   });
-  map.on('idle', () => onVisible(visibleNeighbourhoods(map)));
+  map.on('idle', () => {
+    onVisible(visibleNeighbourhoods(map));
+    onCentre(centreNeighbourhood(map));
+  });
   return {
     highlight: (code) => {
       highlighted = code;

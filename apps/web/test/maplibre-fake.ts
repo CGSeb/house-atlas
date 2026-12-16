@@ -78,6 +78,9 @@ class FakeMap {
   getCenter(): { lng: number; lat: number } {
     return { lng: 1.5, lat: 43.6 };
   }
+  project(): { x: number; y: number } {
+    return { x: 0, y: 0 };
+  }
   getCanvas(): HTMLCanvasElement {
     return fake.canvas;
   }

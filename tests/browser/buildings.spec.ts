@@ -1,24 +1,26 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { clickMap, mapColors, waitForMapIdle } from './map.ts';
+import {
+  clickMap,
+  mapColors,
+  mapOverlays,
+  openVisibleBuildings,
+  waitForMapIdle,
+} from './map.ts';
 
 const FLOREAL_POSITION = '#18/43.614343/1.495622';
 const FLOREAL_VIEW = `/carte${FLOREAL_POSITION}`;
 const FLOREAL = { lon: 1.495622, lat: 43.614343 };
 const NEIGHBOUR_WITHOUT_DIAGNOSIS = { lon: 1.495747, lat: 43.6142 };
 const OUTSIDE_ANY_BUILDING = { lon: 1.495782, lat: 43.614103 };
-const FLOREAL_ENTRY = 'Bâtiment 1K3ZEF251TEQ, étiquette énergie D';
+const FLOREAL_ENTRY = '14 Rue Floréal, 31130 Balma, étiquette énergie D';
 const FLOREAL_ADDRESS = '14 Rue Floréal, 31130 Balma (+3 adresses)';
 
 async function expectMapDrawn(page: Page): Promise<void> {
   await waitForMapIdle(page);
-  const mask = [
-    page.getByRole('region', { name: 'Légende et filtres' }).locator('..'),
-    page.getByRole('banner'),
-    page.locator('.maplibregl-ctrl-group'),
-    page.locator('.maplibregl-ctrl-attrib'),
-  ];
-  await expect.poll(() => mapColors(page, mask)).toBeGreaterThanOrEqual(60);
+  await expect
+    .poll(() => mapColors(page, mapOverlays(page)))
+    .toBeGreaterThanOrEqual(60);
 }
 
 test('Carte dessinée', async ({ page }) => {
@@ -50,10 +52,14 @@ test('Filtre', async ({ page }) => {
       florealRequests.push(request.url());
     }
   });
-  await page.goto('/carte?dpe=A,B,C,E,F,G,aucun#18/43.614343/1.495622');
+  await page.goto(`/carte?dpe=A,B,C,E,F,G,aucun${FLOREAL_POSITION}`);
   await waitForMapIdle(page);
-  const list = page.getByRole('navigation', { name: 'Bâtiments visibles' });
-  await expect(list.getByRole('button').first()).toBeVisible();
+  const d = page
+    .getByRole('group', { name: 'Étiquette énergie' })
+    .getByRole('button', { name: 'D', exact: true });
+  await expect(d).toHaveAttribute('aria-pressed', 'false');
+  const list = await openVisibleBuildings(page);
+  await expect(list.getByRole('listitem').first()).toBeVisible();
   await expect(list.getByRole('button', { name: FLOREAL_ENTRY })).toHaveCount(
     0,
   );
@@ -62,7 +68,10 @@ test('Filtre', async ({ page }) => {
   const panel = page.getByRole('region', { name: 'Bâtiment sélectionné' });
   await expect(panel).toContainText('6MP32W9TEHX4');
   expect(florealRequests).toEqual([]);
-  await page.getByRole('button', { name: 'Tout afficher' }).click();
+  await d.click();
+  await expect(d).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(FLOREAL_VIEW);
+  await panel.getByRole('button', { name: 'Fermer' }).click();
   await expect(list.getByRole('button', { name: FLOREAL_ENTRY })).toBeVisible();
   await clickMap(page, FLOREAL);
   await expect(panel).toContainText('1K3ZEF251TEQ');
@@ -71,9 +80,8 @@ test('Filtre', async ({ page }) => {
 test('Liste au clavier', async ({ page }) => {
   await page.goto(FLOREAL_VIEW);
   await waitForMapIdle(page);
-  const entry = page
-    .getByRole('navigation', { name: 'Bâtiments visibles' })
-    .getByRole('button', { name: FLOREAL_ENTRY });
+  const list = await openVisibleBuildings(page);
+  const entry = list.getByRole('button', { name: FLOREAL_ENTRY });
   await entry.focus();
   await page.keyboard.press('Enter');
   const panel = page.getByRole('region', { name: 'Bâtiment sélectionné' });

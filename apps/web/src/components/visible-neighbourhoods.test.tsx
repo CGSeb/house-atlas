@@ -9,7 +9,40 @@ const many = Array.from({ length: 80 }, (_, index) => ({
 }));
 
 const button = (name: string): HTMLElement =>
-  screen.getByRole('button', { name: `${name} – Toulouse` });
+  screen.getByRole('button', { name: new RegExp(`^${name}\\W`) });
+
+const centreAncien = {
+  code: '310440103',
+  name: 'Centre Ancien',
+  communeCode: '31044',
+  communeName: 'Balma',
+  buildings: 953,
+  energyLabels: {
+    diagnoses: 512,
+    counts: [
+      { label: 'A' as const, count: 14 },
+      { label: 'C' as const, count: 236 },
+      { label: 'G' as const, count: 262 },
+    ],
+  },
+  constructionPeriods: { diagnoses: 0, counts: [] },
+};
+
+const pricesOf = (
+  apartment: { medianPricePerSqm: number; sales: number } | null,
+) => ({
+  code: '310440103',
+  period: { from: 2021, to: 2025 },
+  propertyTypes: [
+    { propertyType: 'house' as const, price: null, years: [] },
+    { propertyType: 'apartment' as const, price: apartment, years: [] },
+  ],
+});
+
+const balma = [
+  { code: '310440103', name: 'Centre Ancien', commune: 'Balma' },
+  { code: '314110000', name: 'Pechbusque', commune: 'Pechbusque' },
+];
 
 const tabStops = (): HTMLElement[] =>
   screen
@@ -28,8 +61,84 @@ describe('VisibleNeighbourhoods', () => {
       />,
     );
     expect(screen.getAllByRole('button')).toHaveLength(80);
-    expect(button('Quartier 80')).toBeDefined();
+    expect(button('Quartier 80').textContent).toBe('Quartier 80, Toulouse');
     expect(screen.queryByText(/zoomez/)).toBeNull();
+  });
+
+  it('gives each neighbourhood its buildings, a bar of its labels and the median price of its apartments', () => {
+    render(
+      <VisibleNeighbourhoods
+        neighbourhoods={balma}
+        selectedCode={null}
+        onSelect={vi.fn<(code: string) => void>()}
+        summaryOf={(code) =>
+          code === '310440103'
+            ? {
+                status: 'ready',
+                data: {
+                  neighbourhood: centreAncien,
+                  prices: pricesOf({ medianPricePerSqm: 3250, sales: 63 }),
+                },
+              }
+            : {
+                status: 'ready',
+                data: {
+                  neighbourhood: { ...centreAncien, buildings: 1 },
+                  prices: pricesOf(null),
+                },
+              }
+        }
+      />,
+    );
+    expect(button('Centre Ancien').textContent?.replace(/\s/g, ' ')).toBe(
+      'Centre Ancien, Balma · 953 bâtiments, 3 250 €/m²appartements',
+    );
+    expect(button('Pechbusque').textContent).toBe(
+      'Pechbusque, Pechbusque · 1 bâtiment',
+    );
+    const segments = [
+      ...(button('Centre Ancien').querySelector('[aria-hidden="true"]')
+        ?.children ?? []),
+    ].map((segment) =>
+      segment instanceof HTMLElement ? segment.style.width : '',
+    );
+    expect(segments).toEqual([
+      `${(14 / 512) * 100}%`,
+      `${(236 / 512) * 100}%`,
+      `${(262 / 512) * 100}%`,
+    ]);
+  });
+
+  it('keeps only the name and the commune while the figures load or when the API fails', () => {
+    render(
+      <VisibleNeighbourhoods
+        neighbourhoods={balma}
+        selectedCode={null}
+        onSelect={vi.fn<(code: string) => void>()}
+        summaryOf={(code) =>
+          code === '310440103' ? { status: 'loading' } : { status: 'error' }
+        }
+      />,
+    );
+    expect(button('Centre Ancien').textContent).toBe('Centre Ancien, Balma');
+    expect(button('Pechbusque').textContent).toBe('Pechbusque, Pechbusque');
+    expect(screen.queryByText(/indisponible/)).toBeNull();
+  });
+
+  it('says to zoom on the pilot territory when no neighbourhood is in view', () => {
+    render(
+      <VisibleNeighbourhoods
+        neighbourhoods={[]}
+        selectedCode={null}
+        onSelect={vi.fn<(code: string) => void>()}
+      />,
+    );
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(
+      screen.getByText(
+        'Aucun quartier à l’écran : zoomez sur le territoire pilote pour voir ses quartiers.',
+      ),
+    ).toBeDefined();
   });
 
   it('is a single tab stop walked with the arrow keys, Home and End', () => {

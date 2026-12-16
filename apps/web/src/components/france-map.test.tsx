@@ -4,6 +4,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -237,14 +238,20 @@ describe('FranceMap', () => {
     window.history.replaceState(null, '', '/#17/43.6/1.49');
     render(<FranceMap />);
     emit('load');
-    fireEvent.click(screen.getByRole('checkbox', { name: 'D' }));
+    const d = within(
+      screen.getByRole('group', { name: 'Étiquette énergie' }),
+    ).getByRole('button', { name: 'D' });
+    fireEvent.click(d);
+    expect(d.getAttribute('aria-pressed')).toBe('false');
     expect(window.location.search).toBe('?dpe=A,B,C,E,F,G,aucun');
     expect(window.location.hash).toBe('#17/43.6/1.49');
     expect(fake.filters.at(-1)).toEqual({
       id: 'buildings-fill',
       filter: layerFilter(readFilters('?dpe=A,B,C,E,F,G,aucun')),
     });
+    fireEvent.click(screen.getByRole('button', { name: 'Filtres' }));
     fireEvent.click(screen.getByRole('button', { name: 'Tout afficher' }));
+    expect(d.getAttribute('aria-pressed')).toBe('true');
     expect(window.location.search).toBe('');
     expect(window.location.hash).toBe('#17/43.6/1.49');
   });
@@ -253,6 +260,7 @@ describe('FranceMap', () => {
     window.history.replaceState(null, '', '/?periode=inconnue#17/43.6/1.49');
     render(<FranceMap />);
     emit('load');
+    fireEvent.click(screen.getByRole('button', { name: 'Filtres' }));
     expect(screen.getByRole('checkbox', { name: 'Avant 1949' })).toHaveProperty(
       'checked',
       false,

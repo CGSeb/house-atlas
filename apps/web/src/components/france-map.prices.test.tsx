@@ -1,4 +1,10 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { emit, fake, resetFake } from '../../test/maplibre-fake';
 import { FranceMap } from './france-map';
@@ -68,6 +74,18 @@ function clickCentreAncien(): void {
 const sheet = () =>
   within(screen.getByRole('region', { name: 'Quartier sélectionné' }));
 
+async function openSheet(): Promise<void> {
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Ouvrir la fiche du quartier' }),
+  );
+}
+
+const figure = (label: string): string =>
+  (sheet().getByText(label).parentElement?.textContent ?? '').replace(
+    /\s/g,
+    ' ',
+  );
+
 describe('FranceMap neighbourhood prices', () => {
   afterEach(() => {
     cleanup();
@@ -76,7 +94,7 @@ describe('FranceMap neighbourhood prices', () => {
     window.history.replaceState(null, '', '/');
   });
 
-  it('shows the prices first, before the energy diagnoses', async () => {
+  it('shows the median prices of houses and apartments as figures of the panel', async () => {
     stubApi(
       () => Response.json(centreAncien),
       () => Response.json(prices),
@@ -84,21 +102,40 @@ describe('FranceMap neighbourhood prices', () => {
     render(<FranceMap />);
     clickCentreAncien();
 
-    const block = await screen.findByRole('region', { name: 'Prix' });
+    await screen.findByRole('button', { name: 'Ouvrir la fiche du quartier' });
+    expect(figure('Maisons, prix médian')).toBe(
+      'Maisons, prix médian3 610€/m²sur 90 ventes',
+    );
+    expect(figure('Appartements, prix médian')).toBe(
+      'Appartements, prix médian–Données insuffisantes',
+    );
+    expect(screen.queryByRole('region', { name: 'Prix' })).toBeNull();
+  });
+
+  it('unfolds the sale prices of the sheet under the figures', async () => {
+    stubApi(
+      () => Response.json(centreAncien),
+      () => Response.json(prices),
+    );
+    render(<FranceMap />);
+    clickCentreAncien();
+    await openSheet();
+
+    const block = screen.getByRole('region', { name: 'Prix' });
     const text = block.textContent;
     expect(text).toContain(
       'Prix médian : la moitié des ventes s’est faite au-dessus, l’autre en dessous.',
     );
-    expect(text?.replace(/\s/g, ' ')).toContain('3 610 €/m², sur 90 ventes');
+    expect(text.replace(/\s/g, ' ')).toContain('3 610 €/m², sur 90 ventes');
     expect(text).toContain(
       'Données insuffisantes : moins de 5 ventes sur la période.',
     );
     expect(text).toContain(
       'Source : DVF (Demandes de valeurs foncières), DGFiP, ventes de 2021 à 2025.',
     );
-    const labels = sheet().getByRole('table', { name: /Étiquettes DPE/ });
+    const labels = sheet().getByText('Étiquettes énergie');
     expect(
-      block.compareDocumentPosition(labels) & Node.DOCUMENT_POSITION_FOLLOWING,
+      labels.compareDocumentPosition(block) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
 
@@ -109,6 +146,7 @@ describe('FranceMap neighbourhood prices', () => {
     );
     render(<FranceMap />);
     clickCentreAncien();
+    await openSheet();
 
     const table = await screen.findByRole('table', {
       name: 'Prix des maisons par année',
@@ -133,13 +171,17 @@ describe('FranceMap neighbourhood prices', () => {
     stubApi(() => Response.json(centreAncien), failing);
     render(<FranceMap />);
     clickCentreAncien();
+    await openSheet();
 
     expect(
       await screen.findByText(
         'Les prix de ce quartier sont indisponibles pour le moment.',
       ),
     ).toBeDefined();
-    expect(sheet().getByText('953 bâtiments')).toBeDefined();
+    expect(figure('Maisons, prix médian')).toBe(
+      'Maisons, prix médian–Indisponible pour le moment',
+    );
+    expect(figure('Bâtiments')).toBe('Bâtiments953selon le RNB');
   });
 
   it('says that an unknown neighbourhood is not found, without prices', async () => {
@@ -152,5 +194,8 @@ describe('FranceMap neighbourhood prices', () => {
 
     expect(await screen.findByText('Quartier introuvable')).toBeDefined();
     expect(screen.queryByRole('region', { name: 'Prix' })).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Ouvrir la fiche du quartier' }),
+    ).toBeNull();
   });
 });

@@ -28,6 +28,7 @@
   --text-page-title: 2rem;
   --text-section-title: 1.25rem;
   --text-key-figure: 1.75rem;
+  --breakpoint-panel: 45rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -48,4 +49,17 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+@media (width < 45rem) {
+  .map-area .maplibregl-ctrl-top-right {
+    top: var(--legend-bottom, 0px);
+  }
+
+  .map-area .maplibregl-ctrl-bottom-right {
+    top: var(--legend-bottom, 0px);
+    right: auto;
+    bottom: auto;
+    left: 0;
+  }
 }
