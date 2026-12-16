@@ -2,6 +2,7 @@ import type {
   DwellingBuildingDetails,
   DwellingCondominium,
 } from '@house-atlas/shared';
+import { formatWholeNumber, plural } from '@/lib/count-format';
 
 type Usage = NonNullable<DwellingBuildingDetails['usage']>;
 type WallMaterial = DwellingBuildingDetails['wallMaterials'][number];
@@ -71,13 +72,6 @@ const MANAGER_TYPES = {
   volunteer: 'syndic bénévole',
 } as const;
 
-const wholeNumber = new Intl.NumberFormat('fr-FR', {
-  maximumFractionDigits: 0,
-});
-
-const plural = (count: number, one: string, many: string): string =>
-  `${wholeNumber.format(count)} ${count > 1 ? many : one}`;
-
 function joinedWithAnd(words: readonly string[]): string {
   const last = words.at(-1) ?? '';
   return words.length > 1
@@ -131,7 +125,7 @@ export function lotsLabel({
   if (lotCount === null) return MISSING_BUILDING.lots;
   const lots = plural(lotCount, 'lot', 'lots');
   if (dwellingLotCount === null || parkingLotCount === null) return lots;
-  return `${lots}, dont ${wholeNumber.format(dwellingLotCount)} d’habitation et ${wholeNumber.format(parkingLotCount)} de stationnement`;
+  return `${lots}, dont ${formatWholeNumber(dwellingLotCount)} d’habitation et ${formatWholeNumber(parkingLotCount)} de stationnement`;
 }
 
 export function periodLabel(

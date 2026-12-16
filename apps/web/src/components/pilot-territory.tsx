@@ -2,23 +2,19 @@ import type { Territory } from '@house-atlas/shared';
 import Link from 'next/link';
 import { useId } from 'react';
 import { buttonStyle } from '@/components/button';
+import { formatWholeNumber, plural } from '@/lib/count-format';
 import { MAP_PATH } from '@/lib/map-url';
 
 interface PilotTerritoryProps {
   territory: Territory | null | 'loading';
 }
 
-const formatCount = (count: number): string => count.toLocaleString('fr-FR');
-
-const counted = (count: number, one: string, many: string): string =>
-  `${formatCount(count)} ${count > 1 ? many : one}`;
-
 function territoryCounts({
   neighbourhoods,
   buildings,
   diagnoses,
 }: Territory): string {
-  return `${counted(neighbourhoods, 'quartier', 'quartiers')}, ${counted(buildings, 'bâtiment', 'bâtiments')} et ${formatCount(diagnoses)} DPE`;
+  return `${plural(neighbourhoods, 'quartier', 'quartiers')}, ${plural(buildings, 'bâtiment', 'bâtiments')} et ${formatWholeNumber(diagnoses)} DPE`;
 }
 
 function Outline({ outline }: { outline: NonNullable<Territory['outline']> }) {
