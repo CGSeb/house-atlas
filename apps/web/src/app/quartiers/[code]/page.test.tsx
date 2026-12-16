@@ -89,7 +89,7 @@ describe('the neighbourhood page', () => {
       screen.getByRole('link', { name: 'Voir sur la carte' }),
     ).toHaveProperty(
       'href',
-      'http://localhost:3000/carte?quartier=310440102#13/0.00449/0.01347',
+      'http://localhost:3000/carte?quartier=310440102#13.99/0.00449/0.01347',
     );
     expect(
       screen.getByRole('img', { name: 'Contour du quartier La Plaine' }),

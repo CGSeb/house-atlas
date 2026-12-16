@@ -9,8 +9,8 @@ const zoomOf = (position: string | null): number =>
 
 describe('the map position of a zone', () => {
   it('stays at the zoom where the neighbourhoods are drawn for a tiny zone', () => {
-    expect(zoomOf(zoneMapPosition(square(10)))).toBe(13);
-    expect(zoomOf(zoneMapPosition('M 5 5 Z'))).toBe(13);
+    expect(zoomOf(zoneMapPosition(square(10)))).toBe(13.99);
+    expect(zoomOf(zoneMapPosition('M 5 5 Z'))).toBe(13.99);
   });
 
   it('does not zoom out of the neighbourhoods for a huge zone', () => {

@@ -10,6 +10,8 @@ const WORLD_PIXELS_AT_ZOOM_0 = 512;
 
 const FRAME_PIXELS = 280;
 
+const ZOOM_STEPS_PER_LEVEL = 100;
+
 interface ZoneBounds {
   minX: number;
   maxX: number;
@@ -54,14 +56,17 @@ export function zoneMapPosition(path: string): string | null {
     (2 * Math.PI * EARTH_RADIUS * FRAME_PIXELS) /
       (WORLD_PIXELS_AT_ZOOM_0 * span),
   );
-  const zoom = Math.min(
-    Math.max(fittingZoom, NEIGHBOURHOOD_ZOOMS.minzoom),
-    NEIGHBOURHOOD_ZOOMS.maxzoom - 1,
+  const zoomSteps = Math.min(
+    Math.max(
+      Math.floor(fittingZoom * ZOOM_STEPS_PER_LEVEL),
+      NEIGHBOURHOOD_ZOOMS.minzoom * ZOOM_STEPS_PER_LEVEL,
+    ),
+    NEIGHBOURHOOD_ZOOMS.maxzoom * ZOOM_STEPS_PER_LEVEL - 1,
   );
   const x = (minX + maxX) / 2;
   const y = -(minY + maxY) / 2;
   const longitude = (x / EARTH_RADIUS) * (180 / Math.PI);
   const latitude =
     (2 * Math.atan(Math.exp(y / EARTH_RADIUS)) - Math.PI / 2) * (180 / Math.PI);
-  return `${Math.floor(zoom * 100) / 100}/${latitude.toFixed(5)}/${longitude.toFixed(5)}`;
+  return `${zoomSteps / ZOOM_STEPS_PER_LEVEL}/${latitude.toFixed(5)}/${longitude.toFixed(5)}`;
 }
