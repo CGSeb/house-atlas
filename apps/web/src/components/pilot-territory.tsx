@@ -4,14 +4,14 @@ import { type ReactNode, useId } from 'react';
 import { buttonStyle } from '@/components/button';
 import { formatWholeNumber, plural } from '@/lib/count-format';
 import { MAP_PATH } from '@/lib/map-url';
-import { joinedPath, zoneViewBox } from '@/lib/zone-outline';
+import { joinedPath, zoneBounds } from '@/lib/zone-outline';
 
 interface PilotTerritoryProps {
   territory: Territory | null | 'loading';
   baseMap?: ReactNode;
 }
 
-interface OutlineProps {
+interface TerritoryPlanProps {
   outline: NonNullable<Territory['outline']>;
   baseMap: ReactNode;
 }
@@ -24,30 +24,16 @@ function territoryCounts({
   return `${plural(neighbourhoods, 'quartier', 'quartiers')}, ${plural(buildings, 'bâtiment', 'bâtiments')} et ${formatWholeNumber(diagnoses)} DPE`;
 }
 
-function Outline({ outline, baseMap }: OutlineProps) {
-  const viewBox = zoneViewBox(joinedPath(outline.zones));
-  if (viewBox === null) return null;
+function TerritoryPlan({ outline, baseMap }: TerritoryPlanProps) {
+  if (zoneBounds(joinedPath(outline.zones)) === null) return null;
   return (
     <div className="relative h-56 bg-surface-sunken min-[720px]:h-auto min-[720px]:min-h-72">
       {baseMap}
       <svg
         role="img"
-        aria-label="Contour des quartiers du territoire pilote"
-        viewBox={viewBox}
-        preserveAspectRatio="xMidYMid meet"
+        aria-label="Plan du territoire pilote"
         className="absolute inset-0 size-full"
-      >
-        {outline.zones.map((zone) => (
-          <path
-            key={zone.code}
-            d={zone.path}
-            className="fill-accent/15 stroke-accent"
-            strokeWidth={1.5}
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
-        ))}
-      </svg>
+      />
     </div>
   );
 }
@@ -98,7 +84,7 @@ export function PilotTerritory({ territory, baseMap }: PilotTerritoryProps) {
         {territory !== 'loading' &&
         territory !== null &&
         territory.outline !== null ? (
-          <Outline outline={territory.outline} baseMap={baseMap} />
+          <TerritoryPlan outline={territory.outline} baseMap={baseMap} />
         ) : null}
       </div>
     </section>
