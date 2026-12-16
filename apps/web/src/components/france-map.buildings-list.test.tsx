@@ -68,6 +68,8 @@ describe('FranceMap keyboard list of buildings', () => {
         rnbId,
         energyLabel: 'D',
         constructionYear: 2000,
+        height: 7.5,
+        levelCount: 2,
         addresses:
           rnbId === 'FLOREAL'
             ? [

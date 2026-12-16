@@ -10,6 +10,8 @@ const building = {
   rnbId: '1K3ZEF251TEQ',
   energyLabel: 'D',
   constructionYear: 2000,
+  height: 7.5,
+  levelCount: 2,
   addresses: [
     {
       id: '31044_0329_00014',

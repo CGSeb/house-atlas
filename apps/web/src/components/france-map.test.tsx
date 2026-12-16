@@ -26,6 +26,8 @@ const building = {
   rnbId: '1K3ZEF251TEQ',
   energyLabel: 'D',
   constructionYear: 2000,
+  height: 7.5,
+  levelCount: 2,
   addresses: [
     floreal,
     {
@@ -209,6 +211,8 @@ describe('FranceMap', () => {
         rnbId: '129FH1SAP811',
         energyLabel: null,
         constructionYear: null,
+        height: null,
+        levelCount: null,
         addresses: [],
       },
     );
