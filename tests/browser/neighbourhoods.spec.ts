@@ -77,3 +77,11 @@ test('Contour du quartier sélectionné', async ({ page }) => {
   await expect(panel).toBeHidden();
   await expect(page).toHaveURL(PECHBUSQUE_VIEW);
 });
+
+test('Petite carte de la fiche quartier sur le plan', async ({ page }) => {
+  await page.goto('/quartiers/310440102');
+  const smallMap = page
+    .getByRole('img', { name: 'Contour du quartier La Plaine' })
+    .locator('..');
+  await expect(smallMap.locator('canvas.maplibregl-canvas')).toBeVisible();
+});
