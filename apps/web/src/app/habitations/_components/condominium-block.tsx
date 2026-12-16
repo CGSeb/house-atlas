@@ -1,4 +1,13 @@
 import type { DwellingCondominium } from '@house-atlas/shared';
+import {
+  Building2,
+  CalendarDays,
+  FileText,
+  KeyRound,
+  Users,
+} from 'lucide-react';
+import { CardGroup } from '@/components/card-group';
+import { FactCard } from '@/components/fact-card';
 import { MISSING } from '@/lib/missing-data';
 import {
   MISSING_BUILDING,
@@ -8,7 +17,7 @@ import {
   periodLabel,
 } from '../_lib/building-format';
 import type { BlockSource } from '../_lib/sheet-sources';
-import { Facts, SheetBlock } from './sheet-block';
+import { SheetBlock } from './sheet-block';
 
 interface CondominiumBlockProps {
   rnbId: string | null;
@@ -16,25 +25,45 @@ interface CondominiumBlockProps {
   source: BlockSource;
 }
 
-function CondominiumFacts({
+function CondominiumCards({
   condominium,
 }: {
   condominium: DwellingCondominium;
 }) {
   return (
-    <Facts
-      facts={[
-        ['Nom', condominium.name ?? MISSING_BUILDING.name],
-        ['Numéro d’immatriculation', condominium.id],
-        ['Lots', lotsLabel(condominium)],
-        [
-          'Période de construction',
-          periodLabel(condominium.constructionPeriod),
-        ],
-        ['Syndic', managerTypeLabel(condominium.managerType)],
-        ['Mandat', mandateLabel(condominium.mandate)],
-      ]}
-    />
+    <CardGroup tone="building">
+      <FactCard
+        icon={Building2}
+        tone="building"
+        label="Nom"
+        value={condominium.name ?? MISSING_BUILDING.name}
+        detail={`Numéro d’immatriculation ${condominium.id}`}
+      />
+      <FactCard
+        icon={KeyRound}
+        tone="building"
+        label="Lots"
+        value={lotsLabel(condominium)}
+      />
+      <FactCard
+        icon={CalendarDays}
+        tone="building"
+        label="Période de construction"
+        value={periodLabel(condominium.constructionPeriod)}
+      />
+      <FactCard
+        icon={Users}
+        tone="building"
+        label="Syndic"
+        value={managerTypeLabel(condominium.managerType)}
+      />
+      <FactCard
+        icon={FileText}
+        tone="building"
+        label="Mandat"
+        value={mandateLabel(condominium.mandate)}
+      />
+    </CardGroup>
   );
 }
 
@@ -51,14 +80,14 @@ export function CondominiumBlock({
 }: CondominiumBlockProps) {
   return (
     <SheetBlock id="copropriete" title="Copropriété" source={source}>
-      <p className="mb-2 text-muted">
+      <p className="mb-4 text-muted">
         Toute copropriété qui compte des logements doit être immatriculée au
         registre national des copropriétés.
       </p>
       {condominium === null ? (
         <p>{condominiumAbsence(rnbId)}</p>
       ) : (
-        <CondominiumFacts condominium={condominium} />
+        <CondominiumCards condominium={condominium} />
       )}
     </SheetBlock>
   );

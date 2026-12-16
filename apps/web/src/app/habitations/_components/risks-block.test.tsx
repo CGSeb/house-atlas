@@ -108,6 +108,20 @@ const items = (list: HTMLElement): (string | null)[] =>
     .getAllByRole('listitem')
     .map(({ textContent }) => textContent);
 
+function card(block: HTMLElement, label: string): HTMLElement {
+  const item = within(block).getByText(label).closest('li');
+  if (item === null) throw new Error(`No card ${label}`);
+  return item;
+}
+
+const cardValue = (block: HTMLElement, label: string): string | null =>
+  within(card(block, label)).getByText(label).nextElementSibling?.textContent ??
+  null;
+
+const CLAY = 'Argiles, à l’adresse';
+const SEISMIC = 'Sismicité de la commune';
+const RADON = 'Potentiel radon de la commune';
+
 describe('RisksBlock', () => {
   afterEach(() => {
     cleanup();
@@ -134,9 +148,6 @@ describe('RisksBlock', () => {
         .getAllByRole('heading', { level: 3 })
         .map(({ textContent }) => textContent),
     ).toEqual([
-      'Argiles',
-      'Sismicité',
-      'Radon',
       'Risques recensés pour la commune',
       'Plans de prévention de la commune',
       'Catastrophes naturelles de la commune',
@@ -146,15 +157,41 @@ describe('RisksBlock', () => {
         .getAllByRole('heading', { level: 4 })
         .map(({ textContent }) => textContent),
     ).toEqual(['Risques naturels', 'Risques technologiques']);
+    const [cards] = within(block).getAllByRole('list');
+    expect(
+      within(cards ?? block)
+        .getAllByRole('listitem')
+        .map((item) => item.firstElementChild?.children[1]?.textContent),
+    ).toEqual([CLAY, SEISMIC, RADON]);
+  });
+
+  it('folds the plans and the disasters under their count', async () => {
+    const block = await show(balma);
+    const summary = within(block).getByText(
+      'Plans de prévention et catastrophes naturelles (3 plans, 14 arrêtés)',
+    );
+    const folded = summary.closest('details');
+
+    expect(folded?.open).toBe(false);
+    expect(
+      within(folded ?? block)
+        .getAllByRole('heading', { level: 3 })
+        .map(({ textContent }) => textContent),
+    ).toEqual([
+      'Plans de prévention de la commune',
+      'Catastrophes naturelles de la commune',
+    ]);
   });
 
   it('says each value with its scale and what it means', async () => {
     const block = await show(balma);
 
+    expect(cardValue(block, CLAY)).toBe('Exposition forte');
+    expect(cardValue(block, SEISMIC)).toBe('Zone 1 – très faible');
+    expect(cardValue(block, RADON)).toBe(
+      '2 – faible, avec des facteurs qui peuvent faciliter son arrivée dans les bâtiments',
+    );
     for (const text of [
-      'Retrait-gonflement des argiles, à l’adresse : exposition forte',
-      'Zone de sismicité de la commune : 1 – très faible',
-      'Potentiel radon de la commune : 2 – faible, avec des facteurs qui peuvent faciliter son arrivée dans les bâtiments',
       'Un sol argileux gonfle quand il est humide et se rétracte quand il sèche, ce qui peut fissurer les maisons.',
       'La France est découpée en 5 zones de sismicité, qui fixent les règles de construction parasismique.',
       'Le radon est un gaz radioactif naturel qui sort du sol et peut s’accumuler dans les bâtiments.',
@@ -175,11 +212,7 @@ describe('RisksBlock', () => {
   ])('names seismic zone %i', async (seismicZone, name) => {
     const block = await show({ ...balma, seismicZone });
 
-    expect(
-      within(block).getByText(
-        `Zone de sismicité de la commune : ${seismicZone} – ${name}`,
-      ),
-    ).toBeDefined();
+    expect(cardValue(block, SEISMIC)).toBe(`Zone ${seismicZone} – ${name}`);
   });
 
   it.each([
@@ -192,16 +225,12 @@ describe('RisksBlock', () => {
   ])('names radon class %i', async (radonClass, name) => {
     const block = await show({ ...balma, radonClass });
 
-    expect(
-      within(block).getByText(
-        `Potentiel radon de la commune : ${radonClass} – ${name}`,
-      ),
-    ).toBeDefined();
+    expect(cardValue(block, RADON)).toBe(`${radonClass} – ${name}`);
   });
 
   it('lists the risks, plans and disasters of the commune', async () => {
     const block = await show(balma);
-    const [natural, technological, plans, disasters] =
+    const [, natural, technological, plans, disasters] =
       within(block).getAllByRole('list');
 
     expect(natural && items(natural)).toEqual([
@@ -246,10 +275,17 @@ describe('RisksBlock', () => {
   it('says what is missing', async () => {
     const block = await show(empty);
 
-    for (const text of [
+    expect(cardValue(block, CLAY)).toBe(
       'Aucune zone d’exposition cartographiée à l’adresse',
-      'Zone de sismicité non renseignée',
-      'Potentiel radon non renseigné',
+    );
+    expect(cardValue(block, SEISMIC)).toBe('Zone de sismicité non renseignée');
+    expect(cardValue(block, RADON)).toBe('Potentiel radon non renseigné');
+    expect(
+      within(block).getByText(
+        'Plans de prévention et catastrophes naturelles (0 plan, 0 arrêté)',
+      ),
+    ).toBeDefined();
+    for (const text of [
       'Aucun risque naturel recensé pour la commune',
       'Aucun risque technologique recensé pour la commune',
       'Aucun plan de prévention des risques pour la commune',
@@ -257,7 +293,7 @@ describe('RisksBlock', () => {
     ]) {
       expect(within(block).getByText(text)).toBeDefined();
     }
-    expect(within(block).queryByRole('list')).toBeNull();
+    expect(within(block).getAllByRole('list')).toHaveLength(1);
   });
 
   it.each([
@@ -266,11 +302,7 @@ describe('RisksBlock', () => {
   ] as const)('names a %s clay exposure', async (clayExposure, label) => {
     const block = await show({ ...balma, clayExposure });
 
-    expect(
-      within(block).getByText(
-        `Retrait-gonflement des argiles, à l’adresse : exposition ${label}`,
-      ),
-    ).toBeDefined();
+    expect(cardValue(block, CLAY)).toBe(`Exposition ${label}`);
   });
 
   it.each([

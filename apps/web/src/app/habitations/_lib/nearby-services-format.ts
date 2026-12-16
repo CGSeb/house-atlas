@@ -5,63 +5,58 @@ import type {
   SchoolSector,
   TransitLine,
 } from '@house-atlas/shared';
+import type { CardTone } from '@/lib/card-tones';
 
 type ListedAmenity = Exclude<AmenityKind, 'trainStation'>;
 
 interface AmenityWording {
   label: string;
-  feminine: boolean;
   missing: string;
 }
 
 const AMENITIES: Record<ListedAmenity, AmenityWording> = {
-  nursery: { label: 'Crèche', feminine: true, missing: 'Aucune crèche' },
+  nursery: { label: 'Crèche', missing: 'Aucune crèche' },
   nurserySchool: {
     label: 'École maternelle',
-    feminine: true,
     missing: 'Aucune école maternelle',
   },
   elementarySchool: {
     label: 'École élémentaire',
-    feminine: true,
     missing: 'Aucune école élémentaire',
   },
-  middleSchool: { label: 'Collège', feminine: false, missing: 'Aucun collège' },
-  highSchool: { label: 'Lycée', feminine: false, missing: 'Aucun lycée' },
+  middleSchool: { label: 'Collège', missing: 'Aucun collège' },
+  highSchool: { label: 'Lycée', missing: 'Aucun lycée' },
   generalPractitioner: {
     label: 'Médecin généraliste',
-    feminine: false,
     missing: 'Aucun médecin généraliste',
   },
-  pharmacy: { label: 'Pharmacie', feminine: true, missing: 'Aucune pharmacie' },
+  pharmacy: { label: 'Pharmacie', missing: 'Aucune pharmacie' },
   emergency: {
     label: 'Service d’urgences',
-    feminine: false,
     missing: 'Aucun service d’urgences',
   },
   bakery: {
     label: 'Boulangerie',
-    feminine: true,
     missing: 'Aucune boulangerie',
   },
   grocery: {
     label: 'Commerce alimentaire',
-    feminine: false,
     missing: 'Aucun commerce alimentaire',
   },
   postOffice: {
     label: 'Bureau de poste',
-    feminine: false,
     missing: 'Aucun bureau de poste',
   },
 };
 
 export const AMENITY_GROUPS: readonly {
   title: string;
+  tone: CardTone;
   kinds: readonly ListedAmenity[];
 }[] = [
   {
     title: 'Éducation',
+    tone: 'education',
     kinds: [
       'nursery',
       'nurserySchool',
@@ -70,9 +65,14 @@ export const AMENITY_GROUPS: readonly {
       'highSchool',
     ],
   },
-  { title: 'Santé', kinds: ['generalPractitioner', 'pharmacy', 'emergency'] },
+  {
+    title: 'Santé',
+    tone: 'health',
+    kinds: ['generalPractitioner', 'pharmacy', 'emergency'],
+  },
   {
     title: 'Commerces et services',
+    tone: 'shops',
     kinds: ['bakery', 'grocery', 'postOffice'],
   },
 ];
@@ -110,64 +110,41 @@ export function amenityLabel(kind: ListedAmenity): string {
   return AMENITIES[kind].label;
 }
 
-export function amenityLine(
-  kind: ListedAmenity,
-  { nearest, withinOneKm }: NearbyAmenity,
-): string {
-  const wording = AMENITIES[kind];
-  if (nearest === null) return `${wording.missing} ${OUT_OF_REACH}`;
-  const distance = distanceLabel(nearest.distance);
-  const count = withinOneKm > 0 ? `, ${withinOneKm} à moins de 1 km` : '';
-  if (nearest.name !== null) {
-    const sector =
-      nearest.sector === null ? '' : ` (${SECTORS[nearest.sector]})`;
-    return `${nearest.name}${sector}, à ${distance}${count}`;
-  }
-  const nearestWord = wording.feminine ? 'la plus proche' : 'le plus proche';
-  return `${nearestWord} à ${distance}${count}`;
+export function isFar(meters: number): boolean {
+  return meters > 1000;
 }
 
-export function linesLabel(lines: readonly TransitLine[]): string {
-  const groups: { mode: TransitLine['mode']; names: string[] }[] = [];
-  for (const { mode, name } of lines) {
-    const last = groups.at(-1);
-    if (last?.mode === mode) last.names.push(name);
-    else groups.push({ mode, names: [name] });
-  }
-  return groups
-    .map(({ mode, names }) => `${MODES[mode]} ${names.join(', ')}`)
-    .join(', ');
+export function amenityMissing(kind: ListedAmenity): string {
+  return `${AMENITIES[kind].missing} ${OUT_OF_REACH}`;
 }
 
-function placeLine(prefix: string, stop: NearbyStop, lines: TransitLine[]) {
-  const place = `${prefix} ${stop.name}, à ${distanceLabel(stop.distance)}`;
-  return lines.length === 0 ? place : `${place} : ${linesLabel(lines)}`;
+function placeName(nearest: NearbyAmenity['nearest']): string | null {
+  if (nearest?.name === undefined || nearest.name === null) return null;
+  const sector = nearest.sector === null ? '' : ` (${SECTORS[nearest.sector]})`;
+  return `${nearest.name}${sector}`;
 }
 
-export function stopLine(stop: NearbyStop | null): string {
-  return stop === null
-    ? `Aucun arrêt Tisséo ${OUT_OF_REACH}`
-    : placeLine('Arrêt', stop, stop.lines);
+export function amenityDetail({
+  nearest,
+  withinOneKm,
+}: NearbyAmenity): string | undefined {
+  const parts = [
+    placeName(nearest),
+    withinOneKm > 0 ? `${withinOneKm} à moins de 1 km` : null,
+  ].filter((part) => part !== null);
+  return parts.length === 0 ? undefined : parts.join(' · ');
 }
 
-export function stationLine(
-  station: NearbyStop | null,
-  stop: NearbyStop | null,
-): string | null {
-  if (station === null) {
-    return `Aucune station de métro ou de tram ${OUT_OF_REACH}`;
-  }
-  if (station.id === stop?.id) return null;
-  const rail = station.lines.filter(
+export const MISSING_TRANSIT = {
+  stop: `Aucun arrêt Tisséo ${OUT_OF_REACH}`,
+  station: `Aucune station de métro ou de tram ${OUT_OF_REACH}`,
+  trainStation: `Aucune gare ${OUT_OF_REACH}`,
+} as const;
+
+export function railLines(station: NearbyStop): TransitLine[] {
+  return station.lines.filter(
     ({ mode }) => mode === 'metro' || mode === 'tram',
   );
-  return placeLine('Station', station, rail);
-}
-
-export function trainStationLine({ nearest }: NearbyAmenity): string {
-  return nearest === null
-    ? `Aucune gare ${OUT_OF_REACH}`
-    : `${nearest.name === null ? 'Gare' : `Gare ${nearest.name},`} à ${distanceLabel(nearest.distance)}`;
 }
 
 export function modesLabel(lines: readonly TransitLine[]): string | null {
@@ -178,7 +155,5 @@ export function modesLabel(lines: readonly TransitLine[]): string | null {
 }
 
 export function nearestStopLabel(stop: NearbyStop | null): string {
-  return stop === null
-    ? `Aucun arrêt Tisséo ${OUT_OF_REACH}`
-    : distanceLabel(stop.distance);
+  return stop === null ? MISSING_TRANSIT.stop : distanceLabel(stop.distance);
 }

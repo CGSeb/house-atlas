@@ -53,32 +53,37 @@ Une tuile sans donnée n'affiche pas son détail (date du DPE, type, niveaux). T
 
 Énergie, Bâtiment, Copropriété, Services, Risques, Références.
 
+Dans chaque bloc, chaque information est une carte : une icône, son libellé, la valeur en grand et, au besoin, une ligne de détail. Les cartes sont regroupées sous des titres de catégorie. Chaque bloc a sa couleur, en clair comme en sombre : énergie en vert, bâtiment et copropriété en sarcelle, transports en bleu, éducation en violet, santé en rose, commerces en ambre. La couleur ne porte jamais seule une information : l'icône, le titre et le texte la doublent. Sur téléphone, les cartes passent sur une colonne, l'icône à gauche.
+
 Chaque bloc se termine par sa source, repliée sur une ligne avec sa date (« Source : DPE – ADEME · 20/11/2026 ») ; un clic la déplie en entier (« DPE – ADEME, données récupérées le 20/11/2026 »).
 
 ### Énergie
 
-- La date du DPE (« DPE du 12/03/2024 », ou « DPE de logement neuf du 06/12/2023 »), le type de logement diagnostiqué (maison, appartement, immeuble), la surface arrondie au m² et les étiquettes énergie et climat. L'étiquette climat suit l'échelle officielle des gaz à effet de serre ; chaque étiquette montre sa lettre.
-- L'année de construction indiquée par les DPE. Elle peut différer de celle du bloc Bâtiment : chacune nomme sa source.
-- Quand le DPE vient du bâtiment et non de l'adresse, la fiche l'écrit : « DPE du bâtiment ».
-- Quand l'adresse a plusieurs DPE : « N autres DPE publiés à cette adresse ».
+- Deux échelles de A à G côte à côte (l'une sous l'autre sur téléphone) : « Étiquette énergie » et « Étiquette climat ». Chaque barre est plus longue que la précédente, aux couleurs officielles ; l'étiquette climat suit l'échelle officielle des gaz à effet de serre. La barre du logement est pleine, plus haute, encadrée et marquée « ce logement » ; les autres sont estompées. Un lecteur d'écran entend « Étiquette énergie : D, sur une échelle de A à G ».
+- Une étiquette absente du DPE garde son échelle, sans barre mise en avant, avec « Étiquette non renseignée ». Sans DPE, les échelles laissent la place à « Aucun DPE publié », sans cartes.
+- Sous les échelles, les cartes « Le diagnostic » :
+  - **Date du DPE** : « DPE du 12/03/2024 », ou « DPE de logement neuf du 06/12/2023 ». Quand le DPE vient du bâtiment et non de l'adresse, la carte l'écrit : « DPE du bâtiment ». Quand l'adresse a plusieurs DPE : « N autres DPE publiés à cette adresse ».
+  - **Type de logement** diagnostiqué (maison, appartement, immeuble).
+  - **Surface habitable**, arrondie au m².
+  - **Année de construction**, « Indiquée par le DPE ». Elle peut différer de celle du bloc Bâtiment : chacune nomme sa source.
 - Source : « DPE – ADEME ».
 
 ### Bâtiment
 
-- L'identifiant du bâtiment dans le Référentiel national des bâtiments (RNB).
-- Puis, dans cet ordre :
+- L'identifiant du bâtiment dans le Référentiel national des bâtiments (RNB) ouvre le bloc.
+- Quand ces informations décrivent un groupe de bâtiments accolés, un encadré en tête de bloc le dit, avec l'identifiant RNB : « Ces informations portent sur un ensemble de 3 bâtiments accolés. » La hauteur reste celle du bâtiment de l'adresse.
+- Puis des cartes, sous « Construction » (usage, année, murs, toit) et « Dimensions » (niveaux, hauteur, logements) :
   - **Usage** : « habitat individuel », « habitat collectif », « bureaux, commerces ou services », « activité industrielle » ou « dépendance (garage, abri…) ».
-  - **Année de construction (fichiers fonciers)**.
+  - **Année de construction**, « Selon les fichiers fonciers ».
   - **Murs** et **Toit** : les matériaux en minuscules, reliés par « et » (« béton et briques », « tuiles et zinc ou aluminium »). L'aggloméré s'écrit « aggloméré (parpaings) ».
   - **Niveaux** : « 1 niveau (plain-pied) », « 2 niveaux (rez-de-chaussée + 1 étage) ».
   - **Hauteur** : arrondie au mètre, « environ 6 m ». Une hauteur invraisemblable, de moins de 1,5 m par niveau, est « non renseignée » ; le nombre de niveaux reste affiché.
   - **Logements** : « 1 logement », « 12 logements », « Aucun logement recensé ».
-- Quand ces informations décrivent un groupe de bâtiments accolés, le bloc le dit d'abord : « Ces informations portent sur un ensemble de 3 bâtiments accolés. » La hauteur reste celle du bâtiment de l'adresse.
 - Sources : « RNB, BDNB (CSTB) », en entier « Référentiel national des bâtiments ; BDNB (CSTB), à partir des fichiers fonciers (DGFiP) et de la BD TOPO (IGN) ».
 
 ### Copropriété
 
-- Pour la copropriété immatriculée du bâtiment : son nom d'usage tel que publié, son numéro d'immatriculation, ses lots (« 44 lots, dont 18 d'habitation et 26 de stationnement »), sa période de construction (« de 1975 à 1993 », « avant 1949 », « depuis 2011 »), son type de syndic (« syndic professionnel », « syndic bénévole ») et l'état de son mandat (« Mandat en cours », « Pas de mandat en cours », « Mandat expiré sans successeur déclaré », « Mandat expiré avec successeur déclaré »).
+- Pour la copropriété immatriculée du bâtiment, une carte par information : son nom d'usage tel que publié, avec son numéro d'immatriculation, ses lots (« 44 lots, dont 18 d'habitation et 26 de stationnement »), sa période de construction (« de 1975 à 1993 », « avant 1949 », « depuis 2011 »), son type de syndic (« syndic professionnel », « syndic bénévole ») et l'état de son mandat (« Mandat en cours », « Pas de mandat en cours », « Mandat expiré sans successeur déclaré », « Mandat expiré avec successeur déclaré »).
 - Le nom du syndic n'est jamais affiché, même quand c'est une entreprise.
 - Le bloc explique toujours : « Toute copropriété qui compte des logements doit être immatriculée au registre national des copropriétés. »
 - Source : « RNIC (Anah) », en entier « Registre national d'immatriculation des copropriétés (Anah), fichier du 3e trimestre 2025 ».

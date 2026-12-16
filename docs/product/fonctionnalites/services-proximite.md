@@ -4,24 +4,25 @@ Depuis la fiche d'une habitation, je sais à quelle distance se trouvent les éc
 
 ## Le bloc « Services à proximité »
 
-Le bloc se trouve sur la [fiche habitation](fiche-habitation.md), juste avant les parcelles. Il a quatre groupes, et chaque groupe une ligne par service, dans cet ordre :
+Le bloc se trouve sur la [fiche habitation](fiche-habitation.md), après la copropriété. Il a quatre groupes, chacun sous son titre et dans sa couleur, et chaque groupe une carte par service, dans cet ordre :
 
-| Groupe                | Lignes                                                      |
-| --------------------- | ----------------------------------------------------------- |
-| Éducation             | Crèche, École maternelle, École élémentaire, Collège, Lycée |
-| Santé                 | Médecin généraliste, Pharmacie, Service d'urgences          |
-| Commerces et services | Boulangerie, Commerce alimentaire, Bureau de poste          |
-| Transports            | Arrêt, Station de métro ou de tram, Gare                    |
+| Groupe                | Couleur | Cartes                                                      |
+| --------------------- | ------- | ----------------------------------------------------------- |
+| Transports            | bleu    | Arrêt, Station de métro ou de tram, Gare                    |
+| Éducation             | violet  | Crèche, École maternelle, École élémentaire, Collège, Lycée |
+| Santé                 | rose    | Médecin généraliste, Pharmacie, Service d'urgences          |
+| Commerces et services | ambre   | Boulangerie, Commerce alimentaire, Bureau de poste          |
 
-## Une ligne
+## Une carte
 
-- Le service le plus proche avec sa distance, et le nombre de ces services à moins de 1 km : « Boulangerie : la plus proche à 450 m, 3 à moins de 1 km ». Sans aucun à moins de 1 km, la ligne donne seulement le plus proche : « Bureau de poste : le plus proche à 1,8 km ». « Le plus proche » s'accorde au service.
-- Une distance de moins de 1 km s'écrit en mètres, arrondie à la dizaine (« 450 m ») ; à partir de 1 km, en kilomètres avec une décimale (« 1,8 km »).
+- Une icône, le type de service, la distance du plus proche en grand, puis une ligne de détail : son nom et son secteur quand il est nommé, et le nombre de ces services à moins de 1 km (« Marie Laurencin (public) · 3 à moins de 1 km »). Sans nom ni service à moins de 1 km, la carte n'a pas de détail.
+- Une distance de moins de 1 km s'écrit en mètres, arrondie à la dizaine (« 450 m ») ; à partir de 1 km, en kilomètres avec une décimale (« 1,8 km »). Une distance de plus de 1 km s'affiche en gris.
+- Sur téléphone, les cartes passent sur une colonne, l'icône à gauche.
 - Les distances sont à vol d'oiseau, du point de l'adresse au point du service.
 
 ## Éducation
 
-- Les écoles, collèges et lycées sont nommés, avec leur secteur entre parenthèses : « public », « privé sous contrat » ou « privé hors contrat » (« Collège : Collège Jean Rostand (public), à 1,1 km »). Un établissement hors contrat compte comme les autres.
+- Les écoles, collèges et lycées sont nommés, avec leur secteur entre parenthèses : « public », « privé sous contrat » ou « privé hors contrat » (« Collège Jean Rostand (public) »). Un établissement hors contrat compte comme les autres.
 - Seuls les établissements ouverts comptent. Une école primaire compte à la fois comme école maternelle et comme école élémentaire. Les sections et les écoles post-bac seules ne comptent pas comme lycées.
 - Une crèche est un établissement d'accueil du jeune enfant ou une micro-crèche.
 - Sous l'éducation : « L'école la plus proche n'est pas forcément celle du secteur de l'adresse : la commune fixe la carte scolaire. »
@@ -33,15 +34,16 @@ Le bloc se trouve sur la [fiche habitation](fiche-habitation.md), juste avant le
 
 ## Transports
 
-- L'arrêt Tisséo le plus proche, avec sa distance et ses lignes : « Arrêt Aérostiers, à 210 m : bus 51, 72, 83, 84 ». Les lignes sont classées par mode (métro, tram, téléphérique, bus), puis par nom.
-- Puis la station de métro ou de tram la plus proche, si ce n'est pas le même arrêt : « Station Balma-Gramont, à 1,4 km : métro A ».
-- Puis la gare SNCF la plus proche : « Gare Montrabé, à 4,3 km ».
+- L'arrêt Tisséo le plus proche : sa distance, son nom et ses lignes (« Aérostiers », lignes 51, 72, 83 et 84). Les lignes sont classées par mode (métro, tram, téléphérique, bus), puis par nom.
+- Chaque ligne est une pastille à son nom, d'une couleur et d'une icône par mode ; un lecteur d'écran entend le mode et le nom (« Bus 72 », « Métro A »).
+- Puis la station de métro ou de tram la plus proche, si ce n'est pas le même arrêt, avec ses seules lignes de métro et de tram (« Balma-Gramont », à 1,4 km, métro A).
+- Puis la gare SNCF la plus proche (« Montrabé », à 4,3 km).
 
 ## Sources et messages
 
 - Le bloc précise : « Distances à vol d'oiseau, le trajet réel est plus long. »
 - Il indique ses sources : « Sources : Base permanente des équipements 2025 (Insee), Annuaire de l'éducation (ministère de l'Éducation nationale), réseau Tisséo (licence ODbL), données récupérées le <date> ».
-- Les services sont cherchés jusqu'à 5 km, même hors de la commune de l'adresse. Un service introuvable à moins de 5 km s'annonce par sa propre formule : « Aucune crèche à moins de 5 km », « Aucun collège à moins de 5 km », « Aucun arrêt Tisséo à moins de 5 km »…
+- Les services sont cherchés jusqu'à 5 km, même hors de la commune de l'adresse. Un service introuvable à moins de 5 km garde sa carte, sans distance, avec sa propre formule : « Aucune crèche à moins de 5 km », « Aucun collège à moins de 5 km », « Aucun arrêt Tisséo à moins de 5 km »…
 - Si les services ne répondent pas alors que le reste de la fiche répond, le bloc affiche « Les services proches de cette adresse sont indisponibles pour le moment. »
 
 ## Limites

@@ -5,6 +5,7 @@ import type {
   ListedRisk,
   PreventionPlan,
 } from '@house-atlas/shared';
+import { plural } from '@/lib/count-format';
 import { dayLabel } from '@/lib/day-label';
 
 const CLAY_EXPOSURES: Record<
@@ -35,22 +36,31 @@ const typographic = (text: string): string => text.replaceAll("'", '’');
 const lowerFirst = (text: string): string =>
   text.charAt(0).toLocaleLowerCase('fr-FR') + text.slice(1);
 
-export function clayLabel(exposure: AddressRisks['clayExposure']): string {
+export function clayValue(exposure: AddressRisks['clayExposure']): string {
   return exposure === null
     ? 'Aucune zone d’exposition cartographiée à l’adresse'
-    : `Retrait-gonflement des argiles, à l’adresse : exposition ${CLAY_EXPOSURES[exposure]}`;
+    : `Exposition ${CLAY_EXPOSURES[exposure]}`;
 }
 
-export function seismicLabel(zone: number | null): string {
+export function seismicValue(zone: number | null): string {
   return zone === null
     ? 'Zone de sismicité non renseignée'
-    : `Zone de sismicité de la commune : ${graded(zone, SEISMIC_ZONES)}`;
+    : `Zone ${graded(zone, SEISMIC_ZONES)}`;
 }
 
-export function radonLabel(radonClass: number | null): string {
+export function radonValue(radonClass: number | null): string {
   return radonClass === null
     ? 'Potentiel radon non renseigné'
-    : `Potentiel radon de la commune : ${graded(radonClass, RADON_CLASSES)}`;
+    : graded(radonClass, RADON_CLASSES);
+}
+
+export function plansAndDisastersLabel({
+  preventionPlans,
+  disasters,
+}: Pick<AddressRisks, 'preventionPlans' | 'disasters'>): string {
+  const orders = disasters.reduce((total, { orders }) => total + orders, 0);
+  const plans = plural(preventionPlans.length, 'plan', 'plans');
+  return `Plans de prévention et catastrophes naturelles (${plans}, ${plural(orders, 'arrêté', 'arrêtés')})`;
 }
 
 export function listedRiskLabel({ label, subtypes }: ListedRisk): string {
