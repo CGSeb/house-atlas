@@ -8,7 +8,7 @@ const meta: Meta<typeof SheetHeader> = {
     title: '18 Rue Floréal, 31130 Balma',
     summary: 'Maison de 79 m² · construite en 2000 · quartier Le Château',
     crumbs: {
-      commune: 'Balma',
+      commune: { name: 'Balma', code: '31044' },
       neighbourhood: { name: 'Le Château', code: '310440104' },
     },
     position: { latitude: 43.61436, longitude: 1.49562 },
@@ -24,6 +24,6 @@ export const CommuneOnly: Story = {
   args: {
     title: '2 Rue Floréal, 31130 Balma',
     summary: '',
-    crumbs: { commune: 'Balma', neighbourhood: null },
+    crumbs: { commune: { name: 'Balma', code: null }, neighbourhood: null },
   },
 };

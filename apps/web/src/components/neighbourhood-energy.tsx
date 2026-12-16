@@ -2,30 +2,34 @@ import type { Neighbourhood } from '@house-atlas/shared';
 import { DistributionChart } from '@/components/distribution-chart';
 import { EnergyLabelBar } from '@/components/energy-label-bar';
 import { Section } from '@/components/section';
+import { type AreaScale, THIS_AREA } from '@/lib/area-scale';
 import { periodLabel } from '@/lib/construction-periods';
 
-const NO_DIAGNOSIS =
-  'Aucun DPE publié dans ce quartier : sa performance énergétique et l’âge de ses logements sont inconnus.';
+type Diagnoses = Pick<Neighbourhood, 'energyLabels' | 'constructionPeriods'>;
 
 function hasNoDiagnosis({
   energyLabels,
   constructionPeriods,
-}: Pick<Neighbourhood, 'energyLabels' | 'constructionPeriods'>): boolean {
+}: Diagnoses): boolean {
   return energyLabels.diagnoses === 0 && constructionPeriods.diagnoses === 0;
 }
 
 export function neighbourhoodLabelsMessage(
-  neighbourhood: Pick<Neighbourhood, 'energyLabels' | 'constructionPeriods'>,
+  neighbourhood: Diagnoses,
+  scale: AreaScale = 'neighbourhood',
 ): string {
+  const area = THIS_AREA[scale];
   return hasNoDiagnosis(neighbourhood)
-    ? NO_DIAGNOSIS
-    : 'Aucun DPE de ce quartier n’indique d’étiquette énergie.';
+    ? `Aucun DPE publié dans ${area} : sa performance énergétique et l’âge de ses logements sont inconnus.`
+    : `Aucun DPE de ${area} n’indique d’étiquette énergie.`;
 }
 
 export function NeighbourhoodEnergy({
   neighbourhood,
+  scale = 'neighbourhood',
 }: {
-  neighbourhood: Pick<Neighbourhood, 'energyLabels' | 'constructionPeriods'>;
+  neighbourhood: Diagnoses;
+  scale?: AreaScale;
 }) {
   const { energyLabels, constructionPeriods } = neighbourhood;
   return (
@@ -33,7 +37,7 @@ export function NeighbourhoodEnergy({
       <div className="text-sm">
         <EnergyLabelBar
           energyLabels={energyLabels}
-          emptyMessage={neighbourhoodLabelsMessage(neighbourhood)}
+          emptyMessage={neighbourhoodLabelsMessage(neighbourhood, scale)}
         />
         {hasNoDiagnosis(neighbourhood) ? null : (
           <DistributionChart
@@ -44,7 +48,7 @@ export function NeighbourhoodEnergy({
               label: periodLabel(period),
               count: period.count,
             }))}
-            emptyMessage="Aucun DPE de ce quartier n’indique l’année de construction."
+            emptyMessage={`Aucun DPE de ${THIS_AREA[scale]} n’indique l’année de construction.`}
           />
         )}
         <p className="mt-3 text-xs text-muted">

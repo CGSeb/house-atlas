@@ -68,12 +68,17 @@ describe('the neighbourhood page', () => {
     ).toBeDefined();
   });
 
-  it('heads a neighbourhood of Balma with its commune, its code, its figures and a link to the map', async () => {
+  it('heads a neighbourhood of Balma with its commune linked to its page, its code, its figures and a link to the map', async () => {
     await showSheet('310440102', { neighbourhood: laPlaine });
 
     expect(
       screen.getByRole('navigation', { name: 'Fil d’Ariane' }).textContent,
     ).toBe('Balma›La Plaine');
+    expect(
+      within(
+        screen.getByRole('navigation', { name: 'Fil d’Ariane' }),
+      ).getByRole('link', { name: 'Balma' }),
+    ).toHaveProperty('href', 'http://localhost:3000/communes/31044');
     expect(
       screen.getByText('Quartier de Balma · IRIS 310440102'),
     ).toBeDefined();
@@ -111,6 +116,9 @@ describe('the neighbourhood page', () => {
       ),
     ).toBeDefined();
     expect(screen.queryByText(/IRIS 314110000/)).toBeNull();
+    expect(
+      screen.getByRole('link', { name: 'Pechbusque' }).getAttribute('href'),
+    ).toBe('/communes/31411');
     expect(
       screen.queryByRole('region', { name: /^Autres quartiers/ }),
     ).toBeNull();

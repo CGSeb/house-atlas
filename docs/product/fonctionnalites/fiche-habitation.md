@@ -11,7 +11,7 @@ Depuis une adresse, je lis en quelques secondes l'essentiel et ce qui doit m'ale
 
 ## En-tête de la fiche
 
-- Sous l'en-tête du site, un fil d'Ariane donne la commune puis le quartier, qui ouvre la [page du quartier](page-quartier.md). Sans quartier connu, ou pour une commune que l'Insee ne découpe pas en quartiers, il ne donne que la commune.
+- Sous l'en-tête du site, un fil d'Ariane donne la commune, qui ouvre la [page de la commune](page-commune.md), puis le quartier, qui ouvre la [page du quartier](page-quartier.md). Pour une commune que l'Insee ne découpe pas en quartiers, il ne donne que la commune, qui ouvre aussi sa page. Sans quartier connu, il ne donne que le nom de la commune, sans lien.
 - Le titre est l'adresse. Une ligne la résume : type de logement et surface, année de construction, quartier (« Maison de 79 m² · construite en 2000 · quartier Le Château »). Une donnée absente est simplement omise de la ligne.
 - L'année de construction est celle des fichiers fonciers (bloc Bâtiment), sinon celle des DPE.
 - Deux boutons : « Voir sur la carte » rouvre la carte centrée sur l'adresse ; « Copier le lien » copie l'adresse de la fiche et annonce « Lien copié ». Si le navigateur refuse la copie, la fiche le dit et invite à copier l'adresse de la page depuis le navigateur.

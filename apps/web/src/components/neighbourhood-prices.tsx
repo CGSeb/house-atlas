@@ -6,6 +6,7 @@ import type {
 import { PriceChart } from '@/components/price-chart';
 import { Section } from '@/components/section';
 import { formatWholeNumber } from '@/lib/count-format';
+import { type AreaScale, THIS_AREA } from '@/lib/area-scale';
 import type { DataState } from '@/lib/use-neighbourhood-data';
 
 type PricesState = DataState<Prices>;
@@ -93,14 +94,20 @@ function sourceLine({ period }: Prices): string {
     : `${source}, ventes de ${period.from} à ${period.to}.`;
 }
 
-function PricesBody({ state }: { state: PricesState }) {
+function PricesBody({
+  state,
+  scale,
+}: {
+  state: PricesState;
+  scale: AreaScale;
+}) {
   switch (state.status) {
     case 'loading':
       return <output className="block text-muted">Chargement des prix…</output>;
     case 'error':
       return (
         <output className="block">
-          Les prix de ce quartier sont indisponibles pour le moment.
+          Les prix de {THIS_AREA[scale]} sont indisponibles pour le moment.
         </output>
       );
     case 'ready':
@@ -121,7 +128,13 @@ function PricesBody({ state }: { state: PricesState }) {
   }
 }
 
-export function NeighbourhoodPrices({ state }: { state: PricesState }) {
+export function NeighbourhoodPrices({
+  state,
+  scale = 'neighbourhood',
+}: {
+  state: PricesState;
+  scale?: AreaScale;
+}) {
   return (
     <Section
       id="prix"
@@ -129,7 +142,7 @@ export function NeighbourhoodPrices({ state }: { state: PricesState }) {
       lede="Prix médian : la moitié des ventes s’est faite au-dessus, l’autre en dessous."
     >
       <div className="text-sm">
-        <PricesBody state={state} />
+        <PricesBody state={state} scale={scale} />
       </div>
     </Section>
   );
