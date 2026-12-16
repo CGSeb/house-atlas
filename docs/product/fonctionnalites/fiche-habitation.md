@@ -45,7 +45,7 @@ Une tuile sans donnée n'affiche pas son détail (date du DPE, type, niveaux). T
 
 ## Mise en page
 
-- **Sur desktop** (960 px de large et plus), deux colonnes sous le résumé. À gauche, et qui restent à l'écran pendant la lecture : une petite carte non interactive centrée sur l'adresse, où les bâtiments sont coloriés par leur étiquette énergie, celui de l'adresse encadré et l'adresse marquée ; puis le sommaire des blocs, qui marque le bloc en cours de lecture. À droite, les blocs.
+- **Sur desktop** (960 px de large et plus), deux colonnes sous le résumé. À gauche, et qui restent à l'écran pendant la lecture : une petite carte non interactive centrée sur l'adresse, où les bâtiments sont coloriés par leur étiquette énergie, celui de l'adresse encadré et l'adresse marquée ; puis le sommaire des blocs, qui marque le bloc en cours de lecture : le bloc choisi dans le sommaire dès qu'on le choisit, jusqu'à ce qu'on fasse défiler la page soi-même, et le dernier bloc, « Références », quand on arrive au bas de la page. À droite, les blocs.
 - Sans bâtiment rattaché, la petite carte ne met aucun bâtiment en évidence : seul le marqueur situe l'adresse.
 - **Sur téléphone**, une colonne : le résumé, la petite carte, puis le sommaire en onglets qui défilent horizontalement et restent en haut de l'écran pendant la lecture.
 

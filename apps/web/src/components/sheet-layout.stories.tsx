@@ -47,15 +47,15 @@ const FLOREAL: Summary = {
   ],
 };
 
-const TEN_FLOREAL: Summary = {
+const FIFTEEN_FLOREAL: Summary = {
   alerts: [CLAY_ALERT],
   ...NO_DIAGNOSIS,
   figures: [
     { title: 'Logement', value: 'Surface non renseignée', missing: true },
-    { title: 'Construction', value: '2000', context: '2 niveaux' },
+    { title: 'Construction', value: '2000', context: '1 niveau' },
     {
       title: 'Transport le plus proche',
-      value: '250 m',
+      value: '210 m',
       context: 'Bus · Mapad',
     },
   ],
@@ -218,12 +218,12 @@ export const PhoneWithoutAlert: Story = {
 };
 export const WithoutDiagnosis: Story = {
   args: sheet({
-    title: '10 Rue Floréal, 31130 Balma',
+    title: '15 Rue Floréal, 31130 Balma',
     summaryLine: 'construit en 2000 · quartier Le Château',
     crumbs: LE_CHATEAU,
-    position: { latitude: 43.61413, longitude: 1.495 },
-    summary: TEN_FLOREAL,
-    building: 'Identifiant RNB CF4R67Q2WZD7',
+    position: { latitude: 43.61458, longitude: 1.49571 },
+    summary: FIFTEEN_FLOREAL,
+    building: 'Identifiant RNB 3JN41SNF92X2',
   }),
 };
 export const WithoutBuilding: Story = { args: withoutBuilding };
