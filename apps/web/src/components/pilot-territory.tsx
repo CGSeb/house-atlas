@@ -1,12 +1,19 @@
 import type { Territory } from '@house-atlas/shared';
 import Link from 'next/link';
-import { useId } from 'react';
+import { type ReactNode, useId } from 'react';
 import { buttonStyle } from '@/components/button';
 import { formatWholeNumber, plural } from '@/lib/count-format';
 import { MAP_PATH } from '@/lib/map-url';
+import { joinedPath, zoneViewBox } from '@/lib/zone-outline';
 
 interface PilotTerritoryProps {
   territory: Territory | null | 'loading';
+  baseMap?: ReactNode;
+}
+
+interface OutlineProps {
+  outline: NonNullable<Territory['outline']>;
+  baseMap: ReactNode;
 }
 
 function territoryCounts({
@@ -17,20 +24,24 @@ function territoryCounts({
   return `${plural(neighbourhoods, 'quartier', 'quartiers')}, ${plural(buildings, 'bâtiment', 'bâtiments')} et ${formatWholeNumber(diagnoses)} DPE`;
 }
 
-function Outline({ outline }: { outline: NonNullable<Territory['outline']> }) {
+function Outline({ outline, baseMap }: OutlineProps) {
+  const viewBox = zoneViewBox(joinedPath(outline.zones));
+  if (viewBox === null) return null;
   return (
-    <div className="grid min-h-56 place-items-center bg-surface-sunken p-6">
+    <div className="relative h-56 bg-surface-sunken min-[720px]:h-auto min-[720px]:min-h-72">
+      {baseMap}
       <svg
         role="img"
         aria-label="Contour des quartiers du territoire pilote"
-        viewBox={outline.viewBox}
-        className="h-auto max-h-72 w-4/5"
+        viewBox={viewBox}
+        preserveAspectRatio="xMidYMid meet"
+        className="absolute inset-0 size-full"
       >
         {outline.zones.map((zone) => (
           <path
             key={zone.code}
             d={zone.path}
-            className="fill-surface-raised stroke-accent"
+            className="fill-accent/15 stroke-accent"
             strokeWidth={1.5}
             strokeLinejoin="round"
             vectorEffect="non-scaling-stroke"
@@ -64,7 +75,7 @@ function TerritorySummary({ territory }: PilotTerritoryProps) {
   );
 }
 
-export function PilotTerritory({ territory }: PilotTerritoryProps) {
+export function PilotTerritory({ territory, baseMap }: PilotTerritoryProps) {
   const titleId = useId();
   return (
     <section
@@ -87,7 +98,7 @@ export function PilotTerritory({ territory }: PilotTerritoryProps) {
         {territory !== 'loading' &&
         territory !== null &&
         territory.outline !== null ? (
-          <Outline outline={territory.outline} />
+          <Outline outline={territory.outline} baseMap={baseMap} />
         ) : null}
       </div>
     </section>

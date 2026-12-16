@@ -10,8 +10,8 @@ import {
 } from '@/components/neighbourhood-figures';
 import { neighbourhoodCountLabel, wholeCommuneOf } from '@/lib/commune';
 import { COMMUNE_ZOOMS } from '@/lib/commune-map';
-import { zoneMapPosition } from '@/lib/zone-outline';
-import { joinedPath, zonesOf } from '../_lib/commune-zones';
+import { joinedPath, zoneMapPosition } from '@/lib/zone-outline';
+import { zonesOf } from '../_lib/commune-zones';
 import { CommuneOutline } from './commune-outline';
 import type { CommuneSheetProps } from './commune-sheet-props';
 

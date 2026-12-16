@@ -181,7 +181,7 @@ describe('the pilot territory of the home page', () => {
     const outline = within(territoryBlock()).getByRole('img', {
       name: 'Contour des quartiers du territoire pilote',
     });
-    expect(outline.getAttribute('viewBox')).toBe(TERRITORY.outline?.viewBox);
+    expect(outline.getAttribute('viewBox')).toBe('159895 -5405691 3510 2096');
     expect(outline.querySelectorAll('path')).toHaveLength(2);
     expect(
       within(territoryBlock())

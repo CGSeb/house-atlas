@@ -22,6 +22,7 @@ export const fake = {
   images: new Map<string, unknown>(),
   imageResolver: null as ((id: string) => void) | null,
   canvas: document.createElement('canvas'),
+  creationError: null as Error | null,
 };
 
 export function resetFake(): void {
@@ -31,6 +32,7 @@ export function resetFake(): void {
   fake.images.clear();
   fake.imageResolver = null;
   fake.zoom = 16;
+  fake.creationError = null;
   fake.canvas = document.createElement('canvas');
   for (const list of [
     fake.layers,
@@ -78,6 +80,7 @@ export class Marker {
 
 class FakeMap {
   constructor(options: unknown) {
+    if (fake.creationError !== null) throw fake.creationError;
     fake.options.push(options);
     fake.hashes.push(window.location.hash);
   }

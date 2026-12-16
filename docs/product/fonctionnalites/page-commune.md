@@ -44,16 +44,16 @@ Une commune du territoire chargé est la réunion de ses quartiers : son contour
 
 ## Messages
 
-| Situation                                   | Ce qui s'affiche                                                                                                                                                   |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Code de commune inconnu ou mal formé        | « Commune introuvable », avec « Cette commune n'est pas dans le territoire chargé. Ouvrez-la depuis la fiche d'un de ses quartiers. »                              |
-| Le service ne répond pas                    | « Informations indisponibles pour le moment », et un lien pour revenir à la carte                                                                                  |
-| Les prix ne répondent pas                   | « Les prix de cette commune sont indisponibles pour le moment. », « Indisponible pour le moment » dans les tuiles de prix et à la place du prix de chaque quartier |
-| Les loyers ne répondent pas                 | « Les loyers de cette commune sont indisponibles pour le moment. »                                                                                                 |
-| Les contours des quartiers ne répondent pas | Pas de petite carte                                                                                                                                                |
-| Le plan IGN ne répond pas                   | La petite carte montre les contours seuls, sans fond de carte                                                                                                      |
-| Aucun DPE dans la commune                   | « Aucun DPE publié dans cette commune : sa performance énergétique et l'âge de ses logements sont inconnus. »                                                      |
-| Aucun DPE n'indique l'étiquette ou l'année  | « Aucun DPE de cette commune n'indique d'étiquette énergie. », « Aucun DPE de cette commune n'indique l'année de construction. »                                   |
+| Situation                                                                 | Ce qui s'affiche                                                                                                                                                   |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Code de commune inconnu ou mal formé                                      | « Commune introuvable », avec « Cette commune n'est pas dans le territoire chargé. Ouvrez-la depuis la fiche d'un de ses quartiers. »                              |
+| Le service ne répond pas                                                  | « Informations indisponibles pour le moment », et un lien pour revenir à la carte                                                                                  |
+| Les prix ne répondent pas                                                 | « Les prix de cette commune sont indisponibles pour le moment. », « Indisponible pour le moment » dans les tuiles de prix et à la place du prix de chaque quartier |
+| Les loyers ne répondent pas                                               | « Les loyers de cette commune sont indisponibles pour le moment. »                                                                                                 |
+| Les contours des quartiers ne répondent pas                               | Pas de petite carte                                                                                                                                                |
+| Le plan IGN ne répond pas, ou le navigateur ne sait pas dessiner de carte | La petite carte montre les contours seuls, sans fond de carte                                                                                                      |
+| Aucun DPE dans la commune                                                 | « Aucun DPE publié dans cette commune : sa performance énergétique et l'âge de ses logements sont inconnus. »                                                      |
+| Aucun DPE n'indique l'étiquette ou l'année                                | « Aucun DPE de cette commune n'indique d'étiquette énergie. », « Aucun DPE de cette commune n'indique l'année de construction. »                                   |
 
 ## Limites
 
