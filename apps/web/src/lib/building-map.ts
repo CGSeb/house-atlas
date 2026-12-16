@@ -1,7 +1,7 @@
 import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl';
 import { z } from 'zod';
 import { ENERGY_COLORS, NO_LABEL_COLOR } from '@/lib/energy-labels';
-import { type MapFilters, layerFilter } from '@/lib/map-filters';
+import { type MapFilters, NO_FILTER, layerFilter } from '@/lib/map-filters';
 
 const SOURCE_ID = 'buildings';
 const SOURCE_LAYER = 'building_map';
@@ -121,4 +121,14 @@ export function connectBuildings(
 export function filterBuildings(map: MapLibreMap, filters: MapFilters): void {
   if (map.getLayer(BUILDINGS_LAYER_ID) === undefined) return;
   map.setFilter(BUILDINGS_LAYER_ID, layerFilter(filters));
+}
+
+export function drawSituation(
+  map: MapLibreMap,
+  { origin, rnbId }: { origin: string; rnbId: string | null },
+): void {
+  map.on('load', () => {
+    addBuildings(map, origin, () => NO_FILTER);
+    if (rnbId !== null) addHighlight(map, rnbId);
+  });
 }

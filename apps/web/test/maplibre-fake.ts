@@ -15,6 +15,7 @@ export const fake = {
   sources: [] as unknown[],
   hashes: [] as string[],
   jumps: [] as unknown[],
+  markers: [] as unknown[],
   canvas: document.createElement('canvas'),
 };
 
@@ -31,6 +32,7 @@ export function resetFake(): void {
     fake.sources,
     fake.hashes,
     fake.jumps,
+    fake.markers,
   ]) {
     list.length = 0;
   }
@@ -49,6 +51,20 @@ export function emit(event: string): void {
 export const setWorkerUrl = vi.fn<() => void>();
 
 export class NavigationControl {}
+
+export class Marker {
+  readonly options: unknown;
+  constructor(options: unknown) {
+    this.options = options;
+  }
+  setLngLat(position: unknown): this {
+    fake.markers.push({ options: this.options, position });
+    return this;
+  }
+  addTo(): this {
+    return this;
+  }
+}
 
 class FakeMap {
   constructor(options: unknown) {

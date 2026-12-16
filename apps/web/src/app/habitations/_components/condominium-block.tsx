@@ -7,12 +7,13 @@ import {
   mandateLabel,
   periodLabel,
 } from '../_lib/building-format';
+import type { BlockSource } from '../_lib/sheet-sources';
 import { Facts, SheetBlock } from './sheet-block';
 
 interface CondominiumBlockProps {
   rnbId: string | null;
   condominium: DwellingCondominium | null;
-  source: string;
+  source: BlockSource;
 }
 
 function CondominiumFacts({
@@ -49,7 +50,7 @@ export function CondominiumBlock({
   source,
 }: CondominiumBlockProps) {
   return (
-    <SheetBlock id="condominium" title="Copropriété" source={source}>
+    <SheetBlock id="copropriete" title="Copropriété" source={source}>
       <p className="mb-2 text-muted">
         Toute copropriété qui compte des logements doit être immatriculée au
         registre national des copropriétés.

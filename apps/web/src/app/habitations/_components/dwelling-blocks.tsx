@@ -1,31 +1,12 @@
 import type {
-  AddressSuggestion,
+  Dwelling,
   DwellingIris,
   DwellingParcel,
 } from '@house-atlas/shared';
 import { MISSING } from '@/lib/missing-data';
 import { areaLabel, parcelLabel } from '../_lib/format';
+import type { BlockSource } from '../_lib/sheet-sources';
 import { Facts, SheetBlock } from './sheet-block';
-
-interface Sourced {
-  source: string;
-}
-
-export function AddressBlock({
-  address,
-  source,
-}: Sourced & { address: AddressSuggestion }) {
-  return (
-    <SheetBlock id="address" title="Adresse" source={source}>
-      <Facts
-        facts={[
-          ['Adresse', address.label],
-          ['Identifiant BAN', address.id],
-        ]}
-      />
-    </SheetBlock>
-  );
-}
 
 function ParcelItem({ parcel }: { parcel: DwellingParcel }) {
   const area = parcel.area === null ? '' : ` (${areaLabel(parcel.area)})`;
@@ -37,28 +18,14 @@ function ParcelItem({ parcel }: { parcel: DwellingParcel }) {
   );
 }
 
-export function ParcelBlock({
-  parcels,
-  source,
-}: Sourced & { parcels: DwellingParcel[] }) {
+function Parcels({ parcels }: { parcels: DwellingParcel[] }) {
+  if (parcels.length === 0) return MISSING.parcel;
   return (
-    <SheetBlock
-      id="parcel"
-      title={
-        parcels.length > 1 ? 'Parcelles cadastrales' : 'Parcelle cadastrale'
-      }
-      source={source}
-    >
-      {parcels.length === 0 ? (
-        <p>{MISSING.parcel}</p>
-      ) : (
-        <ul className="space-y-1">
-          {parcels.map((parcel) => (
-            <ParcelItem key={parcel.id} parcel={parcel} />
-          ))}
-        </ul>
-      )}
-    </SheetBlock>
+    <ul className="space-y-1">
+      {parcels.map((parcel) => (
+        <ParcelItem key={parcel.id} parcel={parcel} />
+      ))}
+    </ul>
   );
 }
 
@@ -76,37 +43,40 @@ function irisKindLabel({ kind, commune }: DwellingIris): string | null {
   }
 }
 
-function IrisFacts({ iris }: { iris: DwellingIris }) {
-  const kind = irisKindLabel(iris);
-  return (
-    <>
-      {kind === null ? null : <p className="mb-2 font-medium">{kind}</p>}
-      <Facts
-        facts={[
-          ['Quartier', iris.name],
-          ['Commune', iris.commune],
-          ['Code IRIS', iris.code],
-        ]}
-      />
-    </>
-  );
+function irisLabel(iris: DwellingIris | null): string {
+  return iris === null
+    ? MISSING.neighbourhood
+    : `${iris.name}, ${iris.commune} (${iris.code})`;
 }
 
-export function IrisBlock({
-  iris,
-  source,
-}: Sourced & { iris: DwellingIris | null }) {
+interface ReferencesBlockProps {
+  dwelling: Pick<Dwelling, 'address' | 'parcels' | 'iris'>;
+  source: BlockSource;
+}
+
+export function ReferencesBlock({ dwelling, source }: ReferencesBlockProps) {
+  const { address, parcels, iris } = dwelling;
+  const kind = iris === null ? null : irisKindLabel(iris);
   return (
-    <SheetBlock id="iris" title="Quartier IRIS" source={source}>
-      <p className="mb-2 text-muted">
+    <SheetBlock id="references" title="Références" source={source}>
+      <Facts
+        facts={[
+          ['Identifiant BAN', address.id],
+          ['Identifiant RNB', address.rnbId ?? MISSING.building],
+          [
+            parcels.length > 1
+              ? 'Parcelles cadastrales'
+              : 'Parcelle cadastrale',
+            <Parcels key="parcels" parcels={parcels} />,
+          ],
+          ['Quartier IRIS', irisLabel(iris)],
+        ]}
+      />
+      <p className="mt-3 text-muted">
         Un IRIS est un quartier défini par l’Insee pour ses statistiques,
         d’environ 2 000 habitants.
       </p>
-      {iris === null ? (
-        <p>{MISSING.neighbourhood}</p>
-      ) : (
-        <IrisFacts iris={iris} />
-      )}
+      {kind === null ? null : <p className="mt-1">{kind}</p>}
     </SheetBlock>
   );
 }

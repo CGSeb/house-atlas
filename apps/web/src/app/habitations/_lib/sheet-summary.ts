@@ -1,0 +1,229 @@
+import type {
+  AddressRisks,
+  Dwelling,
+  DwellingDiagnosis,
+} from '@house-atlas/shared';
+import type {
+  SummaryAlert,
+  SummaryFigure,
+  SummaryLabel,
+} from '@/components/dwelling-summary';
+import type { SheetCrumbs } from '@/components/sheet-header';
+import { plural } from '@/lib/count-format';
+import { MISSING } from '@/lib/missing-data';
+import {
+  UNKNOWN_LABEL,
+  areaLabel,
+  diagnosisTitle,
+  dwellingTypeLabel,
+} from './format';
+import { modesLabel, nearestStopLabel } from './nearby-services-format';
+import type { NearbyServicesState } from './use-nearby-services';
+
+export const SHEET_ENTRIES = [
+  { id: 'energie', label: 'Énergie' },
+  { id: 'batiment', label: 'Bâtiment' },
+  { id: 'copropriete', label: 'Copropriété' },
+  { id: 'services', label: 'Services' },
+  { id: 'risques', label: 'Risques' },
+  { id: 'references', label: 'Références' },
+] as const;
+
+const SEE_RISKS = { href: '#risques', linkLabel: 'Voir les risques' } as const;
+const SEE_ENERGY = { href: '#energie', linkLabel: 'Voir l’énergie' } as const;
+const PASSOIRE_LABELS: readonly string[] = ['F', 'G'];
+const SEISMIC_ALERTS: Readonly<Record<number, string>> = {
+  4: 'moyenne',
+  5: 'forte',
+};
+
+function sheetConstructionYear({
+  buildingDetails,
+  constructionYear,
+}: Dwelling): number | null {
+  return buildingDetails?.constructionYear ?? constructionYear;
+}
+
+function dwellingPart(diagnosis: DwellingDiagnosis | null): string | null {
+  const type = diagnosis?.buildingType ?? null;
+  const area = diagnosis?.livingArea ?? null;
+  const surface = area === null ? null : areaLabel(area);
+  if (type === null) return surface;
+  const name = dwellingTypeLabel(type);
+  return surface === null ? name : `${name} de ${surface}`;
+}
+
+function builtPart(dwelling: Dwelling): string | null {
+  const year = sheetConstructionYear(dwelling);
+  if (year === null) return null;
+  const built =
+    dwelling.diagnosis?.buildingType === 'maison' ? 'construite' : 'construit';
+  return `${built} en ${year}`;
+}
+
+function neighbourhoodOf({ iris }: Dwelling) {
+  return iris === null || iris.kind === 'wholeCommune' ? null : iris;
+}
+
+export function summaryLine(dwelling: Dwelling): string {
+  const neighbourhood = neighbourhoodOf(dwelling);
+  return [
+    dwellingPart(dwelling.diagnosis),
+    builtPart(dwelling),
+    neighbourhood === null ? null : `quartier ${neighbourhood.name}`,
+  ]
+    .filter((part) => part !== null)
+    .join(' · ');
+}
+
+const COMMUNE_IN_LABEL = /\b\d{5} (.+)$/;
+
+export function sheetCrumbs(dwelling: Dwelling): SheetCrumbs | null {
+  const neighbourhood = neighbourhoodOf(dwelling);
+  const commune =
+    dwelling.iris?.commune ??
+    COMMUNE_IN_LABEL.exec(dwelling.address.label)?.[1];
+  if (commune === undefined) return null;
+  return {
+    commune,
+    neighbourhood:
+      neighbourhood === null
+        ? null
+        : { name: neighbourhood.name, code: neighbourhood.code },
+  };
+}
+
+function energyAlert(diagnosis: DwellingDiagnosis | null): SummaryAlert[] {
+  const label = diagnosis?.energyLabel ?? null;
+  if (label === null || !PASSOIRE_LABELS.includes(label)) return [];
+  return [
+    {
+      text: `Étiquette énergie ${label} : ce logement est classé passoire énergétique (étiquette F ou G).`,
+      ...SEE_ENERGY,
+    },
+  ];
+}
+
+function clayAlert(risks: AddressRisks | null): SummaryAlert[] {
+  if (risks?.clayExposure !== 'high') return [];
+  return [
+    {
+      text: 'Exposition forte au retrait-gonflement des argiles à cette adresse : le sol peut bouger et fissurer les maisons.',
+      ...SEE_RISKS,
+    },
+  ];
+}
+
+function radonAlert(risks: AddressRisks | null): SummaryAlert[] {
+  if (risks?.radonClass !== 3) return [];
+  return [
+    {
+      text: 'Potentiel radon élevé dans la commune (catégorie 3) : une mesure du radon dans le logement est conseillée.',
+      ...SEE_RISKS,
+    },
+  ];
+}
+
+function seismicAlert(risks: AddressRisks | null): SummaryAlert[] {
+  const zone = risks?.seismicZone ?? null;
+  const level = zone === null ? undefined : SEISMIC_ALERTS[zone];
+  if (level === undefined) return [];
+  return [
+    {
+      text: `Sismicité ${level} dans la commune (zone ${zone}) : des règles de construction parasismique s’appliquent.`,
+      ...SEE_RISKS,
+    },
+  ];
+}
+
+export function sheetAlerts(
+  diagnosis: DwellingDiagnosis | null,
+  risks: AddressRisks | null,
+): SummaryAlert[] {
+  return [
+    ...clayAlert(risks),
+    ...energyAlert(diagnosis),
+    ...radonAlert(risks),
+    ...seismicAlert(risks),
+  ];
+}
+
+export function energyTile(diagnosis: DwellingDiagnosis | null): SummaryLabel {
+  if (diagnosis === null) return { label: null, missing: MISSING.diagnosis };
+  if (diagnosis.energyLabel === null)
+    return { label: null, missing: UNKNOWN_LABEL };
+  return {
+    label: diagnosis.energyLabel,
+    missing: UNKNOWN_LABEL,
+    detail: diagnosisTitle(diagnosis),
+  };
+}
+
+export function climateTile(diagnosis: DwellingDiagnosis | null): SummaryLabel {
+  return diagnosis === null
+    ? { label: null, missing: MISSING.diagnosis }
+    : { label: diagnosis.climateLabel, missing: UNKNOWN_LABEL };
+}
+
+function figure(
+  title: string,
+  value: string | null,
+  missing: string,
+  context: string | null,
+): SummaryFigure {
+  if (value === null) return { title, value: missing, missing: true };
+  return context === null ? { title, value } : { title, value, context };
+}
+
+export function dwellingFigure(
+  diagnosis: DwellingDiagnosis | null,
+): SummaryFigure {
+  const area = diagnosis?.livingArea ?? null;
+  const type = diagnosis?.buildingType ?? null;
+  return figure(
+    'Logement',
+    area === null ? null : areaLabel(area),
+    MISSING.area,
+    type === null ? null : dwellingTypeLabel(type),
+  );
+}
+
+export function constructionFigure(dwelling: Dwelling): SummaryFigure {
+  const year = sheetConstructionYear(dwelling);
+  const levels = dwelling.buildingDetails?.levelCount ?? null;
+  return figure(
+    'Construction',
+    year === null ? null : String(year),
+    MISSING.year,
+    levels === null ? null : plural(levels, 'niveau', 'niveaux'),
+  );
+}
+
+const TRANSPORT = 'Transport le plus proche';
+
+export function transportFigure(state: NearbyServicesState): SummaryFigure {
+  switch (state.status) {
+    case 'loading':
+      return { title: TRANSPORT, value: 'Chargement…', missing: true };
+    case 'error':
+      return {
+        title: TRANSPORT,
+        value: 'Indisponible pour le moment',
+        missing: true,
+      };
+    case 'ready': {
+      const { stop } = state.services;
+      if (stop === null) {
+        return {
+          title: TRANSPORT,
+          value: nearestStopLabel(stop),
+          missing: true,
+        };
+      }
+      const context = [modesLabel(stop.lines), stop.name]
+        .filter((part) => part !== null)
+        .join(' · ');
+      return { title: TRANSPORT, value: nearestStopLabel(stop), context };
+    }
+  }
+}

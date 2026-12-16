@@ -1,6 +1,7 @@
 import type { AddressRisks } from '@house-atlas/shared';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { useAddressRisks } from '../_lib/use-address-risks';
 import { RisksBlock } from './risks-block';
 
 const address = {
@@ -70,6 +71,21 @@ const empty: AddressRisks = {
 const SOURCE =
   'Géorisques (BRGM, ministère de la Transition écologique), données récupérées le 20/11/2026';
 
+function Risks() {
+  return (
+    <RisksBlock
+      address={address}
+      source={{
+        title: 'Source',
+        name: 'Géorisques',
+        date: '20/11/2026',
+        details: [SOURCE],
+      }}
+      state={useAddressRisks(address.id)}
+    />
+  );
+}
+
 function answering(response: Response) {
   const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(response);
   vi.stubGlobal('fetch', fetchMock);
@@ -78,7 +94,7 @@ function answering(response: Response) {
 
 async function show(risks: AddressRisks) {
   answering(Response.json(risks));
-  render(<RisksBlock address={address} source={SOURCE} />);
+  render(<Risks />);
   const block = screen.getByRole('region', { name: 'Risques' });
   await within(block).findByText(DISCLAIMER);
   return block;
@@ -101,7 +117,7 @@ describe('RisksBlock', () => {
   it('reads the risks of the address, behind a loading message', async () => {
     const fetchMock = answering(Response.json(balma));
 
-    render(<RisksBlock address={address} source={SOURCE} />);
+    render(<Risks />);
 
     expect(screen.getByText('Chargement des risques…')).toBeDefined();
     expect(await screen.findByText(DISCLAIMER)).toBeDefined();
@@ -144,7 +160,7 @@ describe('RisksBlock', () => {
       'Le radon est un gaz radioactif naturel qui sort du sol et peut s’accumuler dans les bâtiments.',
       'Un plan de prévention des risques (PPR) délimite les zones exposées et y fixe des règles de construction.',
       'Un arrêté de catastrophe naturelle reconnaît qu’un événement a causé des dégâts exceptionnels dans la commune ; il permet aux sinistrés d’être indemnisés par leur assurance.',
-      `Source : ${SOURCE}`,
+      SOURCE,
     ]) {
       expect(within(block).getByText(text)).toBeDefined();
     }
@@ -263,7 +279,7 @@ describe('RisksBlock', () => {
   ])('says when the risks cannot be read, with %s', async (_, response) => {
     answering(response);
 
-    render(<RisksBlock address={address} source={SOURCE} />);
+    render(<Risks />);
     const block = screen.getByRole('region', { name: 'Risques' });
 
     expect(
@@ -272,6 +288,6 @@ describe('RisksBlock', () => {
       ),
     ).toBeDefined();
     expect(within(block).queryByRole('link')).toBeNull();
-    expect(within(block).getByText(`Source : ${SOURCE}`)).toBeDefined();
+    expect(within(block).getByText(SOURCE)).toBeDefined();
   });
 });

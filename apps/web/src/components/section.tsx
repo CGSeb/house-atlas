@@ -3,7 +3,8 @@ import { SourceDisclosure } from './source-disclosure';
 
 interface SectionSource {
   name: string;
-  date: string;
+  date?: string | undefined;
+  title?: string | undefined;
   details: ReactNode;
 }
 
@@ -31,7 +32,11 @@ export function Section({ title, lede, children, source, id }: SectionProps) {
       )}
       <div className="mt-4">{children}</div>
       {source === undefined ? null : (
-        <SourceDisclosure name={source.name} date={source.date}>
+        <SourceDisclosure
+          name={source.name}
+          date={source.date}
+          title={source.title}
+        >
           {source.details}
         </SourceDisclosure>
       )}
