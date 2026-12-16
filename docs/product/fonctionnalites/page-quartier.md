@@ -23,7 +23,7 @@ Un quartier a sa propre page, que je peux partager comme celle d'une adresse : j
 | Loyer maison (commune)    | le loyer estimé au m² d'une maison dans la commune             | « Aucune estimation »                   |
 | Bâtiments                 | le nombre de bâtiments du quartier                             |                                         |
 
-- Deux boutons : « Voir sur la carte » ouvre la carte avec ce quartier sélectionné ; « Copier le lien » copie l'adresse de la page et annonce « Lien copié ».
+- Deux boutons : « Voir sur la carte » ouvre la carte cadrée sur ce quartier, sélectionné et son contour mis en évidence (si les contours des quartiers ne répondent pas, la carte s'ouvre sur la France avec le quartier sélectionné) ; « Copier le lien » copie l'adresse de la page et annonce « Lien copié ».
 - À côté de l'en-tête sur desktop, dessous sur téléphone : une petite carte du contour du quartier, mis en évidence parmi les quartiers voisins.
 
 ## Blocs, dans l'ordre

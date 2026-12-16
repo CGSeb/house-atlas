@@ -30,7 +30,7 @@ export interface NeighbourhoodLayer {
   highlight: (code: string | null) => void;
 }
 
-const zoomRange = { minzoom: MIN_ZOOM, maxzoom: MAX_ZOOM };
+export const NEIGHBOURHOOD_ZOOMS = { minzoom: MIN_ZOOM, maxzoom: MAX_ZOOM };
 
 function addNeighbourhoods(map: MapLibreMap, origin: string): void {
   map.addSource(SOURCE_ID, {
@@ -44,21 +44,21 @@ function addNeighbourhoods(map: MapLibreMap, origin: string): void {
     id: FILL_LAYER_ID,
     type: 'fill',
     ...layer,
-    ...zoomRange,
+    ...NEIGHBOURHOOD_ZOOMS,
     paint: { 'fill-color': OUTLINE_COLOR, 'fill-opacity': 0.06 },
   });
   map.addLayer({
     id: OUTLINE_LAYER_ID,
     type: 'line',
     ...layer,
-    ...zoomRange,
+    ...NEIGHBOURHOOD_ZOOMS,
     paint: { 'line-color': OUTLINE_COLOR, 'line-width': 1.5 },
   });
   map.addLayer({
     id: SELECTED_LAYER_ID,
     type: 'line',
     ...layer,
-    ...zoomRange,
+    ...NEIGHBOURHOOD_ZOOMS,
     filter: ['==', ['get', 'code'], ''],
     paint: { 'line-color': OUTLINE_COLOR, 'line-width': 5 },
   });
