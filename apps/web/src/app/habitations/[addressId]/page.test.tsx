@@ -1,6 +1,8 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resetFake } from '../../../../test/maplibre-fake';
+import { pathOf } from '../../../../test/neighbourhood-fixtures';
+import { resolveServerTree } from '../../../../test/server-tree';
 import NotFound from './not-found';
 import { DwellingContent } from '../_components/dwelling-content';
 import { SheetLoading } from '../_components/sheet-loading';
@@ -146,6 +148,38 @@ describe('the dwelling sheet', () => {
     render(<SheetLoading />);
 
     expect(screen.getByText('Chargement de la fiche…')).toBeDefined();
+  });
+
+  it('announces the outage of the API above the sheet', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>((input) =>
+        Promise.resolve(
+          pathOf(input).endsWith('/health')
+            ? Response.json({
+                status: 'degraded',
+                database: 'down',
+                postgis: null,
+              })
+            : Response.json(complete),
+        ),
+      ),
+    );
+
+    render(await resolveServerTree(DwellingPage(props('31044_0329_00018'))));
+
+    const heading = screen.getByRole('heading', {
+      level: 1,
+      name: address.label,
+    });
+    const banner = screen.getByRole('alert');
+    expect(banner.textContent).toBe(
+      'Le service est momentanément indisponible : certaines informations peuvent manquer.',
+    );
+    expect(
+      banner.compareDocumentPosition(heading) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it('says that an unknown address cannot be found', () => {

@@ -1,8 +1,11 @@
 import { expect, test } from './fixtures.ts';
-import { clickMap, waitForMapIdle } from './map.ts';
+import { clickMap, pixelsOfColor, waitForMapIdle } from './map.ts';
+
+const PECHBUSQUE_VIEW = '/carte#13/43.5265/1.458';
+const NEIGHBOURHOOD_OUTLINE = '#1d4ed8';
 
 test('Clic sur un quartier', async ({ page }) => {
-  await page.goto('/carte#13/43.5265/1.458');
+  await page.goto(PECHBUSQUE_VIEW);
   await waitForMapIdle(page);
   await clickMap(page, { lon: 1.458066, lat: 43.526542 });
   await expect(
@@ -41,4 +44,22 @@ test('Fiche du quartier', async ({ page }) => {
   await expect(page.getByRole('tooltip')).toContainText(
     /Maisons : 4\s520 €\/m², 9 ventes/,
   );
+});
+
+test('Contour du quartier sélectionné', async ({ page }) => {
+  await page.goto(PECHBUSQUE_VIEW);
+  await waitForMapIdle(page);
+  const before = await pixelsOfColor(page, NEIGHBOURHOOD_OUTLINE);
+  expect(before).toBeGreaterThan(0);
+  await clickMap(page, { lon: 1.458066, lat: 43.526542 });
+  const panel = page.getByRole('region', { name: 'Quartier sélectionné' });
+  await expect(
+    panel.getByRole('heading', { name: 'Pechbusque', exact: true }),
+  ).toBeVisible();
+  await expect
+    .poll(() => pixelsOfColor(page, NEIGHBOURHOOD_OUTLINE))
+    .toBeGreaterThan(before + 500);
+  await clickMap(page, { lon: 1.485, lat: 43.5265 });
+  await expect(panel).toBeHidden();
+  await expect(page).toHaveURL(PECHBUSQUE_VIEW);
 });

@@ -5,6 +5,7 @@ import {
   mapColors,
   mapOverlays,
   openVisibleBuildings,
+  pixelsOfColor,
   waitForMapIdle,
 } from './map.ts';
 
@@ -15,6 +16,17 @@ const NEIGHBOUR_WITHOUT_DIAGNOSIS = { lon: 1.495747, lat: 43.6142 };
 const OUTSIDE_ANY_BUILDING = { lon: 1.495782, lat: 43.614103 };
 const FLOREAL_ENTRY = '14 Rue Floréal, 31130 Balma, étiquette énergie D';
 const FLOREAL_ADDRESS = '14 Rue Floréal, 31130 Balma (+3 adresses)';
+const SELECTED_OUTLINE = '#111827';
+
+function watchBuildingRequests(page: Page, rnbId: string): string[] {
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname.startsWith(`/buildings/${rnbId}`)) {
+      requests.push(request.url());
+    }
+  });
+  return requests;
+}
 
 async function expectMapDrawn(page: Page): Promise<void> {
   await waitForMapIdle(page);
@@ -46,12 +58,7 @@ test('Clic sur un bâtiment', async ({ page }) => {
 });
 
 test('Filtre', async ({ page }) => {
-  const florealRequests: string[] = [];
-  page.on('request', (request) => {
-    if (new URL(request.url()).pathname.startsWith('/buildings/1K3ZEF251TEQ')) {
-      florealRequests.push(request.url());
-    }
-  });
+  const florealRequests = watchBuildingRequests(page, '1K3ZEF251TEQ');
   await page.goto(`/carte?dpe=A,B,C,E,F,G,aucun${FLOREAL_POSITION}`);
   await waitForMapIdle(page);
   const d = page
@@ -91,4 +98,64 @@ test('Liste au clavier', async ({ page }) => {
       panel.evaluate((element) => element.contains(document.activeElement)),
     )
     .toBe(true);
+});
+
+test('Contour du bâtiment sélectionné', async ({ page }) => {
+  await page.goto(FLOREAL_VIEW);
+  await waitForMapIdle(page);
+  const before = await pixelsOfColor(page, SELECTED_OUTLINE);
+  await clickMap(page, FLOREAL);
+  await expect(
+    page.getByRole('region', { name: 'Bâtiment sélectionné' }),
+  ).toContainText('1K3ZEF251TEQ');
+  await expect
+    .poll(() => pixelsOfColor(page, SELECTED_OUTLINE))
+    .toBeGreaterThan(before + 100);
+});
+
+test('Filtre par période et sans DPE', async ({ page }) => {
+  const florealRequests = watchBuildingRequests(page, '1K3ZEF251TEQ');
+  await page.goto(`/carte?dpe=aucun&periode=inconnue${FLOREAL_POSITION}`);
+  await waitForMapIdle(page);
+  await clickMap(page, FLOREAL);
+  await clickMap(page, NEIGHBOUR_WITHOUT_DIAGNOSIS);
+  const panel = page.getByRole('region', { name: 'Bâtiment sélectionné' });
+  await expect(panel).toContainText('6MP32W9TEHX4');
+  expect(florealRequests).toEqual([]);
+  await panel.getByRole('button', { name: 'Fermer' }).click();
+  await page.getByRole('button', { name: 'Filtres' }).focus();
+  await page.keyboard.press('Enter');
+  const period = page.getByRole('checkbox', { name: '1975 à 2000' });
+  await period.focus();
+  await page.keyboard.press('Space');
+  await expect(period).toBeChecked();
+  await page
+    .getByRole('group', { name: 'Étiquette énergie' })
+    .getByRole('button', { name: 'D', exact: true })
+    .focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(
+    `/carte?dpe=D,aucun&periode=1975-2000,inconnue${FLOREAL_POSITION}`,
+  );
+  const list = await openVisibleBuildings(page);
+  await expect(list.getByRole('button', { name: FLOREAL_ENTRY })).toBeVisible();
+});
+
+test('DPE neufs sur la carte', async ({ page }) => {
+  await page.goto('/carte?dpe=A#18/43.611548/1.505142');
+  await waitForMapIdle(page);
+  const withNewDiagnosis = await openVisibleBuildings(page);
+  await expect(
+    withNewDiagnosis.getByRole('button', {
+      name: '4 Chemin de Sironis, 31130 Balma, étiquette énergie A',
+    }),
+  ).toBeVisible();
+  await page.goto('/carte?dpe=aucun#18/43.612098/1.518929');
+  await waitForMapIdle(page);
+  const withTypedNumber = await openVisibleBuildings(page);
+  await expect(
+    withTypedNumber.getByRole('button', {
+      name: '11 Rue de la Bouscare, 31130 Balma, aucun DPE publié',
+    }),
+  ).toBeVisible();
 });

@@ -124,6 +124,21 @@ describe('SiteHeader', () => {
     expect(document.activeElement).toBe(opener);
   });
 
+  it('closes the search with Escape while suggestions are listed', async () => {
+    answerSuggestions();
+    render(<SiteHeader onSelectAddress={selectSpy()} />);
+    const opener = openSearch();
+    fireEvent.change(screen.getByRole('searchbox'), {
+      target: { value: '14 rue floréal' },
+    });
+    await screen.findByRole('button', { name: SUGGESTION.label });
+
+    fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  });
+
   it('closes the search and hands the chosen address over', async () => {
     answerSuggestions();
     const onSelectAddress = selectSpy();
