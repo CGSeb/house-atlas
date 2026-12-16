@@ -6,6 +6,7 @@ import type {
 } from '@house-atlas/shared';
 import { Map as MapIcon } from 'lucide-react';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { buttonStyle } from '@/components/button';
 import { CopyLinkButton } from '@/components/copy-link-button';
@@ -25,6 +26,7 @@ export interface NeighbourhoodHeroProps {
   prices: DataState<NeighbourhoodPrices>;
   rents: DataState<NeighbourhoodRents>;
   territory: Territory | null;
+  baseMap?: ReactNode;
 }
 
 function subtitleOf(neighbourhood: Neighbourhood): string {
@@ -49,6 +51,7 @@ export function NeighbourhoodHero({
   prices,
   rents,
   territory,
+  baseMap,
 }: NeighbourhoodHeroProps) {
   const note = sparselyInhabitedNote(neighbourhood.kind);
   const outline = territory?.outline ?? null;
@@ -93,6 +96,7 @@ export function NeighbourhoodHero({
           outline={outline}
           code={neighbourhood.code}
           name={neighbourhood.name}
+          baseMap={baseMap}
         />
       )}
     </div>
