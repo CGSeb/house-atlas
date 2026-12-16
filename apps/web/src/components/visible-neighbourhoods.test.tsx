@@ -14,6 +14,7 @@ const button = (name: string): HTMLElement =>
 const centreAncien = {
   code: '310440103',
   name: 'Centre Ancien',
+  kind: 'housing' as const,
   communeCode: '31044',
   communeName: 'Balma',
   buildings: 953,

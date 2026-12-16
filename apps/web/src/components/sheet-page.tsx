@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 interface SheetPageProps {
@@ -18,11 +19,18 @@ export function SheetPage({ title, children }: SheetPageProps) {
   );
 }
 
-/** What a sheet shows while its data is on the way. */
-export function SheetLoading() {
+export function SheetUnavailable({ subject }: { subject: string }) {
   return (
-    <SheetPage title="Fiche habitation">
-      <output className="block text-muted">Chargement de la fiche…</output>
+    <SheetPage title="Informations indisponibles pour le moment">
+      <p role="alert">
+        Les informations de {subject} ne peuvent pas être lues pour le moment.
+        Réessayez plus tard.
+      </p>
+      <p>
+        <Link href="/carte" className="text-accent underline">
+          Revenir à la carte
+        </Link>
+      </p>
     </SheetPage>
   );
 }

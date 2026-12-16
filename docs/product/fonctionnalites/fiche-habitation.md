@@ -11,7 +11,7 @@ Depuis une adresse, je lis en quelques secondes l'essentiel et ce qui doit m'ale
 
 ## En-tête de la fiche
 
-- Sous l'en-tête du site, un fil d'Ariane donne la commune puis le quartier, qui rouvre la [carte](carte.md) sur ce quartier sélectionné. Sans quartier connu, ou pour une commune que l'Insee ne découpe pas en quartiers, il ne donne que la commune.
+- Sous l'en-tête du site, un fil d'Ariane donne la commune puis le quartier, qui ouvre la [page du quartier](page-quartier.md). Sans quartier connu, ou pour une commune que l'Insee ne découpe pas en quartiers, il ne donne que la commune.
 - Le titre est l'adresse. Une ligne la résume : type de logement et surface, année de construction, quartier (« Maison de 79 m² · construite en 2000 · quartier Le Château »). Une donnée absente est simplement omise de la ligne.
 - L'année de construction est celle des fichiers fonciers (bloc Bâtiment), sinon celle des DPE.
 - Deux boutons : « Voir sur la carte » rouvre la carte centrée sur l'adresse ; « Copier le lien » copie l'adresse de la fiche et annonce « Lien copié ». Si le navigateur refuse la copie, la fiche le dit et invite à copier l'adresse de la page depuis le navigateur.
@@ -51,7 +51,7 @@ Une tuile sans donnée n'affiche pas son détail (date du DPE, type, niveaux). T
 
 ## Blocs, dans l'ordre
 
-Énergie, Bâtiment, Copropriété, Services, Risques, Références.
+Énergie, Bâtiment, Copropriété, Services, Risques, Quartier, Références. Sans quartier connu, le bloc Quartier et son entrée du sommaire n'apparaissent pas.
 
 Dans chaque bloc, chaque information est une carte : une icône, son libellé, la valeur en grand et, au besoin, une ligne de détail. Les cartes sont regroupées sous des titres de catégorie. Chaque bloc a sa couleur, en clair comme en sombre : énergie en vert, bâtiment et copropriété en sarcelle, transports en bleu, éducation en violet, santé en rose, commerces en ambre. La couleur ne porte jamais seule une information : l'icône, le titre et le texte la doublent. Sur téléphone, les cartes passent sur une colonne, l'icône à gauche.
 
@@ -92,6 +92,16 @@ Chaque bloc se termine par sa source, repliée sur une ligne avec sa date (« So
 
 - Le bloc [Services à proximité](services-proximite.md). Sources : « BPE (Insee), Éducation nationale, Tisséo ».
 - Le bloc [Risques](risques-adresse.md). Source : « Géorisques ».
+
+### Quartier
+
+- Son titre nomme le quartier IRIS de l'adresse : « Quartier : Le Château ».
+- Quatre tuiles : le prix médian au m² des maisons et celui des appartements du quartier, avec leur nombre de ventes (ou « Données insuffisantes » sous 5 ventes, voir [Prix du quartier](prix-quartier.md)), puis le loyer estimé au m² d'un appartement et celui d'une maison dans la commune, « Loyer appartement (commune) » et « Loyer maison (commune) », chacun avec « Aucune estimation » quand la commune n'en a pas pour ce type de bien (voir [Loyers de la commune](loyers-commune.md)).
+- La barre des étiquettes énergie du quartier, avec le nombre de DPE sur lequel elle repose.
+- Le lien « Voir la fiche du quartier » ouvre la [page du quartier](page-quartier.md).
+- Ce sont des agrégats du quartier : le bloc ne montre aucune vente individuelle.
+- Tant que ses chiffres se chargent, une tuile affiche « … » ; s'ils ne peuvent pas être lus, « Indisponible pour le moment », et la barre est remplacée par « Les étiquettes énergie de ce quartier sont indisponibles pour le moment. »
+- Sources : « DVF (DGFiP), ANIL, DPE – ADEME ».
 
 ### Références
 

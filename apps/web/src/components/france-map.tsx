@@ -94,7 +94,6 @@ function DefaultView({ map, canvas }: ViewProps) {
               ? { status: 'loading' }
               : data.summaryOf(centre.code)
           }
-          onOpen={neighbourhoods.pick}
           onBrowseBuildings={map.visible.length === 0 ? undefined : list.show}
         />
       </div>

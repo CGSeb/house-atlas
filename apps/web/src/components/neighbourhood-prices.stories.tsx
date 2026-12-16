@@ -6,7 +6,7 @@ const meta: Meta<typeof NeighbourhoodPrices> = {
   component: NeighbourhoodPrices,
   decorators: [
     (Story) => (
-      <div className="w-72 bg-surface-raised p-4 text-sm text-foreground">
+      <div className="w-160 max-w-full">
         <Story />
       </div>
     ),

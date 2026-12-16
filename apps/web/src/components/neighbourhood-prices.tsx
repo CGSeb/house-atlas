@@ -3,6 +3,9 @@ import type {
   PropertyType,
   PropertyTypePrices,
 } from '@house-atlas/shared';
+import { PriceChart } from '@/components/price-chart';
+import { Section } from '@/components/section';
+import { formatWholeNumber } from '@/lib/count-format';
 import type { DataState } from '@/lib/use-neighbourhood-data';
 
 type PricesState = DataState<Prices>;
@@ -12,8 +15,8 @@ const TYPE_NAMES: Record<PropertyType, string> = {
   apartment: 'Appartements',
 };
 
-const formatNumber = (value: number): string => value.toLocaleString('fr-FR');
-const formatPrice = (value: number): string => `${formatNumber(value)} €/m²`;
+const formatPrice = (value: number): string =>
+  `${formatWholeNumber(value)} €/m²`;
 
 function YearTable({ prices }: { prices: PropertyTypePrices }) {
   const name = TYPE_NAMES[prices.propertyType].toLowerCase();
@@ -49,7 +52,7 @@ function YearTable({ prices }: { prices: PropertyTypePrices }) {
                   {formatPrice(price.medianPricePerSqm)}
                 </td>
                 <td className="py-0.5 text-right tabular-nums">
-                  {formatNumber(price.sales)}
+                  {formatWholeNumber(price.sales)}
                 </td>
               </>
             )}
@@ -62,8 +65,8 @@ function YearTable({ prices }: { prices: PropertyTypePrices }) {
 
 function TypePrices({ prices }: { prices: PropertyTypePrices }) {
   return (
-    <div className="mt-2">
-      <h4 className="font-medium">{TYPE_NAMES[prices.propertyType]}</h4>
+    <div className="mt-3">
+      <h3 className="font-medium">{TYPE_NAMES[prices.propertyType]}</h3>
       {prices.price === null ? (
         <p className="text-muted">
           Données insuffisantes : moins de 5 ventes sur la période.
@@ -74,7 +77,7 @@ function TypePrices({ prices }: { prices: PropertyTypePrices }) {
             <span className="font-semibold">
               {formatPrice(prices.price.medianPricePerSqm)}
             </span>
-            , sur {formatNumber(prices.price.sales)} ventes
+            , sur {formatWholeNumber(prices.price.sales)} ventes
           </p>
           <YearTable prices={prices} />
         </>
@@ -93,22 +96,26 @@ function sourceLine({ period }: Prices): string {
 function PricesBody({ state }: { state: PricesState }) {
   switch (state.status) {
     case 'loading':
-      return (
-        <output className="mt-1 block text-muted">Chargement des prix…</output>
-      );
+      return <output className="block text-muted">Chargement des prix…</output>;
     case 'error':
       return (
-        <output className="mt-1 block">
+        <output className="block">
           Les prix de ce quartier sont indisponibles pour le moment.
         </output>
       );
     case 'ready':
       return (
         <>
-          {state.data.propertyTypes.map((prices) => (
-            <TypePrices key={prices.propertyType} prices={prices} />
-          ))}
-          <p className="mt-2 text-xs text-muted">{sourceLine(state.data)}</p>
+          <PriceChart prices={state.data} />
+          <details className="mt-3">
+            <summary className="cursor-pointer font-medium text-accent">
+              Voir le détail par année
+            </summary>
+            {state.data.propertyTypes.map((prices) => (
+              <TypePrices key={prices.propertyType} prices={prices} />
+            ))}
+          </details>
+          <p className="mt-3 text-xs text-muted">{sourceLine(state.data)}</p>
         </>
       );
   }
@@ -116,15 +123,14 @@ function PricesBody({ state }: { state: PricesState }) {
 
 export function NeighbourhoodPrices({ state }: { state: PricesState }) {
   return (
-    <section aria-labelledby="neighbourhood-prices" className="mt-3">
-      <h3 id="neighbourhood-prices" className="font-medium">
-        Prix
-      </h3>
-      <p className="text-xs text-muted">
-        Prix médian : la moitié des ventes s’est faite au-dessus, l’autre en
-        dessous.
-      </p>
-      <PricesBody state={state} />
-    </section>
+    <Section
+      id="prix"
+      title="Prix de vente"
+      lede="Prix médian : la moitié des ventes s’est faite au-dessus, l’autre en dessous."
+    >
+      <div className="text-sm">
+        <PricesBody state={state} />
+      </div>
+    </Section>
   );
 }

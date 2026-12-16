@@ -8,6 +8,7 @@ import type {
   SummaryFigure,
   SummaryLabel,
 } from '@/components/dwelling-summary';
+import type { SheetEntry } from '@/components/sheet-contents';
 import type { SheetCrumbs } from '@/components/sheet-header';
 import { plural } from '@/lib/count-format';
 import { MISSING } from '@/lib/missing-data';
@@ -20,14 +21,18 @@ import {
 import { modesLabel, nearestStopLabel } from './nearby-services-format';
 import type { NearbyServicesState } from './use-nearby-services';
 
-export const SHEET_ENTRIES = [
+const SHEET_ENTRIES = [
   { id: 'energie', label: 'Énergie' },
   { id: 'batiment', label: 'Bâtiment' },
   { id: 'copropriete', label: 'Copropriété' },
   { id: 'services', label: 'Services' },
   { id: 'risques', label: 'Risques' },
+  { id: 'quartier', label: 'Quartier' },
   { id: 'references', label: 'Références' },
 ] as const;
+
+export const sheetEntries = ({ iris }: Pick<Dwelling, 'iris'>): SheetEntry[] =>
+  SHEET_ENTRIES.filter(({ id }) => iris !== null || id !== 'quartier');
 
 const SEE_RISKS = { href: '#risques', linkLabel: 'Voir les risques' } as const;
 const SEE_ENERGY = { href: '#energie', linkLabel: 'Voir l’énergie' } as const;

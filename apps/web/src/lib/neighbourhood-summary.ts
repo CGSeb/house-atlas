@@ -29,6 +29,12 @@ export async function fetchNeighbourhoodSummary(
   return { neighbourhood, prices };
 }
 
+export const communeOf = ({
+  communeName,
+  communeCode,
+}: Pick<Neighbourhood, 'communeName' | 'communeCode'>): string =>
+  communeName ?? `Commune ${communeCode}`;
+
 export function priceOf(
   prices: NeighbourhoodPrices,
   propertyType: PropertyType,

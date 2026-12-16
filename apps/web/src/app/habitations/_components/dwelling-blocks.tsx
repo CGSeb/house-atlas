@@ -3,6 +3,7 @@ import type {
   DwellingIris,
   DwellingParcel,
 } from '@house-atlas/shared';
+import { sparselyInhabitedNote } from '@/lib/iris-kinds';
 import { MISSING } from '@/lib/missing-data';
 import { areaLabel, parcelLabel } from '../_lib/format';
 import type { BlockSource } from '../_lib/sheet-sources';
@@ -30,17 +31,9 @@ function Parcels({ parcels }: { parcels: DwellingParcel[] }) {
 }
 
 function irisKindLabel({ kind, commune }: DwellingIris): string | null {
-  switch (kind) {
-    case 'housing':
-    case null:
-      return null;
-    case 'activity':
-      return 'Ce quartier est une zone d’activités : il accueille surtout des entreprises et compte peu d’habitants.';
-    case 'various':
-      return 'Ce quartier est une grande zone peu habitée (parc, bois, zone portuaire…).';
-    case 'wholeCommune':
-      return `${commune} n’est pas découpée en quartiers IRIS : son quartier est la commune entière.`;
-  }
+  return kind === 'wholeCommune'
+    ? `${commune} n’est pas découpée en quartiers IRIS : son quartier est la commune entière.`
+    : sparselyInhabitedNote(kind);
 }
 
 function irisLabel(iris: DwellingIris | null): string {

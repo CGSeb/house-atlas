@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { AddressSuggestionSchema } from './address-search.js';
+import { IrisKindSchema } from './neighbourhood.js';
 
 /** Params of GET /dwellings/:addressId: a national address identifier (BAN). */
 export const DwellingParamsSchema = z.object({
@@ -43,7 +44,7 @@ export type DwellingParcel = z.infer<typeof DwellingParcelSchema>;
 const DwellingIrisSchema = z.object({
   code: z.string(),
   name: z.string(),
-  kind: z.enum(['housing', 'activity', 'various', 'wholeCommune']).nullable(),
+  kind: IrisKindSchema,
   commune: z.string(),
 });
 

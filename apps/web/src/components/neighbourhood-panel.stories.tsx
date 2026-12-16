@@ -71,6 +71,7 @@ type Story = StoryObj<typeof NeighbourhoodPanel>;
 const centreAncien: Neighbourhood = {
   code: '310440103',
   name: 'Centre Ancien',
+  kind: 'housing',
   communeCode: '31044',
   communeName: 'Balma',
   buildings: 953,

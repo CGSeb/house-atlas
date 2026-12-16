@@ -22,3 +22,23 @@ test('Lien direct', async ({ page }) => {
   await panel.getByRole('button', { name: 'Fermer' }).click();
   await expect(page).toHaveURL('/carte#13/43.6123/1.4948');
 });
+
+test('Fiche du quartier', async ({ page }) => {
+  await page.goto('/carte?quartier=310440102');
+  await waitForMapIdle(page);
+  const panel = page.getByRole('region', { name: 'Quartier sélectionné' });
+  await panel
+    .getByRole('link', { name: 'Ouvrir la fiche du quartier' })
+    .click();
+  await expect(page).toHaveURL('/quartiers/310440102');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'La Plaine' }),
+  ).toBeVisible();
+  await expect(
+    page.getByText('Quartier de Balma · IRIS 310440102'),
+  ).toBeVisible();
+  await page.getByRole('button', { name: /^2022 :/ }).focus();
+  await expect(page.getByRole('tooltip')).toContainText(
+    /Maisons : 4\s520 €\/m², 9 ventes/,
+  );
+});

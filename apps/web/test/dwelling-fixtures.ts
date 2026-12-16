@@ -3,8 +3,16 @@ import type {
   Dwelling,
   DwellingDiagnosis,
   NearbyServices,
+  Neighbourhood,
+  NeighbourhoodPrices,
+  NeighbourhoodRents,
 } from '@house-atlas/shared';
 import { vi } from 'vitest';
+import {
+  balmaRents,
+  leChateau,
+  leChateauPrices,
+} from './neighbourhood-fixtures';
 
 const floreal = {
   id: '31044_0329_00018',
@@ -161,20 +169,37 @@ export const florealServices: NearbyServices = {
 export interface SheetAnswers {
   risks?: AddressRisks | Response;
   services?: NearbyServices | Response;
+  neighbourhood?: Neighbourhood | Response;
+  prices?: NeighbourhoodPrices | Response;
+  rents?: NeighbourhoodRents | Response;
 }
 
 function answer(value: object | Response): Response {
   return value instanceof Response ? value : Response.json(value);
 }
 
-export function stubSheetApi({
-  risks = balmaRisks,
-  services = florealServices,
-}: SheetAnswers = {}): void {
+function neighbourhoodAnswer(
+  path: string,
+  {
+    neighbourhood = leChateau,
+    prices = leChateauPrices,
+    rents = balmaRents('310440104'),
+  }: SheetAnswers,
+): object | Response {
+  if (path.endsWith('/prices')) return prices;
+  if (path.endsWith('/rents')) return rents;
+  return neighbourhood;
+}
+
+export function stubSheetApi(answers: SheetAnswers = {}): void {
+  const { risks = balmaRisks, services = florealServices } = answers;
   vi.stubGlobal(
     'fetch',
     vi.fn<typeof fetch>().mockImplementation((url) => {
       const path = typeof url === 'string' ? url : '';
+      if (path.startsWith('/neighbourhoods/')) {
+        return Promise.resolve(answer(neighbourhoodAnswer(path, answers)));
+      }
       return Promise.resolve(
         answer(path.endsWith('/risks') ? risks : services),
       );

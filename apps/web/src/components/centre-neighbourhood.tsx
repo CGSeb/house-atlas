@@ -1,5 +1,6 @@
 import { MousePointer2 } from 'lucide-react';
-import { Button } from '@/components/button';
+import Link from 'next/link';
+import { buttonStyle } from '@/components/button';
 import { EnergyLabelBar } from '@/components/energy-label-bar';
 import { PanelBody, PanelHeader } from '@/components/map-panel';
 import { PriceFigures } from '@/components/neighbourhood-figures';
@@ -10,7 +11,6 @@ import type { DataState } from '@/lib/use-neighbourhood-data';
 interface CentreNeighbourhoodProps {
   centre: VisibleNeighbourhood | null | undefined;
   summary: DataState<NeighbourhoodSummary>;
-  onOpen: (code: string) => void;
   onBrowseBuildings?: (() => void) | undefined;
 }
 
@@ -43,7 +43,6 @@ function Hint() {
 function CentreFigures({
   code,
   summary,
-  onOpen,
 }: Omit<CentreNeighbourhoodProps, 'centre' | 'onBrowseBuildings'> & {
   code: string;
 }) {
@@ -69,9 +68,12 @@ function CentreFigures({
             emptyMessage="Aucun DPE publié dans ce quartier."
           />
           <div>
-            <Button variant="primary" onClick={() => onOpen(code)}>
+            <Link
+              href={`/quartiers/${encodeURIComponent(code)}`}
+              className={buttonStyle('primary')}
+            >
               Ouvrir la fiche du quartier
-            </Button>
+            </Link>
           </div>
         </>
       );
@@ -86,7 +88,6 @@ function centreTitle(centre: VisibleNeighbourhood | null | undefined): string {
 export function CentreNeighbourhood({
   centre,
   summary,
-  onOpen,
   onBrowseBuildings,
 }: CentreNeighbourhoodProps) {
   return (
@@ -102,7 +103,7 @@ export function CentreNeighbourhood({
         )}
         <Hint />
         {centre === null || centre === undefined ? null : (
-          <CentreFigures code={centre.code} summary={summary} onOpen={onOpen} />
+          <CentreFigures code={centre.code} summary={summary} />
         )}
       </PanelBody>
     </div>

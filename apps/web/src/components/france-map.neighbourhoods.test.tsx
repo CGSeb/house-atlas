@@ -14,6 +14,7 @@ vi.mock('maplibre-gl', () => import('../../test/maplibre-fake'));
 const centreAncien = {
   code: '310440103',
   name: 'Centre Ancien',
+  kind: 'housing',
   communeCode: '31044',
   communeName: 'Balma',
   buildings: 953,
@@ -137,15 +138,9 @@ describe('FranceMap neighbourhoods', () => {
     expect(
       sheet.queryByRole('table', { name: /Période de construction/ }),
     ).toBeNull();
-    fireEvent.click(
-      sheet.getByRole('button', { name: 'Ouvrir la fiche du quartier' }),
-    );
-    const periods = sheet.getByRole('table', {
-      name: /Période de construction/,
-    });
-    expect(periods.textContent).toContain('(sur 260 DPE indiquant l’année)');
-    expect(periods.textContent).toContain('Avant 1949');
-    expect(periods.textContent).toContain('2013 et après');
+    expect(
+      sheet.getByRole('link', { name: 'Ouvrir la fiche du quartier' }),
+    ).toHaveProperty('href', 'http://localhost:3000/quartiers/310440103');
     expect(quartierInUrl()).toBe('310440103');
     expect(highlighted()).toEqual({
       id: 'neighbourhoods-selected',
@@ -252,7 +247,7 @@ describe('FranceMap neighbourhoods', () => {
     expect(document.activeElement).toBe(choice);
   });
 
-  it('keeps the periods of diagnoses that have no energy label', async () => {
+  it('says when the diagnoses of a neighbourhood give no energy label', async () => {
     stubApi(
       Response.json({
         ...centreAncien,
@@ -265,12 +260,6 @@ describe('FranceMap neighbourhoods', () => {
       screen.getByText(
         'Aucun DPE de ce quartier n’indique d’étiquette énergie.',
       ),
-    ).toBeDefined();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Ouvrir la fiche du quartier' }),
-    );
-    expect(
-      screen.getByRole('table', { name: /Période de construction/ }),
     ).toBeDefined();
     expect(screen.queryByText(/Aucun DPE publié dans ce quartier/)).toBeNull();
   });

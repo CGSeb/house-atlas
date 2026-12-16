@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { ApiBanner } from '@/components/api-banner';
 import { DwellingContent } from '../_components/dwelling-content';
-import { SheetLoading } from '../_components/sheet-page';
+import { SheetLoading } from '../_components/sheet-loading';
 import { fetchDwelling } from '../_lib/fetch-dwelling';
 
 type DwellingPageProps = PageProps<'/habitations/[addressId]'>;

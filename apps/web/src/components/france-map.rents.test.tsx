@@ -1,11 +1,4 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { emit, fake, resetFake } from '../../test/maplibre-fake';
 import { FranceMap } from './france-map';
@@ -15,6 +8,7 @@ vi.mock('maplibre-gl', () => import('../../test/maplibre-fake'));
 const centreAncien = {
   code: '310440103',
   name: 'Centre Ancien',
+  kind: 'housing',
   communeCode: '31044',
   communeName: 'Balma',
   buildings: 953,
@@ -75,34 +69,10 @@ function clickCentreAncien(): void {
   emit('click');
 }
 
-async function openSheet(): Promise<void> {
-  fireEvent.click(
-    await screen.findByRole('button', { name: 'Ouvrir la fiche du quartier' }),
-  );
-}
-
 const RENTS = 'Loyers de la commune : Balma';
 
 const rentFigure = (): string | undefined =>
   screen.queryByText('Loyer appartement')?.parentElement?.textContent;
-
-async function rentsBlock(answer: object): Promise<HTMLElement> {
-  stubApi(
-    () => Response.json(centreAncien),
-    () => Response.json(answer),
-  );
-  render(<FranceMap />);
-  clickCentreAncien();
-  await openSheet();
-  return screen.findByRole('region', { name: RENTS });
-}
-
-const items = (block: HTMLElement): string[] =>
-  within(block)
-    .getAllByRole('listitem')
-    .map((item) =>
-      [...item.children].map((line) => line.textContent.trim()).join(' | '),
-    );
 
 describe('FranceMap neighbourhood rents', () => {
   afterEach(() => {
@@ -112,64 +82,16 @@ describe('FranceMap neighbourhood rents', () => {
     window.history.replaceState(null, '', '/');
   });
 
-  it('shows the rents of the commune right after the prices, rounded to the tenth, with their source', async () => {
-    const block = await rentsBlock(rents(estimate));
-
-    expect(block.textContent).toContain(
-      'Loyer d’annonce estimé pour un logement non meublé mis en location au 3e trimestre 2025 : ce n’est pas le loyer moyen des locataires en place. Dans 95 % des cas, le loyer réel du logement type est dans la fourchette indiquée.',
-    );
-    expect(items(block)).toEqual([
-      'Appartement : 13,5 €/m² charges comprises (entre 11,7 et 15,6 €/m²)',
-      'Maison : 14,0 €/m² charges comprises (entre 11,7 et 15,6 €/m²)',
-    ]);
-    expect(block.textContent).toContain(
-      'Source : Estimations ANIL, à partir des données du Groupe SeLoger et de leboncoin (carte des loyers 2025, ministère du Logement), données récupérées le 20/11/2026',
-    );
-    const pricesBlock = screen.getByRole('region', { name: 'Prix' });
-    expect(pricesBlock.nextElementSibling).toBe(block);
-  });
-
-  it('says under each line that an estimate comes from nearby communes, then that it is fragile', async () => {
-    const block = await rentsBlock(
-      rents(
-        { ...estimate, scale: 'nearbyCommunes', reliability: 'fewListings' },
-        { ...estimate, reliability: 'poorFit' },
-      ),
-    );
-
-    expect(items(block)).toEqual([
-      'Appartement : 13,5 €/m² charges comprises (entre 11,7 et 15,6 €/m²) | Estimé avec des communes voisines comparables, faute d’annonces suffisantes dans la commune. | Estimation peu fiable : peu d’annonces dans cette commune.',
-      'Maison : 13,5 €/m² charges comprises (entre 11,7 et 15,6 €/m²) | Estimation peu fiable : le modèle explique mal les loyers observés.',
-    ]);
-  });
-
-  it('says which type has no estimate', async () => {
-    const block = await rentsBlock(rents(null));
-
-    expect(items(block)[0]).toBe('Appartement : aucune estimation');
-  });
-
-  it('says when the commune has no estimate at all', async () => {
-    const block = await rentsBlock(rents(null, null));
-
-    expect(
-      within(block).getByText('Aucune estimation de loyer pour cette commune.'),
-    ).toBeDefined();
-    expect(within(block).queryByRole('list')).toBeNull();
-  });
-
-  it('shows the rest of the sheet when the rents fail', async () => {
+  it('keeps the other figures when the rents fail', async () => {
     stubApi(() => Response.json(centreAncien), failing);
     render(<FranceMap />);
     clickCentreAncien();
-    await openSheet();
 
-    expect(
-      await screen.findByText(
-        'Les loyers de cette commune sont indisponibles pour le moment.',
-      ),
-    ).toBeDefined();
-    expect(rentFigure()).toBe('Loyer appartement–Indisponible pour le moment');
+    await waitFor(() => {
+      expect(rentFigure()).toBe(
+        'Loyer appartement–Indisponible pour le moment',
+      );
+    });
     expect(screen.getByText('953')).toBeDefined();
   });
 
@@ -211,6 +133,6 @@ describe('FranceMap neighbourhood rents', () => {
     clickCentreAncien();
 
     expect(await screen.findByText('Quartier introuvable')).toBeDefined();
-    expect(screen.queryByRole('region', { name: RENTS })).toBeNull();
+    expect(rentFigure()).toBeUndefined();
   });
 });

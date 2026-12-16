@@ -72,6 +72,18 @@ const BLOCK_SOURCES = {
       { name: 'IRIS – Insee', ids: ['iris'] },
     ],
   },
+  neighbourhood: {
+    title: 'Sources',
+    name: 'DVF (DGFiP), ANIL, DPE – ADEME',
+    parts: [
+      { name: 'DVF (Demandes de valeurs foncières), DGFiP', ids: ['dvf'] },
+      {
+        name: 'Estimations ANIL, à partir des données du Groupe SeLoger et de leboncoin (carte des loyers 2025, ministère du Logement)',
+        ids: ['rent-map'],
+      },
+      { name: 'DPE – ADEME', ids: ['dpe'] },
+    ],
+  },
 } satisfies Record<string, BlockSourceSpec>;
 
 export type SheetBlockKey = keyof typeof BLOCK_SOURCES;

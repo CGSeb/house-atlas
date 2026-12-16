@@ -1,6 +1,7 @@
 import { Map as MapIcon } from 'lucide-react';
 import Link from 'next/link';
 import { buttonStyle } from '@/components/button';
+import { Breadcrumb, type BreadcrumbItem } from '@/components/breadcrumb';
 import { CopyLinkButton } from '@/components/copy-link-button';
 
 const MAP_ZOOM = 18;
@@ -17,27 +18,23 @@ interface SheetHeaderProps {
   position: { latitude: number; longitude: number };
 }
 
-function Breadcrumb({ commune, neighbourhood }: SheetCrumbs) {
-  return (
-    <nav aria-label="Fil d’Ariane" className="text-sm text-muted">
-      <ol className="flex flex-wrap gap-x-1.5">
-        <li>{commune}</li>
-        {neighbourhood === null ? null : (
-          <li>
-            <span aria-hidden className="mr-1.5">
-              ›
-            </span>
-            <Link
-              href={`/carte?quartier=${encodeURIComponent(neighbourhood.code)}`}
-              className="text-accent underline"
-            >
-              {neighbourhood.name}
-            </Link>
-          </li>
-        )}
-      </ol>
-    </nav>
-  );
+function crumbItems({ commune, neighbourhood }: SheetCrumbs): BreadcrumbItem[] {
+  const communeItem = { key: 'commune', content: commune };
+  if (neighbourhood === null) return [communeItem];
+  return [
+    communeItem,
+    {
+      key: 'neighbourhood',
+      content: (
+        <Link
+          href={`/quartiers/${encodeURIComponent(neighbourhood.code)}`}
+          className="text-accent underline"
+        >
+          {neighbourhood.name}
+        </Link>
+      ),
+    },
+  ];
 }
 
 export function SheetHeader({
@@ -48,7 +45,7 @@ export function SheetHeader({
 }: SheetHeaderProps) {
   return (
     <header className="space-y-3">
-      {crumbs === null ? null : <Breadcrumb {...crumbs} />}
+      {crumbs === null ? null : <Breadcrumb items={crumbItems(crumbs)} />}
       <div>
         <h1 className="text-2xl font-semibold min-[720px]:text-page-title">
           {title}

@@ -7,7 +7,7 @@ import { SheetLayout } from '@/components/sheet-layout';
 import { SituationMap } from './situation-map';
 import { type SheetBlockKey, blockSource } from '../_lib/sheet-sources';
 import {
-  SHEET_ENTRIES,
+  sheetEntries,
   climateTile,
   constructionFigure,
   dwellingFigure,
@@ -27,6 +27,7 @@ import { CondominiumBlock } from './condominium-block';
 import { DiagnosisBlock } from './diagnosis-block';
 import { ReferencesBlock } from './dwelling-blocks';
 import { NearbyServicesBlock } from './nearby-services-block';
+import { NeighbourhoodBlock } from './neighbourhood-block';
 import { RisksBlock } from './risks-block';
 
 interface SheetStates {
@@ -77,6 +78,12 @@ function Blocks({ dwelling, risks, services }: SheetStates) {
       />
       <NearbyServicesBlock state={services} source={source('services')} />
       <RisksBlock address={address} state={risks} source={source('risks')} />
+      {dwelling.iris === null ? null : (
+        <NeighbourhoodBlock
+          iris={dwelling.iris}
+          source={source('neighbourhood')}
+        />
+      )}
       <ReferencesBlock dwelling={dwelling} source={source('references')} />
     </>
   );
@@ -107,7 +114,7 @@ export function DwellingSheet({ dwelling }: { dwelling: Dwelling }) {
           rnbId={address.rnbId}
         />
       }
-      entries={SHEET_ENTRIES}
+      entries={sheetEntries(dwelling)}
     >
       <Blocks {...states} />
     </SheetLayout>
