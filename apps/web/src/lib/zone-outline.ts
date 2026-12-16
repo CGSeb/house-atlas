@@ -72,7 +72,15 @@ export function zoneBounds(path: string): ZoneBounds | null {
   ];
 }
 
-export function zoneMapPosition(path: string): string | null {
+interface ZoomRange {
+  minzoom: number;
+  maxzoom: number;
+}
+
+export function zoneMapPosition(
+  path: string,
+  { minzoom, maxzoom }: ZoomRange = NEIGHBOURHOOD_ZOOMS,
+): string | null {
   const extent = zoneExtent(path);
   if (extent === null) return null;
   const { minX, maxX, minY, maxY } = extent;
@@ -84,9 +92,9 @@ export function zoneMapPosition(path: string): string | null {
   const zoomSteps = Math.min(
     Math.max(
       Math.floor(fittingZoom * ZOOM_STEPS_PER_LEVEL),
-      NEIGHBOURHOOD_ZOOMS.minzoom * ZOOM_STEPS_PER_LEVEL,
+      minzoom * ZOOM_STEPS_PER_LEVEL,
     ),
-    NEIGHBOURHOOD_ZOOMS.maxzoom * ZOOM_STEPS_PER_LEVEL - 1,
+    maxzoom * ZOOM_STEPS_PER_LEVEL - 1,
   );
   const longitude = longitudeOf((minX + maxX) / 2);
   const latitude = latitudeOf(-(minY + maxY) / 2);

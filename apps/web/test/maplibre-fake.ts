@@ -17,12 +17,19 @@ export const fake = {
   jumps: [] as unknown[],
   fits: [] as unknown[],
   markers: [] as unknown[],
+  layouts: [] as unknown[],
+  layerLayouts: new Map<string, unknown>(),
+  images: new Map<string, unknown>(),
+  imageResolver: null as ((id: string) => void) | null,
   canvas: document.createElement('canvas'),
 };
 
 export function resetFake(): void {
   fake.handlers.clear();
   fake.layerFilters.clear();
+  fake.layerLayouts.clear();
+  fake.images.clear();
+  fake.imageResolver = null;
   fake.zoom = 16;
   fake.canvas = document.createElement('canvas');
   for (const list of [
@@ -35,6 +42,7 @@ export function resetFake(): void {
     fake.jumps,
     fake.fits,
     fake.markers,
+    fake.layouts,
   ]) {
     list.length = 0;
   }
@@ -74,9 +82,30 @@ class FakeMap {
     fake.hashes.push(window.location.hash);
   }
   addControl(): void {}
-  addLayer({ id, filter }: { id: string; filter?: unknown }): void {
+  addLayer({
+    id,
+    filter,
+    layout,
+  }: {
+    id: string;
+    filter?: unknown;
+    layout?: unknown;
+  }): void {
     fake.layers.push(id);
     if (filter !== undefined) fake.layerFilters.set(id, filter);
+    if (layout !== undefined) fake.layerLayouts.set(id, layout);
+  }
+  setLayoutProperty(id: string, name: string, value: unknown): void {
+    fake.layouts.push({ id, name, value });
+  }
+  setMissingStyleImageResolver(resolver: (id: string) => void): void {
+    fake.imageResolver = resolver;
+  }
+  hasImage(id: string): boolean {
+    return fake.images.has(id);
+  }
+  addImage(id: string, image: unknown, options: unknown): void {
+    fake.images.set(id, { image, options });
   }
   getLayer(id: string): unknown {
     return fake.layers.includes(id) ? { id } : undefined;

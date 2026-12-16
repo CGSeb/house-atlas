@@ -12,6 +12,7 @@ describe('legacyMapUrl', () => {
       '/carte?quartier=310440103#13/43.6123/1.4948',
     ],
     ['?quartier=314110000', '', '/carte?quartier=314110000'],
+    ['?commune=31044', '#11/43.6/1.5', '/carte?commune=31044#11/43.6/1.5'],
     ['?dpe=A,B', '', '/carte?dpe=A,B'],
     ['?periode=avant-1949&utm=x', '', '/carte?periode=avant-1949&utm=x'],
     ['?dpe=', '', '/carte?dpe='],

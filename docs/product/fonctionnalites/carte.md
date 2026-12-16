@@ -1,23 +1,23 @@
 # Carte
 
-La carte sert à situer une adresse, parcourir les bâtiments et comparer les quartiers. Elle occupe sa propre page, `/carte`, sous l'en-tête, et part de la France métropolitaine. On y arrive par le lien « Carte » de l'en-tête, par « Ouvrir la carte » sur l'[accueil](accueil.md) ou par « Voir sur la carte » sur une fiche. Un ancien lien vers l'accueil qui porte une position, un quartier ou un filtre ouvre la carte avec les mêmes paramètres.
+La carte sert à situer une adresse, parcourir les bâtiments et comparer les quartiers. Elle occupe sa propre page, `/carte`, sous l'en-tête, et part de la France métropolitaine. On y arrive par le lien « Carte » de l'en-tête, par « Ouvrir la carte » sur l'[accueil](accueil.md) ou par « Voir sur la carte » sur une fiche. Un ancien lien vers l'accueil qui porte une position, un quartier, une commune ou un filtre ouvre la carte avec les mêmes paramètres.
 
 ## Navigation
 
 - Le fond de carte est le plan de l'IGN. Des boutons permettent de zoomer, de dézoomer et de remettre le nord en haut.
 - Le zoom et le centre de la carte sont gardés dans l'adresse de la page : recharger ou partager le lien rouvre la même vue.
-- Selon le zoom, la carte montre les quartiers (voir [Quartiers](quartiers.md)) ou les bâtiments.
+- Selon le zoom, la carte montre les quartiers (voir [Quartiers](quartiers.md)) ou les bâtiments. Du zoom 8 au zoom 14, elle écrit aussi le nom des communes couvertes dans des étiquettes cliquables (voir [Communes](communes.md)).
 
 ## Mise en page
 
 - Sur un écran d'au moins 720 pixels de large, un seul panneau de 400 pixels se tient à droite de la carte, sans la recouvrir : la carte prend le reste de la largeur. Il dit ce que je regarde, ou ce que j'ai choisi.
 - Au clavier, on passe dans l'ordre de l'écran : l'en-tête, la carte, la barre de légende, puis le panneau.
-- Sur un écran plus étroit (téléphone), le panneau devient une feuille posée en bas de l'écran, à trois hauteurs : réduite, à moitié de l'écran et plein écran (il reste une petite bande de carte en haut). Sa poignée, « Agrandir ou réduire le panneau », passe d'une hauteur à la suivante. La feuille s'ouvre réduite et monte à moitié quand on choisit un bâtiment, une adresse ou un quartier ; la carte, elle, ne bouge pas.
+- Sur un écran plus étroit (téléphone), le panneau devient une feuille posée en bas de l'écran, à trois hauteurs : réduite, à moitié de l'écran et plein écran (il reste une petite bande de carte en haut). Sa poignée, « Agrandir ou réduire le panneau », passe d'une hauteur à la suivante. La feuille s'ouvre réduite et monte à moitié quand on choisit un bâtiment, une adresse, un quartier ou une commune ; la carte, elle, ne bouge pas.
 - Sur téléphone, la barre de légende passe en haut de la carte, les boutons de zoom sous elle, et les crédits des fonds de carte en haut à gauche, sous elle aussi, pour que la feuille ne les cache pas.
 
 ## Le panneau sans sélection
 
-- En vue quartier, le panneau donne les « Quartiers visibles » (voir [Quartiers](quartiers.md)).
+- En vue quartier, le panneau donne les « Communes visibles » (voir [Communes](communes.md)), puis les « Quartiers visibles » (voir [Quartiers](quartiers.md)).
 - À partir du zoom 14, le panneau dit « Vous regardez » et nomme le quartier au centre de la carte, avec sa commune. Il invite à cliquer : « Cliquez un bâtiment pour voir son étiquette énergie et ouvrir sa fiche. » Il donne ensuite les prix médians au m² des maisons et des appartements du quartier, la barre de ses étiquettes énergie et le lien « Ouvrir la fiche du quartier », qui ouvre la [page du quartier](page-quartier.md).
 - Ce quartier change à la fin de chaque déplacement de la carte. Quand le centre de la carte n'est dans aucun quartier couvert, le panneau dit « Hors du territoire pilote ». Tant que la carte n'a pas fini son premier dessin, il dit « Chargement de la carte… ».
 - Si le service ne répond pas, le nom et la commune du quartier restent, avec « Les informations de ce quartier sont indisponibles pour le moment. ».

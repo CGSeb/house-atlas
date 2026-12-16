@@ -1,17 +1,27 @@
 import {
   type AddressSuggestion,
+  CommunePricesSchema,
+  CommuneRentsSchema,
   NeighbourhoodPricesSchema,
   NeighbourhoodRentsSchema,
 } from '@house-atlas/shared';
 import type { Map as MapLibreMap } from 'maplibre-gl';
-import { type RefObject, useCallback } from 'react';
+import { type RefObject, useCallback, useEffect, useRef } from 'react';
 import { useSearchPrefill } from '@/lib/use-address-search-field';
 import { useBuildingLayer } from '@/lib/use-building-layer';
 import { selectedRnbId } from '@/lib/use-building-selection';
+import {
+  communePath,
+  selectedCommuneCode,
+  useCommuneSelection,
+} from '@/lib/use-commune-selection';
 import { useFranceMap } from '@/lib/use-france-map';
 import { useMapFilters } from '@/lib/use-map-filters';
 import { useMapSelection } from '@/lib/use-map-selection';
-import { useNeighbourhoodData } from '@/lib/use-neighbourhood-data';
+import {
+  useLoadedData,
+  useNeighbourhoodData,
+} from '@/lib/use-neighbourhood-data';
 import {
   selectedCode,
   useNeighbourhoodSelection,
@@ -19,13 +29,62 @@ import {
 
 const ADDRESS_ZOOM = 18;
 
+function useSelections(showAddresses: (found: AddressSuggestion[]) => void) {
+  const selection = useMapSelection(showAddresses);
+  const { pick } = selection;
+  const closeNeighbourhood = useRef<() => void>(() => undefined);
+  const closeCommune = useRef<() => void>(() => undefined);
+  const onNeighbourhoodPick = useCallback(() => {
+    pick(null);
+    closeCommune.current();
+  }, [pick]);
+  const onCommunePick = useCallback(() => {
+    pick(null);
+    closeNeighbourhood.current();
+  }, [pick]);
+  const neighbourhoods = useNeighbourhoodSelection(onNeighbourhoodPick);
+  const communes = useCommuneSelection(onCommunePick);
+  const { select: selectNeighbourhood } = neighbourhoods;
+  const { select: selectCommune } = communes;
+  useEffect(() => {
+    closeNeighbourhood.current = () => selectNeighbourhood(null);
+    closeCommune.current = () => selectCommune(null);
+  }, [selectNeighbourhood, selectCommune]);
+  const pickBuilding = useCallback(
+    (rnbId: string | null, list = false): void => {
+      if (rnbId !== null) closeCommune.current();
+      pick(rnbId, list);
+    },
+    [pick],
+  );
+  return {
+    selection: { ...selection, pick: pickBuilding },
+    neighbourhoods,
+    communes,
+  };
+}
+
+function useCommuneData(code: string | null) {
+  const path = code === null ? null : communePath(code);
+  return {
+    prices: useLoadedData(
+      path === null ? null : `${path}/prices`,
+      CommunePricesSchema,
+    ),
+    rents: useLoadedData(
+      path === null ? null : `${path}/rents`,
+      CommuneRentsSchema,
+    ),
+  };
+}
+
 export function useMapLayers(container: RefObject<HTMLElement | null>) {
   const search = useSearchPrefill();
-  const selection = useMapSelection(search.showAddresses);
-  const { pick } = selection;
-  const closeBuilding = useCallback(() => pick(null), [pick]);
-  const neighbourhoods = useNeighbourhoodSelection(closeBuilding);
+  const { selection, neighbourhoods, communes } = useSelections(
+    search.showAddresses,
+  );
   const { connect } = neighbourhoods;
+  const { connect: connectCommunes } = communes;
   const code = selectedCode(neighbourhoods.selection);
   const prices = useNeighbourhoodData(
     code,
@@ -33,10 +92,11 @@ export function useMapLayers(container: RefObject<HTMLElement | null>) {
     NeighbourhoodPricesSchema,
   );
   const rents = useNeighbourhoodData(code, 'rents', NeighbourhoodRentsSchema);
+  const communeData = useCommuneData(selectedCommuneCode(communes.selection));
   const filters = useMapFilters();
   const { currentFilters, connect: connectFilters } = filters;
   const selected = selectedRnbId(selection.selection);
-  const buildings = useBuildingLayer(selected, pick);
+  const buildings = useBuildingLayer(selected, selection.pick);
   const { connect: connectBuildings } = buildings;
 
   const connectLayers = useCallback(
@@ -45,8 +105,15 @@ export function useMapLayers(container: RefObject<HTMLElement | null>) {
       connectBuildings(map, { origin, filters: () => currentFilters.current });
       connectFilters(map);
       connect(map, origin);
+      connectCommunes(map);
     },
-    [connectBuildings, connect, currentFilters, connectFilters],
+    [
+      connectBuildings,
+      connect,
+      connectCommunes,
+      currentFilters,
+      connectFilters,
+    ],
   );
   const { mapRef, busy } = useFranceMap(container, connectLayers);
   return {
@@ -54,8 +121,10 @@ export function useMapLayers(container: RefObject<HTMLElement | null>) {
     selection,
     selected,
     neighbourhoods,
+    communes,
     prices,
     rents,
+    communeData,
     filters,
     visible: buildings.visible,
     mapRef,
@@ -67,6 +136,7 @@ export type MapLayers = ReturnType<typeof useMapLayers>;
 
 export function addressShower({
   neighbourhoods,
+  communes,
   selection,
   mapRef,
 }: MapLayers) {
@@ -76,16 +146,23 @@ export function addressShower({
       zoom: ADDRESS_ZOOM,
     });
     neighbourhoods.select(null);
+    communes.select(null);
     selection.choose(suggestion);
   };
 }
 
-export function selectionKey({ selection, neighbourhoods }: MapLayers) {
+export function selectionKey({
+  selection,
+  neighbourhoods,
+  communes,
+}: MapLayers) {
   const rnbId = selectedRnbId(selection.selection);
   if (rnbId !== null) return `building:${rnbId}`;
   if (selection.addressOnly !== null) {
     return `address:${selection.addressOnly.id}`;
   }
   const code = selectedCode(neighbourhoods.selection);
-  return code === null ? null : `neighbourhood:${code}`;
+  if (code !== null) return `neighbourhood:${code}`;
+  const commune = selectedCommuneCode(communes.selection);
+  return commune === null ? null : `commune:${commune}`;
 }

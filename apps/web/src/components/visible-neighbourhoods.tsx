@@ -16,6 +16,16 @@ interface VisibleNeighbourhoodsProps {
   selectedCode: string | null;
   onSelect: (code: string) => void;
   summaryOf?: SummaryOf;
+  communesListed?: boolean;
+}
+
+function promptOf(listed: boolean, communesListed: boolean): string {
+  if (listed) {
+    return 'Cliquez un quartier sur la carte ou dans la liste. Flèches haut et bas pour parcourir.';
+  }
+  return communesListed
+    ? 'Zoomez pour voir les quartiers de ces communes.'
+    : 'Aucun quartier à l’écran : zoomez sur le territoire pilote pour voir ses quartiers.';
 }
 
 const LOADING = { status: 'loading' } as const;
@@ -68,6 +78,7 @@ export function VisibleNeighbourhoods({
   selectedCode,
   onSelect,
   summaryOf = noSummary,
+  communesListed = false,
 }: VisibleNeighbourhoodsProps) {
   const { list, itemProps } = useRovingList(
     neighbourhoods.map(({ code }) => code),
@@ -78,9 +89,7 @@ export function VisibleNeighbourhoods({
     <nav aria-label="Quartiers visibles">
       <PanelHeader title="Quartiers visibles">
         <p className="text-sm text-muted">
-          {neighbourhoods.length === 0
-            ? 'Aucun quartier à l’écran : zoomez sur le territoire pilote pour voir ses quartiers.'
-            : 'Cliquez un quartier sur la carte ou dans la liste. Flèches haut et bas pour parcourir.'}
+          {promptOf(neighbourhoods.length > 0, communesListed)}
         </p>
       </PanelHeader>
       <PanelBody>

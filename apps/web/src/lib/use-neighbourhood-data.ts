@@ -6,20 +6,57 @@ export type DataState<T> =
 
 type Resource = 'prices' | 'rents';
 
-export async function fetchData<T>(
+async function fetchJson<T>(
+  path: string,
+  schema: z.ZodType<T>,
+  signal: AbortSignal,
+): Promise<T> {
+  const response = await fetch(path, { signal });
+  if (!response.ok) {
+    throw new Error(`${path} answered ${response.status}`);
+  }
+  return schema.parse(await response.json());
+}
+
+export function fetchData<T>(
   code: string,
   resource: Resource,
   schema: z.ZodType<T>,
   signal: AbortSignal,
 ): Promise<T> {
-  const response = await fetch(
+  return fetchJson(
     `/neighbourhoods/${encodeURIComponent(code)}/${resource}`,
-    { signal },
+    schema,
+    signal,
   );
-  if (!response.ok) {
-    throw new Error(`${resource} of ${code} answered ${response.status}`);
-  }
-  return schema.parse(await response.json());
+}
+
+export function useLoadedData<T>(
+  path: string | null,
+  schema: z.ZodType<T>,
+): DataState<T> {
+  const [loaded, setLoaded] = useState<{
+    path: string;
+    state: DataState<T>;
+  } | null>(null);
+
+  useEffect(() => {
+    if (path === null) return undefined;
+    const controller = new AbortController();
+    fetchJson(path, schema, controller.signal).then(
+      (data) => setLoaded({ path, state: { status: 'ready', data } }),
+      () => {
+        if (!controller.signal.aborted) {
+          setLoaded({ path, state: { status: 'error' } });
+        }
+      },
+    );
+    return () => controller.abort();
+  }, [path, schema]);
+
+  return loaded !== null && loaded.path === path
+    ? loaded.state
+    : { status: 'loading' };
 }
 
 export function useNeighbourhoodData<T>(
@@ -27,26 +64,10 @@ export function useNeighbourhoodData<T>(
   resource: Resource,
   schema: z.ZodType<T>,
 ): DataState<T> {
-  const [loaded, setLoaded] = useState<{
-    code: string;
-    state: DataState<T>;
-  } | null>(null);
-
-  useEffect(() => {
-    if (code === null) return undefined;
-    const controller = new AbortController();
-    fetchData(code, resource, schema, controller.signal).then(
-      (data) => setLoaded({ code, state: { status: 'ready', data } }),
-      () => {
-        if (!controller.signal.aborted) {
-          setLoaded({ code, state: { status: 'error' } });
-        }
-      },
-    );
-    return () => controller.abort();
-  }, [code, resource, schema]);
-
-  return loaded !== null && loaded.code === code
-    ? loaded.state
-    : { status: 'loading' };
+  return useLoadedData(
+    code === null
+      ? null
+      : `/neighbourhoods/${encodeURIComponent(code)}/${resource}`,
+    schema,
+  );
 }
