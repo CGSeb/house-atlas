@@ -19,6 +19,8 @@ import { NeighbourhoodLoading } from '../_components/neighbourhood-loading';
 import NotFound from './not-found';
 import NeighbourhoodPage, { generateMetadata } from './page';
 
+vi.mock('maplibre-gl', () => import('../../../../test/maplibre-fake'));
+
 const NOT_FOUND = 'NEXT_HTTP_ERROR_FALLBACK;404';
 
 const failing = () => new Response(null, { status: 502 });

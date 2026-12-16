@@ -15,6 +15,7 @@ export const fake = {
   sources: [] as unknown[],
   hashes: [] as string[],
   jumps: [] as unknown[],
+  fits: [] as unknown[],
   markers: [] as unknown[],
   canvas: document.createElement('canvas'),
 };
@@ -32,6 +33,7 @@ export function resetFake(): void {
     fake.sources,
     fake.hashes,
     fake.jumps,
+    fake.fits,
     fake.markers,
   ]) {
     list.length = 0;
@@ -102,6 +104,9 @@ class FakeMap {
   }
   jumpTo(options: unknown): void {
     fake.jumps.push(options);
+  }
+  fitBounds(bounds: unknown, options: unknown): void {
+    fake.fits.push({ bounds, options });
   }
   queryRenderedFeatures(): unknown[] {
     return fake.features;

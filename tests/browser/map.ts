@@ -48,6 +48,14 @@ export async function mapColors(page: Page, mask: Locator[]): Promise<number> {
 
 export async function pixelsOfColor(page: Page, hex: string): Promise<number> {
   const png = await mapRegion(page).screenshot({ mask: mapOverlays(page) });
+  return pixelsOfColorIn(page, png, hex);
+}
+
+export async function pixelsOfColorIn(
+  page: Page,
+  png: Buffer,
+  hex: string,
+): Promise<number> {
   return page.evaluate(
     async ([base64, color]) => {
       const image = new Image();

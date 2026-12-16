@@ -1,8 +1,14 @@
 import { expect, test } from './fixtures.ts';
-import { clickMap, pixelsOfColor, waitForMapIdle } from './map.ts';
+import {
+  clickMap,
+  pixelsOfColor,
+  pixelsOfColorIn,
+  waitForMapIdle,
+} from './map.ts';
 
 const PECHBUSQUE_VIEW = '/carte#13/43.5265/1.458';
 const NEIGHBOURHOOD_OUTLINE = '#1d4ed8';
+const OFFLINE_PLAN_OVER_BALMA = '#c3a5be';
 
 test('Clic sur un quartier', async ({ page }) => {
   await page.goto(PECHBUSQUE_VIEW);
@@ -76,4 +82,20 @@ test('Contour du quartier sélectionné', async ({ page }) => {
   await clickMap(page, { lon: 1.485, lat: 43.5265 });
   await expect(panel).toBeHidden();
   await expect(page).toHaveURL(PECHBUSQUE_VIEW);
+});
+
+test('Petite carte de la fiche quartier sur le plan', async ({ page }) => {
+  await page.goto('/quartiers/310440102');
+  const smallMap = page
+    .getByRole('img', { name: 'Contour du quartier La Plaine' })
+    .locator('..');
+  await expect
+    .poll(async () =>
+      pixelsOfColorIn(
+        page,
+        await smallMap.screenshot(),
+        OFFLINE_PLAN_OVER_BALMA,
+      ),
+    )
+    .toBeGreaterThan(5000);
 });
