@@ -81,8 +81,8 @@ describe('the neighbourhood page', () => {
     expect(figure('Appartements, prix médian')).toBe(
       'Appartements, prix médian3 480€/m²sur 228 ventes',
     );
-    expect(figure('Loyer maison')).toBe(
-      'Loyer maison14,9€/m²charges comprises, commune',
+    expect(figure('Loyer maison (commune)')).toBe(
+      'Loyer maison (commune)14,9€/m²charges comprises',
     );
     expect(figure('Bâtiments')).toBe('Bâtiments481selon le RNB');
     expect(
@@ -130,7 +130,9 @@ describe('the neighbourhood page', () => {
       rents: withoutEstimate(balmaRents('310440102')),
     });
 
-    expect(figure('Loyer maison')).toBe('Loyer maison–Aucune estimation');
+    expect(figure('Loyer maison (commune)')).toBe(
+      'Loyer maison (commune)–Aucune estimation',
+    );
     expect(
       within(
         screen.getByRole('region', { name: 'Loyers de la commune : Balma' }),

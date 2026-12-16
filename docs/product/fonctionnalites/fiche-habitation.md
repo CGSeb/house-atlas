@@ -96,7 +96,7 @@ Chaque bloc se termine par sa source, repliée sur une ligne avec sa date (« So
 ### Quartier
 
 - Son titre nomme le quartier IRIS de l'adresse : « Quartier : Le Château ».
-- Trois tuiles : le prix médian au m² des maisons et celui des appartements du quartier, avec leur nombre de ventes (ou « Données insuffisantes » sous 5 ventes, voir [Prix du quartier](prix-quartier.md)), et le loyer estimé au m² d'une maison dans la commune (ou « Aucune estimation », voir [Loyers de la commune](loyers-commune.md)).
+- Quatre tuiles : le prix médian au m² des maisons et celui des appartements du quartier, avec leur nombre de ventes (ou « Données insuffisantes » sous 5 ventes, voir [Prix du quartier](prix-quartier.md)), puis le loyer estimé au m² d'un appartement et celui d'une maison dans la commune, « Loyer appartement (commune) » et « Loyer maison (commune) », chacun avec « Aucune estimation » quand la commune n'en a pas pour ce type de bien (voir [Loyers de la commune](loyers-commune.md)).
 - La barre des étiquettes énergie du quartier, avec le nombre de DPE sur lequel elle repose.
 - Le lien « Voir la fiche du quartier » ouvre la [page du quartier](page-quartier.md).
 - Ce sont des agrégats du quartier : le bloc ne montre aucune vente individuelle.

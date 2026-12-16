@@ -11,6 +11,7 @@ import {
   stubSheetApi,
 } from '../../../../test/dwelling-fixtures';
 import { resetFake } from '../../../../test/maplibre-fake';
+import { balmaRents } from '../../../../test/neighbourhood-fixtures';
 import { DwellingSheet } from './dwelling-sheet';
 
 vi.mock('maplibre-gl', () => import('../../../../test/maplibre-fake'));
@@ -46,8 +47,11 @@ describe('DwellingSheet neighbourhood block', () => {
     expect(figure('Appartements, prix médian')).toBe(
       'Appartements, prix médian3 380€/m²sur 145 ventes',
     );
-    expect(figure('Loyer maison')).toBe(
-      'Loyer maison14,9€/m²charges comprises, commune',
+    expect(figure('Loyer appartement (commune)')).toBe(
+      'Loyer appartement (commune)13,5€/m²charges comprises',
+    );
+    expect(figure('Loyer maison (commune)')).toBe(
+      'Loyer maison (commune)14,9€/m²charges comprises',
     );
     const labels = await within(block()).findByRole('figure');
     expect(labels.textContent).toContain('Étiquettes énergie sur 581 DPE');
@@ -74,8 +78,35 @@ describe('DwellingSheet neighbourhood block', () => {
     expect(figure('Maisons, prix médian')).toBe(
       'Maisons, prix médian–Indisponible pour le moment',
     );
-    expect(figure('Loyer maison')).toBe(
-      'Loyer maison–Indisponible pour le moment',
+    expect(figure('Loyer appartement (commune)')).toBe(
+      'Loyer appartement (commune)–Indisponible pour le moment',
+    );
+    expect(figure('Loyer maison (commune)')).toBe(
+      'Loyer maison (commune)–Indisponible pour le moment',
+    );
+  });
+
+  it('says which property type has no rent estimate in the commune', async () => {
+    const rents = balmaRents('310440104');
+    stubSheetApi({
+      rents: {
+        ...rents,
+        propertyTypes: rents.propertyTypes.map((type) =>
+          type.propertyType === 'apartment'
+            ? { ...type, estimate: null }
+            : type,
+        ),
+      },
+    });
+    render(<DwellingSheet dwelling={florealDwelling} />);
+
+    await waitFor(() => {
+      expect(figure('Loyer appartement (commune)')).toBe(
+        'Loyer appartement (commune)–Aucune estimation',
+      );
+    });
+    expect(figure('Loyer maison (commune)')).toBe(
+      'Loyer maison (commune)14,9€/m²charges comprises',
     );
   });
 
@@ -102,7 +133,7 @@ describe('DwellingSheet neighbourhood block', () => {
 
     await within(block()).findByRole('figure');
     await waitFor(() => {
-      expect(figure('Loyer maison')).toContain('14,9');
+      expect(figure('Loyer maison (commune)')).toContain('14,9');
     });
     const content = block().cloneNode(true);
     if (!(content instanceof HTMLElement)) throw new Error('no block');
@@ -113,7 +144,7 @@ describe('DwellingSheet neighbourhood block', () => {
     const amounts = [...text.matchAll(/([\d ,]+)€\/m²/g)].map(([, value]) =>
       (value ?? '').trim(),
     );
-    expect(amounts).toEqual(['3 960', '3 380', '14,9']);
+    expect(amounts).toEqual(['3 960', '3 380', '13,5', '14,9']);
   });
 
   it('says that a price rests on too few sales', async () => {

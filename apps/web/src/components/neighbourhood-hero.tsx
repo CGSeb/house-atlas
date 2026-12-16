@@ -63,7 +63,7 @@ export function NeighbourhoodHero({
         </div>
         <div className="grid grid-cols-2 gap-2 min-[720px]:grid-cols-4">
           <PriceFigures prices={prices} />
-          <RentFigure rents={rents} propertyType="house" />
+          <RentFigure rents={rents} propertyType="house" communeInLabel />
           <BuildingsFigure buildings={neighbourhood.buildings} />
         </div>
         <div className="flex flex-wrap items-center gap-2">

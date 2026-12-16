@@ -46,7 +46,16 @@ const RENT_LABELS: Record<PropertyType, string> = {
   apartment: 'Loyer appartement',
 };
 
-function rentText(rents: NeighbourhoodRents, type: PropertyType): FigureText {
+const COMMUNE_RENT_LABELS: Record<PropertyType, string> = {
+  house: 'Loyer maison (commune)',
+  apartment: 'Loyer appartement (commune)',
+};
+
+function rentText(
+  rents: NeighbourhoodRents,
+  type: PropertyType,
+  context: string,
+): FigureText {
   const estimate = rents.propertyTypes.find(
     ({ propertyType }) => propertyType === type,
   )?.estimate;
@@ -56,7 +65,7 @@ function rentText(rents: NeighbourhoodRents, type: PropertyType): FigureText {
   return {
     value: tenth.format(estimate.rentPerSqm),
     unit: '€/m²',
-    context: 'charges comprises, commune',
+    context,
   };
 }
 
@@ -95,14 +104,20 @@ export function PriceFigures({
 export function RentFigure({
   rents,
   propertyType = 'apartment',
+  communeInLabel = false,
 }: {
   rents: DataState<NeighbourhoodRents>;
   propertyType?: PropertyType;
+  communeInLabel?: boolean;
 }) {
+  const labels = communeInLabel ? COMMUNE_RENT_LABELS : RENT_LABELS;
+  const context = communeInLabel
+    ? 'charges comprises'
+    : 'charges comprises, commune';
   return (
     <Figure
-      label={RENT_LABELS[propertyType]}
-      text={textOf(rents, (data) => rentText(data, propertyType))}
+      label={labels[propertyType]}
+      text={textOf(rents, (data) => rentText(data, propertyType, context))}
     />
   );
 }

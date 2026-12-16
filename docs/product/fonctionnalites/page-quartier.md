@@ -20,7 +20,7 @@ Un quartier a sa propre page, que je peux partager comme celle d'une adresse : j
 | ------------------------- | -------------------------------------------------------------- | --------------------------------------- |
 | Maisons, prix médian      | le prix médian au m² sur la période, avec son nombre de ventes | « Données insuffisantes » sous 5 ventes |
 | Appartements, prix médian | le prix médian au m² sur la période, avec son nombre de ventes | « Données insuffisantes » sous 5 ventes |
-| Loyer maison              | le loyer estimé au m² d'une maison dans la commune             | « Aucune estimation »                   |
+| Loyer maison (commune)    | le loyer estimé au m² d'une maison dans la commune             | « Aucune estimation »                   |
 | Bâtiments                 | le nombre de bâtiments du quartier                             |                                         |
 
 - Deux boutons : « Voir sur la carte » ouvre la carte avec ce quartier sélectionné ; « Copier le lien » copie l'adresse de la page et annonce « Lien copié ».
