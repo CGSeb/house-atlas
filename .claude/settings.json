@@ -22,7 +22,6 @@
       "Bash(pnpm db:migrate)",
       "Bash(pnpm verify *)",
       "Bash(pnpm -s verify *)",
-      "Bash(pnpm verify:check)",
       "Read(./.env.example)"
     ],
     "deny": [

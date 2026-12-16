@@ -18,7 +18,7 @@
 | `research`                          | Data sources research (inventory, join keys, interactive graph). Not linted or formatted                                                                                                     |
 | `docker/`                           | Local services: PostgreSQL + PostGIS on `:5433`, Martin vector tiles on `:3001` (`pnpm db:up`)                                                                                               |
 | `.claude/hooks`                     | Claude Code hooks: guard risky commands, format and lint after each edit                                                                                                                     |
-| `.claude/skills/verify-house-atlas` | Live verification skill: launches the app from an empty database, drives it in a real browser, and holds the feature map (`features/`)                                                       |
+| `.claude/skills/verify-house-atlas` | Live verification skill: launches the app from an empty database, drives it in a real browser, to look at a change in the real app                                                           |
 | `tests/browser`                     | Browser tests on the real map (Playwright): launch the app once with the pilot data and drive the map in Chromium                                                                            |
 | `scripts/`                          | Repository tooling (commit message check)                                                                                                                                                    |
 
@@ -34,7 +34,6 @@
 | `pnpm dev`                                  | Front on `:3000`, API on `:4000` (needs `pnpm db:up` for a live database)                                                                                                              |
 | `pnpm data:load`, `pnpm data:validate`      | Load `data/pilot` into `DATABASE_URL` and check its joins; `pnpm data:extract [source…]` rebuilds the extract, or only the named sources                                               |
 | `pnpm test:browser [playwright args]`       | Browser tests on the real map: one launch of the app (pilot data, production build, tiles, offline base map), then the suite (`pnpm test:browser -g Filtre`). Not part of `pnpm check` |
-| `pnpm verify replay [feature]`              | Replay the feature sheets in the real app, each on a fresh run (paused: CI replays them only when run by hand)                                                                         |
 | `pnpm --filter @house-atlas/<pkg> <script>` | Run one package's script (`web`, `api`, `pipeline`, `shared`)                                                                                                                          |
 
 ## Definition of done
@@ -42,7 +41,7 @@
 Before you commit, open a pull request or hand the work back:
 
 1. Run `pnpm check` from the root (and `pnpm build` if you touched config, dependencies or `next.config.ts`). It needs the local Postgres (`pnpm db:up`), since the API e2e tests run against a real database.
-2. When the change alters what a user sees or does, prove each behaviour with a test that asserts it: a front test for what the user sees, an API e2e test for the figures. The replay of the `verify-house-atlas` feature sheets is paused until a small browser suite on the real map replaces it: do not update or replay the sheets. The skill stays available to look at a change in the real app.
+2. When the change alters what a user sees or does, prove each behaviour with a test that asserts it: a front test for what the user sees, an API e2e test for the figures. The `verify-house-atlas` skill stays available to look at a change in the real app.
 3. A change to the map, its page, its panel or the tiles also ends with `pnpm test:browser` (it needs Docker and the local Postgres). A case enters that suite only for what goes through the real map: its style and colors, layers and filters, selection by click, the URL parameters it writes, the tiles, the production build, or the real wiring between the front, the API and the tiles. Everything else is proven by a front test or an API e2e test.
 4. Fix every failure and run it again until it passes. Never commit, push or report the work as done while a check fails.
 5. Never skip, delete or loosen a test, a lint rule or a compiler flag to make a check pass: fix the code. Change a test or a rule only if it is wrong, and say why in your summary.
@@ -78,7 +77,6 @@ Every rule below fails `pnpm check` (so CI) and its error message says what to d
 | Every component of `apps/web/src/components` has a Storybook story, and its stories pass axe                                                                                           | `apps/web/src/components/stories.test.tsx`, `build-storybook`                                                                                                              |
 | No comment added to the code, tool directives aside                                                                                                                                    | `scripts/check-comments.ts` (`pnpm comments`)                                                                                                                              |
 | Individual DVF sales stay out of the front and of the API, except the neighbourhood aggregates                                                                                         | `scripts/check-product.ts` (`pnpm product`)                                                                                                                                |
-| Feature sheets follow their contract and only use commands the harness has                                                                                                             | `pnpm verify:check`, tested in `pnpm check`                                                                                                                                |
 | Migrations match the Drizzle schema                                                                                                                                                    | CI runs `db:generate` and fails if it creates a file                                                                                                                       |
 | Environment variables are valid before the app starts                                                                                                                                  | Zod schemas in `config/env.ts`, `lib/server-env.ts`, `lib/public-env.ts`                                                                                                   |
 | Agents do not push to `main`, bypass git hooks or read `.env`; a feature branch is force-pushed only with `--force-with-lease`                                                         | Claude Code `PreToolUse` hook (`scripts/command-guard.ts`)                                                                                                                 |
@@ -103,7 +101,7 @@ The compiler and the linter are strict on purpose (`noUncheckedIndexedAccess`, `
 - **API e2e tests** (`*.e2e-spec.ts`, `pnpm test:e2e`): the real `AppModule` over HTTP (`app.inject`) against a real PostGIS. Vitest's global setup creates an empty database next to the one in `DATABASE_URL`, applies every migration, gives its URL through `inject('databaseUrl')`, and drops it afterwards. Never mock the database in an e2e test; test what a client of the API observes.
 - **Front tests** (`*.test.tsx`, `pnpm test` in `apps/web`): Testing Library on happy-dom; query by role or visible text and assert what the user sees. An async server component renders with `render(await Component())`; stub `fetch` with `vi.stubGlobal`.
 - **Schema changes**: edit `apps/api/src/db/schema.ts`, run `pnpm --filter @house-atlas/api db:generate` and commit the generated folder in `apps/api/drizzle/`; never edit a migration that is on `main`. SQL Drizzle cannot express (extensions, functions) goes in a custom migration: `drizzle-kit generate --custom --name <name>`. `pnpm db:migrate` applies migrations to the local database.
-- **Pilot data**: the figures a feature shows are checked against `data/pilot`, never invented for a test. The tables belong to the Drizzle schema; the pipeline only fills them. A join rate below its minimum in `apps/pipeline/src/checks.ts` is a data problem to fix, not a threshold to lower.
+- **Pilot data**: a figure is proven by the API e2e test that computes it, on the rows that test inserts; the joins of the pilot (`data/pilot`) are proven by `pnpm data:validate`. The tables belong to the Drizzle schema; the pipeline only fills them. A join rate below its minimum in `apps/pipeline/src/checks.ts` is a data problem to fix, not a threshold to lower.
 - **Environment variables** are parsed with Zod at startup: `apps/api/src/config/env.ts` (read through `ConfigService<Env, true>`), `apps/web/src/lib/server-env.ts` (server only) and `apps/web/src/lib/public-env.ts` (`NEXT_PUBLIC_*`, read by full name). A new variable goes in its schema and in `.env.example`; never read `process.env` elsewhere.
 
 ## Product and design
@@ -126,7 +124,7 @@ The compiler and the linter are strict on purpose (`noUncheckedIndexedAccess`, `
 ## Languages
 
 - **French**: what a person reads about the product or the work: the interface, `docs/`, `research/`, issues, pull request descriptions and every comment on GitHub (reviews, issues, merge reports).
-- **English**: what sits with the code or drives the agents: code, comments, commit messages, pull request titles (they become the squash commit message), branch names, `AGENTS.md`, `CLAUDE.md`, the skills and the feature sheets of `features/` (the interface text they quote stays in French).
+- **English**: what sits with the code or drives the agents: code, comments, commit messages, pull request titles (they become the squash commit message), branch names, `AGENTS.md`, `CLAUDE.md` and the skills.
 
 ## Git
 

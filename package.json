@@ -25,7 +25,6 @@
     "data:load": "pnpm --filter @house-atlas/pipeline load",
     "data:validate": "pnpm --filter @house-atlas/pipeline validate",
     "verify": "node .claude/skills/verify-house-atlas/helpers/verify.ts",
-    "verify:check": "node .claude/skills/verify-house-atlas/helpers/check-map.ts",
     "lint:root": "oxlint --type-aware --deny-warnings .claude scripts",
     "typecheck:root": "tsc --noEmit",
     "knip": "knip",

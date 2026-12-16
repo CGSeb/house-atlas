@@ -34,3 +34,4 @@ Un détail d'implémentation qu'un relecteur comprend en lisant le code n'en mé
 | [0011](0011-preuve-dans-l-application-reelle.md)  | Prouver chaque fonctionnalité dans l'application réelle        | Remplacée par 0013 |
 | [0012](0012-documentation-fonctionnelle.md)       | Une documentation fonctionnelle à la place des specs du dépôt  | Acceptée           |
 | [0013](0013-preuve-par-les-tests.md)              | Prouver par les tests, et une petite suite sur la vraie carte  | Acceptée           |
+| [0014](0014-suppression-des-fiches.md)            | Supprimer les fiches de vérification et leur rejeu             | Acceptée           |
