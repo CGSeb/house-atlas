@@ -37,5 +37,51 @@ services:
       db:
         condition: service_healthy
 
+  migrate:
+    profiles: [app]
+    build:
+      context: .
+      target: migrate
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-house_atlas}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-house_atlas}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    profiles: [app]
+    build:
+      context: .
+      target: api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-house_atlas}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-house_atlas}
+      PORT: 4000
+      WEB_ORIGIN: http://localhost:${APP_WEB_PORT:-3000}
+    ports:
+      - '127.0.0.1:${APP_API_PORT:-4000}:4000'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    profiles: [app]
+    build:
+      context: .
+      target: web
+      args:
+        NEXT_PUBLIC_MAP_STYLE_URL: ${NEXT_PUBLIC_MAP_STYLE_URL:-}
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:4000
+      MARTIN_URL: http://tiles:3000
+    ports:
+      - '127.0.0.1:${APP_WEB_PORT:-3000}:3000'
+    depends_on:
+      api:
+        condition: service_healthy
+      tiles:
+        condition: service_started
+
 volumes:
   db-data:
