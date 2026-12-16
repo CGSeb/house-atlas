@@ -15,13 +15,32 @@ import {
 interface AddressSearchProps {
   onSelect: (suggestion: AddressSuggestion) => void;
   prefill?: AddressSearchPrefill | undefined;
+  size?: keyof typeof SIZES;
 }
+
+const SIZES = {
+  regular: {
+    field: 'h-11 pl-10 text-sm',
+    icon: 'top-3 left-3.5 size-5',
+    hint: 'top-3',
+  },
+  large: {
+    field: 'h-15 pl-13 text-lg shadow-sm',
+    icon: 'top-4.5 left-4.5 size-6',
+    hint: 'top-4.5',
+  },
+} as const;
 
 /**
  * Address field whose suggestions are reached with the arrow keys. `prefill`
  * is read on mount: give the component a new `key` to write in it again.
  */
-export function AddressSearch({ onSelect, prefill }: AddressSearchProps) {
+export function AddressSearch({
+  onSelect,
+  prefill,
+  size = 'regular',
+}: AddressSearchProps) {
+  const sized = SIZES[size];
   const fieldId = useId();
   const hintId = useId();
   const fieldRef = useRef<HTMLInputElement>(null);
@@ -51,16 +70,16 @@ export function AddressSearch({ onSelect, prefill }: AddressSearchProps) {
         onClick={search.reopen}
         onKeyDown={search.onFieldKeyDown}
         aria-describedby={search.hint === null ? undefined : hintId}
-        className={`h-11 w-full rounded-full border border-muted bg-surface-raised pl-10 text-sm text-foreground placeholder:text-muted focus:border-accent ${search.hint === null ? 'pr-4' : 'pr-28'}`}
+        className={`w-full rounded-full border border-muted bg-surface-raised text-foreground placeholder:text-muted focus:border-accent ${sized.field} ${search.hint === null ? 'pr-4' : 'pr-28'}`}
       />
       <Search
         aria-hidden
-        className="pointer-events-none absolute top-3 left-3.5 size-5 text-muted"
+        className={`pointer-events-none absolute text-muted ${sized.icon}`}
       />
       {search.hint === null ? null : (
         <span
           id={hintId}
-          className="pointer-events-none absolute top-3 right-4 text-sm text-muted"
+          className={`pointer-events-none absolute right-4 text-sm text-muted ${sized.hint}`}
         >
           ({search.hint})
         </span>

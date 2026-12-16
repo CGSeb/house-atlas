@@ -18,3 +18,4 @@ export default meta;
 type Story = StoryObj<typeof AddressSearch>;
 
 export const Empty: Story = {};
+export const Large: Story = { args: { size: 'large' } };

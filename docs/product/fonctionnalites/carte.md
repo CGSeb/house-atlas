@@ -1,6 +1,6 @@
 # Carte
 
-La carte sert à situer une adresse, parcourir les bâtiments et comparer les quartiers. Elle occupe la page d'accueil, sous l'en-tête, et part de la France métropolitaine.
+La carte sert à situer une adresse, parcourir les bâtiments et comparer les quartiers. Elle occupe sa propre page, `/carte`, sous l'en-tête, et part de la France métropolitaine. On y arrive par le lien « Carte » de l'en-tête, par « Ouvrir la carte » sur l'[accueil](accueil.md) ou par « Voir sur la carte » sur une fiche. Un ancien lien vers l'accueil qui porte une position, un quartier ou un filtre ouvre la carte avec les mêmes paramètres.
 
 ## Navigation
 

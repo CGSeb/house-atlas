@@ -166,6 +166,7 @@ export function FranceMap({ banner }: FranceMapProps) {
     <>
       <SiteHeader
         brandAsHeading
+        onMap
         prefill={{ key: search.key, value: search.prefill }}
         onSelectAddress={addressShower(map)}
       />

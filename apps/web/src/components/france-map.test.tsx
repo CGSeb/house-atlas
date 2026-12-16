@@ -121,6 +121,13 @@ describe('FranceMap', () => {
     expect(link.getAttribute('href')).toBe('/habitations/31044_0329_00014');
   });
 
+  it('marks the Carte link of its header as the current page', () => {
+    render(<FranceMap />);
+    expect(
+      screen.getByRole('link', { name: 'Carte' }).getAttribute('aria-current'),
+    ).toBe('page');
+  });
+
   it('keeps the position in the URL', () => {
     render(<FranceMap />);
     expect(fake.options[0]).toMatchObject({ hash: true });

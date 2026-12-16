@@ -46,6 +46,10 @@ const GROUPS: Record<
   periods: { param: 'periode', options: PERIOD_OPTIONS },
 };
 
+export const FILTER_URL_PARAMS: readonly string[] = Object.values(GROUPS).map(
+  ({ param }) => param,
+);
+
 const allValues = (group: FilterGroup): string[] =>
   GROUPS[group].options.map(({ value }) => value);
 

@@ -1,10 +1,12 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SheetHeader } from './sheet-header';
+import { SearchHeader } from './search-header';
 
 const push = vi.hoisted(() => vi.fn<(href: string) => void>());
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push }),
+}));
 
 const SUGGESTION = {
   id: '31044_1490_00014',
@@ -14,7 +16,7 @@ const SUGGESTION = {
   latitude: 43.614343,
 };
 
-describe('SheetHeader', () => {
+describe('SearchHeader', () => {
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
@@ -27,7 +29,7 @@ describe('SheetHeader', () => {
         .fn<typeof fetch>()
         .mockResolvedValue(Response.json({ suggestions: [SUGGESTION] })),
     );
-    render(<SheetHeader />);
+    render(<SearchHeader />);
 
     fireEvent.change(
       screen.getByRole('searchbox', { name: 'Rechercher une adresse' }),

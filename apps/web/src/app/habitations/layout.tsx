@@ -1,11 +1,11 @@
-import { SheetHeader } from './_components/sheet-header';
+import { SearchHeader } from '../_components/search-header';
 
 export default function HabitationsLayout({
   children,
 }: LayoutProps<'/habitations'>) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <SheetHeader />
+      <SearchHeader />
       {children}
     </div>
   );

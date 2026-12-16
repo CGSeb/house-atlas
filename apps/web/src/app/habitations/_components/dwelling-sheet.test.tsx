@@ -117,9 +117,9 @@ describe('DwellingSheet', () => {
       expect(within(iris).getByText(value)).toBeDefined();
     }
     expect(iris.textContent).toContain('Un IRIS est un quartier');
-    expect(
-      screen.getByRole('link', { name: 'Voir sur la carte' }),
-    ).toHaveProperty('hash', '#18/43.61425/1.49534');
+    const mapLink = screen.getByRole('link', { name: 'Voir sur la carte' });
+    expect(mapLink).toHaveProperty('pathname', '/carte');
+    expect(mapLink).toHaveProperty('hash', '#18/43.61425/1.49534');
   });
 
   it('names each source in plain words with the date of the extract', () => {
