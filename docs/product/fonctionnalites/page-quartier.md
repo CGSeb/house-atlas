@@ -41,15 +41,15 @@ Un quartier a sa propre page, que je peux partager comme celle d'une adresse : j
 
 ## Messages
 
-| Situation                                   | Ce qui s'affiche                                                                                                           |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Code de quartier inconnu                    | « Quartier introuvable »                                                                                                   |
-| Le service ne répond pas                    | « Informations indisponibles pour le moment », et un lien pour revenir à la carte                                          |
-| Les prix ne répondent pas                   | « Les prix de ce quartier sont indisponibles pour le moment. », et « Indisponible pour le moment » dans les tuiles de prix |
-| Les loyers ne répondent pas                 | « Les loyers de cette commune sont indisponibles pour le moment. »                                                         |
-| Les contours des quartiers ne répondent pas | Pas de petite carte, et « Les autres quartiers de Balma sont indisponibles pour le moment. »                               |
-| Le plan IGN ne répond pas                   | La petite carte montre les contours seuls, sans fond de carte                                                              |
-| Aucun DPE dans le quartier                  | « Aucun DPE publié dans ce quartier : sa performance énergétique et l'âge de ses logements sont inconnus. »                |
+| Situation                                                                 | Ce qui s'affiche                                                                                                           |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Code de quartier inconnu                                                  | « Quartier introuvable »                                                                                                   |
+| Le service ne répond pas                                                  | « Informations indisponibles pour le moment », et un lien pour revenir à la carte                                          |
+| Les prix ne répondent pas                                                 | « Les prix de ce quartier sont indisponibles pour le moment. », et « Indisponible pour le moment » dans les tuiles de prix |
+| Les loyers ne répondent pas                                               | « Les loyers de cette commune sont indisponibles pour le moment. »                                                         |
+| Les contours des quartiers ne répondent pas                               | Pas de petite carte, et « Les autres quartiers de Balma sont indisponibles pour le moment. »                               |
+| Le plan IGN ne répond pas, ou le navigateur ne sait pas dessiner de carte | La petite carte montre les contours seuls, sans fond de carte                                                              |
+| Aucun DPE dans le quartier                                                | « Aucun DPE publié dans ce quartier : sa performance énergétique et l'âge de ses logements sont inconnus. »                |
 
 ## Limites
 

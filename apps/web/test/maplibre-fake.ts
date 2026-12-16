@@ -18,12 +18,14 @@ export const fake = {
   fits: [] as unknown[],
   markers: [] as unknown[],
   canvas: document.createElement('canvas'),
+  creationError: null as Error | null,
 };
 
 export function resetFake(): void {
   fake.handlers.clear();
   fake.layerFilters.clear();
   fake.zoom = 16;
+  fake.creationError = null;
   fake.canvas = document.createElement('canvas');
   for (const list of [
     fake.layers,
@@ -70,6 +72,7 @@ export class Marker {
 
 class FakeMap {
   constructor(options: unknown) {
+    if (fake.creationError !== null) throw fake.creationError;
     fake.options.push(options);
     fake.hashes.push(window.location.hash);
   }

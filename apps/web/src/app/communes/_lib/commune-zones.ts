@@ -13,9 +13,6 @@ export function zonesOf(code: string, zones: readonly Zone[]): Zone[] {
   return zones.filter((zone) => communeCodeOf(zone) === code);
 }
 
-export const joinedPath = (zones: readonly Zone[]): string =>
-  zones.map(({ path }) => path).join(' ');
-
 export function wholeCommuneOf({
   neighbourhoods,
 }: Pick<Commune, 'neighbourhoods'>): CommuneNeighbourhood | null {

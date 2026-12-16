@@ -1,7 +1,7 @@
 import type { Territory } from '@house-atlas/shared';
 import type { ReactNode } from 'react';
-import { zoneViewBox } from '@/lib/zone-outline';
-import { communeCodeOf, joinedPath, zonesOf } from '../_lib/commune-zones';
+import { joinedPath, zoneViewBox } from '@/lib/zone-outline';
+import { communeCodeOf, zonesOf } from '../_lib/commune-zones';
 
 type Outline = NonNullable<Territory['outline']>;
 
