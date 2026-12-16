@@ -121,6 +121,7 @@ function periodOfYear(): ExpressionSpecification {
 
 /** The MapLibre filter that draws only the buildings these filters keep. */
 export function layerFilter(filters: MapFilters): LayerFilter {
+  if (filters.labels.length > 0) return ['all'];
   const labels = filters.labels.map((value) =>
     value === NO_LABEL ? '' : value,
   );
