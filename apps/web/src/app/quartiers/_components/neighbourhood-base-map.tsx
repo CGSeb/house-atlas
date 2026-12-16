@@ -30,5 +30,9 @@ export function NeighbourhoodBaseMap({ path }: NeighbourhoodBaseMapProps) {
     return () => map.remove();
   }, [path]);
 
-  return <div ref={container} aria-hidden className="absolute inset-0" />;
+  return (
+    <div aria-hidden className="absolute inset-0">
+      <div ref={container} className="size-full" />
+    </div>
+  );
 }
