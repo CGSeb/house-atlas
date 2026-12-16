@@ -4,24 +4,24 @@
 
 ## Repository map
 
-| Path                                | Purpose                                                                                                                                                                                      |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/web`                          | Next.js front (App Router, MapLibre map). Read `apps/web/AGENTS.md` before touching it                                                                                                       |
-| `apps/api`                          | NestJS API (Node adapter, ESM, Drizzle on PostGIS). Read `apps/api/AGENTS.md` before touching it                                                                                             |
-| `apps/pipeline`                     | Data pipeline (DuckDB, then PostGIS): extracts the pilot territory into `data/pilot`, loads it, checks its joins                                                                             |
-| `data/pilot`                        | Frozen pilot extract (Parquet and manifest), committed. `data/raw` keeps the downloads and is not versioned                                                                                  |
-| `data/local`                        | Local extracts that are not versioned, such as `toulouse` (the pilot plus Toulouse and four neighbours, ADR 0016). Tests and CI never read them                                              |
-| `packages/shared`                   | Zod schemas and types shared by the API and the front: the only contract between them                                                                                                        |
-| `packages/tsconfig`                 | Shared TypeScript configs (`base`, `node-library`, `nestjs`, `nextjs`)                                                                                                                       |
-| `docs/agents`                       | Agent workflow of the factorydeck-skills plugin: settings (`factory.yml`), notes on checks, commits and reviewer rules (`factory-notes.md`), `gh.exe` commands (`git-host.md`, `tracker.md`) |
-| `docs/product`                      | Product vision, design direction, and functional documentation of what the product does today (`fonctionnalites/`). Specs to build live in their GitHub issues                               |
-| `docs/adr`                          | Architecture decision records: why the project is built the way it is                                                                                                                        |
-| `research`                          | Data sources research (inventory, join keys, interactive graph). Not linted or formatted                                                                                                     |
-| `docker/`                           | Local services: PostgreSQL + PostGIS on `:5433`, Martin vector tiles on `:3001` (`pnpm db:up`)                                                                                               |
-| `.claude/hooks`                     | Claude Code hooks: guard risky commands, format and lint after each edit                                                                                                                     |
-| `.claude/skills/verify-house-atlas` | Live verification skill: launches the app from an empty database, drives it in a real browser, to look at a change in the real app                                                           |
-| `tests/browser`                     | Browser tests on the real map (Playwright): launch the app once with the pilot data and drive the map in Chromium                                                                            |
-| `scripts/`                          | Repository tooling (commit message check)                                                                                                                                                    |
+| Path                                | Purpose                                                                                                                                                                                                                  |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `apps/web`                          | Next.js front (App Router, MapLibre map). Read `apps/web/AGENTS.md` before touching it                                                                                                                                   |
+| `apps/api`                          | NestJS API (Node adapter, ESM, Drizzle on PostGIS). Read `apps/api/AGENTS.md` before touching it                                                                                                                         |
+| `apps/pipeline`                     | Data pipeline (DuckDB, then PostGIS): extracts the pilot territory into `data/pilot`, loads it, checks its joins                                                                                                         |
+| `data/pilot`                        | Frozen pilot extract (Parquet and manifest), committed. `data/raw` keeps the downloads and is not versioned                                                                                                              |
+| `data/local`                        | Local extracts that are not versioned, such as `toulouse` (the pilot plus Toulouse and four neighbours, ADR 0016). Tests and CI never read them                                                                          |
+| `packages/shared`                   | Zod schemas and types shared by the API and the front: the only contract between them                                                                                                                                    |
+| `packages/tsconfig`                 | Shared TypeScript configs (`base`, `node-library`, `nestjs`, `nextjs`)                                                                                                                                                   |
+| `docs/agents`                       | Agent workflow of the factorydeck-skills plugin: settings (`factory.yml`), notes on checks, commits and reviewer rules (`factory-notes.md`), `gh.exe` commands (`git-host.md`, `tracker.md`)                             |
+| `docs/product`                      | Product vision, design direction, and functional documentation of what the product does today (`fonctionnalites/`). Specs to build live in their GitHub issues                                                           |
+| `docs/adr`                          | Architecture decision records: why the project is built the way it is                                                                                                                                                    |
+| `research`                          | Data sources research (inventory, join keys, interactive graph). Not linted or formatted                                                                                                                                 |
+| `docker/`, `Dockerfile`             | Local stack: PostgreSQL + PostGIS on `:5433`, Martin vector tiles on `:3001`, and the app in dev mode (repo mounted, hot reload). The `Dockerfile` builds the dev image and the production images of `compose.prod.yaml` |
+| `.claude/hooks`                     | Claude Code hooks: guard risky commands, format and lint after each edit                                                                                                                                                 |
+| `.claude/skills/verify-house-atlas` | Live verification skill: launches the app from an empty database, drives it in a real browser, to look at a change in the real app                                                                                       |
+| `tests/browser`                     | Browser tests on the real map (Playwright): launch the app once with the pilot data and drive the map in Chromium                                                                                                        |
+| `scripts/`                          | Repository tooling (commit message check)                                                                                                                                                                                |
 
 ## Commands
 
@@ -32,7 +32,8 @@
 | `pnpm build`                                | Build all packages (CI runs it too)                                                                                                                                                    |
 | `pnpm agent:setup`                          | Prepare a git worktree: share the main checkout's `.env`, install dependencies, check that Postgres answers                                                                            |
 | `pnpm storybook`                            | Component library on `:6006`                                                                                                                                                           |
-| `pnpm dev`                                  | Front on `:3000`, API on `:4000` (needs `pnpm db:up` for a live database)                                                                                                              |
+| `pnpm db:up`                                | PostGIS and Martin only: what `pnpm check` and the tests need                                                                                                                          |
+| `pnpm app:up`, `pnpm app:down`              | The whole app in Docker, in dev mode with hot reload: migrations, shared watch, API on `:4000`, front on `:3000`. `pnpm app:prod` runs the production images instead. No `pnpm dev`    |
 | `pnpm data:load`, `pnpm data:validate`      | Load `data/pilot` into `DATABASE_URL` and check its joins; `pnpm data:extract [source…]` rebuilds the extract, or only the named sources                                               |
 | `pnpm data:toulouse`                        | Extract, load and validate the local `toulouse` territory into `data/local/toulouse`. `TERRITORY=toulouse` selects it for any `data:` command; the default stays `pilot`               |
 | `pnpm test:browser [playwright args]`       | Browser tests on the real map: one launch of the app (pilot data, production build, tiles, offline base map), then the suite (`pnpm test:browser -g Filtre`). Not part of `pnpm check` |
@@ -139,7 +140,7 @@ The compiler and the linter are strict on purpose (`noUncheckedIndexedAccess`, `
 
 - Docker must already be running for `pnpm db:up` and anything that needs Postgres. Never start Docker Desktop yourself: if `docker info` fails, ask the user to start it.
 - Never read or print `.env`; `.env.example` lists the variables.
-- In a git worktree, run `pnpm agent:setup` first. All worktrees share the Postgres of the main checkout: run `pnpm db:up` only there, since Docker Compose names its project after the folder and a second stack would collide on the ports.
+- In a git worktree, run `pnpm agent:setup` first. All worktrees share the Postgres of the main checkout: run `pnpm db:up` and `pnpm app:up` only there, since Docker Compose names its project after the folder and a second stack would collide on the ports.
 
 ## Agent workflow
 
