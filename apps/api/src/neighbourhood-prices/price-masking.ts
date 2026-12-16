@@ -21,13 +21,18 @@ type Price = NonNullable<PropertyTypePrices['price']>;
 
 const roundToTen = (value: number): number => Math.round(value / 10) * 10;
 
-function published(group: SalesGroup | undefined): Price | null {
+type Sales = Pick<SalesGroup, 'sales' | 'medianPricePerSqm'>;
+
+function published(group: Sales | undefined): Price | null {
   if (group === undefined || group.sales < MIN_SALES) return null;
   return {
     medianPricePerSqm: roundToTen(group.medianPricePerSqm),
     sales: group.sales,
   };
 }
+
+export const publishedMedian = (group: Sales | undefined): number | null =>
+  published(group)?.medianPricePerSqm ?? null;
 
 const yearsOf = ({ from, to }: Period): number[] =>
   Array.from({ length: to - from + 1 }, (_, index) => from + index);

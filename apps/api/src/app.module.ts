@@ -5,6 +5,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { AddressRisksModule } from './address-risks/address-risks.module.js';
 import { AddressSearchModule } from './address-search/address-search.module.js';
 import { BuildingsModule } from './buildings/buildings.module.js';
+import { CommunesModule } from './communes/communes.module.js';
 import { type Env, ROOT_ENV_FILE, validateEnv } from './config/env.js';
 import { DwellingsModule } from './dwellings/dwellings.module.js';
 import { HealthModule } from './health/health.module.js';
@@ -31,6 +32,7 @@ import { TerritoryModule } from './territory/territory.module.js';
     AddressRisksModule,
     AddressSearchModule,
     BuildingsModule,
+    CommunesModule,
     DwellingsModule,
     HealthModule,
     NearbyServicesModule,

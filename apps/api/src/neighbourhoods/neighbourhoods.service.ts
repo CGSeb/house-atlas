@@ -5,8 +5,9 @@ import {
   ENERGY_LABELS,
   type Neighbourhood,
 } from '@house-atlas/shared';
-import { eq, sql } from 'drizzle-orm';
+import { type SQL, eq, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { neighbourhoodArea } from '../db/areas.js';
 import { address, building, energyDiagnosis, irisZone } from '../db/schema.js';
 import { IRIS_KINDS } from '../dwellings/dwellings.service.js';
 
@@ -83,30 +84,30 @@ export class NeighbourhoodsService {
     if (zone === undefined) {
       throw new NotFoundException(`No neighbourhood ${code}`);
     }
-    const groups = await this.diagnosisGroups(code);
     return {
       ...zone,
       kind: IRIS_KINDS[zone.kind] ?? null,
+      ...(await this.diagnosesIn(neighbourhoodArea(code))),
+    };
+  }
+
+  async diagnosesIn(
+    area: SQL,
+  ): Promise<Pick<Neighbourhood, 'energyLabels' | 'constructionPeriods'>> {
+    const groups = await this.diagnosisGroups(area);
+    return {
       energyLabels: energyLabels(groups),
       constructionPeriods: constructionPeriods(groups),
     };
   }
 
-  /**
-   * A diagnosis lies where its building stands, or else at its address. Each
-   * branch starts from the zone, so the spatial indexes of building and
-   * address serve it.
-   */
-  private async diagnosisGroups(code: string): Promise<DiagnosisGroup[]> {
+  private async diagnosisGroups(area: SQL): Promise<DiagnosisGroup[]> {
     const { rows } = await this.db.execute<{
       energy_label: string | null;
       construction_year: number | null;
       diagnoses: string;
     }>(sql`
-      WITH zone AS (
-        SELECT ${irisZone.geom} AS geom FROM ${irisZone}
-        WHERE ${irisZone.code} = ${code}
-      ),
+      WITH zone AS (${area}),
       located AS (
         SELECT e.energy_label, e.construction_year
         FROM zone z
