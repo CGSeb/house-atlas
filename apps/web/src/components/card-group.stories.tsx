@@ -1,21 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import {
   Activity,
-  Baby,
-  BrickWall,
-  Building2,
   BusFront,
-  CalendarDays,
-  Clock,
-  Croissant,
-  GraduationCap,
-  House,
-  KeyRound,
-  Pill,
   Radiation,
-  Ruler,
-  Siren,
-  Stethoscope,
   TrainFront,
   TrainFrontTunnel,
   TriangleAlert,
@@ -35,98 +22,6 @@ type Story = StoryObj<typeof CardGroup>;
 
 const DARK = { theme: 'dark' };
 const PHONE = { viewport: { value: 'mobile1', isRotated: false } };
-
-export const Diagnosis: Story = {
-  args: {
-    title: 'Le diagnostic',
-    tone: 'energy',
-    children: [
-      <FactCard
-        key="date"
-        icon={CalendarDays}
-        tone="energy"
-        label="Date du DPE"
-        value="DPE du 18/04/2023"
-      />,
-      <FactCard
-        key="type"
-        icon={House}
-        tone="energy"
-        label="Type de logement"
-        value="Maison"
-      />,
-      <FactCard
-        key="area"
-        icon={Ruler}
-        tone="energy"
-        label="Surface habitable"
-        value="79 m²"
-      />,
-      <FactCard
-        key="year"
-        icon={Clock}
-        tone="energy"
-        label="Année de construction"
-        value="2000"
-        detail="Indiquée par le DPE"
-      />,
-    ],
-  },
-};
-
-export const Building: Story = {
-  args: {
-    title: 'Construction',
-    tone: 'building',
-    children: [
-      <FactCard
-        key="year"
-        icon={Clock}
-        tone="building"
-        label="Année de construction"
-        value="2000"
-        detail="Selon les fichiers fonciers"
-      />,
-      <FactCard
-        key="walls"
-        icon={BrickWall}
-        tone="building"
-        label="Murs"
-        value="aggloméré (parpaings) et béton"
-      />,
-      <FactCard
-        key="height"
-        icon={Ruler}
-        tone="building"
-        label="Hauteur"
-        value="Hauteur non renseignée"
-      />,
-    ],
-  },
-};
-
-export const Condominium: Story = {
-  args: {
-    tone: 'building',
-    children: [
-      <FactCard
-        key="name"
-        icon={Building2}
-        tone="building"
-        label="Nom"
-        value="BOTANICA"
-        detail="Numéro d’immatriculation AA2582104"
-      />,
-      <FactCard
-        key="lots"
-        icon={KeyRound}
-        tone="building"
-        label="Lots"
-        value="44 lots, dont 18 d’habitation et 26 de stationnement"
-      />,
-    ],
-  },
-};
 
 export const Transport: Story = {
   args: {
@@ -165,80 +60,6 @@ export const Transport: Story = {
   },
 };
 
-export const Education: Story = {
-  args: {
-    title: 'Éducation',
-    tone: 'education',
-    children: [
-      <FactCard
-        key="nursery"
-        icon={Baby}
-        tone="education"
-        label="Crèche"
-        value="620 m"
-        detail="2 à moins de 1 km"
-      />,
-      <FactCard
-        key="high"
-        icon={GraduationCap}
-        tone="education"
-        label="Lycée"
-        value="1,5 km"
-        detail="Lycée professionnel Stéphane Hessel (public)"
-        secondary
-      />,
-    ],
-  },
-};
-
-export const Health: Story = {
-  args: {
-    title: 'Santé',
-    tone: 'health',
-    children: [
-      <FactCard
-        key="doctor"
-        icon={Stethoscope}
-        tone="health"
-        label="Médecin généraliste"
-        value="240 m"
-        detail="15 à moins de 1 km"
-      />,
-      <FactCard
-        key="pharmacy"
-        icon={Pill}
-        tone="health"
-        label="Pharmacie"
-        value="520 m"
-      />,
-      <FactCard
-        key="emergency"
-        icon={Siren}
-        tone="health"
-        label="Service d’urgences"
-        value="Aucun service d’urgences à moins de 5 km"
-      />,
-    ],
-  },
-};
-
-export const Shops: Story = {
-  args: {
-    title: 'Commerces et services',
-    tone: 'shops',
-    children: [
-      <FactCard
-        key="bakery"
-        icon={Croissant}
-        tone="shops"
-        label="Boulangerie"
-        value="490 m"
-        detail="6 à moins de 1 km"
-      />,
-    ],
-  },
-};
-
 export const Risks: Story = {
   args: {
     children: [
@@ -265,13 +86,7 @@ export const Risks: Story = {
   },
 };
 
-export const DiagnosisInDark: Story = { ...Diagnosis, globals: DARK };
-export const BuildingInDark: Story = { ...Building, globals: DARK };
 export const TransportInDark: Story = { ...Transport, globals: DARK };
-export const EducationInDark: Story = { ...Education, globals: DARK };
-export const HealthInDark: Story = { ...Health, globals: DARK };
-export const ShopsInDark: Story = { ...Shops, globals: DARK };
 export const RisksInDark: Story = { ...Risks, globals: DARK };
-export const DiagnosisOnAPhone: Story = { ...Diagnosis, globals: PHONE };
 export const TransportOnAPhone: Story = { ...Transport, globals: PHONE };
 export const RisksOnAPhone: Story = { ...Risks, globals: PHONE };
