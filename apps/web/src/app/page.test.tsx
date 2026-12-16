@@ -178,11 +178,11 @@ describe('the pilot territory of the home page', () => {
     expect(territoryBlock().textContent).toContain(
       '9 quartiers, 7 186 bâtiments et 4 078 DPE',
     );
-    const outline = within(territoryBlock()).getByRole('img', {
-      name: 'Contour des quartiers du territoire pilote',
-    });
-    expect(outline.getAttribute('viewBox')).toBe('159895 -5405691 3510 2096');
-    expect(outline.querySelectorAll('path')).toHaveLength(2);
+    expect(
+      within(territoryBlock()).getByRole('img', {
+        name: 'Plan du territoire pilote',
+      }),
+    ).toBeDefined();
     expect(
       within(territoryBlock())
         .getByRole('link', { name: 'Ouvrir la carte' })

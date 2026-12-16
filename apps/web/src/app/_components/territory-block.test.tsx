@@ -54,19 +54,25 @@ async function showBlock(territory: Response | Error): Promise<void> {
   });
 }
 
-const outline = () =>
-  within(
-    screen.getByRole('region', { name: 'Explorer le territoire pilote' }),
-  ).queryByRole('img', { name: 'Contour des quartiers du territoire pilote' });
+const block = () =>
+  screen.getByRole('region', { name: 'Explorer le territoire pilote' });
 
-describe('the IGN plan under the pilot territory of the home page', () => {
+const plan = () =>
+  within(block()).queryByRole('img', { name: 'Plan du territoire pilote' });
+
+const neighbourhoodOutline = () =>
+  within(block()).queryByRole('img', {
+    name: 'Contour des quartiers du territoire pilote',
+  });
+
+describe('the IGN plan alone on the pilot territory of the home page', () => {
   afterEach(() => {
     cleanup();
     resetFake();
     vi.unstubAllGlobals();
   });
 
-  it('lays the outlines on a still IGN plan framed on the whole territory', async () => {
+  it('shows a still IGN plan framed on the whole territory, without any neighbourhood outline', async () => {
     await showBlock(Response.json(TERRITORY));
 
     expect(fake.options).toEqual([
@@ -77,22 +83,19 @@ describe('the IGN plan under the pilot territory of the home page', () => {
       }),
     ]);
     expect(fake.options[0]).toMatchObject({ bounds: TERRITORY_BOUNDS });
-    expect(outline()?.getAttribute('viewBox')).toBe(
-      '159895 -5405691 3510 2096',
-    );
-    expect(outline()?.querySelectorAll('path.fill-accent\\/15')).toHaveLength(
-      2,
-    );
+    expect(plan()?.parentElement?.className).toContain('bg-surface-sunken');
+    expect(neighbourhoodOutline()).toBeNull();
+    expect(block().querySelectorAll('path')).toHaveLength(0);
   });
 
-  it('shows the block before the map library is loaded', async () => {
+  it('shows the plan area before the map library is loaded', async () => {
     answering(Response.json(TERRITORY));
     vi.resetModules();
     const { TerritoryBlock: freshBlock } = await import('./territory-block');
 
     render(await freshBlock());
 
-    expect(outline()).not.toBeNull();
+    expect(plan()).not.toBeNull();
     expect(fake.options).toEqual([]);
     await act(async () => {
       await vi.dynamicImportSettled();
@@ -100,11 +103,11 @@ describe('the IGN plan under the pilot territory of the home page', () => {
     expect(fake.options).toHaveLength(1);
   });
 
-  it('keeps the IGN plan out of what screen readers read', async () => {
+  it('keeps the map inside the plan out of what screen readers read', async () => {
     await showBlock(Response.json(TERRITORY));
 
     const [map] = document.querySelectorAll('[aria-hidden="true"]');
-    expect(map?.nextElementSibling).toBe(outline());
+    expect(map?.nextElementSibling).toBe(plan());
   });
 
   it('frames the territory again when the block is resized', async () => {
@@ -117,13 +120,15 @@ describe('the IGN plan under the pilot territory of the home page', () => {
     ]);
   });
 
-  it('keeps the outlines alone when the map cannot be created', async () => {
+  it('keeps the empty plan area in place when the map cannot be created', async () => {
     fake.creationError = new Error('Failed to initialize WebGL');
 
     await showBlock(Response.json(TERRITORY));
 
     expect(fake.options).toEqual([]);
-    expect(outline()).not.toBeNull();
+    expect(plan()?.parentElement?.className).toContain('bg-surface-sunken');
+    expect(plan()?.childElementCount).toBe(0);
+    expect(block().querySelectorAll('path, canvas')).toHaveLength(0);
     expect(screen.getByRole('link', { name: 'Ouvrir la carte' })).toBeDefined();
   });
 
@@ -132,12 +137,26 @@ describe('the IGN plan under the pilot territory of the home page', () => {
       'the territory has no outline',
       Response.json({ ...TERRITORY, outline: null }),
     ],
+    [
+      'the outline has no zone',
+      Response.json({ ...TERRITORY, outline: { viewBox: '', zones: [] } }),
+    ],
+    [
+      'the outline has no coordinates',
+      Response.json({
+        ...TERRITORY,
+        outline: {
+          viewBox: '',
+          zones: [{ code: '310440101', name: 'Centre', path: 'M Z' }],
+        },
+      }),
+    ],
     ['the territory fails', new Response(null, { status: 500 })],
     ['the territory does not answer', new Error('offline')],
-  ])('creates no map when %s', async (_, response) => {
+  ])('shows no plan area when %s', async (_, response) => {
     await showBlock(response);
 
     expect(fake.options).toEqual([]);
-    expect(outline()).toBeNull();
+    expect(plan()).toBeNull();
   });
 });
