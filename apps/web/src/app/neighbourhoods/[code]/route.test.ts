@@ -9,6 +9,7 @@ const get = (code: string): Promise<Response> =>
 const neighbourhood = {
   code: '310440103',
   name: 'Centre Ancien',
+  kind: 'housing',
   communeCode: '31044',
   communeName: 'Balma',
   buildings: 953,

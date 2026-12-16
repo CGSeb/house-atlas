@@ -11,6 +11,8 @@ const zone = {
   buildings: 953,
 };
 
+const typed = (kind: string) => ({ ...zone, kind });
+
 interface Group {
   energyLabel: string | null;
   constructionYear: number | null;
@@ -40,7 +42,7 @@ function serviceFinding(zones: unknown[], groups: Group[]) {
 describe('NeighbourhoodsService', () => {
   it('counts the diagnoses of a neighbourhood by energy label and construction period', async () => {
     const { service } = serviceFinding(
-      [zone],
+      [typed('H')],
       [
         { energyLabel: 'C', constructionYear: 1948, diagnoses: 2 },
         { energyLabel: 'C', constructionYear: 1949, diagnoses: 3 },
@@ -80,12 +82,27 @@ describe('NeighbourhoodsService', () => {
   });
 
   it('says that a neighbourhood without diagnosis rests on none', async () => {
-    const { service } = serviceFinding([zone], []);
+    const { service } = serviceFinding([typed('H')], []);
 
     const neighbourhood = await service.findOne('310440103');
 
     expect(neighbourhood.energyLabels.diagnoses).toBe(0);
     expect(neighbourhood.constructionPeriods.diagnoses).toBe(0);
+  });
+
+  it.each([
+    ['H', 'housing'],
+    ['A', 'activity'],
+    ['D', 'various'],
+    ['Z', 'wholeCommune'],
+    ['X', null],
+  ])('names a neighbourhood of Insee type %s', async (kind, expected) => {
+    const { service } = serviceFinding([typed(kind)], []);
+
+    const neighbourhood = await service.findOne('310440103');
+
+    expect(NeighbourhoodSchema.parse(neighbourhood)).toEqual(neighbourhood);
+    expect(neighbourhood.kind).toBe(expected);
   });
 
   it('reports an unknown neighbourhood without counting its diagnoses', async () => {

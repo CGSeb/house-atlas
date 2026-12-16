@@ -8,6 +8,7 @@ import {
 import { eq, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { address, building, energyDiagnosis, irisZone } from '../db/schema.js';
+import { IRIS_KINDS } from '../dwellings/dwellings.service.js';
 
 interface DiagnosisGroup {
   energyLabel: string | null;
@@ -62,6 +63,7 @@ export class NeighbourhoodsService {
       .select({
         code: irisZone.code,
         name: irisZone.name,
+        kind: irisZone.kind,
         communeCode: irisZone.communeCode,
         communeName: sql<string | null>`(
           SELECT ${address.city} FROM ${address}
@@ -84,6 +86,7 @@ export class NeighbourhoodsService {
     const groups = await this.diagnosisGroups(code);
     return {
       ...zone,
+      kind: IRIS_KINDS[zone.kind] ?? null,
       energyLabels: energyLabels(groups),
       constructionPeriods: constructionPeriods(groups),
     };

@@ -41,9 +41,14 @@ function priceText(prices: NeighbourhoodPrices, type: PropertyType) {
   };
 }
 
-function rentText(rents: NeighbourhoodRents): FigureText {
+const RENT_LABELS: Record<PropertyType, string> = {
+  house: 'Loyer maison',
+  apartment: 'Loyer appartement',
+};
+
+function rentText(rents: NeighbourhoodRents, type: PropertyType): FigureText {
   const estimate = rents.propertyTypes.find(
-    ({ propertyType }) => propertyType === 'apartment',
+    ({ propertyType }) => propertyType === type,
   )?.estimate;
   if (estimate === undefined || estimate === null) {
     return { value: '–', context: 'Aucune estimation' };
@@ -89,10 +94,17 @@ export function PriceFigures({
 
 export function RentFigure({
   rents,
+  propertyType = 'apartment',
 }: {
   rents: DataState<NeighbourhoodRents>;
+  propertyType?: PropertyType;
 }) {
-  return <Figure label="Loyer appartement" text={textOf(rents, rentText)} />;
+  return (
+    <Figure
+      label={RENT_LABELS[propertyType]}
+      text={textOf(rents, (data) => rentText(data, propertyType))}
+    />
+  );
 }
 
 export function BuildingsFigure({ buildings }: { buildings: number }) {

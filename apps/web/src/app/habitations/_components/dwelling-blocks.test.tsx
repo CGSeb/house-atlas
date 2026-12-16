@@ -47,6 +47,7 @@ describe('DwellingSheet blocks', () => {
       'Copropriété',
       'Services à proximité',
       'Risques',
+      'Quartier : Le Château',
       'Références',
     ]);
     expect(
@@ -57,6 +58,7 @@ describe('DwellingSheet blocks', () => {
       'copropriete',
       'services',
       'risques',
+      'quartier',
       'references',
     ]);
     expect(screen.queryByRole('region', { name: 'Adresse' })).toBeNull();
@@ -78,6 +80,7 @@ describe('DwellingSheet blocks', () => {
       ['Copropriété', '#copropriete'],
       ['Services', '#services'],
       ['Risques', '#risques'],
+      ['Quartier', '#quartier'],
       ['Références', '#references'],
     ]);
   });

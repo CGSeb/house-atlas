@@ -3,19 +3,18 @@ import type {
   NeighbourhoodPrices as Prices,
   NeighbourhoodRents as Rents,
 } from '@house-atlas/shared';
-import { useEffect, useId, useRef, useState } from 'react';
-import { Button } from '@/components/button';
-import { DistributionChart } from '@/components/distribution-chart';
+import Link from 'next/link';
+import { useEffect, useRef } from 'react';
+import { buttonStyle } from '@/components/button';
 import { EnergyLabelBar } from '@/components/energy-label-bar';
 import { PanelBody, PanelHeader } from '@/components/map-panel';
+import { neighbourhoodLabelsMessage } from '@/components/neighbourhood-energy';
 import {
   BuildingsFigure,
   PriceFigures,
   RentFigure,
 } from '@/components/neighbourhood-figures';
-import { NeighbourhoodPrices } from '@/components/neighbourhood-prices';
-import { NeighbourhoodRents } from '@/components/neighbourhood-rents';
-import { periodLabel } from '@/lib/construction-periods';
+import { communeOf } from '@/lib/neighbourhood-summary';
 import type { DataState } from '@/lib/use-neighbourhood-data';
 import type { NeighbourhoodSelection } from '@/lib/use-neighbourhood-selection';
 
@@ -29,60 +28,11 @@ interface NeighbourhoodPanelProps {
 
 type SheetData = Pick<NeighbourhoodPanelProps, 'prices' | 'rents'>;
 
-const NO_DIAGNOSIS =
-  'Aucun DPE publié dans ce quartier : sa performance énergétique et l’âge de ses logements sont inconnus.';
-
-const communeOf = (neighbourhood: Neighbourhood): string =>
-  neighbourhood.communeName ?? `Commune ${neighbourhood.communeCode}`;
-
-function hasNoDiagnosis({
-  energyLabels,
-  constructionPeriods,
-}: Neighbourhood): boolean {
-  return energyLabels.diagnoses === 0 && constructionPeriods.diagnoses === 0;
-}
-
-function NeighbourhoodDetails({
-  neighbourhood,
-  prices,
-  rents,
-}: SheetData & { neighbourhood: Neighbourhood }) {
-  const { constructionPeriods } = neighbourhood;
-  return (
-    <div>
-      <NeighbourhoodPrices state={prices} />
-      <NeighbourhoodRents
-        communeName={communeOf(neighbourhood)}
-        state={rents}
-      />
-      {hasNoDiagnosis(neighbourhood) ? null : (
-        <DistributionChart
-          title="Période de construction"
-          unit="DPE indiquant l’année"
-          total={constructionPeriods.diagnoses}
-          rows={constructionPeriods.counts.map((period) => ({
-            label: periodLabel(period),
-            count: period.count,
-          }))}
-          emptyMessage="Aucun DPE de ce quartier n’indique l’année de construction."
-        />
-      )}
-      <p className="mt-3 text-xs text-muted">
-        Sources : DPE de l’ADEME (diagnostics de performance énergétique des
-        logements), RNB (Référentiel national des bâtiments), contours IRIS de
-        l’IGN et de l’Insee (quartiers statistiques).
-      </p>
-    </div>
-  );
-}
-
 function NeighbourhoodFacts({
   neighbourhood,
   prices,
   rents,
 }: SheetData & { neighbourhood: Neighbourhood }) {
-  const detailsId = useId();
-  const [open, setOpen] = useState(false);
   return (
     <>
       <div className="grid grid-cols-2 gap-2">
@@ -92,31 +42,16 @@ function NeighbourhoodFacts({
       </div>
       <EnergyLabelBar
         energyLabels={neighbourhood.energyLabels}
-        emptyMessage={
-          hasNoDiagnosis(neighbourhood)
-            ? NO_DIAGNOSIS
-            : 'Aucun DPE de ce quartier n’indique d’étiquette énergie.'
-        }
+        emptyMessage={neighbourhoodLabelsMessage(neighbourhood)}
       />
       <div>
-        <Button
-          variant="primary"
-          aria-expanded={open}
-          aria-controls={open ? detailsId : undefined}
-          onClick={() => setOpen(!open)}
+        <Link
+          href={`/quartiers/${encodeURIComponent(neighbourhood.code)}`}
+          className={buttonStyle('primary')}
         >
           Ouvrir la fiche du quartier
-        </Button>
+        </Link>
       </div>
-      {open ? (
-        <div id={detailsId}>
-          <NeighbourhoodDetails
-            neighbourhood={neighbourhood}
-            prices={prices}
-            rents={rents}
-          />
-        </div>
-      ) : null}
     </>
   );
 }

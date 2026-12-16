@@ -28,7 +28,7 @@ function Breadcrumb({ commune, neighbourhood }: SheetCrumbs) {
               ›
             </span>
             <Link
-              href={`/carte?quartier=${encodeURIComponent(neighbourhood.code)}`}
+              href={`/quartiers/${encodeURIComponent(neighbourhood.code)}`}
               className="text-accent underline"
             >
               {neighbourhood.name}

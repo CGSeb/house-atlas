@@ -37,6 +37,7 @@ function summary(
     neighbourhood: {
       code,
       name: '',
+      kind: 'housing',
       communeCode: code.slice(0, 5),
       communeName: null,
       buildings,

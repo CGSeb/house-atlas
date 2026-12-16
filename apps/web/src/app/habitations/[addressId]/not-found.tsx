@@ -1,4 +1,4 @@
-import { SheetPage } from '../_components/sheet-page';
+import { SheetPage } from '@/components/sheet-page';
 
 export default function AddressNotFound() {
   return (

@@ -34,14 +34,14 @@ describe('DwellingSheet header', () => {
     vi.unstubAllGlobals();
   });
 
-  it('gives the commune and the neighbourhood, linked to the map', () => {
+  it('gives the commune and the neighbourhood, linked to its page', () => {
     stubSheetApi();
     render(<DwellingSheet dwelling={florealDwelling} />);
 
     expect(breadcrumb().textContent).toBe('Balma›Le Château');
     expect(
       within(breadcrumb()).getByRole('link', { name: 'Le Château' }),
-    ).toHaveProperty('href', 'http://localhost:3000/carte?quartier=310440104');
+    ).toHaveProperty('href', 'http://localhost:3000/quartiers/310440104');
   });
 
   it.each([

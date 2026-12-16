@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resetFake } from '../../../../test/maplibre-fake';
 import NotFound from './not-found';
 import { DwellingContent } from '../_components/dwelling-content';
-import { SheetLoading } from '../_components/sheet-page';
+import { SheetLoading } from '../_components/sheet-loading';
 import DwellingPage, { generateMetadata } from './page';
 
 const address = {

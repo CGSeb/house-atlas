@@ -90,3 +90,31 @@ export const NoRentEstimate: Story = {
     />
   ),
 };
+
+export const HouseRentOfTheCommune: Story = {
+  render: () => (
+    <RentFigure
+      propertyType="house"
+      rents={{
+        status: 'ready',
+        data: {
+          code: '310440102',
+          communeCode: '31044',
+          propertyTypes: [
+            {
+              propertyType: 'house',
+              estimate: {
+                rentPerSqm: 14.9235,
+                lowerPerSqm: 11.4391,
+                upperPerSqm: 19.4691,
+                scale: 'commune',
+                reliability: 'reliable',
+              },
+            },
+          ],
+          retrievedOn: '2026-11-20',
+        },
+      }}
+    />
+  ),
+};

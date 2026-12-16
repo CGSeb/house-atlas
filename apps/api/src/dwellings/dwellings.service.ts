@@ -22,7 +22,7 @@ import {
 const addressParcel = sql<string>`address_parcel.id`;
 
 /** Insee IRIS types: H housing, A activity, D various (parks, woods…), Z a commune not split into IRIS. */
-const IRIS_KINDS: Record<string, NonNullable<DwellingIris['kind']>> = {
+export const IRIS_KINDS: Record<string, NonNullable<DwellingIris['kind']>> = {
   H: 'housing',
   A: 'activity',
   D: 'various',

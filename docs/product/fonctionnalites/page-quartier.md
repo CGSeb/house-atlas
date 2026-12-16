@@ -1,0 +1,56 @@
+# Page quartier
+
+Un quartier a sa propre page, que je peux partager comme celle d'une adresse : j'y lis ses prix, ses loyers et son parc de logements, et je vois comment les prix ont évolué année après année.
+
+## Accès
+
+- Le lien « Ouvrir la fiche du quartier » du panneau « Quartier sélectionné » de la [carte](quartiers.md).
+- Le quartier du fil d'Ariane et le lien « Voir la fiche du quartier » du bloc Quartier de la [fiche habitation](fiche-habitation.md).
+- Les autres quartiers de la même commune, en bas de la page.
+- Son lien partagé : l'adresse de la page porte le code IRIS du quartier.
+
+## En-tête
+
+- Un fil d'Ariane : la commune, puis le quartier.
+- Le titre est le nom du quartier. Dessous : « Quartier de Balma · IRIS 310440102 ». Pour une commune que l'Insee ne découpe pas en quartiers : « Pechbusque n'est pas découpée en quartiers : la fiche porte sur toute la commune. »
+- Un quartier d'activités ajoute « Ce quartier est une zone d'activités : il accueille surtout des entreprises et compte peu d'habitants. » ; un quartier divers, « Ce quartier est une grande zone peu habitée (parc, bois, zone portuaire…). »
+- Quatre tuiles :
+
+| Tuile                     | Ce qu'elle montre                                              | Sans donnée                             |
+| ------------------------- | -------------------------------------------------------------- | --------------------------------------- |
+| Maisons, prix médian      | le prix médian au m² sur la période, avec son nombre de ventes | « Données insuffisantes » sous 5 ventes |
+| Appartements, prix médian | le prix médian au m² sur la période, avec son nombre de ventes | « Données insuffisantes » sous 5 ventes |
+| Loyer maison              | le loyer estimé au m² d'une maison dans la commune             | « Aucune estimation »                   |
+| Bâtiments                 | le nombre de bâtiments du quartier                             |                                         |
+
+- Deux boutons : « Voir sur la carte » ouvre la carte avec ce quartier sélectionné ; « Copier le lien » copie l'adresse de la page et annonce « Lien copié ».
+- À côté de l'en-tête sur desktop, dessous sur téléphone : une petite carte du contour du quartier, mis en évidence parmi les quartiers voisins.
+
+## Blocs, dans l'ordre
+
+1. **Prix de vente** : le graphique des prix médians au m² par année et leur détail, avec les règles de [Prix du quartier](prix-quartier.md).
+2. **Loyers de la commune** et **Énergie des logements**, côte à côte sur desktop :
+   - les [loyers](loyers-commune.md) de la commune, appartement puis maison, avec leur fourchette, leur fiabilité et leur source ;
+   - la barre des étiquettes énergie, qui dit sur combien de DPE elle repose, puis la répartition par période de construction (avant 1949, 1949 à 1974, 1975 à 2000, 2001 à 2012, 2013 et après), qui dit sur combien de DPE indiquant l'année elle repose. Les règles de comptage sont celles de [Quartiers](quartiers.md).
+3. **Autres quartiers de <commune>** : un lien vers la page de chaque autre quartier de la commune, par ordre alphabétique. Ce bloc n'apparaît pas pour une commune non découpée.
+
+## Règles
+
+- La page ne montre que des agrégats : aucune vente individuelle, ni sa date ni son prix. Un prix médian repose toujours sur au moins 5 ventes.
+- La page n'est pas indexée par les moteurs de recherche.
+
+## Messages
+
+| Situation                                   | Ce qui s'affiche                                                                                                           |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Code de quartier inconnu                    | « Quartier introuvable »                                                                                                   |
+| Le service ne répond pas                    | « Informations indisponibles pour le moment », et un lien pour revenir à la carte                                          |
+| Les prix ne répondent pas                   | « Les prix de ce quartier sont indisponibles pour le moment. », et « Indisponible pour le moment » dans les tuiles de prix |
+| Les loyers ne répondent pas                 | « Les loyers de cette commune sont indisponibles pour le moment. »                                                         |
+| Les contours des quartiers ne répondent pas | Pas de petite carte, et « Les autres quartiers de Balma sont indisponibles pour le moment. »                               |
+| Aucun DPE dans le quartier                  | « Aucun DPE publié dans ce quartier : sa performance énergétique et l'âge de ses logements sont inconnus. »                |
+
+## Limites
+
+- Pas de comparaison entre deux quartiers.
+- Pas d'évolution des loyers : l'ANIL dit ses millésimes non comparables.

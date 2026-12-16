@@ -7,6 +7,12 @@ export const NeighbourhoodParamsSchema = z.object({
 
 export type NeighbourhoodParams = z.infer<typeof NeighbourhoodParamsSchema>;
 
+export const IrisKindSchema = z
+  .enum(['housing', 'activity', 'various', 'wholeCommune'])
+  .nullable();
+
+export type IrisKind = z.infer<typeof IrisKindSchema>;
+
 export const ENERGY_LABELS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'] as const;
 
 const countSchema = z.number().int().nonnegative();
@@ -33,6 +39,7 @@ const ConstructionPeriodSchema = z.object({
 export const NeighbourhoodSchema = z.object({
   code: z.string(),
   name: z.string(),
+  kind: IrisKindSchema,
   communeCode: z.string(),
   communeName: z.string().nullable(),
   buildings: countSchema,
