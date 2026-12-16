@@ -59,7 +59,7 @@ function addBuildings(
     minzoom: BUILDINGS_MIN_ZOOM,
     filter: layerFilter(filters()),
     paint: {
-      'fill-opacity': 0.8,
+      'fill-opacity': 0,
       'fill-outline-color': '#4b5563',
       'fill-color': [
         'match',
