@@ -52,8 +52,7 @@ pnpm dev                 # front sur :3000, API sur :4000
 | `pnpm data:load`              | Charge le territoire pilote dans la base (`pnpm data:validate` contrôle ses jointures, `pnpm data:extract` le reconstruit depuis les sources)                                                    |
 | `pnpm db:up` / `pnpm db:down` | Démarre ou arrête PostGIS et Martin                                                                                                                                                              |
 | `pnpm db:migrate`             | Applique les migrations Drizzle à la base locale                                                                                                                                                 |
-| `pnpm verify <commande>`      | Lance l'appli depuis une base vide et la pilote dans un vrai navigateur (Docker) pour prouver une fonctionnalité ; voir `.claude/skills/verify-house-atlas/SKILL.md`                             |
-| `pnpm verify:check`           | Vérifie la carte des fonctionnalités (`.claude/skills/verify-house-atlas/features/`)                                                                                                             |
+| `pnpm verify <commande>`      | Lance l'appli depuis une base vide et la pilote dans un vrai navigateur (Docker) pour regarder un changement ; voir `.claude/skills/verify-house-atlas/SKILL.md`                                 |
 
 La CI (GitHub Actions) relance `pnpm check` (avec les scripts de `.claude/hooks` et `scripts/`) et le build sur chaque pull request et sur `main`, et bloque les failles graves des dépendances de production (`pnpm audit --prod`). Dependabot propose chaque semaine les mises à jour des dépendances, des actions et des images Docker.
 
@@ -61,7 +60,7 @@ La CI (GitHub Actions) relance `pnpm check` (avec les scripts de `.claude/hooks`
 
 Les consignes des agents sont dans [`AGENTS.md`](AGENTS.md) (repris par `CLAUDE.md`). Claude Code formate et linte chaque fichier modifié, puis relance `pnpm check` avant de rendre la main (`.claude/settings.json`). Pour tout le monde, [lefthook](https://lefthook.dev/) formate et linte les fichiers indexés à chaque commit et vérifie le format du message (`type: :gitmoji: Subject`) ; il s’installe avec `pnpm install`.
 
-Pour prouver qu'un changement marche pour un utilisateur, la skill `verify-house-atlas` lance l'appli depuis une base vide migrée, la pilote dans un Chromium de l'image Docker officielle de Playwright (la carte comprise, en WebGL logiciel) et garde les preuves dans `.verify/` (non versionné). Sa carte des fonctionnalités, une fiche par fonctionnalité vue par l'utilisateur, est la référence de ce qui doit marcher.
+Pour regarder un changement dans l'appli réelle, la skill `verify-house-atlas` lance l'appli depuis une base vide migrée, la pilote dans un Chromium de l'image Docker officielle de Playwright (la carte comprise, en WebGL logiciel) et garde les preuves dans `.verify/` (non versionné). Ce qu'un changement doit faire est prouvé par les tests : les tests du front, les tests e2e de l'API et la suite `pnpm test:browser` sur la vraie carte.
 
 ## Recherche sur les données
 
