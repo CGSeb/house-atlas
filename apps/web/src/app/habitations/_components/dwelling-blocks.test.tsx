@@ -114,13 +114,13 @@ describe('DwellingSheet blocks', () => {
   });
 
   it('says what « Références » misses', () => {
-    render(<DwellingSheet dwelling={withoutDiagnosis} />);
+    render(<DwellingSheet dwelling={{ ...withoutDiagnosis, iris: null }} />);
 
     const values = [...block('Références').querySelectorAll('dd')].map(
       ({ textContent }) => textContent,
     );
     expect(values).toEqual([
-      '31044_0329_00002',
+      '31411_0003_00049',
       'Aucun bâtiment rattaché',
       'Parcelle inconnue',
       'Quartier inconnu',

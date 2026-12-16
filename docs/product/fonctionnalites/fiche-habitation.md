@@ -41,7 +41,7 @@ Chaque alerte renvoie à son bloc (« Voir les risques », « Voir l'énergie »
 | Construction             | l'année (la même que la ligne de résumé), les niveaux | « Année inconnue »                                 |
 | Transport le plus proche | la distance, le mode et le nom de l'arrêt             | « Aucun arrêt Tisséo à moins de 5 km »             |
 
-Une tuile sans donnée n'affiche pas son détail (type, niveaux). Tant que les transports sont lus, la dernière tuile affiche « Chargement… » ; s'ils ne peuvent pas l'être, « Indisponible pour le moment ».
+Une tuile sans donnée n'affiche pas son détail (date du DPE, type, niveaux). Tant que les transports sont lus, la dernière tuile affiche « Chargement… » ; s'ils ne peuvent pas l'être, « Indisponible pour le moment ».
 
 ## Mise en page
 

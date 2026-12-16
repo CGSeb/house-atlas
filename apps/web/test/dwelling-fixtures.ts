@@ -6,7 +6,7 @@ import type {
 } from '@house-atlas/shared';
 import { vi } from 'vitest';
 
-export const floreal = {
+const floreal = {
   id: '31044_0329_00018',
   label: '18 Rue Floréal, 31130 Balma',
   rnbId: '1K3ZEF251TEQ',
@@ -64,19 +64,61 @@ export const florealDwelling: Dwelling = {
   },
 };
 
+export const gerardPhilipe: Dwelling = {
+  ...florealDwelling,
+  address: {
+    id: '31044_0390_00009',
+    label: '9 Rue Gérard Philipe, 31130 Balma',
+    rnbId: 'B27PGXW7RS7W',
+    longitude: 1.49183,
+    latitude: 43.61449,
+  },
+  diagnosis: {
+    ...florealDiagnosis,
+    issuedOn: '2025-09-11',
+    energyLabel: 'G',
+    climateLabel: 'C',
+    livingArea: 70.3,
+  },
+  constructionYear: 1962,
+  buildingDetails: {
+    groupBuildingCount: 1,
+    usage: 'individualHousing',
+    constructionYear: 1962,
+    wallMaterials: ['brick'],
+    roofMaterials: ['tile'],
+    levelCount: 2,
+    height: 6,
+    dwellingCount: 1,
+  },
+  parcels: [{ id: '31044000CC0070', area: 265 }],
+  iris: {
+    code: '310440103',
+    name: 'Centre Ancien',
+    kind: 'housing',
+    commune: 'Balma',
+  },
+};
+
 export const withoutDiagnosis: Dwelling = {
   ...florealDwelling,
   address: {
-    ...floreal,
-    id: '31044_0329_00002',
-    label: '2 Rue Floréal, 31130 Balma',
+    id: '31411_0003_00049',
+    label: '49 Route des Pyrénées, 31320 Pechbusque',
     rnbId: null,
+    longitude: 1.462488,
+    latitude: 43.516535,
   },
   diagnosis: null,
   constructionYear: null,
   buildingDetails: null,
   parcels: [],
-  iris: null,
+  iris: {
+    code: '314110000',
+    name: 'Pechbusque',
+    kind: 'wholeCommune',
+    commune: 'Pechbusque',
+  },
 };
 
 export const balmaRisks: AddressRisks = {

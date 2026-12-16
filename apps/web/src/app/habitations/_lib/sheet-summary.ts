@@ -150,6 +150,8 @@ export function sheetAlerts(
 
 export function energyTile(diagnosis: DwellingDiagnosis | null): SummaryLabel {
   if (diagnosis === null) return { label: null, missing: MISSING.diagnosis };
+  if (diagnosis.energyLabel === null)
+    return { label: null, missing: UNKNOWN_LABEL };
   return {
     label: diagnosis.energyLabel,
     missing: UNKNOWN_LABEL,

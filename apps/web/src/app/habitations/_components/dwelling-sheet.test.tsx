@@ -3,10 +3,10 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   balmaRisks,
-  floreal,
   florealDiagnosis,
   florealDwelling,
   florealServices,
+  gerardPhilipe,
   stubSheetApi,
   withoutDiagnosis,
 } from '../../../../test/dwelling-fixtures';
@@ -14,24 +14,6 @@ import { resetFake } from '../../../../test/maplibre-fake';
 import { DwellingSheet } from './dwelling-sheet';
 
 vi.mock('maplibre-gl', () => import('../../../../test/maplibre-fake'));
-
-const gerardPhilipe: Dwelling = {
-  ...florealDwelling,
-  address: {
-    ...floreal,
-    id: '31044_0390_00009',
-    label: '9 Rue Gérard Philipe, 31130 Balma',
-  },
-  diagnosis: {
-    ...florealDiagnosis,
-    issuedOn: '2025-09-11',
-    energyLabel: 'G',
-    climateLabel: 'C',
-    livingArea: 70.3,
-  },
-  constructionYear: 1962,
-  buildingDetails: null,
-};
 
 const breadcrumb = () =>
   screen.getByRole('navigation', { name: 'Fil d’Ariane' });
@@ -88,6 +70,7 @@ describe('DwellingSheet header', () => {
         dwelling={{
           ...withoutDiagnosis,
           address: { ...withoutDiagnosis.address, label: 'Lieu-dit Floréal' },
+          iris: null,
         }}
       />,
     );
@@ -147,7 +130,7 @@ describe('DwellingSheet header', () => {
 
     const title = screen.getByRole('heading', { level: 1 });
     expect(title.nextElementSibling).toBeNull();
-    expect(breadcrumb().textContent).toBe('Balma');
+    expect(breadcrumb().textContent).toBe('Pechbusque');
   });
 
   it('opens the map on the address', () => {
@@ -225,7 +208,7 @@ describe('DwellingSheet summary', () => {
     );
 
     expect(tile('Étiquette énergie').textContent).toBe(
-      'Étiquette énergieÉtiquette non renseignéeDPE du 18/04/2023',
+      'Étiquette énergieÉtiquette non renseignée',
     );
     expect(tile('Étiquette climat').textContent).toBe(
       'Étiquette climatÉtiquette non renseignée',

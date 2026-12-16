@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import type { ComponentProps } from 'react';
+import { ENERGY_COLORS, NO_LABEL_COLOR } from '@/lib/energy-labels';
 import { DwellingSummary } from './dwelling-summary';
 import { Section } from './section';
-import { SheetHeader } from './sheet-header';
+import { type SheetCrumbs, SheetHeader } from './sheet-header';
 import { SheetLayout } from './sheet-layout';
 
 type Summary = ComponentProps<typeof DwellingSummary>;
@@ -20,6 +21,11 @@ const CLAY_ALERT = {
   text: 'Exposition forte au retrait-gonflement des argiles à cette adresse : le sol peut bouger et fissurer les maisons.',
   href: '#risques',
   linkLabel: 'Voir les risques',
+} as const;
+
+const NO_DIAGNOSIS = {
+  energy: { label: null, missing: 'Aucun DPE publié' },
+  climate: { label: null, missing: 'Aucun DPE publié' },
 } as const;
 
 const FLOREAL: Summary = {
@@ -41,24 +47,86 @@ const FLOREAL: Summary = {
   ],
 };
 
-const WITHOUT_DIAGNOSIS: Summary = {
+const TEN_FLOREAL: Summary = {
   alerts: [CLAY_ALERT],
-  energy: { label: null, missing: 'Aucun DPE publié' },
-  climate: { label: null, missing: 'Aucun DPE publié' },
+  ...NO_DIAGNOSIS,
   figures: [
     { title: 'Logement', value: 'Surface non renseignée', missing: true },
-    { title: 'Construction', value: 'Année inconnue', missing: true },
+    { title: 'Construction', value: '2000', context: '2 niveaux' },
     {
       title: 'Transport le plus proche',
-      value: '200 m',
+      value: '250 m',
       context: 'Bus · Mapad',
     },
   ],
 };
 
+const PECHBUSQUE: Summary = {
+  alerts: [CLAY_ALERT],
+  ...NO_DIAGNOSIS,
+  figures: [
+    { title: 'Logement', value: 'Surface non renseignée', missing: true },
+    { title: 'Construction', value: 'Année inconnue', missing: true },
+    {
+      title: 'Transport le plus proche',
+      value: '2,0 km',
+      context: 'Bus · Mairie Auzeville',
+    },
+  ],
+};
+
+const BUILDINGS = [
+  { x: 20, y: 30, label: 'D' },
+  { x: 110, y: 20, label: 'C' },
+  { x: 200, y: 40, label: 'E' },
+  { x: 40, y: 130, label: 'B' },
+  { x: 190, y: 140, label: 'F' },
+] as const;
+
+function SituationPreview({ outlined }: { outlined: boolean }) {
+  return (
+    <figure
+      aria-label={
+        outlined
+          ? 'Petite carte : le bâtiment de l’adresse, encadré, parmi les bâtiments coloriés par leur étiquette énergie'
+          : 'Petite carte : l’adresse, marquée, parmi les bâtiments coloriés par leur étiquette énergie'
+      }
+      className="h-56 w-full overflow-hidden rounded-xl border border-border bg-surface-sunken"
+    >
+      <svg viewBox="0 0 288 224" className="h-full w-full" aria-hidden>
+        {BUILDINGS.map(({ x, y, label }) => (
+          <rect
+            key={`${x}-${y}`}
+            x={x}
+            y={y}
+            width={70}
+            height={50}
+            fill={ENERGY_COLORS[label]}
+          />
+        ))}
+        <rect x={115} y={95} width={60} height={45} fill={NO_LABEL_COLOR} />
+        {outlined ? (
+          <rect
+            x={110}
+            y={90}
+            width={70}
+            height={55}
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth={4}
+          />
+        ) : null}
+        <circle cx={145} cy={117} r={8} fill="var(--accent)" />
+      </svg>
+    </figure>
+  );
+}
+
 interface SheetState {
   title: string;
   summaryLine: string;
+  crumbs: SheetCrumbs;
+  position: { latitude: number; longitude: number };
   summary: Summary;
   building: string;
 }
@@ -66,6 +134,8 @@ interface SheetState {
 function sheet({
   title,
   summaryLine,
+  crumbs,
+  position,
   summary,
   building,
 }: SheetState): ComponentProps<typeof SheetLayout> {
@@ -74,20 +144,12 @@ function sheet({
       <SheetHeader
         title={title}
         summary={summaryLine}
-        crumbs={{
-          commune: 'Balma',
-          neighbourhood: { name: 'Le Château', code: '310440104' },
-        }}
-        position={{ latitude: 43.61436, longitude: 1.49562 }}
+        crumbs={crumbs}
+        position={position}
       />
     ),
     summary: <DwellingSummary {...summary} />,
-    map: (
-      <figure
-        aria-label="Petite carte : situation de l’adresse"
-        className="h-56 rounded-xl border border-border bg-surface-sunken"
-      />
-    ),
+    map: <SituationPreview outlined={building !== 'Aucun bâtiment rattaché'} />,
     entries: ENTRIES,
     children: ENTRIES.map(({ id, label }) => (
       <Section
@@ -119,24 +181,31 @@ type Story = StoryObj<typeof SheetLayout>;
 
 const PHONE = { viewport: { value: 'mobile1', isRotated: false } };
 
+const LE_CHATEAU: SheetCrumbs = {
+  commune: 'Balma',
+  neighbourhood: { name: 'Le Château', code: '310440104' },
+};
+
 const floreal = sheet({
   title: '18 Rue Floréal, 31130 Balma',
   summaryLine: 'Maison de 79 m² · construite en 2000 · quartier Le Château',
+  crumbs: LE_CHATEAU,
+  position: { latitude: 43.61436, longitude: 1.49562 },
   summary: FLOREAL,
   building: 'Identifiant RNB 1K3ZEF251TEQ',
 });
 
-const withoutAlert = sheet({
-  title: '18 Rue Floréal, 31130 Balma',
-  summaryLine: 'Maison de 79 m² · construite en 2000 · quartier Le Château',
-  summary: { ...FLOREAL, alerts: [] },
-  building: 'Identifiant RNB 1K3ZEF251TEQ',
-});
+const withoutAlert = {
+  ...floreal,
+  summary: <DwellingSummary {...FLOREAL} alerts={[]} />,
+};
 
 const withoutBuilding = sheet({
-  title: '2 Rue Floréal, 31130 Balma',
-  summaryLine: 'quartier Le Château',
-  summary: WITHOUT_DIAGNOSIS,
+  title: '49 Route des Pyrénées, 31320 Pechbusque',
+  summaryLine: '',
+  crumbs: { commune: 'Pechbusque', neighbourhood: null },
+  position: { latitude: 43.516535, longitude: 1.462488 },
+  summary: PECHBUSQUE,
   building: 'Aucun bâtiment rattaché',
 });
 
@@ -149,10 +218,12 @@ export const PhoneWithoutAlert: Story = {
 };
 export const WithoutDiagnosis: Story = {
   args: sheet({
-    title: '2 Rue Floréal, 31130 Balma',
-    summaryLine: 'quartier Le Château',
-    summary: WITHOUT_DIAGNOSIS,
-    building: 'Identifiant RNB 1K3ZEF251TEQ',
+    title: '10 Rue Floréal, 31130 Balma',
+    summaryLine: 'construit en 2000 · quartier Le Château',
+    crumbs: LE_CHATEAU,
+    position: { latitude: 43.61413, longitude: 1.495 },
+    summary: TEN_FLOREAL,
+    building: 'Identifiant RNB CF4R67Q2WZD7',
   }),
 };
 export const WithoutBuilding: Story = { args: withoutBuilding };
