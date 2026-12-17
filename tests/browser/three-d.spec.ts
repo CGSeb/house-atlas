@@ -4,6 +4,7 @@ import {
   mapOverlays,
   mapRegion,
   openVisibleBuildings,
+  pixelsOfColor,
   pixelsOfColorIn,
   waitForMapIdle,
 } from './map.ts';
@@ -14,6 +15,8 @@ const FLOREAL_3D_VIEW = `${FLOREAL_VIEW}/0/60`;
 const FLOREAL_ENTRY = '14 Rue Floréal, 31130 Balma, étiquette énergie D';
 const LABEL_D = '#fbfe06';
 const SELECTED = '#111827';
+const GROUND_OUTLINE = '#ffffff';
+const OUTSIDE_ANY_BUILDING = { x: 0.8, y: 0.7 };
 const SHADED = 30;
 
 function threeDButton(page: Page) {
@@ -54,11 +57,23 @@ test('Vue 3D', async ({ page }) => {
   await expect(button).toHaveAttribute('aria-pressed', 'true');
   await waitForMapIdle(page);
   await expect.poll(() => pixelsNear(page, LABEL_D)).toBeGreaterThan(2000);
+  const whiteBefore = await pixelsOfColor(page, GROUND_OUTLINE);
   await clickAt(page, 0.5, 0.5);
   const panel = page.getByRole('region', { name: 'Bâtiment sélectionné' });
   await expect(panel).toContainText('1K3ZEF251TEQ');
   await expect(panel).toContainText('Hauteurenviron 3 m');
   await expect.poll(() => pixelsNear(page, SELECTED)).toBeGreaterThan(1000);
+  await expect
+    .poll(() => pixelsOfColor(page, GROUND_OUTLINE))
+    .toBeGreaterThan(whiteBefore + 40);
+  await clickAt(page, OUTSIDE_ANY_BUILDING.x, OUTSIDE_ANY_BUILDING.y);
+  await expect(panel).toBeHidden();
+  await expect.poll(() => pixelsNear(page, SELECTED)).toBe(0);
+  await expect
+    .poll(() => pixelsOfColor(page, GROUND_OUTLINE))
+    .toBe(whiteBefore);
+  await clickAt(page, 0.5, 0.5);
+  await expect(panel).toContainText('1K3ZEF251TEQ');
   await panel.getByRole('button', { name: 'Fermer' }).click();
   const list = await openVisibleBuildings(page);
   await expect(list.getByRole('button', { name: FLOREAL_ENTRY })).toBeVisible();

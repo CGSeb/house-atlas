@@ -139,6 +139,52 @@ describe('FranceMap 3D view', () => {
     });
   });
 
+  it('raises the volumes to their height at 0.9 opacity', () => {
+    render(<FranceMap />);
+    emit('load');
+    const paint = fake.layerPaints.get('buildings-volumes');
+    expect(paint).toHaveProperty('fill-extrusion-height', RENDER_HEIGHT);
+    expect(paint).toHaveProperty('fill-extrusion-opacity', 0.9);
+  });
+
+  it('keeps the thick white ground outline of the selected building in 3D, and clears it on a click outside any building', () => {
+    vi.stubGlobal('fetch', () => new Promise(() => undefined));
+    fake.pitch = 60;
+    fake.features.push({ properties: { rnb_id: '1K3ZEF251TEQ' } });
+    render(<FranceMap />);
+    emit('load');
+    expect(fake.layerPaints.get('buildings-selected-casing')).toEqual({
+      'line-color': '#ffffff',
+      'line-width': 7,
+    });
+    emit('click');
+    const panel = (): HTMLElement | null =>
+      screen.queryByRole('region', { name: 'Bâtiment sélectionné' });
+    expect(panel()).not.toBeNull();
+    expect(lastOf(fake.filters, 'buildings-selected-casing')).toEqual({
+      id: 'buildings-selected-casing',
+      filter: ['==', ['get', 'rnb_id'], '1K3ZEF251TEQ'],
+    });
+    fake.features.length = 0;
+    emit('click');
+    expect(panel()).toBeNull();
+    expect(lastOf(fake.filters, 'buildings-selected-casing')).toEqual({
+      id: 'buildings-selected-casing',
+      filter: ['==', ['get', 'rnb_id'], ''],
+    });
+    expect(lastOf(fake.paints, 'buildings-volumes')).toEqual({
+      id: 'buildings-volumes',
+      name: 'fill-extrusion-color',
+      value: [
+        'case',
+        ['==', ['get', 'rnb_id'], ''],
+        '#111827',
+        expect.arrayContaining(['match']),
+      ],
+    });
+    vi.unstubAllGlobals();
+  });
+
   it('colors the selected volume dark', () => {
     vi.stubGlobal('fetch', () => new Promise(() => undefined));
     fake.features.push({ properties: { rnb_id: '1K3ZEF251TEQ' } });

@@ -22,6 +22,7 @@ export const fake = {
   markers: [] as unknown[],
   layouts: [] as unknown[],
   layerLayouts: new Map<string, unknown>(),
+  layerPaints: new Map<string, unknown>(),
   images: new Map<string, unknown>(),
   imageResolver: null as ((id: string) => void) | null,
   canvas: document.createElement('canvas'),
@@ -32,6 +33,7 @@ export function resetFake(): void {
   fake.handlers.clear();
   fake.layerFilters.clear();
   fake.layerLayouts.clear();
+  fake.layerPaints.clear();
   fake.images.clear();
   fake.imageResolver = null;
   fake.zoom = 16;
@@ -122,14 +124,17 @@ class FakeMap {
     id,
     filter,
     layout,
+    paint,
   }: {
     id: string;
     filter?: unknown;
     layout?: unknown;
+    paint?: unknown;
   }): void {
     fake.layers.push(id);
     if (filter !== undefined) fake.layerFilters.set(id, filter);
     if (layout !== undefined) fake.layerLayouts.set(id, layout);
+    if (paint !== undefined) fake.layerPaints.set(id, paint);
   }
   setLayoutProperty(id: string, name: string, value: unknown): void {
     fake.layouts.push({ id, name, value });
