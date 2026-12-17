@@ -132,3 +132,25 @@ export async function pixelsOfColorAlong(
   });
   return pixelsOfColorIn(page, png, hex);
 }
+
+export async function pixelsOfColorAround(
+  page: Page,
+  hex: string,
+  place: Place,
+  radius: number,
+): Promise<number> {
+  const box = await mapRegion(page).boundingBox();
+  if (box === null) {
+    throw new Error('the map is not on the page');
+  }
+  const point = pagePoint(parseMapView(page.url()), box, place);
+  const png = await page.screenshot({
+    clip: {
+      x: point.x - radius,
+      y: point.y - radius,
+      width: 2 * radius,
+      height: 2 * radius,
+    },
+  });
+  return pixelsOfColorIn(page, png, hex);
+}

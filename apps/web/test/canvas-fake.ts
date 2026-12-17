@@ -17,8 +17,10 @@ function drawingOf(canvas: HTMLCanvasElement, drawn: Drawn[]) {
     beginPath: () => undefined,
     roundRect: () => undefined,
     fill: () => drawn.push({ fill: context.fillStyle }),
-    stroke: () => drawn.push({ stroke: context.strokeStyle }),
-    fillText: (text: string) => drawn.push({ text, color: context.fillStyle }),
+    stroke: () =>
+      drawn.push({ stroke: context.strokeStyle, width: context.lineWidth }),
+    fillText: (text: string) =>
+      drawn.push({ text, color: context.fillStyle, font: context.font }),
     measureText: () => ({ width: 40 }),
     getImageData: (_x: number, _y: number, width: number, height: number) => ({
       width,
