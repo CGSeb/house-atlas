@@ -56,9 +56,10 @@ export async function pixelsOfColorIn(
   page: Page,
   png: Buffer,
   hex: string,
+  tolerance = 8,
 ): Promise<number> {
   return page.evaluate(
-    async ([base64, color]) => {
+    async ([base64, color, maxGap]) => {
       const image = new Image();
       image.src = `data:image/png;base64,${base64}`;
       await image.decode();
@@ -75,13 +76,13 @@ export async function pixelsOfColorIn(
       for (let index = 0; index < pixels.length; index += 4) {
         const near = target.every(
           (value, channel) =>
-            Math.abs((pixels[index + channel] ?? 0) - value) <= 8,
+            Math.abs((pixels[index + channel] ?? 0) - value) <= maxGap,
         );
         if (near) count += 1;
       }
       return count;
     },
-    [png.toString('base64'), hex] as const,
+    [png.toString('base64'), hex, tolerance] as const,
   );
 }
 

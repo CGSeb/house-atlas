@@ -9,6 +9,9 @@ export const fake = {
   layers: [] as string[],
   layerFilters: new Map<string, unknown>(),
   zoom: 16,
+  pitch: 0,
+  eases: [] as unknown[],
+  paints: [] as unknown[],
   filters: [] as unknown[],
   options: [] as unknown[],
   features: [] as unknown[],
@@ -19,6 +22,7 @@ export const fake = {
   markers: [] as unknown[],
   layouts: [] as unknown[],
   layerLayouts: new Map<string, unknown>(),
+  layerPaints: new Map<string, unknown>(),
   images: new Map<string, unknown>(),
   imageResolver: null as ((id: string) => void) | null,
   canvas: document.createElement('canvas'),
@@ -29,9 +33,11 @@ export function resetFake(): void {
   fake.handlers.clear();
   fake.layerFilters.clear();
   fake.layerLayouts.clear();
+  fake.layerPaints.clear();
   fake.images.clear();
   fake.imageResolver = null;
   fake.zoom = 16;
+  fake.pitch = 0;
   fake.creationError = null;
   fake.canvas = document.createElement('canvas');
   for (const list of [
@@ -45,6 +51,8 @@ export function resetFake(): void {
     fake.fits,
     fake.markers,
     fake.layouts,
+    fake.eases,
+    fake.paints,
   ]) {
     list.length = 0;
   }
@@ -78,25 +86,55 @@ export class Marker {
   }
 }
 
+interface Control {
+  onAdd?: (map: FakeMap) => HTMLElement;
+}
+
+function containerOf(options: unknown): HTMLElement | null {
+  if (typeof options !== 'object' || options === null) return null;
+  if (!('container' in options)) return null;
+  return options.container instanceof HTMLElement ? options.container : null;
+}
+
 class FakeMap {
+  readonly container: HTMLElement | null;
   constructor(options: unknown) {
     if (fake.creationError !== null) throw fake.creationError;
     fake.options.push(options);
     fake.hashes.push(window.location.hash);
+    this.container = containerOf(options);
   }
-  addControl(): void {}
+  addControl(control: Control): void {
+    const element = control.onAdd?.(this);
+    if (element !== undefined) this.container?.append(element);
+  }
+  getPitch(): number {
+    return fake.pitch;
+  }
+  easeTo(options: { pitch?: number; bearing?: number }): void {
+    fake.eases.push(options);
+    if (options.pitch === undefined) return;
+    fake.pitch = options.pitch;
+    for (const handler of fake.handlers.get('pitch') ?? []) handler();
+  }
+  setPaintProperty(id: string, name: string, value: unknown): void {
+    fake.paints.push({ id, name, value });
+  }
   addLayer({
     id,
     filter,
     layout,
+    paint,
   }: {
     id: string;
     filter?: unknown;
     layout?: unknown;
+    paint?: unknown;
   }): void {
     fake.layers.push(id);
     if (filter !== undefined) fake.layerFilters.set(id, filter);
     if (layout !== undefined) fake.layerLayouts.set(id, layout);
+    if (paint !== undefined) fake.layerPaints.set(id, paint);
   }
   setLayoutProperty(id: string, name: string, value: unknown): void {
     fake.layouts.push({ id, name, value });

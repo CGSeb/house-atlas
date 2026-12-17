@@ -1,0 +1,124 @@
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
+import {
+  mapOverlays,
+  mapRegion,
+  openVisibleBuildings,
+  pixelsOfColor,
+  pixelsOfColorIn,
+  waitForMapIdle,
+} from './map.ts';
+
+const FLOREAL_POSITION = '#18/43.614343/1.495622';
+const FLOREAL_VIEW = `/carte${FLOREAL_POSITION}`;
+const FLOREAL_3D_VIEW = `${FLOREAL_VIEW}/0/60`;
+const FLOREAL_ENTRY = '14 Rue Floréal, 31130 Balma, étiquette énergie D';
+const LABEL_D = '#fbfe06';
+const SELECTED = '#111827';
+const GROUND_OUTLINE = '#ffffff';
+const OUTSIDE_ANY_BUILDING = { x: 0.8, y: 0.7 };
+const SHADED = 30;
+
+function threeDButton(page: Page) {
+  return mapRegion(page).getByRole('button', { name: 'Vue 3D' });
+}
+
+async function pixelsNear(page: Page, hex: string): Promise<number> {
+  const png = await mapRegion(page).screenshot({ mask: mapOverlays(page) });
+  return pixelsOfColorIn(page, png, hex, SHADED);
+}
+
+async function clickAt(page: Page, x: number, y: number): Promise<void> {
+  const box = await mapRegion(page).boundingBox();
+  if (box === null) {
+    throw new Error('the map is not on the page');
+  }
+  await page.mouse.click(box.x + box.width * x, box.y + box.height * y);
+}
+
+function watchBuildingRequests(page: Page, rnbId: string): string[] {
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname.startsWith(`/buildings/${rnbId}`)) {
+      requests.push(request.url());
+    }
+  });
+  return requests;
+}
+
+test('Vue 3D', async ({ page }) => {
+  await page.goto(FLOREAL_VIEW);
+  await waitForMapIdle(page);
+  const button = threeDButton(page);
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  expect(await pixelsNear(page, LABEL_D)).toBe(0);
+  await button.click();
+  await expect(page).toHaveURL(FLOREAL_3D_VIEW);
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await waitForMapIdle(page);
+  await expect.poll(() => pixelsNear(page, LABEL_D)).toBeGreaterThan(2000);
+  const whiteBefore = await pixelsOfColor(page, GROUND_OUTLINE);
+  await clickAt(page, 0.5, 0.5);
+  const panel = page.getByRole('region', { name: 'Bâtiment sélectionné' });
+  await expect(panel).toContainText('1K3ZEF251TEQ');
+  await expect(panel).toContainText('Hauteurenviron 3 m');
+  await expect.poll(() => pixelsNear(page, SELECTED)).toBeGreaterThan(1000);
+  await expect
+    .poll(() => pixelsOfColor(page, GROUND_OUTLINE))
+    .toBeGreaterThan(whiteBefore + 40);
+  await clickAt(page, OUTSIDE_ANY_BUILDING.x, OUTSIDE_ANY_BUILDING.y);
+  await expect(panel).toBeHidden();
+  await expect.poll(() => pixelsNear(page, SELECTED)).toBe(0);
+  await expect
+    .poll(() => pixelsOfColor(page, GROUND_OUTLINE))
+    .toBe(whiteBefore);
+  await clickAt(page, 0.5, 0.5);
+  await expect(panel).toContainText('1K3ZEF251TEQ');
+  await panel.getByRole('button', { name: 'Fermer' }).click();
+  const list = await openVisibleBuildings(page);
+  await expect(list.getByRole('button', { name: FLOREAL_ENTRY })).toBeVisible();
+  await button.click();
+  await expect(page).toHaveURL(FLOREAL_VIEW);
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await waitForMapIdle(page);
+  await expect.poll(() => pixelsNear(page, LABEL_D)).toBe(0);
+});
+
+test('Filtre en 3D', async ({ page }) => {
+  const florealRequests = watchBuildingRequests(page, '1K3ZEF251TEQ');
+  await page.goto(`/carte?dpe=A,B,C,E,F,G,aucun${FLOREAL_3D_VIEW}`);
+  await waitForMapIdle(page);
+  expect(await pixelsNear(page, LABEL_D)).toBe(0);
+  await clickAt(page, 0.5, 0.5);
+  await clickAt(page, 0.49, 0.76);
+  const panel = page.getByRole('region', { name: 'Bâtiment sélectionné' });
+  await expect(panel).toContainText('Identifiant RNB');
+  await expect(panel).not.toContainText('1K3ZEF251TEQ');
+  expect(florealRequests).toEqual([]);
+});
+
+test('Lien en 3D, boussole et clavier', async ({ page }) => {
+  await page.goto(`${FLOREAL_VIEW}/30/60`);
+  await waitForMapIdle(page);
+  const button = threeDButton(page);
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.maplibregl-ctrl-compass').click();
+  await expect(page).toHaveURL(FLOREAL_3D_VIEW);
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.maplibregl-ctrl-compass').focus();
+  await page.keyboard.press('Tab');
+  await expect(button).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(page).toHaveURL(FLOREAL_VIEW);
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(FLOREAL_3D_VIEW);
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('Lien hors limites', async ({ page }) => {
+  await page.goto(`${FLOREAL_VIEW}/0/75`);
+  await waitForMapIdle(page);
+  await expect(threeDButton(page)).toHaveAttribute('aria-pressed', 'false');
+  await expect(page).toHaveURL('/carte#5/46.6/2.35');
+});

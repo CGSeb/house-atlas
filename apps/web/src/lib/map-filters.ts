@@ -1,8 +1,6 @@
-import type { ExpressionSpecification, Map as MapLibreMap } from 'maplibre-gl';
+import type { ExpressionSpecification } from 'maplibre-gl';
 import { PERIODS } from '@/lib/construction-periods';
 import { ENERGY_COLORS, NO_LABEL_COLOR } from '@/lib/energy-labels';
-
-type LayerFilter = NonNullable<Parameters<MapLibreMap['setFilter']>[1]>;
 
 interface FilterOption {
   value: string;
@@ -124,7 +122,7 @@ function periodOfYear(): ExpressionSpecification {
 }
 
 /** The MapLibre filter that draws only the buildings these filters keep. */
-export function layerFilter(filters: MapFilters): LayerFilter {
+export function layerFilter(filters: MapFilters): ExpressionSpecification {
   const labels = filters.labels.map((value) =>
     value === NO_LABEL ? '' : value,
   );

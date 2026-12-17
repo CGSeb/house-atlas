@@ -12,12 +12,12 @@ import {
 import { Callout } from '@/components/callout';
 import { CardGroup } from '@/components/card-group';
 import { FactCard } from '@/components/fact-card';
+import { heightLabel } from '@/lib/building-height';
 import { MISSING } from '@/lib/missing-data';
 import {
   MISSING_BUILDING,
   attachedBuildingsLabel,
   dwellingsLabel,
-  heightLabel,
   levelsLabel,
   roofMaterialsLabel,
   usageLabel,

@@ -6,4 +6,5 @@ export const MISSING = {
   building: 'Aucun bâtiment rattaché',
   parcel: 'Parcelle inconnue',
   neighbourhood: 'Quartier inconnu',
+  height: 'Hauteur non renseignée',
 } as const;

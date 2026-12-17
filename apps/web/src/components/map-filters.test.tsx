@@ -77,6 +77,16 @@ describe('MapFilters', () => {
     expect(screen.queryByRole('checkbox')).toBeNull();
   });
 
+  it('explains the heights of the 3D view after the source of the diagnoses', () => {
+    render(<MapFilters filters={NO_FILTER} onChange={() => undefined} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Filtres' }));
+    const source = screen.getByText('Source : DPE publiés par l’ADEME.');
+    const heights = source.nextElementSibling;
+    expect(heights?.textContent).toBe(
+      'En vue 3D, chaque bâtiment monte à sa hauteur, d’après la Base de données nationale des bâtiments (BDNB). Sans hauteur connue, elle est estimée à 3 m par niveau ; sans l’un ni l’autre, le bâtiment reste à plat.',
+    );
+  });
+
   it('resets the active filters', () => {
     const onChange = vi.fn<(filters: typeof NO_FILTER) => void>();
     render(

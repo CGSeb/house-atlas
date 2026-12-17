@@ -18,6 +18,7 @@ import {
 import { useFranceMap } from '@/lib/use-france-map';
 import { useMapFilters } from '@/lib/use-map-filters';
 import { useMapSelection } from '@/lib/use-map-selection';
+import { useThreeDView } from '@/lib/use-three-d-view';
 import {
   useLoadedData,
   useNeighbourhoodData,
@@ -98,16 +99,20 @@ export function useMapLayers(container: RefObject<HTMLElement | null>) {
   const selected = selectedRnbId(selection.selection);
   const buildings = useBuildingLayer(selected, selection.pick);
   const { connect: connectBuildings } = buildings;
+  const threeD = useThreeDView();
+  const { connect: connectThreeD } = threeD;
 
   const connectLayers = useCallback(
     (map: MapLibreMap): void => {
       const { origin } = window.location;
+      connectThreeD(map);
       connectBuildings(map, { origin, filters: () => currentFilters.current });
       connectFilters(map);
       connect(map, origin);
       connectCommunes(map);
     },
     [
+      connectThreeD,
       connectBuildings,
       connect,
       connectCommunes,
@@ -127,6 +132,7 @@ export function useMapLayers(container: RefObject<HTMLElement | null>) {
     communeData,
     filters,
     visible: buildings.visible,
+    threeD,
     mapRef,
     busy,
   };
