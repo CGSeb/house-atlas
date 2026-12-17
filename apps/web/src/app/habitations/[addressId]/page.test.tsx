@@ -22,6 +22,7 @@ const complete = {
   constructionYear: null,
   buildingDetails: null,
   condominium: null,
+  collective: null,
   parcels: [],
   iris: null,
   retrievedOn: { ban: '2026-11-18' },

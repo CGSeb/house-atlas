@@ -4,6 +4,7 @@ import type { SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import type { AddressSearchService } from '../address-search/address-search.service.js';
+import type { CollectiveDiagnosesService } from './collective-diagnoses.service.js';
 import { DwellingsService } from './dwellings.service.js';
 
 const address = {
@@ -101,6 +102,9 @@ function serviceFinding(found: AddressSuggestion | null, tables: Tables) {
   const service = new DwellingsService(
     { select } as unknown as NodePgDatabase,
     { findOne } as unknown as AddressSearchService,
+    {
+      find: vi.fn<CollectiveDiagnosesService['find']>().mockResolvedValue(null),
+    } as unknown as CollectiveDiagnosesService,
   );
   return { service, select, findOne, calls };
 }
@@ -128,6 +132,7 @@ describe('DwellingsService', () => {
       constructionYear: 2000,
       buildingDetails: null,
       condominium: null,
+      collective: null,
       parcels,
       iris: { ...zone, kind: 'housing' },
       retrievedOn: { ban: '2026-11-18', dpe: '2026-11-20' },
@@ -213,6 +218,7 @@ describe('DwellingsService', () => {
       constructionYear: null,
       buildingDetails: null,
       condominium: null,
+      collective: null,
       parcels: [],
       iris: null,
       retrievedOn: {},

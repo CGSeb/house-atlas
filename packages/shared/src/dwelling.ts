@@ -28,6 +28,50 @@ const DwellingDiagnosisSchema = z.object({
 
 export type DwellingDiagnosis = z.infer<typeof DwellingDiagnosisSchema>;
 
+const LabelCountsSchema = z.object({
+  A: z.number().int().nonnegative(),
+  B: z.number().int().nonnegative(),
+  C: z.number().int().nonnegative(),
+  D: z.number().int().nonnegative(),
+  E: z.number().int().nonnegative(),
+  F: z.number().int().nonnegative(),
+  G: z.number().int().nonnegative(),
+});
+
+const DwellingCollectiveSchema = z.object({
+  buildingDiagnosis: z
+    .object({
+      issuedOn: z.iso.date().nullable(),
+      energyLabel: z.string().nullable(),
+      climateLabel: z.string().nullable(),
+    })
+    .nullable(),
+  apartmentAreas: z
+    .object({
+      min: z.number().int().nonnegative(),
+      max: z.number().int().nonnegative(),
+      count: z.number().int().positive(),
+    })
+    .nullable(),
+  apartmentLabels: z.object({
+    total: z.number().int().nonnegative(),
+    energy: LabelCountsSchema,
+    climate: LabelCountsSchema,
+  }),
+  latestApartmentDiagnosis: z
+    .object({
+      issuedOn: z.iso.date().nullable(),
+      energyLabel: z.string().nullable(),
+      climateLabel: z.string().nullable(),
+      livingArea: z.number().nonnegative().nullable(),
+      isNew: z.boolean(),
+      scope: z.enum(['address', 'building']),
+    })
+    .nullable(),
+});
+
+export type DwellingCollective = z.infer<typeof DwellingCollectiveSchema>;
+
 /** A cadastral parcel of an address; its area is null when the cadastre extract does not hold it. */
 const DwellingParcelSchema = z.object({
   id: z.string(),
@@ -132,6 +176,7 @@ export const DwellingSchema = z.object({
   constructionYear: z.number().int().nullable(),
   buildingDetails: DwellingBuildingDetailsSchema.nullable(),
   condominium: DwellingCondominiumSchema.nullable(),
+  collective: DwellingCollectiveSchema.nullable(),
   parcels: z.array(DwellingParcelSchema),
   iris: DwellingIrisSchema.nullable(),
   /** When the loaded extract was retrieved from its sources. */

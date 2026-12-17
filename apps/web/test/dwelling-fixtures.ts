@@ -48,6 +48,7 @@ export const florealDwelling: Dwelling = {
     dwellingCount: 10,
   },
   condominium: null,
+  collective: null,
   parcels: [{ id: '31044000CB0555', area: 3021 }],
   iris: {
     code: '310440104',

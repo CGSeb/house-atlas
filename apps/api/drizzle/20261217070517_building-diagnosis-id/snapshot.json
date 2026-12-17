@@ -1,0 +1,42 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "ad1169a4-9644-450c-aa65-0b2fbf5cd908",
+  "prevIds": ["8144ec3f-36c9-4d96-a2a4-9b741b920bb9"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "energy_diagnosis",
+        "building_diagnosis_id"
+      ],
+      "writes": [
+        "s|col|public.energy_diagnosis.building_diagnosis_id",
+        "n|col|public.energy_diagnosis.building_diagnosis_id",
+        "e|col|public.energy_diagnosis.building_diagnosis_id"
+      ],
+      "reads": ["n|tbl|public.energy_diagnosis", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "energy_diagnosis",
+        "name": "building_diagnosis_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

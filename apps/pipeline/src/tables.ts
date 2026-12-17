@@ -102,6 +102,7 @@ export const TABLES: readonly LoadTable[] = [
       address_id: 'text',
       rnb_id: 'text',
       is_new: 'boolean',
+      building_diagnosis_id: 'text',
     },
     target: same(
       'id',
@@ -115,6 +116,7 @@ export const TABLES: readonly LoadTable[] = [
       'address_id',
       'rnb_id',
       'is_new',
+      'building_diagnosis_id',
     ),
   },
   plain('building_characteristics', {
