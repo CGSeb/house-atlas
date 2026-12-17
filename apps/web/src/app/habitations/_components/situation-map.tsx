@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Map as MapLibreMap, Marker, setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { drawSituation } from '@/lib/building-map';
+import { onWhiteBackground } from '@/lib/plan-background';
 import { publicEnv } from '@/lib/public-env';
 
 setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
@@ -37,6 +38,7 @@ export function SituationMap({
     const map = new MapLibreMap({
       container: element,
       style: publicEnv.NEXT_PUBLIC_MAP_STYLE_URL,
+      transformStyle: onWhiteBackground,
       center: [longitude, latitude],
       zoom: SITUATION_ZOOM,
       interactive: false,

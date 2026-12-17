@@ -4,7 +4,7 @@ La carte sert à situer une adresse, parcourir les bâtiments et comparer les qu
 
 ## Navigation
 
-- Le fond de carte est le plan de l'IGN. Des boutons permettent de zoomer, de dézoomer et de remettre le nord en haut.
+- Le fond de carte est le plan de l'IGN, posé sur un fond blanc : un morceau du plan qui ne se charge pas reste blanc, comme le fond du plan, et les bâtiments y gardent leurs couleurs. Des boutons permettent de zoomer, de dézoomer et de remettre le nord en haut.
 - Le zoom, le centre, l'orientation et l'inclinaison de la carte sont gardés dans l'adresse de la page : recharger ou partager le lien rouvre la même vue, en 3D si elle l'était. Une adresse dont l'inclinaison dépasse 60° ou est négative, ou dont l'orientation sort de −180° à 180°, ouvre la vue par défaut, la France à plat.
 - Selon le zoom, la carte montre les quartiers (voir [Quartiers](quartiers.md)) ou les bâtiments. Du zoom 8 au zoom 14, elle écrit aussi le nom des communes couvertes dans des étiquettes cliquables (voir [Communes](communes.md)).
 

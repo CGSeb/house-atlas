@@ -8,7 +8,12 @@ import {
   pechbusqueCommuneRents,
   stubCommuneApi,
 } from '../../../../test/commune-fixtures';
-import { emit, fake, resetFake } from '../../../../test/maplibre-fake';
+import {
+  emit,
+  fake,
+  resetFake,
+  WHITE_UNDER_IGN_PLAN,
+} from '../../../../test/maplibre-fake';
 import { pageProps } from '../../../../test/neighbourhood-fixtures';
 import { CommuneContent } from './commune-content';
 
@@ -47,6 +52,12 @@ describe('the small map of the commune page', () => {
     expect(smallMap('Balma').getAttribute('viewBox')).toBe(
       '-450 -3450 3900 3900',
     );
+  });
+
+  it('lays the IGN plan on a white background, so a missing tile stays white', async () => {
+    await showPage('31044', { commune: balma });
+
+    expect(fake.drawnStyles).toEqual(WHITE_UNDER_IGN_PLAN);
   });
 
   it('frames the commune again when the small map is resized', async () => {

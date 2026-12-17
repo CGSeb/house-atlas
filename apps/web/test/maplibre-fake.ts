@@ -1,5 +1,6 @@
 import { act } from '@testing-library/react';
-import { vi } from 'vitest';
+import type { MapOptions, StyleSpecification } from 'maplibre-gl';
+import { expect, vi } from 'vitest';
 
 type Handler = (event?: unknown) => void;
 
@@ -27,7 +28,28 @@ export const fake = {
   imageResolver: null as ((id: string) => void) | null,
   canvas: document.createElement('canvas'),
   creationError: null as Error | null,
+  drawnStyles: [] as unknown[],
 };
+
+const IGN_PLAN_STYLE: StyleSpecification = {
+  version: 8,
+  sources: {},
+  layers: [
+    {
+      id: 'bckgrd',
+      type: 'fill',
+      source: 'plan_ign',
+      'source-layer': 'bckgrd',
+      paint: { 'fill-color': '#FFFFFF' },
+    },
+  ],
+};
+
+function drawnStyle({ transformStyle }: MapOptions): StyleSpecification {
+  return transformStyle === undefined
+    ? IGN_PLAN_STYLE
+    : transformStyle(undefined, structuredClone(IGN_PLAN_STYLE));
+}
 
 export function resetFake(): void {
   fake.handlers.clear();
@@ -53,6 +75,7 @@ export function resetFake(): void {
     fake.layouts,
     fake.eases,
     fake.paints,
+    fake.drawnStyles,
   ]) {
     list.length = 0;
   }
@@ -98,9 +121,10 @@ function containerOf(options: unknown): HTMLElement | null {
 
 class FakeMap {
   readonly container: HTMLElement | null;
-  constructor(options: unknown) {
+  constructor(options: MapOptions) {
     if (fake.creationError !== null) throw fake.creationError;
     fake.options.push(options);
+    fake.drawnStyles.push(drawnStyle(options));
     fake.hashes.push(window.location.hash);
     this.container = containerOf(options);
   }
@@ -192,3 +216,15 @@ class FakeMap {
 }
 
 export { FakeMap as Map };
+
+export const WHITE_UNDER_IGN_PLAN = [
+  expect.objectContaining({
+    layers: [
+      expect.objectContaining({
+        type: 'background',
+        paint: { 'background-color': '#FFFFFF' },
+      }),
+      expect.objectContaining({ id: 'bckgrd' }),
+    ],
+  }),
+];

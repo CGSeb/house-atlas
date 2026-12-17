@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { Map as MapLibreMap, NavigationControl } from 'maplibre-gl';
+import { onWhiteBackground } from '@/lib/plan-background';
 import { publicEnv } from '@/lib/public-env';
 
 /**
@@ -24,6 +25,7 @@ export function useFranceMap(
     const map = new MapLibreMap({
       container: container.current,
       style: publicEnv.NEXT_PUBLIC_MAP_STYLE_URL,
+      transformStyle: onWhiteBackground,
       center: [2.35, 46.6],
       zoom: 5,
       hash: true,
