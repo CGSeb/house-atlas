@@ -1,11 +1,11 @@
-import { sqlList, sqlString } from '../sql.ts';
-
-interface Nomenclature {
-  codes: Record<string, string>;
-  byPrefix?: boolean;
-  blanks: readonly string[];
-  unknown: 'other' | null;
-}
+import { sqlList } from '../sql.ts';
+import {
+  type CodedColumns,
+  type Nomenclature,
+  coded as codedBy,
+  trimmed,
+  unknownValuesQuery as unknownValuesOf,
+} from './nomenclature.ts';
 
 const NOT_ASSIGNED = 'Non affecté';
 
@@ -83,7 +83,7 @@ const ROOF_COLUMNS = [
   'qualite_isolation_plancher_haut_toit_terrasse',
 ] as const;
 
-const CODED_COLUMNS: Record<string, Nomenclature> = {
+const CODED_COLUMNS: CodedColumns = {
   qualite_isolation_enveloppe: QUALITY,
   qualite_isolation_murs: QUALITY,
   ...Object.fromEntries(ROOF_COLUMNS.map((column) => [column, QUALITY])),
@@ -106,30 +106,10 @@ export const DETAIL_COLUMNS = {
   cout_total_5_usages: 'VARCHAR',
 };
 
-const trimmed = (column: string): string => `trim(${column})`;
-
-const isBlank = (column: string, { blanks }: Nomenclature): string =>
-  `coalesce(${trimmed(column)}, '') IN (${['', ...blanks].map(sqlString).join(', ')})`;
-
-function known(column: string, { codes, byPrefix }: Nomenclature): string {
-  const value = trimmed(column);
-  const cases = Object.entries(codes)
-    .map(([label, code]) =>
-      byPrefix === true
-        ? `WHEN starts_with(${value}, ${sqlString(label)}) THEN ${sqlString(code)}`
-        : `WHEN ${value} = ${sqlString(label)} THEN ${sqlString(code)}`,
-    )
-    .join(' ');
-  return `CASE ${cases} END`;
-}
-
 function coded(column: string): string {
   const nomenclature = CODED_COLUMNS[column];
   if (nomenclature === undefined) throw new Error(`No codes for ${column}`);
-  const fallback =
-    nomenclature.unknown === null ? 'NULL' : sqlString(nomenclature.unknown);
-  return `CASE WHEN ${isBlank(column, nomenclature)} THEN NULL
-    ELSE coalesce(${known(column, nomenclature)}, ${fallback}) END`;
+  return codedBy(column, nomenclature);
 }
 
 const qualityRank = (column: string): string =>
@@ -167,21 +147,5 @@ export const DETAILS_SELECT = `
   CASE WHEN ${plausibleConsumption} AND ${number('cout_total_5_usages')} > 0
     THEN ${number('cout_total_5_usages')} END AS annual_cost`;
 
-function unknownValues(column: string): string {
-  const nomenclature = CODED_COLUMNS[column];
-  if (nomenclature === undefined) throw new Error(`No codes for ${column}`);
-  return `SELECT ${sqlString(column)} AS column_name, ${trimmed(column)} AS value
-    FROM diagnosis
-    WHERE NOT (${isBlank(column, nomenclature)})
-      AND ${known(column, nomenclature)} IS NULL`;
-}
-
-export function unknownValuesQuery(rows: string): string {
-  const unknown = Object.keys(CODED_COLUMNS).map(unknownValues);
-  return `
-WITH diagnosis AS (${rows})
-SELECT format('dpe: unknown {} value "{}" ({} rows)', column_name, value, count(*)) AS message
-FROM (${unknown.join(' UNION ALL ')})
-GROUP BY column_name, value
-ORDER BY column_name, value`;
-}
+export const unknownValuesQuery = (rows: string): string =>
+  unknownValuesOf('dpe', rows, CODED_COLUMNS);

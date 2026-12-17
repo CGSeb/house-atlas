@@ -27,6 +27,7 @@ const details: DwellingBuildingDetails = {
   levelCount: 2,
   height: 5.2,
   dwellingCount: 1,
+  renewablePotential: null,
 };
 
 const condominium: DwellingCondominium = {

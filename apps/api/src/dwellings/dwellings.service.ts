@@ -11,6 +11,7 @@ import { AddressSearchService } from '../address-search/address-search.service.j
 import { buildingDetails, condominium } from './building-details.js';
 import { CollectiveDiagnosesService } from './collective-diagnoses.service.js';
 import { DETAIL_COLUMNS, diagnosisDetails } from './diagnosis-details.js';
+import { RENEWABLE_COLUMNS } from './renewable-potential.js';
 import {
   address,
   buildingCharacteristics,
@@ -88,6 +89,7 @@ export class DwellingsService {
           levelCount: buildingCharacteristics.levelCount,
           height: buildingCharacteristics.height,
           dwellingCount: buildingCharacteristics.dwellingCount,
+          ...RENEWABLE_COLUMNS,
         },
         condominium: {
           id: condominiumTable.id,

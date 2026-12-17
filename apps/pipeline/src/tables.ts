@@ -127,6 +127,13 @@ export const TABLES: readonly LoadTable[] = [
     dwelling_count: 'integer',
     height: 'double precision',
     condominium_id: 'text',
+    solar_thermal_favourable: 'boolean',
+    probe_geothermal_favourable: 'boolean',
+    probe_minor_geothermal: 'text',
+    aquifer_geothermal_favourable: 'boolean',
+    aquifer_minor_geothermal: 'text',
+    aquifer_geothermal_potential: 'text',
+    aquifer_well_space: 'boolean',
   }),
   plain('condominium', {
     id: 'text',

@@ -66,6 +66,13 @@ const characteristics = {
   levelCount: 2,
   height: 6.2,
   dwellingCount: 1,
+  solarThermalFavourable: null,
+  probeGeothermalFavourable: null,
+  probeMinorGeothermal: null,
+  aquiferGeothermalFavourable: null,
+  aquiferMinorGeothermal: null,
+  aquiferGeothermalPotential: null,
+  aquiferWellSpace: null,
 };
 
 const registered = {
@@ -192,6 +199,7 @@ describe('DwellingsService', () => {
       levelCount: 2,
       height: 6.2,
       dwellingCount: 1,
+      renewablePotential: null,
     });
     expect(dwelling.condominium).toEqual({
       ...registered,

@@ -146,6 +146,14 @@ export const CHECKS: readonly Check[] = [
     ),
   },
   {
+    id: 'building-has-renewable-potential',
+    minimum: 0.9,
+    sql: share(
+      'building_characteristics c',
+      'c.solar_thermal_favourable IS NOT NULL',
+    ),
+  },
+  {
     id: 'bdnb-condominium-is-registered',
     minimum: 0.95,
     sql: share(

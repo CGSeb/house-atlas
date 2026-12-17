@@ -9,6 +9,13 @@ const record = {
   levelCount: null,
   height: null,
   dwellingCount: null,
+  solarThermalFavourable: null,
+  probeGeothermalFavourable: null,
+  probeMinorGeothermal: null,
+  aquiferGeothermalFavourable: null,
+  aquiferMinorGeothermal: null,
+  aquiferGeothermalPotential: null,
+  aquiferWellSpace: null,
 };
 
 const registered = {

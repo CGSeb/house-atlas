@@ -180,6 +180,46 @@ const ROOF_MATERIALS = [
   'other',
 ] as const;
 
+export const MINOR_GEOTHERMAL_ELIGIBILITIES = [
+  'eligible',
+  'expertOpinion',
+  'ineligible',
+] as const;
+
+export const AQUIFER_POTENTIALS = [
+  'veryHigh',
+  'high',
+  'medium',
+  'low',
+  'veryLow',
+  'none',
+  'random',
+  'unknown',
+  'unstudied',
+] as const;
+
+const RenewableVerdictSchema = z
+  .enum(['favourable', 'unfavourable'])
+  .nullable();
+
+const MinorGeothermalSchema = z.enum(MINOR_GEOTHERMAL_ELIGIBILITIES).nullable();
+
+const RenewablePotentialSchema = z.object({
+  solarThermal: z.object({ verdict: RenewableVerdictSchema }),
+  probeGeothermal: z.object({
+    verdict: RenewableVerdictSchema,
+    minorGeothermal: MinorGeothermalSchema,
+  }),
+  aquiferGeothermal: z.object({
+    verdict: z.enum(['favourable', 'unfavourable', 'unknown']).nullable(),
+    minorGeothermal: MinorGeothermalSchema,
+    potential: z.enum(AQUIFER_POTENTIALS).nullable(),
+    wellSpace: z.boolean().nullable(),
+  }),
+});
+
+export type RenewablePotential = z.infer<typeof RenewablePotentialSchema>;
+
 const DwellingBuildingDetailsSchema = z.object({
   groupBuildingCount: z.number().int().positive(),
   usage: z.enum(BUILDING_USAGES).nullable(),
@@ -189,6 +229,7 @@ const DwellingBuildingDetailsSchema = z.object({
   levelCount: z.number().int().positive().nullable(),
   height: z.number().positive().nullable(),
   dwellingCount: z.number().int().nonnegative().nullable(),
+  renewablePotential: RenewablePotentialSchema.nullable(),
 });
 
 export type DwellingBuildingDetails = z.infer<

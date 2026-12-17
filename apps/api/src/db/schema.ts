@@ -139,6 +139,13 @@ export const buildingCharacteristics = pgTable('building_characteristics', {
   dwellingCount: integer('dwelling_count'),
   height: doublePrecision(),
   condominiumId: text('condominium_id'),
+  solarThermalFavourable: boolean('solar_thermal_favourable'),
+  probeGeothermalFavourable: boolean('probe_geothermal_favourable'),
+  probeMinorGeothermal: text('probe_minor_geothermal'),
+  aquiferGeothermalFavourable: boolean('aquifer_geothermal_favourable'),
+  aquiferMinorGeothermal: text('aquifer_minor_geothermal'),
+  aquiferGeothermalPotential: text('aquifer_geothermal_potential'),
+  aquiferWellSpace: boolean('aquifer_well_space'),
 });
 
 export const condominium = pgTable('condominium', {

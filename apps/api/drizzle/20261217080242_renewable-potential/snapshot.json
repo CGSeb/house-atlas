@@ -1,0 +1,228 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "b04ad085-4d72-4e12-a616-c60ee8419000",
+  "prevIds": ["ea1b5289-2c36-4686-999d-f077bec57b00"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "building_characteristics",
+        "solar_thermal_favourable"
+      ],
+      "writes": [
+        "s|col|public.building_characteristics.solar_thermal_favourable",
+        "n|col|public.building_characteristics.solar_thermal_favourable",
+        "e|col|public.building_characteristics.solar_thermal_favourable"
+      ],
+      "reads": ["n|tbl|public.building_characteristics", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "building_characteristics",
+        "probe_geothermal_favourable"
+      ],
+      "writes": [
+        "s|col|public.building_characteristics.probe_geothermal_favourable",
+        "n|col|public.building_characteristics.probe_geothermal_favourable",
+        "e|col|public.building_characteristics.probe_geothermal_favourable"
+      ],
+      "reads": ["n|tbl|public.building_characteristics", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "building_characteristics",
+        "probe_minor_geothermal"
+      ],
+      "writes": [
+        "s|col|public.building_characteristics.probe_minor_geothermal",
+        "n|col|public.building_characteristics.probe_minor_geothermal",
+        "e|col|public.building_characteristics.probe_minor_geothermal"
+      ],
+      "reads": ["n|tbl|public.building_characteristics", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "building_characteristics",
+        "aquifer_geothermal_favourable"
+      ],
+      "writes": [
+        "s|col|public.building_characteristics.aquifer_geothermal_favourable",
+        "n|col|public.building_characteristics.aquifer_geothermal_favourable",
+        "e|col|public.building_characteristics.aquifer_geothermal_favourable"
+      ],
+      "reads": ["n|tbl|public.building_characteristics", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "building_characteristics",
+        "aquifer_minor_geothermal"
+      ],
+      "writes": [
+        "s|col|public.building_characteristics.aquifer_minor_geothermal",
+        "n|col|public.building_characteristics.aquifer_minor_geothermal",
+        "e|col|public.building_characteristics.aquifer_minor_geothermal"
+      ],
+      "reads": ["n|tbl|public.building_characteristics", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "building_characteristics",
+        "aquifer_geothermal_potential"
+      ],
+      "writes": [
+        "s|col|public.building_characteristics.aquifer_geothermal_potential",
+        "n|col|public.building_characteristics.aquifer_geothermal_potential",
+        "e|col|public.building_characteristics.aquifer_geothermal_potential"
+      ],
+      "reads": ["n|tbl|public.building_characteristics", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "building_characteristics",
+        "aquifer_well_space"
+      ],
+      "writes": [
+        "s|col|public.building_characteristics.aquifer_well_space",
+        "n|col|public.building_characteristics.aquifer_well_space",
+        "e|col|public.building_characteristics.aquifer_well_space"
+      ],
+      "reads": ["n|tbl|public.building_characteristics", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "building_characteristics",
+        "name": "solar_thermal_favourable",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "building_characteristics",
+        "name": "probe_geothermal_favourable",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "building_characteristics",
+        "name": "probe_minor_geothermal",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "building_characteristics",
+        "name": "aquifer_geothermal_favourable",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "building_characteristics",
+        "name": "aquifer_minor_geothermal",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "building_characteristics",
+        "name": "aquifer_geothermal_potential",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "building_characteristics",
+        "name": "aquifer_well_space",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

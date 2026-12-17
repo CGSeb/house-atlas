@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { withDuckDb } from '../duckdb.ts';
+import { warningMessages } from '../extract.ts';
 import { bdnb } from './bdnb.ts';
 
 const PILOT_BUILDING = '11426NWYVZA5';
@@ -16,7 +17,10 @@ function csv(name: string, lines: readonly string[]): string {
   return file;
 }
 
-async function characteristics() {
+const RENOVATION_HEADER =
+  'batiment_groupe_id;batenr_eligibilite_gmi_nappe_200;batenr_potentiel_geothermique_nappe;batenr_potentiel_implantation_puits_nappe;batenr_eligibilite_gmi_sonde_200;batenr_favorabilite_geothermie_nappe;batenr_favorabilite_geothermie_sonde;batenr_favorabilite_solaire_thermique';
+
+async function extracted() {
   const files = [
     csv('links.csv', [
       'rnb_id;batiment_construction_id',
@@ -43,14 +47,28 @@ async function characteristics() {
       'batiment_groupe_id;numero_immat_principal',
       'bg-large;AA0000001',
     ]),
+    csv('renovation.csv', [
+      RENOVATION_HEADER,
+      'bg-large;non éligible;fort;oui;éligible avec avis expert;0;1;1',
+      'bg-small;éligible;inconnu;1;éligible;1;1;1',
+      'bg-outside;éligible;hors liste;1;éligible;1;1;1',
+    ]),
   ];
   const [output] = bdnb.outputs(files);
-  if (output === undefined) throw new Error('No building_characteristics');
+  if (output?.warnings === undefined) {
+    throw new Error('No building_characteristics');
+  }
+  const { query, warnings } = output;
   return withDuckDb(async (connection) => {
-    const reader = await connection.runAndReadAll(output.query);
-    return reader.getRowObjectsJson();
+    const reader = await connection.runAndReadAll(query);
+    return {
+      rows: reader.getRowObjectsJson(),
+      warnings: await warningMessages(connection, warnings),
+    };
   });
 }
+
+const characteristics = async () => (await extracted()).rows;
 
 describe('bdnb building characteristics', () => {
   afterEach(() => {
@@ -73,6 +91,13 @@ describe('bdnb building characteristics', () => {
         dwelling_count: 1,
         height: 9.4,
         condominium_id: 'AA0000001',
+        solar_thermal_favourable: true,
+        probe_geothermal_favourable: true,
+        probe_minor_geothermal: 'expertOpinion',
+        aquifer_geothermal_favourable: false,
+        aquifer_minor_geothermal: 'ineligible',
+        aquifer_geothermal_potential: 'high',
+        aquifer_well_space: null,
       },
       {
         rnb_id: OTHER_PILOT_BUILDING,
@@ -86,7 +111,22 @@ describe('bdnb building characteristics', () => {
         dwelling_count: 0,
         height: null,
         condominium_id: null,
+        solar_thermal_favourable: null,
+        probe_geothermal_favourable: null,
+        probe_minor_geothermal: null,
+        aquifer_geothermal_favourable: null,
+        aquifer_minor_geothermal: null,
+        aquifer_geothermal_potential: null,
+        aquifer_well_space: null,
       },
+    ]);
+  });
+
+  it('reports the unknown renovation values of the groups it keeps', async () => {
+    directory = mkdtempSync(join(tmpdir(), 'bdnb-'));
+
+    expect((await extracted()).warnings).toEqual([
+      'bdnb: unknown batenr_potentiel_implantation_puits_nappe value "oui" (1 rows)',
     ]);
   });
 });
