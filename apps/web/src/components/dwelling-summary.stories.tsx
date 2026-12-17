@@ -52,3 +52,57 @@ export const WithoutDiagnosis: Story = {
     ],
   },
 };
+export const OfAnApartmentBuilding: Story = {
+  args: {
+    alerts: [
+      {
+        text: '1 appartement sur 6 diagnostiqués est classé passoire énergétique (étiquette F ou G).',
+        href: '#energie',
+        linkLabel: 'Voir l’énergie',
+      },
+    ],
+    energy: {
+      label: null,
+      missing: 'Étiquette non renseignée',
+      detail: '6 appartements diagnostiqués · 1 sans étiquette',
+      distribution: {
+        counts: [
+          { letter: 'C', count: 2 },
+          { letter: 'D', count: 2 },
+          { letter: 'F', count: 1 },
+        ],
+        name: 'Étiquettes énergie des appartements diagnostiqués : 2 C, 2 D, 1 F',
+      },
+    },
+    climate: {
+      label: null,
+      missing: 'Étiquette non renseignée',
+      distribution: {
+        counts: [
+          { letter: 'B', count: 1 },
+          { letter: 'C', count: 3 },
+          { letter: 'D', count: 1 },
+          { letter: 'G', count: 1 },
+        ],
+        name: 'Étiquettes climat des appartements diagnostiqués : 1 B, 3 C, 1 D, 1 G',
+      },
+    },
+    figures: [
+      {
+        title: 'Logements',
+        value: '62 à 223 m²',
+        context: '6 appartements diagnostiqués',
+      },
+      { title: 'Construction', value: '1750', context: '5 niveaux' },
+      {
+        title: 'Transport le plus proche',
+        value: '120 m',
+        context: 'Métro · Capitole',
+      },
+    ],
+  },
+};
+export const OfAnApartmentBuildingInDark: Story = {
+  ...OfAnApartmentBuilding,
+  globals: { theme: 'dark' },
+};

@@ -38,3 +38,29 @@ export const ClimateInDark: Story = { ...Climate, globals: { theme: 'dark' } };
 export const OnAPhone: Story = {
   globals: { viewport: { value: 'mobile1', isRotated: false } },
 };
+export const WithApartmentCounts: Story = {
+  args: {
+    label: 'D',
+    marker: 'cet immeuble',
+    notes: [
+      {
+        letter: 'C',
+        text: '2 appartements',
+        reading: 'Étiquette énergie C : 2 appartements diagnostiqués',
+      },
+      {
+        letter: 'D',
+        text: '3 appartements',
+        reading: 'Étiquette énergie D : 3 appartements diagnostiqués',
+      },
+      {
+        letter: 'E',
+        text: '1 appartement',
+        reading: 'Étiquette énergie E : 1 appartement diagnostiqué',
+      },
+    ],
+  },
+};
+export const ApartmentCountsWithoutLabel: Story = {
+  args: { ...WithApartmentCounts.args, label: null },
+};

@@ -39,17 +39,16 @@ interface SheetStates {
 }
 
 function Summary({ dwelling, risks, services }: SheetStates) {
-  const { diagnosis } = dwelling;
   return (
     <DwellingSummary
       alerts={sheetAlerts(
-        diagnosis,
+        dwelling,
         risks.status === 'ready' ? risks.risks : null,
       )}
-      energy={energyTile(diagnosis)}
-      climate={climateTile(diagnosis)}
+      energy={energyTile(dwelling)}
+      climate={climateTile(dwelling)}
       figures={[
-        dwellingFigure(diagnosis),
+        dwellingFigure(dwelling),
         constructionFigure(dwelling),
         transportFigure(services),
       ]}
@@ -69,6 +68,7 @@ function blocks({
     energie: (
       <DiagnosisBlock
         diagnosis={dwelling.diagnosis}
+        collective={dwelling.collective}
         constructionYear={dwelling.constructionYear}
         source={source('energy')}
       />

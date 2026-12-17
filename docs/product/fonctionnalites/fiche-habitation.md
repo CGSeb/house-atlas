@@ -13,6 +13,7 @@ Depuis une adresse, je lis en quelques secondes l'essentiel et ce qui doit m'ale
 
 - Sous l'en-tête du site, un fil d'Ariane donne la commune, qui ouvre la [page de la commune](page-commune.md), puis le quartier, qui ouvre la [page du quartier](page-quartier.md). Pour une commune que l'Insee ne découpe pas en quartiers, il ne donne que la commune, qui ouvre aussi sa page. Sans quartier connu, il ne donne que le nom de la commune, sans lien.
 - Le titre est l'adresse. Une ligne la résume : type de logement et surface, année de construction, quartier (« Maison de 79 m² · construite en 2000 · quartier Le Château »). Une donnée absente est simplement omise de la ligne.
+- Pour une adresse d'immeuble (voir « Quel DPE est affiché »), la ligne commence par l'immeuble et ses logements : « Immeuble de 24 logements · logements de 62 à 223 m² · construit en 1750 · quartier Saint-Rome ». Le nombre de logements est celui du bloc Bâtiment, affiché seulement s'il vaut au moins 2, s'il décrit le bâtiment seul (pas un groupe de bâtiments accolés) et s'il n'est pas plus petit que le nombre d'appartements diagnostiqués ; sinon la ligne commence par « Immeuble ». Les surfaces sont celles des appartements diagnostiqués : « logements de 62 à 223 m² », « logement de 105 m² » quand elles sont toutes égales, rien sans surface. L'année s'écrit toujours au masculin (« construit en »).
 - L'année de construction est celle des fichiers fonciers (bloc Bâtiment), sinon celle des DPE.
 - Deux boutons : « Voir sur la carte » rouvre la carte centrée sur l'adresse ; « Copier le lien » copie l'adresse de la fiche et annonce « Lien copié ». Si le navigateur refuse la copie, la fiche le dit et invite à copier l'adresse de la page depuis le navigateur.
 
@@ -25,7 +26,10 @@ Sous le titre, le résumé commence par les alertes, puis cinq tuiles.
 Une alerte s'affiche, dans cet ordre, pour :
 
 1. une exposition forte aux argiles à l'adresse : « Exposition forte au retrait-gonflement des argiles à cette adresse : le sol peut bouger et fissurer les maisons. » ;
-2. une étiquette énergie F ou G : « Étiquette énergie G : ce logement est classé passoire énergétique (étiquette F ou G). » ;
+2. une étiquette énergie F ou G : « Étiquette énergie G : ce logement est classé passoire énergétique (étiquette F ou G). ». Pour un immeuble :
+   - avec un DPE de l'immeuble étiqueté F ou G : « Étiquette énergie G : cet immeuble est classé passoire énergétique (étiquette F ou G). » ; un DPE de l'immeuble étiqueté de A à E ne donne pas d'alerte, même si des appartements sont F ou G ;
+   - sinon, quand au moins un appartement diagnostiqué est F ou G : « 2 appartements sur 6 diagnostiqués sont classés passoire énergétique (étiquette F ou G). » (« 1 appartement sur 6 diagnostiqués est classé… ») ;
+   - sans DPE de l'immeuble ni appartement diagnostiqué, pas d'alerte énergie ;
 3. un potentiel radon de catégorie 3 dans la commune : « Potentiel radon élevé dans la commune (catégorie 3) : une mesure du radon dans le logement est conseillée. » ;
 4. une zone de sismicité 4 ou 5 : « Sismicité moyenne dans la commune (zone 4) : des règles de construction parasismique s'appliquent. », « forte » pour la zone 5.
 
@@ -42,6 +46,16 @@ Chaque alerte renvoie à son bloc (« Voir les risques », « Voir l'énergie »
 | Transport le plus proche | la distance, le mode et le nom de l'arrêt             | « Aucun arrêt Tisséo à moins de 5 km »             |
 
 Une tuile sans donnée n'affiche pas son détail (date du DPE, type, niveaux). Tant que les transports sont lus, la dernière tuile affiche « Chargement… » ; s'ils ne peuvent pas l'être, « Indisponible pour le moment ».
+
+Pour un immeuble, trois tuiles changent :
+
+- **Logements** remplace « Logement » : la fourchette des surfaces des appartements diagnostiqués (« 62 à 223 m² », ou « 105 m² » quand elles sont égales), avec le nombre d'appartements dont la surface est connue (« 6 appartements diagnostiqués », « 1 appartement diagnostiqué »). Sans surface : « Surface non renseignée ».
+- **Étiquette énergie** et **Étiquette climat** :
+  - avec un DPE de l'immeuble, ses lettres ; la tuile énergie porte « DPE de l'immeuble du 08/01/2026 » (« DPE de l'immeuble, non daté » sans date). Il passe avant les appartements, même diagnostiqués après lui ;
+  - quand le DPE de l'immeuble n'a pas l'une de ses étiquettes, la tuile de cette étiquette montre la répartition des appartements, avec « DPE de l'immeuble sans étiquette » ;
+  - sans DPE de l'immeuble, la répartition des lettres des appartements diagnostiqués, de la meilleure à la pire, seules les lettres présentes, chacune dans sa couleur officielle avec son nombre (« 2 C · 3 D · 1 E ») ; les pastilles passent à la ligne quand la tuile est étroite. La tuile énergie porte « 6 appartements diagnostiqués », suivi de « · 1 sans étiquette » quand des appartements n'ont pas d'étiquette énergie. Un lecteur d'écran entend « Étiquettes énergie des appartements diagnostiqués : 2 C, 3 D, 1 E » ;
+  - sans aucun appartement étiqueté : « Étiquette non renseignée » ;
+  - sans DPE de l'immeuble ni appartement diagnostiqué, les tuiles sont celles d'une autre adresse : le DPE affiché, sinon « Aucun DPE publié ».
 
 ## Mise en page
 
@@ -73,6 +87,12 @@ Chaque bloc se termine par sa source, repliée sur une ligne avec sa date (« So
   - **Type de logement** diagnostiqué (maison, appartement, immeuble).
   - **Surface habitable**, arrondie au m².
   - **Année de construction**, « Indiquée par le DPE ». Elle peut différer de celle du bloc Bâtiment : chacune nomme sa source.
+- Pour un immeuble qui a un DPE de l'immeuble ou des appartements diagnostiqués :
+  - chaque barre des deux échelles porte à sa droite le nombre d'appartements diagnostiqués de cette lettre (« 3 appartements », « 1 appartement ») ; une barre sans appartement n'a pas de nombre. Un lecteur d'écran entend « Étiquette énergie D : 3 appartements diagnostiqués » ;
+  - avec un DPE de l'immeuble, la barre de sa lettre est mise en avant et marquée « cet immeuble » ; sans lui, aucune barre n'est mise en avant et seules les barres sans appartement sont estompées ;
+  - les cartes « L'immeuble » : **Tout l'immeuble**, « DPE de l'immeuble du 08/01/2026 », quand il existe ; **Appartements diagnostiqués**, « 6 appartements, de 62 à 223 m² » (« 1 appartement, 105 m² », « 6 appartements, surface non renseignée ») ;
+  - les cartes « Dernier DPE d'appartement », quand un appartement a son propre DPE : **Date du DPE**, **Surface habitable** et **Année de construction**, comme ci-dessus, sans le type de logement ni le nombre d'autres DPE.
+- Un immeuble sans DPE de l'immeuble ni appartement diagnostiqué garde le bloc d'une autre adresse : celui du DPE affiché, sinon « Aucun DPE publié ».
 - Source : « DPE – ADEME ».
 
 ### Bâtiment
@@ -123,6 +143,9 @@ La date d'une source repliée est la plus récente de ses données.
 
 - **Le DPE de l'adresse** : le dernier DPE publié pour l'adresse qui a une étiquette énergie, sinon le dernier DPE de l'adresse. Un DPE étiqueté passe donc avant un DPE plus récent sans étiquette, comme sur la carte.
 - **Sinon, le DPE du bâtiment** : sans DPE à l'adresse, le dernier DPE étiqueté de son bâtiment, celui que montre le panneau de la carte.
+- **Adresse d'immeuble** : une adresse dont les DPE retenus comptent au moins un DPE d'immeuble ou d'appartement, ou une adresse sans DPE dont le bâtiment est un habitat collectif.
+- **DPE de l'immeuble** : le DPE établi pour tout l'immeuble, le plus récent. Il est retrouvé aussi par les copies qu'il a données aux appartements, même posé sur une autre adresse. Quand plusieurs DPE d'immeuble du même jour ont des étiquettes différentes, ce sont plusieurs immeubles : la fiche n'en retient aucun et s'appuie sur les appartements.
+- **Appartement diagnostiqué** : un appartement qui a son propre DPE (deux DPE identiques du même jour comptent pour un) ou une copie du DPE de l'immeuble ; chaque copie a sa propre étiquette, qui peut différer de celle de l'immeuble. Seules les copies de la campagne la plus récente comptent. Le « Dernier DPE d'appartement » ne retient que les DPE propres à un appartement.
 - **Année de construction du bloc DPE** : la plus récente indiquée parmi les DPE retenus (ceux de l'adresse, sinon ceux du bâtiment), même si le dernier DPE n'en donne pas.
 - **Logements neufs** : les DPE de logements neufs sont des DPE comme les autres. Ils peuvent être le DPE affiché, comptent dans « N autres DPE », dans l'année de construction, sur la carte et dans les statistiques des quartiers.
 - **DPE neufs mal localisés** : l'ADEME situe parfois un DPE neuf sur une rue sans son numéro. Il est alors rattaché à l'adresse de cette rue qui porte le numéro saisi dans le DPE (« 17bis », « 12 B » ; « 12-14 » donne 12), à condition que cette adresse existe et que l'adresse saisie nomme bien la rue, à une faute de frappe près. Il se comporte ensuite comme tout DPE de son adresse, sans que la fiche signale comment il a été rattaché. Comme tout DPE connu seulement par son adresse, il n'apparaît pas sur la carte.
@@ -144,13 +167,13 @@ La date d'une source repliée est la plus récente de ses données.
 | Adresse inconnue                    | Une page « Adresse introuvable »                                                                                                                            |
 | Le service ne répond pas            | « Informations indisponibles pour le moment », avec un retour à la carte                                                                                    |
 
-Ces formules sont les mêmes que dans le panneau de la carte.
+Ces formules sont les mêmes que dans le panneau de la carte, sauf pour un immeuble.
 
 ## Limites
 
 - Pas d'estimation de prix, ni de calcul de DPE, ni de comparaison entre habitations.
 - Pas de détail de chacun des DPE d'une adresse.
 - Ni propriétaire, ni nom de syndic : aucune donnée n'identifie une personne.
-- Pas de surface ni de nombre de pièces par logement.
+- Pas de nombre de pièces par logement ; les surfaces sont celles des appartements diagnostiqués.
 - Les DPE de l'ancienne méthode (avant juillet 2021) ne sont pas repris.
 - La page n'est pas indexée et ne montre aucune vente.
