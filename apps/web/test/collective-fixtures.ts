@@ -3,7 +3,7 @@ import type {
   Dwelling,
   DwellingCollective,
 } from '@house-atlas/shared';
-import { balmaRisks, florealDwelling } from './dwelling-fixtures';
+import { balmaRisks, emptyDetails, florealDwelling } from './dwelling-fixtures';
 
 const noLabels = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, G: 0 };
 
@@ -29,6 +29,7 @@ export const alsaceCollective: DwellingCollective = {
     livingArea: 105.3,
     isNew: false,
     scope: 'address',
+    details: emptyDetails,
   },
 };
 
@@ -50,6 +51,7 @@ export const alsaceLorraine: Dwelling = {
     livingArea: 105.3,
     isNew: false,
     othersAtAddress: 7,
+    details: emptyDetails,
   },
   constructionYear: 1750,
   buildingDetails: {

@@ -8,7 +8,7 @@ import {
   quietRisks,
   withCollective,
 } from '../../../../test/collective-fixtures';
-import { stubSheetApi } from '../../../../test/dwelling-fixtures';
+import { emptyDetails, stubSheetApi } from '../../../../test/dwelling-fixtures';
 import { resetFake } from '../../../../test/maplibre-fake';
 import {
   alertTexts,
@@ -146,6 +146,7 @@ describe('DwellingSheet of a building with a DPE but no building DPE nor apartme
       livingArea: 840,
       isNew: false,
       othersAtAddress: 1,
+      details: emptyDetails,
     },
   });
 

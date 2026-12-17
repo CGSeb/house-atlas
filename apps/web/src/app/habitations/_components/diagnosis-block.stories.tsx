@@ -127,6 +127,7 @@ const latestApartmentDiagnosis = {
   livingArea: 105.3,
   isNew: false,
   scope: 'address',
+  details,
 } as const;
 
 export const OfAnApartmentBuilding: Story = {
@@ -154,6 +155,7 @@ export const OfAnApartmentBuildingWithItsDpe: Story = {
         issuedOn: '2026-01-08',
         energyLabel: 'D',
         climateLabel: 'C',
+        details,
       },
       apartmentAreas: { min: 62, max: 223, count: 6 },
       apartmentLabels,

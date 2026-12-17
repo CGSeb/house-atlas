@@ -14,9 +14,9 @@ export const tileText = (title: string): string | null =>
   tile(title).textContent;
 
 export async function alertTexts(): Promise<(string | null)[]> {
-  await within(screen.getByRole('region', { name: 'Risques' })).findByText(
-    /ne remplacent pas/,
-  );
+  await within(
+    screen.getByRole('region', { name: 'Risques', hidden: true }),
+  ).findByText(/ne remplacent pas/);
   const list = screen.queryByRole('list', { name: 'Alertes' });
   if (list === null) return [];
   return within(list)

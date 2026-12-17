@@ -7,7 +7,7 @@ import {
   quietRisks,
   withCollective,
 } from '../../../../test/collective-fixtures';
-import { stubSheetApi } from '../../../../test/dwelling-fixtures';
+import { emptyDetails, stubSheetApi } from '../../../../test/dwelling-fixtures';
 import { resetFake } from '../../../../test/maplibre-fake';
 import {
   alertTexts,
@@ -194,6 +194,7 @@ describe('DwellingSheet of a building known by its apartments', () => {
           livingArea: null,
           isNew: true,
           scope: 'building',
+          details: emptyDetails,
         },
       }),
     );

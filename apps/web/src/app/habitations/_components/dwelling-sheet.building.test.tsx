@@ -7,6 +7,7 @@ import {
   withCollective,
 } from '../../../../test/collective-fixtures';
 import {
+  emptyDetails,
   florealDwelling,
   stubSheetApi,
 } from '../../../../test/dwelling-fixtures';
@@ -34,6 +35,7 @@ const ratedC: Dwelling = withCollective({
     issuedOn: '2026-01-08',
     energyLabel: 'C',
     climateLabel: 'B',
+    details: emptyDetails,
   },
   apartmentLabels: {
     total: 6,
@@ -89,6 +91,7 @@ describe('DwellingSheet of a building with its own DPE', () => {
           issuedOn: null,
           energyLabel: 'G',
           climateLabel: 'F',
+          details: emptyDetails,
         },
       }),
     );
@@ -170,6 +173,7 @@ describe('DwellingSheet of a building with its own DPE', () => {
             livingArea: 80,
             isNew: false,
             othersAtAddress: 0,
+            details: emptyDetails,
           },
         },
       ),
@@ -193,6 +197,7 @@ describe('DwellingSheet of a building whose DPE lacks a label', () => {
       issuedOn: null,
       energyLabel: null,
       climateLabel: 'C',
+      details: emptyDetails,
     },
   });
 
@@ -265,6 +270,7 @@ describe('DwellingSheet of a building whose DPE lacks a label', () => {
           issuedOn: '2026-01-08',
           energyLabel: null,
           climateLabel: null,
+          details: emptyDetails,
         },
         apartmentAreas: null,
         apartmentLabels: {
