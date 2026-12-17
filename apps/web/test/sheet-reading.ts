@@ -37,7 +37,7 @@ export const energyGroups = (): (string | null)[] =>
     .queryAllByRole('heading', { level: 3 })
     .map(({ textContent }) => textContent);
 
-export function scaleRows(name: string): HTMLElement[] {
+function scaleRows(name: string): HTMLElement[] {
   const figure = within(energyBlock()).getByRole('figure', { name });
   const bars = figure.querySelector('[aria-hidden="true"]');
   if (bars === null) throw new Error(`no bars in ${name}`);

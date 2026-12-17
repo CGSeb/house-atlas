@@ -25,13 +25,13 @@ export const hasCollectiveEnergy = ({
 }: DwellingCollective): boolean =>
   buildingDiagnosis !== null || apartmentLabels.total > 0;
 
-export const apartmentsLabel = (count: number): string =>
+const apartmentsLabel = (count: number): string =>
   plural(count, 'appartement', 'appartements');
 
 const diagnosedLabel = (count: number): string =>
   plural(count, 'appartement diagnostiqué', 'appartements diagnostiqués');
 
-export const areaRangeLabel = ({ min, max }: Areas): string =>
+const areaRangeLabel = ({ min, max }: Areas): string =>
   min === max
     ? areaLabel(min)
     : `${formatWholeNumber(min)} à ${areaLabel(max)}`;
