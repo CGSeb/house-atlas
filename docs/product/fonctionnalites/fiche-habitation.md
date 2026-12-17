@@ -63,7 +63,7 @@ Pour un immeuble, trois tuiles changent :
 - **Sur desktop** (960 px de large et plus), deux colonnes sous le résumé. À gauche, et qui restent à l'écran pendant la lecture : une petite carte non interactive centrée sur l'adresse, où les bâtiments sont coloriés par leur étiquette énergie, celui de l'adresse encadré et l'adresse marquée ; puis la liste des onglets, l'un sous l'autre. À droite, le bloc de l'onglet choisi.
 - Sans bâtiment rattaché, la petite carte ne met aucun bâtiment en évidence : seul le marqueur situe l'adresse.
 - **Sur téléphone**, une colonne : le résumé, la petite carte, puis les onglets, qui défilent horizontalement et restent en haut de l'écran pendant la lecture, et enfin le bloc de l'onglet choisi.
-- Chaque onglet a son lien partageable : l'adresse de la page se termine par l'ancre de l'onglet (« #energie », « #batiment », « #copropriete », « #services », « #risques », « #quartier », « #references »). La fiche s'ouvre sur l'onglet que nomme l'ancre, et sur Énergie sans ancre ou avec une ancre qu'elle ne connaît pas. Elle s'ouvre toujours en haut, sur l'en-tête. Une ancre modifiée à la main dans la barre d'adresse change l'onglet de la même façon.
+- Chaque onglet a son lien partageable : l'adresse de la page se termine par l'ancre de l'onglet (« #energie », « #batiment », « #renovation », « #copropriete », « #services », « #risques », « #quartier », « #references »). La fiche s'ouvre sur l'onglet que nomme l'ancre, et sur Énergie sans ancre ou avec une ancre qu'elle ne connaît pas. Elle s'ouvre toujours en haut, sur l'en-tête. Une ancre modifiée à la main dans la barre d'adresse change l'onglet de la même façon.
 - Choisir un onglet met son ancre dans l'adresse de la page sans ajouter d'étape à l'historique : le bouton retour quitte la fiche. « Copier le lien » copie donc le lien de l'onglet choisi. Tant qu'aucun onglet n'a été choisi, l'adresse de la page reste celle par laquelle on est arrivé.
 - Quand on change d'onglet alors que les onglets sont restés en haut de l'écran pendant la lecture, le haut du nouveau bloc vient juste sous eux ; sinon la page ne bouge pas.
 - Les liens « Voir les risques » et « Voir l'énergie » des alertes ouvrent leur onglet, comme un clic dessus, ramènent les onglets à l'écran et placent le clavier sur l'onglet ouvert.
@@ -72,9 +72,9 @@ Pour un immeuble, trois tuiles changent :
 
 ## Blocs, dans l'ordre
 
-Énergie, Bâtiment, Copropriété, Services, Risques, Quartier, Références : l'ordre des onglets. Sans quartier connu, le bloc Quartier et son onglet n'apparaissent pas.
+Énergie, Bâtiment, Rénovation, Copropriété, Services, Risques, Quartier, Références : l'ordre des onglets. Sans quartier connu, le bloc Quartier et son onglet n'apparaissent pas.
 
-Dans chaque bloc, chaque information est une carte : une icône, son libellé, la valeur en grand et, au besoin, une ligne de détail. Les cartes sont regroupées sous des titres de catégorie. Chaque bloc a sa couleur, en clair comme en sombre : énergie en vert, bâtiment et copropriété en sarcelle, transports en bleu, éducation en violet, santé en rose, commerces en ambre. La couleur ne porte jamais seule une information : l'icône, le titre et le texte la doublent. Sur téléphone, les cartes passent sur une colonne, l'icône à gauche.
+Dans chaque bloc, chaque information est une carte : une icône, son libellé, la valeur en grand et, au besoin, une ligne de détail. Les cartes sont regroupées sous des titres de catégorie. Chaque bloc a sa couleur, en clair comme en sombre : énergie et rénovation en vert, bâtiment et copropriété en sarcelle, transports en bleu, éducation en violet, santé en rose, commerces en ambre. La couleur ne porte jamais seule une information : l'icône, le titre et le texte la doublent. Sur téléphone, les cartes passent sur une colonne, l'icône à gauche.
 
 Chaque bloc se termine par sa source, repliée sur une ligne avec sa date (« Source : DPE – ADEME · 20/11/2026 ») ; un clic la déplie en entier (« DPE – ADEME, données récupérées le 20/11/2026 »).
 
@@ -122,6 +122,18 @@ Chaque bloc se termine par sa source, repliée sur une ligne avec sa date (« So
   - **Hauteur** : arrondie au mètre, « environ 6 m ». Une hauteur invraisemblable, de moins de 1,5 m par niveau, est « non renseignée » ; le nombre de niveaux reste affiché.
   - **Logements** : « 1 logement », « 12 logements », « Aucun logement recensé ».
 - Sources : « RNB, BDNB (CSTB) », en entier « Référentiel national des bâtiments ; BDNB (CSTB), à partir des fichiers fonciers (DGFiP) et de la BD TOPO (IGN) ».
+
+### Rénovation
+
+- Le bloc dit si le bâtiment se prête au solaire thermique et à la géothermie, et sous quel régime la géothermie se déclare, pour savoir quoi creuser avant une rénovation.
+- Quand ces informations décrivent un groupe de bâtiments accolés, un encadré en tête de bloc le dit, comme dans le bloc Bâtiment mais sans l'identifiant RNB : « Ces informations portent sur un ensemble de 3 bâtiments accolés. »
+- Puis trois cartes, sous « Énergies renouvelables » :
+  - **Solaire thermique** : « Favorable », « Peu favorable » ou « Non renseigné », avec « Capteurs en toiture pour l'eau chaude ».
+  - **Géothermie sur sondes** : « Favorable », « Peu favorable » ou « Non renseigné », avec le régime de la géothermie de minime importance : « Déclaration simple (géothermie de minime importance) », « Déclaration avec l'avis d'un expert agréé » ou « Hors régime simplifié : autorisation nécessaire ». Sans régime connu, pas de ligne de détail.
+  - **Géothermie sur nappe** : « Favorable », « Peu favorable », « Potentiel non connu » ou « Non renseigné », avec le même régime, puis, quand elle est peu favorable, la raison sur une seconde ligne : « Nappe au potentiel faible », ou « Pas la place pour deux puits sur la parcelle » quand la nappe est bonne mais la parcelle trop petite. Sans régime connu, la raison s'affiche seule.
+- Sous les cartes : « Une première indication, calculée pour chaque bâtiment à partir de données nationales : elle ne remplace pas l'étude d'un professionnel. »
+- Sans bâtiment rattaché, sans données de la BDNB ou sans indication sur les énergies renouvelables, un seul message remplace les cartes, la phrase et l'encadré (voir « Messages »).
+- Source : « BDNB (CSTB) », en entier « BDNB (CSTB), à partir des études BatEnR du Cerema (cadastre solaire, données géothermiques du BRGM) ».
 
 ### Copropriété
 
@@ -173,9 +185,10 @@ La date d'une source repliée est la plus récente de ses données.
 | Pas d'année                                                                         | « Année inconnue »                                                                                                                                                                                         |
 | Pas de surface                                                                      | « Surface non renseignée »                                                                                                                                                                                 |
 | Pas d'étiquette, de type, de date                                                   | « Étiquette non renseignée », « Type non renseigné », « DPE non daté »                                                                                                                                     |
-| Pas de bâtiment                                                                     | « Aucun bâtiment rattaché », dans les blocs Bâtiment, Copropriété et Références                                                                                                                            |
-| Bâtiment inconnu de la BDNB                                                         | « Aucune donnée de la BDNB pour ce bâtiment », à la place des lignes du bloc Bâtiment                                                                                                                      |
+| Pas de bâtiment                                                                     | « Aucun bâtiment rattaché », dans les blocs Bâtiment, Rénovation, Copropriété et Références                                                                                                                |
+| Bâtiment inconnu de la BDNB                                                         | « Aucune donnée de la BDNB pour ce bâtiment », à la place des lignes du bloc Bâtiment et des cartes du bloc Rénovation                                                                                     |
 | Ligne du bloc Bâtiment manquante                                                    | « Usage non renseigné », « Matériau non renseigné », « Nombre de niveaux non renseigné », « Hauteur non renseignée », « Nombre de logements non renseigné »                                                |
+| Pas d'indication sur les énergies renouvelables                                     | « Aucune indication sur les énergies renouvelables pour ce bâtiment. », à la place des cartes du bloc Rénovation ; ce message n'existe que sur la fiche, pas dans le panneau de la carte                   |
 | Pas de copropriété immatriculée                                                     | « Aucune copropriété immatriculée n'est rattachée à ce bâtiment. »                                                                                                                                         |
 | Ligne du bloc Copropriété manquante                                                 | « Période de construction non renseignée », « Type de syndic non renseigné »                                                                                                                               |
 | Carte du chauffage, de l'isolation ou de la consommation sans valeur                | « Non renseignée » (Isolation, Ventilation, Climatisation, Consommation) ou « Non renseigné » (Chauffage, Eau chaude, Confort d'été, Coût annuel), sur la fiche seulement, pas dans le panneau de la carte |

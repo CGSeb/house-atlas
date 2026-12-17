@@ -115,6 +115,7 @@ describe('DwellingSheet tabs', () => {
     expect(anchors).toEqual([
       'energie',
       'batiment',
+      'renovation',
       'copropriete',
       'services',
       'risques',
@@ -140,6 +141,30 @@ describe('DwellingSheet tabs', () => {
 
     expect(openTab()).toEqual(['Énergie']);
     expect(window.location.href).toBe(`http://localhost:3000${SHEET}${hash}`);
+  });
+
+  it('puts Rénovation between Bâtiment and Copropriété and opens it from its anchor', () => {
+    openAt('#renovation');
+
+    expect(
+      screen.getAllByRole('tab').map(({ textContent }) => textContent),
+    ).toEqual([
+      'Énergie',
+      'Bâtiment',
+      'Rénovation',
+      'Copropriété',
+      'Services',
+      'Risques',
+      'Quartier',
+      'Références',
+    ]);
+    expect(openTab()).toEqual(['Rénovation']);
+    expect(openPanels()).toEqual(['Rénovation']);
+    expect(
+      within(screen.getByRole('tabpanel')).getByText(
+        'Aucune indication sur les énergies renouvelables pour ce bâtiment.',
+      ),
+    ).toBeDefined();
   });
 
   it('opens the neighbourhood tab its anchor names', () => {
@@ -201,7 +226,7 @@ describe('DwellingSheet tabs', () => {
 
     expect(
       screen.getAllByRole('tab').map((element) => element.tabIndex),
-    ).toEqual([-1, -1, -1, 0, -1, -1, -1]);
+    ).toEqual([-1, -1, -1, -1, 0, -1, -1, -1]);
     const panel = screen.getByRole('tabpanel');
     expect(panel.tabIndex).toBe(0);
     expect(tab('Services').getAttribute('aria-controls')).toBe(panel.id);

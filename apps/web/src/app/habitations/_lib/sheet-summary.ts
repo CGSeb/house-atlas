@@ -30,6 +30,7 @@ import type { NearbyServicesState } from './use-nearby-services';
 const SHEET_ENTRIES = [
   { id: 'energie', label: 'Énergie' },
   { id: 'batiment', label: 'Bâtiment' },
+  { id: 'renovation', label: 'Rénovation' },
   { id: 'copropriete', label: 'Copropriété' },
   { id: 'services', label: 'Services' },
   { id: 'risques', label: 'Risques' },

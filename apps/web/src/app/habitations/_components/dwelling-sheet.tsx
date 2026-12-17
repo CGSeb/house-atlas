@@ -30,6 +30,7 @@ import { DiagnosisBlock } from './diagnosis-block';
 import { ReferencesBlock } from './dwelling-blocks';
 import { NearbyServicesBlock } from './nearby-services-block';
 import { NeighbourhoodBlock } from './neighbourhood-block';
+import { RenovationBlock } from './renovation-block';
 import { RisksBlock } from './risks-block';
 
 interface SheetStates {
@@ -78,6 +79,13 @@ function blocks({
         rnbId={address.rnbId}
         details={dwelling.buildingDetails}
         source={source('building')}
+      />
+    ),
+    renovation: (
+      <RenovationBlock
+        rnbId={address.rnbId}
+        details={dwelling.buildingDetails}
+        source={source('renovation')}
       />
     ),
     copropriete: (

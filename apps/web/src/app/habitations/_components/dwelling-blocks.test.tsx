@@ -44,6 +44,7 @@ describe('DwellingSheet blocks', () => {
     expect(titles).toEqual([
       'Énergie',
       'Bâtiment',
+      'Rénovation',
       'Copropriété',
       'Services à proximité',
       'Risques',
@@ -71,6 +72,7 @@ describe('DwellingSheet blocks', () => {
     ).toEqual([
       ['Énergie', 'Énergie'],
       ['Bâtiment', 'Bâtiment'],
+      ['Rénovation', 'Rénovation'],
       ['Copropriété', 'Copropriété'],
       ['Services', 'Services à proximité'],
       ['Risques', 'Risques'],
@@ -151,6 +153,7 @@ describe('DwellingSheet blocks', () => {
       [
         'Énergie',
         'Bâtiment',
+        'Rénovation',
         'Copropriété',
         'Services à proximité',
         'Risques',
@@ -173,6 +176,10 @@ describe('DwellingSheet blocks', () => {
       Bâtiment: [
         'Sources : RNB, BDNB (CSTB) · 18/11/2026 · détail',
         'Référentiel national des bâtiments ; BDNB (CSTB), à partir des fichiers fonciers (DGFiP) et de la BD TOPO (IGN), données récupérées le 18/11/2026',
+      ],
+      Rénovation: [
+        'Source : BDNB (CSTB) · 18/11/2026 · détail',
+        'BDNB (CSTB), à partir des études BatEnR du Cerema (cadastre solaire, données géothermiques du BRGM), données récupérées le 18/11/2026',
       ],
       Copropriété: [
         'Source : RNIC (Anah) · 18/11/2026 · détail',

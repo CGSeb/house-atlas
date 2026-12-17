@@ -34,6 +34,15 @@ const BLOCK_SOURCES = {
       },
     ],
   },
+  renovation: {
+    name: 'BDNB (CSTB)',
+    parts: [
+      {
+        name: 'BDNB (CSTB), à partir des études BatEnR du Cerema (cadastre solaire, données géothermiques du BRGM)',
+        ids: ['bdnb'],
+      },
+    ],
+  },
   condominium: {
     name: 'RNIC (Anah)',
     parts: [
