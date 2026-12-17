@@ -13,6 +13,12 @@ import type { SheetCrumbs } from '@/components/sheet-header';
 import { plural } from '@/lib/count-format';
 import { MISSING } from '@/lib/missing-data';
 import {
+  apartmentsFigure,
+  collectiveHeadParts,
+  collectiveLabelTile,
+  collectivePassoireText,
+} from './collective-format';
+import {
   UNKNOWN_LABEL,
   areaLabel,
   diagnosisTitle,
@@ -70,8 +76,17 @@ function builtPart(dwelling: Dwelling): string | null {
   const year = sheetConstructionYear(dwelling);
   if (year === null) return null;
   const built =
-    dwelling.diagnosis?.buildingType === 'maison' ? 'construite' : 'construit';
+    dwelling.collective === null &&
+    dwelling.diagnosis?.buildingType === 'maison'
+      ? 'construite'
+      : 'construit';
   return `${built} en ${year}`;
+}
+
+function headParts(dwelling: Dwelling): (string | null)[] {
+  return dwelling.collective === null
+    ? [dwellingPart(dwelling.diagnosis)]
+    : collectiveHeadParts(dwelling, dwelling.collective);
 }
 
 function neighbourhoodOf({ iris }: Dwelling) {
@@ -81,7 +96,7 @@ function neighbourhoodOf({ iris }: Dwelling) {
 export function summaryLine(dwelling: Dwelling): string {
   const neighbourhood = neighbourhoodOf(dwelling);
   return [
-    dwellingPart(dwelling.diagnosis),
+    ...headParts(dwelling),
     builtPart(dwelling),
     neighbourhood === null ? null : `quartier ${neighbourhood.name}`,
   ]
@@ -111,15 +126,20 @@ export function sheetCrumbs(dwelling: Dwelling): SheetCrumbs | null {
   };
 }
 
-function energyAlert(diagnosis: DwellingDiagnosis | null): SummaryAlert[] {
+function dwellingPassoireText(
+  diagnosis: DwellingDiagnosis | null,
+): string | null {
   const label = diagnosis?.energyLabel ?? null;
-  if (label === null || !PASSOIRE_LABELS.includes(label)) return [];
-  return [
-    {
-      text: `Étiquette énergie ${label} : ce logement est classé passoire énergétique (étiquette F ou G).`,
-      ...SEE_ENERGY,
-    },
-  ];
+  if (label === null || !PASSOIRE_LABELS.includes(label)) return null;
+  return `Étiquette énergie ${label} : ce logement est classé passoire énergétique (étiquette F ou G).`;
+}
+
+function energyAlert({ diagnosis, collective }: Dwelling): SummaryAlert[] {
+  const text =
+    collective === null
+      ? dwellingPassoireText(diagnosis)
+      : collectivePassoireText(collective);
+  return text === null ? [] : [{ text, ...SEE_ENERGY }];
 }
 
 function clayAlert(risks: AddressRisks | null): SummaryAlert[] {
@@ -155,18 +175,32 @@ function seismicAlert(risks: AddressRisks | null): SummaryAlert[] {
 }
 
 export function sheetAlerts(
-  diagnosis: DwellingDiagnosis | null,
+  dwelling: Dwelling,
   risks: AddressRisks | null,
 ): SummaryAlert[] {
   return [
     ...clayAlert(risks),
-    ...energyAlert(diagnosis),
+    ...energyAlert(dwelling),
     ...radonAlert(risks),
     ...seismicAlert(risks),
   ];
 }
 
-export function energyTile(diagnosis: DwellingDiagnosis | null): SummaryLabel {
+export function energyTile({ diagnosis, collective }: Dwelling): SummaryLabel {
+  return (
+    (collective === null ? null : collectiveLabelTile(collective, 'energy')) ??
+    dwellingEnergyTile(diagnosis)
+  );
+}
+
+export function climateTile({ diagnosis, collective }: Dwelling): SummaryLabel {
+  return (
+    (collective === null ? null : collectiveLabelTile(collective, 'climate')) ??
+    dwellingClimateTile(diagnosis)
+  );
+}
+
+function dwellingEnergyTile(diagnosis: DwellingDiagnosis | null): SummaryLabel {
   if (diagnosis === null) return { label: null, missing: MISSING.diagnosis };
   if (diagnosis.energyLabel === null)
     return { label: null, missing: UNKNOWN_LABEL };
@@ -177,7 +211,9 @@ export function energyTile(diagnosis: DwellingDiagnosis | null): SummaryLabel {
   };
 }
 
-export function climateTile(diagnosis: DwellingDiagnosis | null): SummaryLabel {
+function dwellingClimateTile(
+  diagnosis: DwellingDiagnosis | null,
+): SummaryLabel {
   return diagnosis === null
     ? { label: null, missing: MISSING.diagnosis }
     : { label: diagnosis.climateLabel, missing: UNKNOWN_LABEL };
@@ -193,9 +229,11 @@ function figure(
   return context === null ? { title, value } : { title, value, context };
 }
 
-export function dwellingFigure(
-  diagnosis: DwellingDiagnosis | null,
-): SummaryFigure {
+export function dwellingFigure({
+  diagnosis,
+  collective,
+}: Dwelling): SummaryFigure {
+  if (collective !== null) return apartmentsFigure(collective);
   const area = diagnosis?.livingArea ?? null;
   const type = diagnosis?.buildingType ?? null;
   return figure(

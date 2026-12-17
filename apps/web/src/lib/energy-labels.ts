@@ -9,6 +9,10 @@ export const ENERGY_COLORS = {
   G: '#fc0205',
 } as const;
 
+export const DPE_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'] as const;
+
+export type DpeLetter = (typeof DPE_LETTERS)[number];
+
 /** Colors of the official climate (greenhouse gas) label scale of the DPE. */
 const CLIMATE_COLORS = {
   A: '#a3dbfc',

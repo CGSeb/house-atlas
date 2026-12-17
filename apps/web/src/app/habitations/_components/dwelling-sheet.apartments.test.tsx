@@ -1,0 +1,261 @@
+import type { Dwelling } from '@house-atlas/shared';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  alsaceLorraine,
+  labelCounts,
+  quietRisks,
+  withCollective,
+} from '../../../../test/collective-fixtures';
+import { emptyDetails, stubSheetApi } from '../../../../test/dwelling-fixtures';
+import { resetFake } from '../../../../test/maplibre-fake';
+import {
+  alertTexts,
+  dimmedLetters,
+  energyBlock,
+  energyCards,
+  energyGroups,
+  headLine,
+  rowTexts,
+  tile,
+  tileText,
+} from '../../../../test/sheet-reading';
+import { DwellingSheet } from './dwelling-sheet';
+
+vi.mock('maplibre-gl', () => import('../../../../test/maplibre-fake'));
+
+const ENERGY = 'Étiquette énergie, sur une échelle de A à G';
+const CLIMATE = 'Étiquette climat, sur une échelle de A à G';
+
+const withF = withCollective({
+  apartmentLabels: {
+    total: 6,
+    energy: labelCounts({ C: 2, D: 2, F: 1 }),
+    climate: labelCounts({ C: 3, D: 2 }),
+  },
+});
+
+function show(dwelling: Dwelling) {
+  stubSheetApi({ risks: quietRisks });
+  render(<DwellingSheet dwelling={dwelling} />);
+}
+
+const afterEachTest = () => {
+  cleanup();
+  resetFake();
+  vi.unstubAllGlobals();
+};
+
+describe('DwellingSheet of a building known by its apartments', () => {
+  afterEach(afterEachTest);
+
+  it('shows the letters of the apartments, best first, and those without a label', () => {
+    show(withF);
+
+    expect(headLine()).toBe(
+      'Immeuble de 24 logements · logements de 62 à 223 m² · construit en 1750 · quartier Saint-Rome',
+    );
+    const energy = tile('Étiquette énergie');
+    expect(
+      within(energy).getByText(
+        'Étiquettes énergie des appartements diagnostiqués : 2 C, 2 D, 1 F',
+      ),
+    ).toBeDefined();
+    expect(
+      within(energy)
+        .getAllByText(/^\d+ [A-G]$/)
+        .map(({ textContent }) => textContent),
+    ).toEqual(['2 C', '2 D', '1 F']);
+    expect(
+      within(energy).getByText(
+        '6 appartements diagnostiqués · 1 sans étiquette',
+      ),
+    ).toBeDefined();
+    const climate = tile('Étiquette climat');
+    expect(climate.textContent).toBe(
+      'Étiquette climatÉtiquettes climat des appartements diagnostiqués : 3 C, 2 D3 C2 D',
+    );
+    expect(tileText('Logements')).toBe(
+      'Logements62 à 223 m²6 appartements diagnostiqués',
+    );
+  });
+
+  it('paints each pill in the official color of its letter', () => {
+    show(withF);
+
+    const pill = within(tile('Étiquette énergie')).getByText('1 F');
+    expect(pill.style.backgroundColor).toBe('#fc9935');
+    expect(pill.getAttribute('aria-hidden')).toBe('true');
+    expect(pill.parentElement?.className).toContain('flex-wrap');
+  });
+
+  it('gives no unlabelled count when every apartment has a label', () => {
+    show(alsaceLorraine);
+
+    expect(
+      within(tile('Étiquette énergie')).getByText(
+        '6 appartements diagnostiqués',
+      ),
+    ).toBeDefined();
+  });
+
+  it('warns of one apartment, then of several, rated F or G', async () => {
+    show(withF);
+    expect(await alertTexts()).toEqual([
+      '1 appartement sur 6 diagnostiqués est classé passoire énergétique (étiquette F ou G). Voir l’énergie',
+    ]);
+    cleanup();
+
+    show(
+      withCollective({
+        apartmentLabels: {
+          total: 6,
+          energy: labelCounts({ C: 4, F: 1, G: 1 }),
+          climate: labelCounts({}),
+        },
+      }),
+    );
+    const items = await alertTexts();
+    expect(items).toEqual([
+      '2 appartements sur 6 diagnostiqués sont classés passoire énergétique (étiquette F ou G). Voir l’énergie',
+    ]);
+    const link = within(
+      screen.getByRole('list', { name: 'Alertes' }),
+    ).getByRole('link');
+    expect(link.getAttribute('href')).toBe('#energie');
+  });
+
+  it('says « Étiquette non renseignée » when no apartment has a label', () => {
+    show(
+      withCollective({
+        apartmentLabels: {
+          total: 2,
+          energy: labelCounts({}),
+          climate: labelCounts({}),
+        },
+      }),
+    );
+
+    expect(tileText('Étiquette énergie')).toBe(
+      'Étiquette énergieÉtiquette non renseignée',
+    );
+    expect(tileText('Étiquette climat')).toBe(
+      'Étiquette climatÉtiquette non renseignée',
+    );
+  });
+
+  it('marks no bar, counts each letter and fades the empty bars', () => {
+    show(withF);
+
+    expect(rowTexts(ENERGY)).toEqual([
+      'A',
+      'B',
+      'C2 appartements',
+      'D2 appartements',
+      'E',
+      'F1 appartement',
+      'G',
+    ]);
+    expect(dimmedLetters(ENERGY)).toEqual(['A', 'B', 'E', 'G']);
+    expect(dimmedLetters(CLIMATE)).toEqual(['A', 'B', 'E', 'F', 'G']);
+    const block = energyBlock();
+    expect(within(block).queryByText(/◀/)).toBeNull();
+    expect(
+      within(block).getByText(
+        'Étiquette énergie D : 2 appartements diagnostiqués',
+      ),
+    ).toBeDefined();
+    expect(
+      within(block).getByText(
+        'Étiquette climat C : 3 appartements diagnostiqués',
+      ),
+    ).toBeDefined();
+  });
+
+  it('describes the apartments, then the latest apartment DPE, without type nor other DPE', () => {
+    show(withF);
+
+    expect(energyGroups()).toEqual(['L’immeuble', 'Dernier DPE d’appartement']);
+    expect(energyCards()).toEqual([
+      'Appartements diagnostiqués6 appartements, de 62 à 223 m²',
+      'Date du DPEDPE du 25/06/2026',
+      'Surface habitable105 m²',
+      'Année de construction1750Indiquée par le DPE',
+    ]);
+  });
+
+  it('names a new or building-wide latest apartment DPE as today', () => {
+    show(
+      withCollective({
+        latestApartmentDiagnosis: {
+          issuedOn: '2024-05-24',
+          energyLabel: 'C',
+          climateLabel: 'C',
+          livingArea: null,
+          isNew: true,
+          scope: 'building',
+          details: emptyDetails,
+        },
+      }),
+    );
+
+    expect(energyCards().slice(1, 3)).toEqual([
+      'Date du DPEDPE de logement neuf du 24/05/2024DPE du bâtiment : aucun DPE n’est publié pour cette adresse, celui-ci a été établi pour une autre adresse du même bâtiment.',
+      'Surface habitableSurface non renseignée',
+    ]);
+  });
+
+  it('leaves the latest apartment DPE out without an individual apartment DPE', () => {
+    show(withCollective({ latestApartmentDiagnosis: null }));
+
+    expect(energyGroups()).toEqual(['L’immeuble']);
+  });
+});
+
+describe('DwellingSheet of a building with one surface or none', () => {
+  afterEach(afterEachTest);
+
+  it('writes a single surface once, in the singular', () => {
+    show(
+      withCollective({
+        apartmentAreas: { min: 105, max: 105, count: 1 },
+        apartmentLabels: {
+          total: 1,
+          energy: labelCounts({ D: 1 }),
+          climate: labelCounts({ C: 1 }),
+        },
+      }),
+    );
+
+    expect(headLine()).toBe(
+      'Immeuble de 24 logements · logement de 105 m² · construit en 1750 · quartier Saint-Rome',
+    );
+    expect(tileText('Logements')).toBe(
+      'Logements105 m²1 appartement diagnostiqué',
+    );
+    expect(
+      within(tile('Étiquette énergie')).getByText('1 appartement diagnostiqué'),
+    ).toBeDefined();
+    expect(rowTexts(ENERGY)[3]).toBe('D1 appartement');
+    expect(
+      within(energyBlock()).getByText(
+        'Étiquette énergie D : 1 appartement diagnostiqué',
+      ),
+    ).toBeDefined();
+    expect(energyCards()[0]).toBe(
+      'Appartements diagnostiqués1 appartement, 105 m²',
+    );
+  });
+
+  it('says the surface is missing without one', () => {
+    show(withCollective({ apartmentAreas: null }));
+
+    expect(headLine()).toBe(
+      'Immeuble de 24 logements · construit en 1750 · quartier Saint-Rome',
+    );
+    expect(tileText('Logements')).toBe('LogementsSurface non renseignée');
+    expect(energyCards()[0]).toBe(
+      'Appartements diagnostiqués6 appartements, surface non renseignée',
+    );
+  });
+});

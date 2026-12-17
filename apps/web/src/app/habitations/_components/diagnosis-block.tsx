@@ -1,4 +1,7 @@
-import type { DwellingDiagnosis } from '@house-atlas/shared';
+import type {
+  DwellingCollective,
+  DwellingDiagnosis,
+} from '@house-atlas/shared';
 import { CalendarDays, Clock, House, Ruler } from 'lucide-react';
 import { CardGroup } from '@/components/card-group';
 import { DpeScale } from '@/components/dpe-scale';
@@ -11,13 +14,16 @@ import {
   dwellingTypeLabel,
   otherDiagnosesLabel,
 } from '../_lib/format';
+import { hasCollectiveEnergy } from '../_lib/collective-format';
 import type { BlockSource } from '../_lib/sheet-sources';
+import { BuildingScopeNote, CollectiveDiagnosis } from './collective-diagnosis';
 import { SheetBlock } from './sheet-block';
 
 const UNKNOWN_TYPE = 'Type non renseigné';
 
 interface DiagnosisBlockProps {
   diagnosis: DwellingDiagnosis | null;
+  collective?: DwellingCollective | null;
   constructionYear: number | null;
   source: BlockSource;
 }
@@ -47,13 +53,7 @@ function DateDetail({ diagnosis }: { diagnosis: DwellingDiagnosis }) {
   const { scope, othersAtAddress } = diagnosis;
   return (
     <span className="grid gap-1">
-      {scope === 'building' ? (
-        <span>
-          <strong>DPE du bâtiment</strong> : aucun DPE n’est publié pour cette
-          adresse, celui-ci a été établi pour une autre adresse du même
-          bâtiment.
-        </span>
-      ) : null}
+      {scope === 'building' ? <BuildingScopeNote /> : null}
       {othersAtAddress > 0 ? (
         <span>{otherDiagnosesLabel(othersAtAddress)}</span>
       ) : null}
@@ -107,11 +107,32 @@ function DiagnosisCards({
   );
 }
 
-export function DiagnosisBlock({
+function EnergyContent({
   diagnosis,
+  collective = null,
   constructionYear,
-  source,
-}: DiagnosisBlockProps) {
+}: Omit<DiagnosisBlockProps, 'source'>) {
+  if (collective !== null && hasCollectiveEnergy(collective))
+    return (
+      <CollectiveDiagnosis
+        collective={collective}
+        constructionYear={constructionYear}
+      />
+    );
+  if (diagnosis === null)
+    return <p className="font-medium">{MISSING.diagnosis}</p>;
+  return (
+    <div className="space-y-5">
+      <Scales diagnosis={diagnosis} />
+      <DiagnosisCards
+        diagnosis={diagnosis}
+        constructionYear={constructionYear}
+      />
+    </div>
+  );
+}
+
+export function DiagnosisBlock({ source, ...content }: DiagnosisBlockProps) {
   return (
     <SheetBlock title="Énergie" source={source}>
       <p className="mb-4 text-muted">
@@ -119,17 +140,7 @@ export function DiagnosisBlock({
         énergie) et ses émissions de gaz à effet de serre (étiquette climat), de
         A, la meilleure, à G.
       </p>
-      {diagnosis === null ? (
-        <p className="font-medium">{MISSING.diagnosis}</p>
-      ) : (
-        <div className="space-y-5">
-          <Scales diagnosis={diagnosis} />
-          <DiagnosisCards
-            diagnosis={diagnosis}
-            constructionYear={constructionYear}
-          />
-        </div>
-      )}
+      <EnergyContent {...content} />
     </SheetBlock>
   );
 }

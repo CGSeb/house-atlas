@@ -113,3 +113,58 @@ export const OnAPhone: Story = {
   ...OfTheDwelling,
   globals: { viewport: { value: 'mobile1', isRotated: false } },
 };
+
+const apartmentLabels = {
+  total: 6,
+  energy: { A: 0, B: 0, C: 2, D: 3, E: 1, F: 0, G: 0 },
+  climate: { A: 0, B: 1, C: 4, D: 1, E: 0, F: 0, G: 0 },
+};
+
+const latestApartmentDiagnosis = {
+  issuedOn: '2026-06-25',
+  energyLabel: 'D',
+  climateLabel: 'C',
+  livingArea: 105.3,
+  isNew: false,
+  scope: 'address',
+  details,
+} as const;
+
+export const OfAnApartmentBuilding: Story = {
+  args: {
+    constructionYear: 1750,
+    diagnosis: {
+      ...latestApartmentDiagnosis,
+      buildingType: 'appartement',
+      othersAtAddress: 7,
+    },
+    collective: {
+      buildingDiagnosis: null,
+      apartmentAreas: { min: 62, max: 223, count: 6 },
+      apartmentLabels,
+      latestApartmentDiagnosis,
+    },
+  },
+};
+
+export const OfAnApartmentBuildingWithItsDpe: Story = {
+  args: {
+    ...OfAnApartmentBuilding.args,
+    collective: {
+      buildingDiagnosis: {
+        issuedOn: '2026-01-08',
+        energyLabel: 'D',
+        climateLabel: 'C',
+        details,
+      },
+      apartmentAreas: { min: 62, max: 223, count: 6 },
+      apartmentLabels,
+      latestApartmentDiagnosis,
+    },
+  },
+};
+
+export const OfAnApartmentBuildingInDark: Story = {
+  ...OfAnApartmentBuildingWithItsDpe,
+  globals: { theme: 'dark' },
+};
