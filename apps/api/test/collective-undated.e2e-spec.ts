@@ -1,6 +1,7 @@
 import {
   type CollectiveApp,
   type DiagnosisInsert,
+  NO_DETAILS,
   apartmentLabels,
   dpe,
   startCollectiveApp,
@@ -72,6 +73,7 @@ describe('GET /dwellings/:addressId collective diagnoses without a date (e2e, re
       issuedOn: '2015-06-01',
       energyLabel: 'F',
       climateLabel: 'G',
+      details: NO_DETAILS,
     });
   });
 
@@ -81,6 +83,7 @@ describe('GET /dwellings/:addressId collective diagnoses without a date (e2e, re
         issuedOn: '2018-03-01',
         energyLabel: 'E',
         climateLabel: 'E',
+        details: NO_DETAILS,
       },
       apartmentAreas: { min: 50, max: 50, count: 1 },
       apartmentLabels: apartmentLabels(1, { E: 1 }, { D: 1 }),
@@ -94,6 +97,7 @@ describe('GET /dwellings/:addressId collective diagnoses without a date (e2e, re
         issuedOn: '2022-01-01',
         energyLabel: 'B',
         climateLabel: 'C',
+        details: NO_DETAILS,
       },
       apartmentAreas: { min: 50, max: 50, count: 2 },
       apartmentLabels: apartmentLabels(2, { B: 1, C: 1 }, { D: 2 }),

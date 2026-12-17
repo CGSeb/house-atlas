@@ -1,6 +1,7 @@
 import {
   type CollectiveApp,
   type DiagnosisInsert,
+  NO_DETAILS,
   apartmentLabels,
   dpe,
   startCollectiveApp,
@@ -153,6 +154,7 @@ describe('GET /dwellings/:addressId collective building diagnoses (e2e, real Pos
         issuedOn: '2024-05-10',
         energyLabel: 'C',
         climateLabel: 'C',
+        details: NO_DETAILS,
       },
       apartmentAreas: { min: 9, max: 1000, count: 3 },
       apartmentLabels: apartmentLabels(4, { B: 2, C: 2 }, { B: 1, C: 2, D: 1 }),
@@ -166,6 +168,7 @@ describe('GET /dwellings/:addressId collective building diagnoses (e2e, real Pos
         issuedOn: '2023-08-20',
         energyLabel: 'E',
         climateLabel: 'F',
+        details: NO_DETAILS,
       },
       apartmentAreas: { min: 40, max: 50, count: 2 },
       apartmentLabels: apartmentLabels(2, { D: 2 }, { D: 2 }),
@@ -188,6 +191,7 @@ describe('GET /dwellings/:addressId collective building diagnoses (e2e, real Pos
         issuedOn: '2022-02-15',
         energyLabel: 'B',
         climateLabel: 'C',
+        details: NO_DETAILS,
       },
       apartmentAreas: { min: 50, max: 50, count: 3 },
       apartmentLabels: apartmentLabels(3, { B: 1, C: 2 }, { D: 3 }),
@@ -209,6 +213,7 @@ describe('GET /dwellings/:addressId collective building diagnoses (e2e, real Pos
       issuedOn: '2023-10-03',
       energyLabel: 'C',
       climateLabel: 'B',
+      details: NO_DETAILS,
     });
   });
 
@@ -226,6 +231,7 @@ describe('GET /dwellings/:addressId collective building diagnoses (e2e, real Pos
       issuedOn: '2023-04-01',
       energyLabel: 'B',
       climateLabel: 'B',
+      details: NO_DETAILS,
     });
   });
 

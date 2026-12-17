@@ -11,6 +11,7 @@ import {
   isCollective,
   latestCampaign,
 } from './collective.js';
+import { DETAIL_COLUMNS } from './diagnosis-details.js';
 import { buildingCharacteristics, energyDiagnosis } from '../db/schema.js';
 
 const COLLECTIVE_HOUSING = 'Résidentiel collectif';
@@ -24,6 +25,7 @@ const COLUMNS = {
   livingArea: energyDiagnosis.livingArea,
   isNew: energyDiagnosis.isNew,
   buildingDiagnosisId: energyDiagnosis.buildingDiagnosisId,
+  detail: DETAIL_COLUMNS,
 };
 
 interface Retained {

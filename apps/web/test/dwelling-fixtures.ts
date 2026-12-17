@@ -1,5 +1,6 @@
 import type {
   AddressRisks,
+  DiagnosisDetails,
   Dwelling,
   DwellingDiagnosis,
   NearbyServices,
@@ -22,6 +23,23 @@ const floreal = {
   latitude: 43.61436,
 };
 
+export const emptyDetails: DiagnosisDetails = {
+  insulation: {
+    overall: null,
+    walls: null,
+    roof: null,
+    floor: null,
+    windows: null,
+  },
+  heating: { energy: null, system: null },
+  hotWaterEnergy: null,
+  ventilation: null,
+  airConditioning: null,
+  summerComfort: null,
+  primaryEnergyPerSquareMeter: null,
+  annualCost: null,
+};
+
 export const florealDiagnosis: DwellingDiagnosis = {
   scope: 'address',
   issuedOn: '2023-04-18',
@@ -31,6 +49,22 @@ export const florealDiagnosis: DwellingDiagnosis = {
   livingArea: 79.3,
   isNew: false,
   othersAtAddress: 0,
+  details: {
+    insulation: {
+      overall: 'average',
+      walls: 'insufficient',
+      roof: 'veryGood',
+      floor: 'average',
+      windows: 'good',
+    },
+    heating: { energy: 'gas', system: null },
+    hotWaterEnergy: 'gas',
+    ventilation: 'mechanicalSingleFlow',
+    airConditioning: false,
+    summerComfort: 'average',
+    primaryEnergyPerSquareMeter: 187,
+    annualCost: 1520,
+  },
 };
 
 export const florealDwelling: Dwelling = {

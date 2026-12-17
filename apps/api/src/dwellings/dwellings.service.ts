@@ -10,6 +10,7 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { AddressSearchService } from '../address-search/address-search.service.js';
 import { buildingDetails, condominium } from './building-details.js';
 import { CollectiveDiagnosesService } from './collective-diagnoses.service.js';
+import { DETAIL_COLUMNS, diagnosisDetails } from './diagnosis-details.js';
 import {
   address,
   buildingCharacteristics,
@@ -148,6 +149,7 @@ export class DwellingsService {
         buildingType: energyDiagnosis.buildingType,
         livingArea: energyDiagnosis.livingArea,
         isNew: energyDiagnosis.isNew,
+        detail: DETAIL_COLUMNS,
         total: sql<number>`count(*) OVER ()`.mapWith(Number),
         constructionYear: sql<
           number | null
@@ -162,10 +164,11 @@ export class DwellingsService {
       )
       .limit(1);
     if (latest === undefined) return null;
-    const { total, constructionYear, ...diagnosis } = latest;
+    const { total, constructionYear, detail, ...diagnosis } = latest;
     const othersAtAddress = scope === 'address' ? total - 1 : 0;
+    const details = diagnosisDetails(detail, diagnosis.buildingType);
     return {
-      diagnosis: { scope, ...diagnosis, othersAtAddress },
+      diagnosis: { scope, ...diagnosis, othersAtAddress, details },
       constructionYear,
     };
   }

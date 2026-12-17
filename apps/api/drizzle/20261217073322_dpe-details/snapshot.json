@@ -1,0 +1,414 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "ea1b5289-2c36-4686-999d-f077bec57b00",
+  "prevIds": ["ad1169a4-9644-450c-aa65-0b2fbf5cd908"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "energy_diagnosis",
+        "insulation_overall"
+      ],
+      "writes": [
+        "s|col|public.energy_diagnosis.insulation_overall",
+        "n|col|public.energy_diagnosis.insulation_overall",
+        "e|col|public.energy_diagnosis.insulation_overall"
+      ],
+      "reads": ["n|tbl|public.energy_diagnosis", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "energy_diagnosis",
+        "insulation_walls"
+      ],
+      "writes": [
+        "s|col|public.energy_diagnosis.insulation_walls",
+        "n|col|public.energy_diagnosis.insulation_walls",
+        "e|col|public.energy_diagnosis.insulation_walls"
+      ],
+      "reads": ["n|tbl|public.energy_diagnosis", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "energy_diagnosis",
+        "insulation_roof"
+      ],
+      "writes": [
+        "s|col|public.energy_diagnosis.insulation_roof",
+        "n|col|public.energy_diagnosis.insulation_roof",
+        "e|col|public.energy_diagnosis.insulation_roof"
+      ],
+      "reads": ["n|tbl|public.energy_diagnosis", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "energy_diagnosis",
+        "insulation_floor"
+      ],
+      "writes": [
+        "s|col|public.energy_diagnosis.insulation_floor",
+        "n|col|public.energy_diagnosis.insulation_floor",
+        "e|col|public.energy_diagnosis.insulation_floor"
+      ],
+      "reads": ["n|tbl|public.energy_diagnosis", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "energy_diagnosis",
+        "insulation_windows"
+      ],
+      "writes": [
+        "s|col|public.energy_diagnosis.insulation_windows",
+        "n|col|public.energy_diagnosis.insulation_windows",
+        "e|col|public.energy_diagnosis.insulation_windows"
+      ],
+      "reads": ["n|tbl|public.energy_diagnosis", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "energy_diagnosis",
+        "heating_energy"
+      ],
+      "writes": [
+        "s|col|public.energy_diagnosis.heating_energy",
+        "n|col|public.energy_diagnosis.heating_energy",
+        "e|col|public.energy_diagnosis.heating_energy"
+      ],
+      "reads": ["n|tbl|public.energy_diagnosis", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "energy_diagnosis",
+        "heating_system"
+      ],
+      "writes": [
+        "s|col|public.energy_diagnosis.heating_system",
+        "n|col|public.energy_diagnosis.heating_system",
+        "e|col|public.energy_diagnosis.heating_system"
+      ],
+      "reads": ["n|tbl|public.energy_diagnosis", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "energy_diagnosis",
+        "hot_water_energy"
+      ],
+      "writes": [
+        "s|col|public.energy_diagnosis.hot_water_energy",
+        "n|col|public.energy_diagnosis.hot_water_energy",
+        "e|col|public.energy_diagnosis.hot_water_energy"
+      ],
+      "reads": ["n|tbl|public.energy_diagnosis", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "energy_diagnosis",
+        "ventilation"
+      ],
+      "writes": [
+        "s|col|public.energy_diagnosis.ventilation",
+        "n|col|public.energy_diagnosis.ventilation",
+        "e|col|public.energy_diagnosis.ventilation"
+      ],
+      "reads": ["n|tbl|public.energy_diagnosis", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "energy_diagnosis",
+        "air_conditioning"
+      ],
+      "writes": [
+        "s|col|public.energy_diagnosis.air_conditioning",
+        "n|col|public.energy_diagnosis.air_conditioning",
+        "e|col|public.energy_diagnosis.air_conditioning"
+      ],
+      "reads": ["n|tbl|public.energy_diagnosis", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "energy_diagnosis",
+        "summer_comfort"
+      ],
+      "writes": [
+        "s|col|public.energy_diagnosis.summer_comfort",
+        "n|col|public.energy_diagnosis.summer_comfort",
+        "e|col|public.energy_diagnosis.summer_comfort"
+      ],
+      "reads": ["n|tbl|public.energy_diagnosis", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "energy_diagnosis",
+        "primary_energy_per_m2"
+      ],
+      "writes": [
+        "s|col|public.energy_diagnosis.primary_energy_per_m2",
+        "n|col|public.energy_diagnosis.primary_energy_per_m2",
+        "e|col|public.energy_diagnosis.primary_energy_per_m2"
+      ],
+      "reads": ["n|tbl|public.energy_diagnosis", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "energy_diagnosis",
+        "annual_cost"
+      ],
+      "writes": [
+        "s|col|public.energy_diagnosis.annual_cost",
+        "n|col|public.energy_diagnosis.annual_cost",
+        "e|col|public.energy_diagnosis.annual_cost"
+      ],
+      "reads": ["n|tbl|public.energy_diagnosis", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "energy_diagnosis",
+        "name": "insulation_overall",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "energy_diagnosis",
+        "name": "insulation_walls",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "energy_diagnosis",
+        "name": "insulation_roof",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "energy_diagnosis",
+        "name": "insulation_floor",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "energy_diagnosis",
+        "name": "insulation_windows",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "energy_diagnosis",
+        "name": "heating_energy",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "energy_diagnosis",
+        "name": "heating_system",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "energy_diagnosis",
+        "name": "hot_water_energy",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "energy_diagnosis",
+        "name": "ventilation",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "energy_diagnosis",
+        "name": "air_conditioning",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "energy_diagnosis",
+        "name": "summer_comfort",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "energy_diagnosis",
+        "name": "primary_energy_per_m2",
+        "type": "double precision",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "energy_diagnosis",
+        "name": "annual_cost",
+        "type": "double precision",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

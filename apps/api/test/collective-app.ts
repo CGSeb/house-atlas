@@ -1,6 +1,7 @@
 import { Test } from '@nestjs/testing';
 import { type NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
 import {
+  type DiagnosisDetails,
   type Dwelling,
   type DwellingCollective,
   DwellingSchema,
@@ -18,6 +19,23 @@ import { type TestDatabase, createTestDatabase } from './database.js';
 const POINT = 'SRID=4326;POINT(1.44 43.6)';
 
 export type DiagnosisInsert = typeof energyDiagnosis.$inferInsert;
+
+export const NO_DETAILS: DiagnosisDetails = {
+  insulation: {
+    overall: null,
+    walls: null,
+    roof: null,
+    floor: null,
+    windows: null,
+  },
+  heating: { energy: null, system: null },
+  hotWaterEnergy: null,
+  ventilation: null,
+  airConditioning: null,
+  summerComfort: null,
+  primaryEnergyPerSquareMeter: null,
+  annualCost: null,
+};
 
 export const dpe = (
   id: string,

@@ -6,9 +6,11 @@ import { z } from 'zod';
 import { withDuckDb } from '../duckdb.ts';
 import { toNdjson } from '../raw-files.ts';
 import { sqlString } from '../sql.ts';
+import { DETAIL_COLUMNS } from './dpe-details.ts';
 import {
   dpe,
   energyDiagnosisQuery,
+  requestedColumns,
   typedAddressKey,
   typedAddressNamesStreet,
 } from './dpe.ts';
@@ -120,7 +122,10 @@ const attachedAddresses = (
         NULL AS date_etablissement_dpe, NULL AS etiquette_dpe, NULL AS etiquette_ges,
         NULL AS type_batiment, NULL AS annee_construction, NULL AS surface_habitable_logement,
         identifiant_ban, adresse_brut, NULL AS id_rnb, NULL AS code_insee_ban,
-        NULL AS numero_dpe_immeuble_associe, is_new
+        NULL AS numero_dpe_immeuble_associe, is_new,
+        ${Object.keys(DETAIL_COLUMNS)
+          .map((column) => `NULL::VARCHAR AS ${column}`)
+          .join(', ')}
       FROM (VALUES ${values}) AS line(numero_dpe, identifiant_ban, adresse_brut, is_new)`;
     const reader = await connection.runAndReadAll(
       energyDiagnosisQuery(rows, ADDRESSES),
@@ -273,6 +278,43 @@ describe('dpe outputs', () => {
       ]);
     } finally {
       rmSync(directory, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('requestedColumns', () => {
+  const details = [
+    'qualite_isolation_enveloppe',
+    'qualite_isolation_murs',
+    'qualite_isolation_plancher_haut_comble_amenage',
+    'qualite_isolation_plancher_bas',
+    'qualite_isolation_menuiseries',
+    'type_energie_principale_chauffage',
+    'type_installation_chauffage',
+    'type_energie_principale_ecs',
+    'type_ventilation',
+    'surface_climatisee',
+    'indicateur_confort_ete',
+    'conso_5_usages_par_m2_ep',
+    'cout_total_5_usages',
+  ];
+  const unpublishedByNew = [
+    'qualite_isolation_plancher_haut_comble_perdu',
+    'qualite_isolation_plancher_haut_toit_terrasse',
+    'type_energie_climatisation',
+  ];
+
+  it('asks the existing dwellings for every detail column', () => {
+    expect(requestedColumns('dpe03existant')).toEqual(
+      expect.arrayContaining([...details, ...unpublishedByNew]),
+    );
+  });
+
+  it('never asks the new dwellings for a column they do not publish', () => {
+    const columns = requestedColumns('dpe02neuf');
+    expect(columns).toEqual(expect.arrayContaining(details));
+    for (const column of unpublishedByNew) {
+      expect(columns).not.toContain(column);
     }
   });
 });

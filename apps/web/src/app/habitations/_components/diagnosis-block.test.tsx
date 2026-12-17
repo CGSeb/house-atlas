@@ -1,7 +1,10 @@
 import type { DwellingDiagnosis } from '@house-atlas/shared';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { florealDiagnosis } from '../../../../test/dwelling-fixtures';
+import {
+  emptyDetails,
+  florealDiagnosis,
+} from '../../../../test/dwelling-fixtures';
 import type { BlockSource } from '../_lib/sheet-sources';
 import { DiagnosisBlock } from './diagnosis-block';
 
@@ -21,6 +24,7 @@ const luan: DwellingDiagnosis = {
   livingArea: 64.2,
   isNew: false,
   othersAtAddress: 2,
+  details: emptyDetails,
 };
 
 const pyrenees: DwellingDiagnosis = {
@@ -32,6 +36,7 @@ const pyrenees: DwellingDiagnosis = {
   livingArea: 43,
   isNew: true,
   othersAtAddress: 24,
+  details: emptyDetails,
 };
 
 function show(diagnosis: DwellingDiagnosis | null, constructionYear = 2000) {

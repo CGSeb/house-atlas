@@ -11,6 +11,7 @@ import {
   parcel,
   sourceExtract,
 } from '../src/db/schema.js';
+import { NO_DETAILS } from './collective-app.js';
 import { type TestDatabase, createTestDatabase } from './database.js';
 
 const square = (west: number, south: number): string => {
@@ -163,6 +164,7 @@ describe('GET /dwellings/:addressId sheet (e2e, real PostGIS)', () => {
       livingArea: 79,
       isNew: false,
       othersAtAddress: 2,
+      details: NO_DETAILS,
     });
     expect(dwelling.constructionYear).toBe(2005);
   });
