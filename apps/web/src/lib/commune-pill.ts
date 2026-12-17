@@ -8,7 +8,9 @@ const FONT_SIZE = 13;
 const PADDING_X = 8;
 const HEIGHT = 24;
 const BORDER = 1.5;
-const FALLBACK_SURFACE = '#ffffff';
+const RING = 2;
+const PILL_LIGHT = '#dbeafe';
+const PILL_NAVY = '#1e3a8a';
 
 export interface PillImage {
   data: ImageData;
@@ -43,16 +45,29 @@ export function pillImageExpression(
   ];
 }
 
-function surfaceColor(): string {
-  const value = getComputedStyle(document.documentElement)
-    .getPropertyValue('--surface-raised')
-    .trim();
-  return value === '' ? FALLBACK_SURFACE : value;
+function fontOf(ratio: number, selected: boolean): string {
+  const family = getComputedStyle(document.body).fontFamily || 'sans-serif';
+  return `${selected ? 700 : 600} ${FONT_SIZE * ratio}px ${family}`;
 }
 
-function fontOf(ratio: number): string {
-  const family = getComputedStyle(document.body).fontFamily || 'sans-serif';
-  return `600 ${FONT_SIZE * ratio}px ${family}`;
+function outline(
+  context: CanvasRenderingContext2D,
+  inset: number,
+  thickness: number,
+  color: string,
+): void {
+  const { width, height } = context.canvas;
+  const side = height - 2 * inset - thickness;
+  context.beginPath();
+  context.roundRect(
+    inset + thickness / 2,
+    inset + thickness / 2,
+    width - 2 * inset - thickness,
+    side,
+    side / 2,
+  );
+  context.lineWidth = thickness;
+  context.strokeStyle = color;
 }
 
 function drawPill(
@@ -61,25 +76,19 @@ function drawPill(
   ratio: number,
 ): void {
   const { width, height } = context.canvas;
-  const surface = surfaceColor();
   const border = BORDER * ratio;
-  context.beginPath();
-  context.roundRect(
-    border / 2,
-    border / 2,
-    width - border,
-    height - border,
-    height / 2,
-  );
-  context.fillStyle = selected ? COMMUNE_COLOR : surface;
+  outline(context, 0, border, PILL_NAVY);
+  context.fillStyle = selected ? PILL_NAVY : PILL_LIGHT;
   context.fill();
-  context.lineWidth = border;
-  context.strokeStyle = COMMUNE_COLOR;
   context.stroke();
-  context.font = fontOf(ratio);
+  if (selected) {
+    outline(context, border, RING * ratio, PILL_LIGHT);
+    context.stroke();
+  }
+  context.font = fontOf(ratio, selected);
   context.textAlign = 'center';
   context.textBaseline = 'middle';
-  context.fillStyle = selected ? surface : COMMUNE_COLOR;
+  context.fillStyle = selected ? PILL_LIGHT : PILL_NAVY;
   context.fillText(name, width / 2, height / 2);
 }
 
@@ -88,7 +97,7 @@ export function pillImage(pill: Pill): PillImage | null {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d');
   if (context === null) return null;
-  context.font = fontOf(ratio);
+  context.font = fontOf(ratio, pill.selected);
   const textWidth = context.measureText(pill.name).width;
   canvas.width = Math.ceil(textWidth + 2 * PADDING_X * ratio);
   canvas.height = Math.ceil(HEIGHT * ratio);

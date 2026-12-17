@@ -8,6 +8,7 @@ import {
   mapRegion,
   pixelsOfColor,
   pixelsOfColorAlong,
+  pixelsOfColorAround,
   waitForMapIdle,
 } from './map.ts';
 
@@ -15,6 +16,10 @@ const COMMUNES_VIEW = '#11/43.57/1.48';
 const BALMA_LABEL = { lon: 1.50316, lat: 43.61056 };
 const BALMA_CLOSE_VIEW = '#15/43.61056/1.50316';
 const OUTLINE = '#1d4ed8';
+const PILL_LIGHT = '#dbeafe';
+const PILL_NAVY = '#1e3a8a';
+const PILL_RADIUS_PX = 40;
+const MIN_PILL_CHANGE = 100;
 const MIN_EDGE_PIXELS = 60;
 const BALMA_CORNERS = [
   { lon: 1.47984, lat: 43.57982 },
@@ -106,4 +111,25 @@ test('Voir sur la carte depuis la page de la commune', async ({ page }) => {
     expect(point.y).toBeGreaterThanOrEqual(box.y);
     expect(point.y).toBeLessThanOrEqual(box.y + box.height);
   }
+});
+
+test.describe('Pastille en thème sombre', () => {
+  test.use({ colorScheme: 'dark' });
+
+  test('La pastille choisie passe au bleu marine', async ({ page }) => {
+    await page.goto(`/carte${COMMUNES_VIEW}`);
+    await waitForMapIdle(page);
+    await expect(communeList(page)).toBeVisible();
+    const around = (hex: string) =>
+      pixelsOfColorAround(page, hex, BALMA_LABEL, PILL_RADIUS_PX);
+    const lightBefore = await around(PILL_LIGHT);
+    const navyBefore = await around(PILL_NAVY);
+    expect(lightBefore).toBeGreaterThan(MIN_PILL_CHANGE);
+    await clickMap(page, BALMA_LABEL);
+    await expect(communePanel(page)).toBeVisible();
+    await expect
+      .poll(() => around(PILL_NAVY))
+      .toBeGreaterThan(navyBefore + MIN_PILL_CHANGE);
+    expect(await around(PILL_LIGHT)).toBeLessThan(lightBefore);
+  });
 });
