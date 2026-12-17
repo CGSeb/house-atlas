@@ -54,3 +54,9 @@ export const dimmedLetters = (name: string): (string | null)[] =>
     .map((row) => row.firstElementChild)
     .filter((bar) => bar?.classList.contains('opacity-35') === true)
     .map((bar) => bar?.textContent ?? null);
+
+export const DETAIL_GROUPS = [
+  'Isolation',
+  'Chauffage et ventilation',
+  'Consommation estimée',
+] as const;

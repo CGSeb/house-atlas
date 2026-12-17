@@ -93,6 +93,21 @@ Chaque bloc se termine par sa source, repliée sur une ligne avec sa date (« So
   - les cartes « L'immeuble » : **Tout l'immeuble**, « DPE de l'immeuble du 08/01/2026 », quand il existe ; **Appartements diagnostiqués**, « 6 appartements, de 62 à 223 m² » (« 1 appartement, 105 m² », « 6 appartements, surface non renseignée ») ;
   - les cartes « Dernier DPE d'appartement », quand un appartement a son propre DPE : **Date du DPE**, **Surface habitable** et **Année de construction**, comme ci-dessus, sans le type de logement ni le nombre d'autres DPE.
 - Un immeuble sans DPE de l'immeuble ni appartement diagnostiqué garde le bloc d'une autre adresse : celui du DPE affiché, sinon « Aucun DPE publié ».
+- À la fin du bloc, après toutes les cartes ci-dessus, trois groupes de cartes décrivent l'isolation, le chauffage et la consommation d'un seul DPE :
+  - pour une adresse qui n'est pas un immeuble, le DPE affiché ;
+  - pour un immeuble, le dernier DPE d'appartement, sinon le DPE de l'immeuble, sinon le DPE affiché. Un encadré placé juste avant ces groupes dit lequel : « Ces informations viennent du dernier DPE d'appartement. » ou « Ces informations viennent du DPE de l'immeuble. » ; pas d'encadré quand c'est le DPE affiché ;
+  - une information absente de ce DPE n'est jamais prise dans un autre DPE. Sans DPE, aucun de ces groupes n'apparaît.
+- **Isolation** : **Ensemble du logement**, **Murs**, **Toit**, **Plancher bas** et **Fenêtres**, chacun « Insuffisante », « Moyenne », « Bonne » ou « Très bonne ».
+- **Chauffage et ventilation** :
+  - **Chauffage** : son énergie, « Électricité », « Gaz », « Réseau de chaleur », « Bois », « Fioul », « Gaz en citerne ou en bouteille » ou « Autre énergie », avec « Chauffage individuel », « Chauffage collectif » ou « Chauffage individuel et collectif » quand le DPE le dit, même sans l'énergie. Le DPE d'une maison ne le dit jamais ;
+  - **Eau chaude** : son énergie, avec les mêmes mots ;
+  - **Ventilation** : « VMC simple flux », « VMC double flux », « Ventilation hybride », « Ventilation naturelle par conduit », « Entrées d'air hautes et basses », « Ouverture des fenêtres » ou « Autre ventilation » ;
+  - **Climatisation** : « Oui » ou « Non » ;
+  - **Confort d'été** : « Insuffisant », « Moyen » ou « Bon », « Selon l'isolation, l'inertie et les protections solaires ».
+- **Consommation estimée** :
+  - **Consommation** : « 187 kWh/m²/an », « Énergie primaire : chauffage, eau chaude, climatisation, éclairage et ventilation » ;
+  - **Coût annuel** : « Environ 1 520 € par an », « Estimation du DPE pour un usage standard ». Quand les groupes décrivent le DPE de l'immeuble : « Non estimé pour un immeuble entier ».
+- Un DPE de logement neuf ne renseigne jamais l'eau chaude, et souvent ni la ventilation ni le confort d'été : ces cartes disent alors « Non renseigné » ou « Non renseignée ».
 - Source : « DPE – ADEME ».
 
 ### Bâtiment
@@ -152,20 +167,22 @@ La date d'une source repliée est la plus récente de ses données.
 
 ## Messages
 
-| Situation                           | Ce qui s'affiche                                                                                                                                            |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Aucun DPE                           | « Aucun DPE publié »                                                                                                                                        |
-| Pas d'année                         | « Année inconnue »                                                                                                                                          |
-| Pas de surface                      | « Surface non renseignée »                                                                                                                                  |
-| Pas d'étiquette, de type, de date   | « Étiquette non renseignée », « Type non renseigné », « DPE non daté »                                                                                      |
-| Pas de bâtiment                     | « Aucun bâtiment rattaché », dans les blocs Bâtiment, Copropriété et Références                                                                             |
-| Bâtiment inconnu de la BDNB         | « Aucune donnée de la BDNB pour ce bâtiment », à la place des lignes du bloc Bâtiment                                                                       |
-| Ligne du bloc Bâtiment manquante    | « Usage non renseigné », « Matériau non renseigné », « Nombre de niveaux non renseigné », « Hauteur non renseignée », « Nombre de logements non renseigné » |
-| Pas de copropriété immatriculée     | « Aucune copropriété immatriculée n'est rattachée à ce bâtiment. »                                                                                          |
-| Ligne du bloc Copropriété manquante | « Période de construction non renseignée », « Type de syndic non renseigné »                                                                                |
-| Pas de parcelle, pas de quartier    | « Parcelle inconnue », « Quartier inconnu »                                                                                                                 |
-| Adresse inconnue                    | Une page « Adresse introuvable »                                                                                                                            |
-| Le service ne répond pas            | « Informations indisponibles pour le moment », avec un retour à la carte                                                                                    |
+| Situation                                                                           | Ce qui s'affiche                                                                                                                                                                                           |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Aucun DPE                                                                           | « Aucun DPE publié »                                                                                                                                                                                       |
+| Pas d'année                                                                         | « Année inconnue »                                                                                                                                                                                         |
+| Pas de surface                                                                      | « Surface non renseignée »                                                                                                                                                                                 |
+| Pas d'étiquette, de type, de date                                                   | « Étiquette non renseignée », « Type non renseigné », « DPE non daté »                                                                                                                                     |
+| Pas de bâtiment                                                                     | « Aucun bâtiment rattaché », dans les blocs Bâtiment, Copropriété et Références                                                                                                                            |
+| Bâtiment inconnu de la BDNB                                                         | « Aucune donnée de la BDNB pour ce bâtiment », à la place des lignes du bloc Bâtiment                                                                                                                      |
+| Ligne du bloc Bâtiment manquante                                                    | « Usage non renseigné », « Matériau non renseigné », « Nombre de niveaux non renseigné », « Hauteur non renseignée », « Nombre de logements non renseigné »                                                |
+| Pas de copropriété immatriculée                                                     | « Aucune copropriété immatriculée n'est rattachée à ce bâtiment. »                                                                                                                                         |
+| Ligne du bloc Copropriété manquante                                                 | « Période de construction non renseignée », « Type de syndic non renseigné »                                                                                                                               |
+| Carte du chauffage, de l'isolation ou de la consommation sans valeur                | « Non renseignée » (Isolation, Ventilation, Climatisation, Consommation) ou « Non renseigné » (Chauffage, Eau chaude, Confort d'été, Coût annuel), sur la fiche seulement, pas dans le panneau de la carte |
+| Groupe Isolation, Chauffage et ventilation ou Consommation estimée tout entier vide | « Non renseigné par ce DPE. », sous le titre du groupe, sur la fiche seulement, pas dans le panneau de la carte                                                                                            |
+| Pas de parcelle, pas de quartier                                                    | « Parcelle inconnue », « Quartier inconnu »                                                                                                                                                                |
+| Adresse inconnue                                                                    | Une page « Adresse introuvable »                                                                                                                                                                           |
+| Le service ne répond pas                                                            | « Informations indisponibles pour le moment », avec un retour à la carte                                                                                                                                   |
 
 Ces formules sont les mêmes que dans le panneau de la carte, sauf pour un immeuble.
 
