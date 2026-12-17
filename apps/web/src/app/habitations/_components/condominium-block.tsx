@@ -79,7 +79,7 @@ export function CondominiumBlock({
   source,
 }: CondominiumBlockProps) {
   return (
-    <SheetBlock id="copropriete" title="Copropriété" source={source}>
+    <SheetBlock title="Copropriété" source={source}>
       <p className="mb-4 text-muted">
         Toute copropriété qui compte des logements doit être immatriculée au
         registre national des copropriétés.

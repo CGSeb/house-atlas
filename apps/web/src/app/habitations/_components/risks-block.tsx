@@ -200,7 +200,7 @@ interface RisksBlockProps {
 
 export function RisksBlock({ address, source, state }: RisksBlockProps) {
   return (
-    <SheetBlock id="risques" title="Risques" source={source}>
+    <SheetBlock title="Risques" source={source}>
       <RisksContent state={state} address={address} />
     </SheetBlock>
   );

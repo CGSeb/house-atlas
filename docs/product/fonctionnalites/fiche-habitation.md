@@ -45,13 +45,20 @@ Une tuile sans donnée n'affiche pas son détail (date du DPE, type, niveaux). T
 
 ## Mise en page
 
-- **Sur desktop** (960 px de large et plus), deux colonnes sous le résumé. À gauche, et qui restent à l'écran pendant la lecture : une petite carte non interactive centrée sur l'adresse, où les bâtiments sont coloriés par leur étiquette énergie, celui de l'adresse encadré et l'adresse marquée ; puis le sommaire des blocs, qui marque le bloc en cours de lecture : le bloc choisi dans le sommaire dès qu'on le choisit, jusqu'à ce qu'on fasse défiler la page soi-même, et le dernier bloc, « Références », quand on arrive au bas de la page. À droite, les blocs.
+- L'en-tête, les alertes et les tuiles restent en haut de la fiche. En dessous, les blocs sont rangés dans des onglets, « Rubriques de la fiche » : un seul bloc est visible à la fois, celui de l'onglet choisi, marqué en gras sur fond grisé.
+- **Sur desktop** (960 px de large et plus), deux colonnes sous le résumé. À gauche, et qui restent à l'écran pendant la lecture : une petite carte non interactive centrée sur l'adresse, où les bâtiments sont coloriés par leur étiquette énergie, celui de l'adresse encadré et l'adresse marquée ; puis la liste des onglets, l'un sous l'autre. À droite, le bloc de l'onglet choisi.
 - Sans bâtiment rattaché, la petite carte ne met aucun bâtiment en évidence : seul le marqueur situe l'adresse.
-- **Sur téléphone**, une colonne : le résumé, la petite carte, puis le sommaire en onglets qui défilent horizontalement et restent en haut de l'écran pendant la lecture.
+- **Sur téléphone**, une colonne : le résumé, la petite carte, puis les onglets, qui défilent horizontalement et restent en haut de l'écran pendant la lecture, et enfin le bloc de l'onglet choisi.
+- Chaque onglet a son lien partageable : l'adresse de la page se termine par l'ancre de l'onglet (« #energie », « #batiment », « #copropriete », « #services », « #risques », « #quartier », « #references »). La fiche s'ouvre sur l'onglet que nomme l'ancre, et sur Énergie sans ancre ou avec une ancre qu'elle ne connaît pas. Elle s'ouvre toujours en haut, sur l'en-tête. Une ancre modifiée à la main dans la barre d'adresse change l'onglet de la même façon.
+- Choisir un onglet met son ancre dans l'adresse de la page sans ajouter d'étape à l'historique : le bouton retour quitte la fiche. « Copier le lien » copie donc le lien de l'onglet choisi. Tant qu'aucun onglet n'a été choisi, l'adresse de la page reste celle par laquelle on est arrivé.
+- Quand on change d'onglet alors que les onglets sont restés en haut de l'écran pendant la lecture, le haut du nouveau bloc vient juste sous eux ; sinon la page ne bouge pas.
+- Les liens « Voir les risques » et « Voir l'énergie » des alertes ouvrent leur onglet, comme un clic dessus, ramènent les onglets à l'écran et placent le clavier sur l'onglet ouvert.
+- Au clavier, les flèches gauche et droite (et haut et bas sur desktop) passent à l'onglet voisin et l'ouvrent, en boucle d'un bout à l'autre ; Début et Fin vont au premier et au dernier ; Tab passe de l'onglet au bloc ouvert.
+- Tous les blocs se chargent dès l'ouverture de la fiche, même cachés : les alertes de risques et la tuile du transport s'affichent quel que soit l'onglet, et revenir sur un onglet ne recharge rien.
 
 ## Blocs, dans l'ordre
 
-Énergie, Bâtiment, Copropriété, Services, Risques, Quartier, Références. Sans quartier connu, le bloc Quartier et son entrée du sommaire n'apparaissent pas.
+Énergie, Bâtiment, Copropriété, Services, Risques, Quartier, Références : l'ordre des onglets. Sans quartier connu, le bloc Quartier et son onglet n'apparaissent pas.
 
 Dans chaque bloc, chaque information est une carte : une icône, son libellé, la valeur en grand et, au besoin, une ligne de détail. Les cartes sont regroupées sous des titres de catégorie. Chaque bloc a sa couleur, en clair comme en sombre : énergie en vert, bâtiment et copropriété en sarcelle, transports en bleu, éducation en violet, santé en rose, commerces en ambre. La couleur ne porte jamais seule une information : l'icône, le titre et le texte la doublent. Sur téléphone, les cartes passent sur une colonne, l'icône à gauche.
 

@@ -133,7 +133,7 @@ function BuildingContent({
 
 export function BuildingBlock({ rnbId, details, source }: BuildingBlockProps) {
   return (
-    <SheetBlock id="batiment" title="Bâtiment" source={source}>
+    <SheetBlock title="Bâtiment" source={source}>
       <BuildingContent rnbId={rnbId} details={details} />
     </SheetBlock>
   );

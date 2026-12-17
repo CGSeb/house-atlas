@@ -1,5 +1,6 @@
 import {
   cleanup,
+  fireEvent,
   render,
   screen,
   waitFor,
@@ -20,6 +21,16 @@ const BLOCK = 'Quartier : Le Château';
 
 const block = () => screen.getByRole('region', { name: BLOCK });
 
+const tabNames = () =>
+  within(screen.getByRole('tablist', { name: 'Rubriques de la fiche' }))
+    .getAllByRole('tab')
+    .map(({ textContent }) => textContent);
+
+function renderInQuartier(): void {
+  render(<DwellingSheet dwelling={florealDwelling} />);
+  fireEvent.click(screen.getByRole('tab', { name: 'Quartier' }));
+}
+
 const figure = (label: string): string =>
   (within(block()).getByText(label).parentElement?.textContent ?? '').replace(
     /\s/g,
@@ -33,11 +44,12 @@ describe('DwellingSheet neighbourhood block', () => {
     cleanup();
     resetFake();
     vi.unstubAllGlobals();
+    window.history.replaceState(null, '', '/');
   });
 
   it('sums up the neighbourhood between the risks and the references, with a link to its page', async () => {
     stubSheetApi();
-    render(<DwellingSheet dwelling={florealDwelling} />);
+    renderInQuartier();
 
     await waitFor(() => {
       expect(figure('Maisons, prix médian')).toBe(
@@ -58,8 +70,7 @@ describe('DwellingSheet neighbourhood block', () => {
     expect(
       within(block()).getByRole('link', { name: 'Voir la fiche du quartier' }),
     ).toHaveProperty('href', 'http://localhost:3000/quartiers/310440104');
-    expect(block().previousElementSibling?.id).toBe('risques');
-    expect(block().nextElementSibling?.id).toBe('references');
+    expect(tabNames().slice(-3)).toEqual(['Risques', 'Quartier', 'Références']);
   });
 
   it('keeps the block when its figures cannot be read', async () => {
@@ -68,7 +79,7 @@ describe('DwellingSheet neighbourhood block', () => {
       prices: failing(),
       rents: failing(),
     });
-    render(<DwellingSheet dwelling={florealDwelling} />);
+    renderInQuartier();
 
     expect(
       await within(block()).findByText(
@@ -98,7 +109,7 @@ describe('DwellingSheet neighbourhood block', () => {
         ),
       },
     });
-    render(<DwellingSheet dwelling={florealDwelling} />);
+    renderInQuartier();
 
     await waitFor(() => {
       expect(figure('Loyer appartement (commune)')).toBe(
@@ -114,13 +125,10 @@ describe('DwellingSheet neighbourhood block', () => {
     stubSheetApi();
     render(<DwellingSheet dwelling={{ ...florealDwelling, iris: null }} />);
 
-    expect(screen.queryByRole('region', { name: /^Quartier/ })).toBeNull();
-    const contents = screen.getByRole('navigation', {
-      name: 'Sommaire de la fiche',
-    });
     expect(
-      within(contents).queryByRole('link', { name: 'Quartier' }),
+      screen.queryByRole('region', { name: /^Quartier/, hidden: true }),
     ).toBeNull();
+    expect(tabNames()).not.toContain('Quartier');
     expect(fetch).not.toHaveBeenCalledWith(
       expect.stringMatching(/^\/neighbourhoods\//),
       expect.anything(),
@@ -129,7 +137,7 @@ describe('DwellingSheet neighbourhood block', () => {
 
   it('shows no individual sale: no date and no amount but medians', async () => {
     stubSheetApi();
-    render(<DwellingSheet dwelling={florealDwelling} />);
+    renderInQuartier();
 
     await within(block()).findByRole('figure');
     await waitFor(() => {
@@ -158,7 +166,7 @@ describe('DwellingSheet neighbourhood block', () => {
         ],
       },
     });
-    render(<DwellingSheet dwelling={florealDwelling} />);
+    renderInQuartier();
 
     await waitFor(() => {
       expect(figure('Maisons, prix médian')).toBe(

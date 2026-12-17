@@ -106,7 +106,7 @@ describe('the dwelling sheet', () => {
     expect(screen.queryByText('Adresse introuvable')).toBeNull();
   });
 
-  it('lays the sheet out: summary, small map, contents, then the blocks', async () => {
+  it('lays the sheet out: summary, small map, tabs, then the open block', async () => {
     answering(Response.json(complete));
 
     render(await DwellingContent(props('31044_0329_00018')));
@@ -115,9 +115,10 @@ describe('the dwelling sheet', () => {
     const parts = [
       screen.getByRole('region', { name: 'En bref' }),
       screen.getByRole('figure', { name: /^Petite carte/ }),
-      screen.getByRole('navigation', { name: 'Sommaire de la fiche' }),
-      screen.getByRole('region', { name: 'Énergie' }),
+      screen.getByRole('tablist', { name: 'Rubriques de la fiche' }),
+      screen.getByRole('tabpanel', { name: 'Énergie' }),
     ];
+    expect(screen.getAllByRole('tabpanel')).toHaveLength(1);
     for (const part of parts) expect(main.contains(part)).toBe(true);
     const positions = parts.map((part) =>
       [...main.querySelectorAll('*')].indexOf(part),
