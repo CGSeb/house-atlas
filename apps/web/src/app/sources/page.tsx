@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Section } from '@/components/section';
 import { SiteFooter } from '@/components/site-footer';
 import { SearchHeader } from '../_components/search-header';
 import { DATA_SOURCES, type DataSource } from './_lib/data-sources';
@@ -10,26 +11,29 @@ export const metadata: Metadata = {
 
 function SourceCard({ source }: { source: DataSource }) {
   return (
-    <li className="space-y-1 rounded-xl border border-border bg-surface-raised p-5 text-sm">
-      <h2 className="text-section-title font-semibold">{source.name}</h2>
-      <p>
-        <span className="text-muted">Producteur :</span> {source.producer}
-      </p>
-      <p>Utilisée pour {source.use}.</p>
-      <p>
-        <span className="text-muted">Licence :</span> {source.licence}
-      </p>
-      <p>
-        <a
-          href={source.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Site officiel de ${source.name} (nouvel onglet)`}
-          className="text-accent underline"
-        >
-          Site officiel
-        </a>
-      </p>
+    <li>
+      <Section title={source.name}>
+        <div className="space-y-1 text-sm">
+          <p>
+            <span className="text-muted">Producteur :</span> {source.producer}
+          </p>
+          <p>Utilisée pour {source.use}.</p>
+          <p>
+            <span className="text-muted">Licence :</span> {source.licence}
+          </p>
+          <p>
+            <a
+              href={source.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Site officiel de ${source.name} (nouvel onglet)`}
+              className="text-accent underline"
+            >
+              Site officiel
+            </a>
+          </p>
+        </div>
+      </Section>
     </li>
   );
 }
