@@ -110,6 +110,20 @@ describe('RenovationBlock', () => {
     expect(screen.getByText(DISCLAIMER)).toBeDefined();
     expect(screen.queryByText(/bâtiments accolés/)).toBeNull();
     expect(screen.getByText('Détail de la BDNB')).toBeDefined();
+    expect(
+      screen
+        .getAllByRole('listitem')
+        .map((item) =>
+          item.firstElementChild?.firstElementChild?.classList.contains(
+            'text-tone-energy',
+          ),
+        ),
+    ).toEqual([true, true, true]);
+    expect(
+      screen
+        .getByRole('heading', { level: 3 })
+        .classList.contains('text-tone-energy'),
+    ).toBe(true);
   });
 
   it('says an aquifer lacks room for two wells, on its own line', () => {
@@ -235,6 +249,11 @@ describe('RenovationBlock', () => {
 
     const callout = screen.getByText(ATTACHED).parentElement;
     expect(callout?.textContent).toBe(ATTACHED);
+    expect(
+      callout?.parentElement?.firstElementChild?.classList.contains(
+        'text-tone-energy',
+      ),
+    ).toBe(true);
     expect(screen.queryByText(/RNB/)).toBeNull();
     expect(cards()).toHaveLength(3);
   });
