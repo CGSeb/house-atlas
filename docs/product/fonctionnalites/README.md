@@ -9,7 +9,8 @@ Une page décrit l'état actuel du produit, pas son histoire. Quand une fonction
 | Page                                          | Ce qu'elle couvre                                                                                                         |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | [Accueil](accueil.md)                         | La page d'accueil : couverture, recherche, contenu d'une fiche, territoire                                                |
-| [Interface commune](interface-commune.md)     | L'en-tête de chaque page, le bandeau d'indisponibilité, l'accessibilité                                                   |
+| [Interface commune](interface-commune.md)     | L'en-tête et le pied de page de chaque page, le bandeau d'indisponibilité, l'accessibilité                                |
+| [Sources des données](sources.md)             | La page qui présente chaque source des données : producteur, usage, licence et site officiel                              |
 | [Recherche d'adresse](recherche-adresse.md)   | Le champ « Rechercher une adresse », ses suggestions et ses messages                                                      |
 | [Carte](carte.md)                             | Le panneau à droite de la carte, les bâtiments colorés par DPE, la barre de légende, les filtres, la sélection au clavier |
 | [Quartiers](quartiers.md)                     | La vue quartier de la carte et le panneau « Quartier sélectionné »                                                        |

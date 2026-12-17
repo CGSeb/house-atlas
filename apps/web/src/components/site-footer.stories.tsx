@@ -11,3 +11,4 @@ export default meta;
 type Story = StoryObj<typeof SiteFooter>;
 
 export const Default: Story = {};
+export const OnTheSourcesPage: Story = { args: { onSources: true } };

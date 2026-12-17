@@ -49,4 +49,22 @@ describe('the map page', () => {
     ).toBeDefined();
     expect(screen.queryByRole('alert')).toBeNull();
   });
+
+  it('ends with the site footer, under the map and its panel', async () => {
+    health('up');
+
+    render(await resolveServerTree(MapPage()));
+
+    const footer = screen.getByRole('contentinfo');
+    const main = screen.getByRole('main');
+    expect(main.contains(footer)).toBe(false);
+    expect(
+      main.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      screen
+        .getByRole('link', { name: 'Sources des données' })
+        .getAttribute('href'),
+    ).toBe('/sources');
+  });
 });

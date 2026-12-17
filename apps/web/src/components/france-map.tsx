@@ -165,7 +165,7 @@ export function FranceMap({ banner }: FranceMapProps) {
         onSelectAddress={addressShower(map)}
       />
       {banner}
-      <main className="relative flex min-h-0 flex-1">
+      <main className="flex min-h-0 flex-1 panel:relative">
         <div ref={area} className="map-area relative min-w-0 flex-1">
           <div className="absolute inset-0">
             <section

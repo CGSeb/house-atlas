@@ -43,4 +43,19 @@ describe('the page of an unknown address of the site', () => {
       screen.getByRole('link', { name: 'Carte' }).hasAttribute('aria-current'),
     ).toBe(false);
   });
+
+  it('ends with the site footer, its sources link not marked as the current page', () => {
+    render(<NotFound />);
+
+    const footer = screen.getByRole('contentinfo');
+    expect(
+      screen.getByRole('main').compareDocumentPosition(footer) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      within(footer)
+        .getByRole('link', { name: 'Sources des données' })
+        .hasAttribute('aria-current'),
+    ).toBe(false);
+  });
 });

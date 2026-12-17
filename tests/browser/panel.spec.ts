@@ -50,7 +50,9 @@ test.describe('Sur téléphone', () => {
       page.getByRole('region', { name: 'Bâtiment sélectionné' }),
     ).toContainText('1K3ZEF251TEQ');
     await expect
-      .poll(() => heightGap(sheet, PHONE.height / 2))
+      .poll(async () =>
+        heightGap(sheet, (await boxOf(page.getByRole('contentinfo'))).y / 2),
+      )
       .toBeLessThanOrEqual(2);
   });
 });

@@ -56,7 +56,7 @@ export function MapPanel({ selectionKey, children }: MapPanelProps) {
     <aside
       aria-label="Panneau de la carte"
       data-height={height}
-      className="fixed inset-x-0 bottom-0 z-20 flex flex-col rounded-t-2xl bg-surface-raised text-foreground shadow-[0_-4px_24px_rgb(0_0_0/0.15)] motion-safe:transition-[height] max-panel:data-[height=full]:h-[calc(100dvh-12px)] max-panel:data-[height=half]:h-[50dvh] max-panel:data-[height=peek]:h-32 panel:static panel:w-100 panel:shrink-0 panel:rounded-none panel:border-l panel:border-border panel:shadow-none"
+      className="absolute inset-x-0 bottom-0 z-20 flex flex-col rounded-t-2xl bg-surface-raised text-foreground shadow-[0_-4px_24px_rgb(0_0_0/0.15)] motion-safe:transition-[height] max-panel:data-[height=full]:h-[calc(100%-12px)] max-panel:data-[height=half]:h-1/2 max-panel:data-[height=peek]:h-32 panel:static panel:w-100 panel:shrink-0 panel:rounded-none panel:border-l panel:border-border panel:shadow-none"
     >
       <button
         type="button"
