@@ -94,10 +94,10 @@ describe('DiagnosisBlock', () => {
   it('gives the facts of the diagnosis as cards under « Le diagnostic »', () => {
     show(florealDiagnosis);
 
-    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe(
+    expect(screen.getAllByRole('heading', { level: 3 })[0]?.textContent).toBe(
       'Le diagnostic',
     );
-    expect(cardTexts()).toEqual([
+    expect(cardTexts().slice(0, 4)).toEqual([
       'Date du DPEDPE du 18/04/2023',
       'Type de logementMaison',
       'Surface habitable79 m²',

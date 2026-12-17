@@ -17,6 +17,7 @@ import {
   dimmedLetters,
   energyBlock,
   energyCards,
+  DETAIL_GROUPS,
   energyGroups,
   headLine,
   rowTexts,
@@ -149,8 +150,12 @@ describe('DwellingSheet of a building with its own DPE', () => {
   it('opens the cards with the building DPE, then the apartments, then the latest apartment DPE', () => {
     show(ratedC);
 
-    expect(energyGroups()).toEqual(['L’immeuble', 'Dernier DPE d’appartement']);
-    expect(energyCards()).toEqual([
+    expect(energyGroups()).toEqual([
+      'L’immeuble',
+      'Dernier DPE d’appartement',
+      ...DETAIL_GROUPS,
+    ]);
+    expect(energyCards().slice(0, 5)).toEqual([
       'Tout l’immeubleDPE de l’immeuble du 08/01/2026',
       'Appartements diagnostiqués6 appartements, de 62 à 223 m²',
       'Date du DPEDPE du 25/06/2026',
@@ -292,8 +297,8 @@ describe('DwellingSheet of a building whose DPE lacks a label', () => {
     expect(
       within(energyBlock()).getAllByText('Étiquette non renseignée'),
     ).toHaveLength(2);
-    expect(energyGroups()).toEqual(['L’immeuble']);
-    expect(energyCards()).toEqual([
+    expect(energyGroups()).toEqual(['L’immeuble', ...DETAIL_GROUPS]);
+    expect(energyCards().slice(0, 1)).toEqual([
       'Tout l’immeubleDPE de l’immeuble du 08/01/2026',
     ]);
   });
@@ -318,7 +323,7 @@ describe('DwellingSheet of a house', () => {
     expect(tileText('Étiquette climat')).toBe('Étiquette climatD');
     expect(tileText('Logement')).toBe('Logement79 m²Maison');
     expect(await alertTexts()).toEqual([]);
-    expect(energyGroups()).toEqual(['Le diagnostic']);
+    expect(energyGroups()).toEqual(['Le diagnostic', ...DETAIL_GROUPS]);
     expect(rowTexts('Étiquette énergie : D, sur une échelle de A à G')[3]).toBe(
       'D◀ ce logement',
     );

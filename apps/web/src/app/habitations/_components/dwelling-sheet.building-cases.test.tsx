@@ -14,6 +14,7 @@ import {
   alertTexts,
   energyBlock,
   energyCards,
+  DETAIL_GROUPS,
   energyGroups,
   headLine,
   tileText,
@@ -167,8 +168,8 @@ describe('DwellingSheet of a building with a DPE but no building DPE nor apartme
       name: 'Étiquette énergie : E, sur une échelle de A à G',
     });
     expect(within(energy).getByText('◀ ce logement')).toBeDefined();
-    expect(energyGroups()).toEqual(['Le diagnostic']);
-    expect(energyCards()).toEqual([
+    expect(energyGroups()).toEqual(['Le diagnostic', ...DETAIL_GROUPS]);
+    expect(energyCards().slice(0, 4)).toEqual([
       'Date du DPEDPE du 01/03/20251 autre DPE publié à cette adresse',
       'Type de logementImmeuble',
       'Surface habitable840 m²',

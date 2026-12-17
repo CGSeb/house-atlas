@@ -53,6 +53,42 @@ export const OfTheDwelling: Story = {
   },
 };
 
+export const WithHeatingAndInsulation: Story = {
+  args: {
+    diagnosis: {
+      scope: 'address',
+      issuedOn: '2023-04-18',
+      energyLabel: 'D',
+      climateLabel: 'D',
+      buildingType: 'maison',
+      livingArea: 79.3,
+      isNew: false,
+      othersAtAddress: 0,
+      details: {
+        insulation: {
+          overall: 'average',
+          walls: 'insufficient',
+          roof: 'veryGood',
+          floor: null,
+          windows: 'good',
+        },
+        heating: { energy: 'gas', system: null },
+        hotWaterEnergy: 'electricity',
+        ventilation: 'mechanicalSingleFlow',
+        airConditioning: false,
+        summerComfort: 'average',
+        primaryEnergyPerSquareMeter: 187,
+        annualCost: 1520,
+      },
+    },
+  },
+};
+
+export const WithHeatingAndInsulationInDark: Story = {
+  ...WithHeatingAndInsulation,
+  globals: { theme: 'dark' },
+};
+
 export const AmongOthersAtTheAddress: Story = {
   args: {
     diagnosis: {

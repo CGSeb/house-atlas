@@ -15,8 +15,10 @@ import {
   otherDiagnosesLabel,
 } from '../_lib/format';
 import { hasCollectiveEnergy } from '../_lib/collective-format';
+import { describedDiagnosis } from '../_lib/diagnosis-details-format';
 import type { BlockSource } from '../_lib/sheet-sources';
 import { BuildingScopeNote, CollectiveDiagnosis } from './collective-diagnosis';
+import { DiagnosisDetailsGroups } from './diagnosis-details';
 import { SheetBlock } from './sheet-block';
 
 const UNKNOWN_TYPE = 'Type non renseigné';
@@ -107,7 +109,7 @@ function DiagnosisCards({
   );
 }
 
-function EnergyContent({
+function MainEnergyContent({
   diagnosis,
   collective = null,
   constructionYear,
@@ -128,6 +130,21 @@ function EnergyContent({
         diagnosis={diagnosis}
         constructionYear={constructionYear}
       />
+    </div>
+  );
+}
+
+function EnergyContent(props: Omit<DiagnosisBlockProps, 'source'>) {
+  const described = describedDiagnosis(
+    props.diagnosis,
+    props.collective ?? null,
+  );
+  return (
+    <div className="space-y-5">
+      <MainEnergyContent {...props} />
+      {described === null ? null : (
+        <DiagnosisDetailsGroups described={described} />
+      )}
     </div>
   );
 }
