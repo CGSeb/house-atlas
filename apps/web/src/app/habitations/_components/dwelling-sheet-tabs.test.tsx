@@ -60,6 +60,8 @@ describe('DwellingSheet tabs', () => {
   let replaceState: MockInstance<History['replaceState']>;
   let pushState: MockInstance<History['pushState']>;
   let scrollTo: MockInstance<Window['scrollTo']>;
+  let scrollBy: MockInstance<Window['scrollBy']>;
+  let scrollIntoView: MockInstance<Element['scrollIntoView']>;
 
   beforeEach(() => {
     stubSheetApi();
@@ -67,6 +69,8 @@ describe('DwellingSheet tabs', () => {
     replaceState = vi.spyOn(window.history, 'replaceState');
     pushState = vi.spyOn(window.history, 'pushState');
     scrollTo = vi.spyOn(window, 'scrollTo');
+    scrollBy = vi.spyOn(window, 'scrollBy');
+    scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView');
   });
 
   afterEach(() => {
@@ -96,7 +100,30 @@ describe('DwellingSheet tabs', () => {
     expect(openTab()).toEqual(['Risques']);
     expect(openPanels()).toEqual(['Risques']);
     expect(scrollTo).not.toHaveBeenCalled();
+    expect(scrollBy).not.toHaveBeenCalled();
+    expect(scrollIntoView).not.toHaveBeenCalled();
     expect(window.location.hash).toBe('#risques');
+  });
+
+  it('gives no element the id of a tab anchor, so the browser never jumps to a block', () => {
+    openAt('#risques');
+
+    const anchors = screen
+      .getAllByRole('tab', { hidden: true })
+      .map((element) => element.id.replace(/-tab$/, ''));
+
+    expect(anchors).toEqual([
+      'energie',
+      'batiment',
+      'copropriete',
+      'services',
+      'risques',
+      'quartier',
+      'references',
+    ]);
+    for (const anchor of anchors) {
+      expect(document.getElementById(anchor)).toBeNull();
+    }
   });
 
   it.each([
