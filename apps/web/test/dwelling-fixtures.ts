@@ -80,6 +80,7 @@ export const florealDwelling: Dwelling = {
     levelCount: 2,
     height: 3.3,
     dwellingCount: 10,
+    renewablePotential: null,
   },
   condominium: null,
   collective: null,
@@ -133,6 +134,7 @@ export const gerardPhilipe: Dwelling = {
     levelCount: 2,
     height: 6,
     dwellingCount: 1,
+    renewablePotential: null,
   },
   parcels: [{ id: '31044000CC0070', area: 265 }],
   iris: {

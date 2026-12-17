@@ -122,6 +122,7 @@ describe('DwellingSheet header', () => {
         levelCount: 1,
         height: null,
         dwellingCount: null,
+        renewablePotential: null,
       },
     };
     render(<DwellingSheet dwelling={dwelling} />);

@@ -6,6 +6,7 @@ import { fetchBytes } from '../http.ts';
 import { parquetFile } from '../manifest.ts';
 import { keepRawFile } from '../raw-files.ts';
 import { sqlString } from '../sql.ts';
+import { renewableSelect, renewableWarnings } from './bdnb-renewable.ts';
 import type { Source } from './source.ts';
 
 const VINTAGE = '2026-02-b';
@@ -16,6 +17,7 @@ const TABLES = [
   'batiment_construction',
   'batiment_groupe_ffo_bat',
   'batiment_groupe_rnc',
+  'batiment_groupe_contrainte_opportunite_renovation',
 ] as const;
 
 const readCsv = (file: string): string =>
@@ -24,11 +26,9 @@ const readCsv = (file: string): string =>
 const positive = (column: string, type: string): string =>
   `nullif(TRY_CAST(TRY_CAST(${column} AS DOUBLE) AS ${type}), 0)`;
 
-const buildingCharacteristics = ([
+const buildingGroups = ([
   links = '',
   constructions = '',
-  landFiles = '',
-  condominiums = '',
 ]: readonly string[]): string => `
   WITH construction AS (
     SELECT batiment_construction_id, batiment_groupe_id AS group_id,
@@ -53,7 +53,11 @@ const buildingCharacteristics = ([
       SELECT rnb_id FROM read_parquet(${sqlString(parquetFile('building'))})
     )
     GROUP BY rnb_id
-  )
+  )`;
+
+const buildingCharacteristics = (files: readonly string[]): string => {
+  const [, , landFiles = '', condominiums = '', renovation = ''] = files;
+  return `${buildingGroups(files)}
   SELECT b.rnb_id, b.group_id, s.building_count AS group_building_count,
     nullif(f.usage_niveau_1_txt, '') AS usage,
     ${positive('f.annee_construction', 'INTEGER')} AS construction_year,
@@ -62,12 +66,21 @@ const buildingCharacteristics = ([
     ${positive('f.nb_niveau', 'INTEGER')} AS level_count,
     TRY_CAST(f.nb_log AS INTEGER) AS dwelling_count,
     b.height,
-    nullif(r.numero_immat_principal, '') AS condominium_id
+    nullif(r.numero_immat_principal, '') AS condominium_id,
+    ${renewableSelect('o')}
   FROM building b
   JOIN group_size s USING (group_id)
   LEFT JOIN ${readCsv(landFiles)} f ON f.batiment_groupe_id = b.group_id
   LEFT JOIN ${readCsv(condominiums)} r ON r.batiment_groupe_id = b.group_id
+  LEFT JOIN ${readCsv(renovation)} o ON o.batiment_groupe_id = b.group_id
   ORDER BY b.rnb_id`;
+};
+
+const renovationRows = (
+  files: readonly string[],
+): string => `${buildingGroups(files)}
+  SELECT * FROM ${readCsv(files[4] ?? '')}
+  WHERE batiment_groupe_id IN (SELECT group_id FROM building)`;
 
 function extractor(archivePath: string): (table: string) => Buffer {
   let entries: Record<string, Uint8Array> | undefined;
@@ -107,6 +120,7 @@ export const bdnb: Source = {
     {
       table: 'building_characteristics',
       query: buildingCharacteristics(files),
+      warnings: renewableWarnings(renovationRows(files)),
     },
   ],
 };

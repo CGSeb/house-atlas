@@ -2,6 +2,10 @@ import type {
   DwellingBuildingDetails,
   DwellingCondominium,
 } from '@house-atlas/shared';
+import {
+  type RenewableRecord,
+  renewablePotential,
+} from './renewable-potential.js';
 
 type WallMaterial = DwellingBuildingDetails['wallMaterials'][number];
 type RoofMaterial = DwellingBuildingDetails['roofMaterials'][number];
@@ -60,7 +64,7 @@ const MANDATES: Record<string, NonNullable<DwellingCondominium['mandate']>> = {
   'Mandat expiré avec successeur déclaré': 'expiredWithSuccessor',
 };
 
-export interface BuildingRecord {
+export interface BuildingRecord extends RenewableRecord {
   groupBuildingCount: number;
   usage: string | null;
   constructionYear: number | null;
@@ -120,6 +124,7 @@ export function buildingDetails(
     levelCount: positiveOrNull(record.levelCount),
     height: plausibleHeight(record.height, record.levelCount),
     dwellingCount: record.dwellingCount,
+    renewablePotential: renewablePotential(record),
   };
 }
 

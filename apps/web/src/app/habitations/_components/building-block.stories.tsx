@@ -30,6 +30,7 @@ export const AttachedBuildings: Story = {
       levelCount: 2,
       height: 3.3,
       dwellingCount: 10,
+      renewablePotential: null,
     },
   },
 };
@@ -45,6 +46,7 @@ export const SingleBuilding: Story = {
       levelCount: 2,
       height: 6,
       dwellingCount: 1,
+      renewablePotential: null,
     },
   },
 };
@@ -60,6 +62,7 @@ export const UnknownFacts: Story = {
       levelCount: null,
       height: null,
       dwellingCount: null,
+      renewablePotential: null,
     },
   },
 };
