@@ -10,6 +10,13 @@ Sur toutes les pages, on reconnaît le même site : même en-tête, mêmes coule
 - Sur téléphone (moins de 720 px de large), l'en-tête garde la marque et « Carte », et remplace le champ par un bouton loupe « Rechercher une adresse ». Ce bouton ouvre la recherche en plein écran ; Échap ou « Fermer » la referme et rend le focus à la loupe.
 - Sur la carte, choisir une adresse dans la recherche centre la carte sur elle (voir [Recherche d'adresse](recherche-adresse.md)). Sur toute autre page, cela ouvre la [fiche de l'adresse](fiche-habitation.md).
 
+## Pied de page
+
+- Chaque page se termine par le même pied de page : l'accueil, la carte, les pages quartier et commune, la fiche habitation, la page « Sources des données » et la page « Page introuvable », comme les pages « Adresse introuvable », « Quartier introuvable », « Commune introuvable », les pages « … indisponibles pour le moment » et les chargements.
+- Il tient sur une ligne centrée : « House Atlas · Sources des données · Le site ne montre aucune vente individuelle. ». Sur téléphone, la ligne peut passer sur deux lignes.
+- « Sources des données » mène à la page des [sources des données](sources.md), dans le même onglet. Sur cette page, le lien est marqué comme page actuelle, pour les lecteurs d'écran comme à l'écran ; il ne l'est sur aucune autre page.
+- Sur une page plus haute que l'écran, le pied de page est sous le contenu. Sur la [carte](carte.md), il reste toujours visible sous la carte et sous le panneau, sans faire défiler la page.
+
 ## Page introuvable
 
 Une adresse inconnue du site (une faute de frappe, un lien périmé) affiche, sous l'en-tête, la page « Page introuvable » : « Cette page n'existe pas ou a été déplacée. », puis les liens « Revenir à l'accueil » et « Ouvrir la carte ». La fiche d'une adresse inconnue garde sa propre page « Adresse introuvable » (voir [Fiche habitation](fiche-habitation.md)).

@@ -149,16 +149,23 @@ describe('the home page', () => {
     ).toBeDefined();
   });
 
-  it('names the public sources and says no individual sale is shown', () => {
+  it('ends with the site footer, which leads to the sources and no longer lists them', () => {
     render(<Home />);
 
     const footer = screen.getByRole('contentinfo');
-    for (const source of ['Base Adresse Nationale', 'DPE (ADEME)', 'DVF']) {
-      expect(footer.textContent).toContain(source);
-    }
-    expect(footer.textContent).toContain(
-      'Le site ne montre aucune vente individuelle.',
+    expect(
+      screen.getByRole('main').compareDocumentPosition(footer) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(footer.textContent).toBe(
+      'House Atlas · Sources des données · Le site ne montre aucune vente individuelle.',
     );
+    expect(
+      within(footer)
+        .getByRole('link', { name: 'Sources des données' })
+        .getAttribute('href'),
+    ).toBe('/sources');
+    expect(footer.textContent).not.toContain('Données publiques');
   });
 });
 

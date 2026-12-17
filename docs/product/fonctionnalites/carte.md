@@ -21,8 +21,9 @@ La carte sert à situer une adresse, parcourir les bâtiments et comparer les qu
 ## Mise en page
 
 - Sur un écran d'au moins 720 pixels de large, un seul panneau de 400 pixels se tient à droite de la carte, sans la recouvrir : la carte prend le reste de la largeur. Il dit ce que je regarde, ou ce que j'ai choisi.
-- Au clavier, on passe dans l'ordre de l'écran : l'en-tête, la carte, la barre de légende, puis le panneau.
-- Sur un écran plus étroit (téléphone), le panneau devient une feuille posée en bas de l'écran, à trois hauteurs : réduite, à moitié de l'écran et plein écran (il reste une petite bande de carte en haut). Sa poignée, « Agrandir ou réduire le panneau », passe d'une hauteur à la suivante. La feuille s'ouvre réduite et monte à moitié quand on choisit un bâtiment, une adresse, un quartier ou une commune ; la carte, elle, ne bouge pas.
+- Le [pied de page](interface-commune.md#pied-de-page) reste toujours visible sous la carte et sous le panneau, sans faire défiler la page : la carte prend la hauteur restante entre l'en-tête et lui.
+- Au clavier, on passe dans l'ordre de l'écran : l'en-tête, la carte, la barre de légende, le panneau, puis le pied de page.
+- Sur un écran plus étroit (téléphone), le panneau devient une feuille posée juste au-dessus du pied de page, à trois hauteurs comptées dans l'espace au-dessus de lui : réduite, à moitié et en entier (il reste une petite bande en haut de l'écran). Le pied de page reste visible dans les trois cas. Sa poignée, « Agrandir ou réduire le panneau », passe d'une hauteur à la suivante. La feuille s'ouvre réduite et monte à moitié quand on choisit un bâtiment, une adresse, un quartier ou une commune ; la carte, elle, ne bouge pas.
 - Sur téléphone, la barre de légende passe en haut de la carte, les boutons de zoom sous elle, et les crédits des fonds de carte en haut à gauche, sous elle aussi, pour que la feuille ne les cache pas.
 
 ## Le panneau sans sélection
