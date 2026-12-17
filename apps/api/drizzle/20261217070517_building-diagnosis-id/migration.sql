@@ -1,0 +1,1 @@
+ALTER TABLE "energy_diagnosis" ADD COLUMN "building_diagnosis_id" text;

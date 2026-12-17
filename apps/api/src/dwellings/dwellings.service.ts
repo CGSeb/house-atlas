@@ -9,6 +9,7 @@ import { type SQL, and, asc, eq, isNotNull, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { AddressSearchService } from '../address-search/address-search.service.js';
 import { buildingDetails, condominium } from './building-details.js';
+import { CollectiveDiagnosesService } from './collective-diagnoses.service.js';
 import {
   address,
   buildingCharacteristics,
@@ -44,6 +45,7 @@ export class DwellingsService {
   constructor(
     @InjectDrizzle() private readonly db: NodePgDatabase,
     private readonly addressSearchService: AddressSearchService,
+    private readonly collectiveDiagnosesService: CollectiveDiagnosesService,
   ) {}
 
   /** What the open data says about an address: its building, diagnosis, parcels and IRIS zone. */
@@ -52,17 +54,20 @@ export class DwellingsService {
     if (found === null) {
       throw new NotFoundException(`No address ${addressId}`);
     }
-    const [retained, parcels, iris, retrievedOn, building] = await Promise.all([
-      this.retainedDiagnosis(addressId, found.rnbId),
-      this.parcels(addressId),
-      this.iris(addressId),
-      this.retrievedOn(),
-      this.building(found.rnbId),
-    ]);
+    const [retained, parcels, iris, retrievedOn, building, collective] =
+      await Promise.all([
+        this.retainedDiagnosis(addressId, found.rnbId),
+        this.parcels(addressId),
+        this.iris(addressId),
+        this.retrievedOn(),
+        this.building(found.rnbId),
+        this.collectiveDiagnosesService.find(addressId, found.rnbId),
+      ]);
     return {
       address: found,
       ...retained,
       ...building,
+      collective,
       parcels,
       iris,
       retrievedOn,

@@ -29,6 +29,7 @@ const COLUMNS = {
   adresse_brut: 'VARCHAR',
   id_rnb: 'VARCHAR',
   code_insee_ban: 'VARCHAR',
+  numero_dpe_immeuble_associe: 'VARCHAR',
 };
 
 const LineSchema = z.record(z.string(), z.unknown());
@@ -75,7 +76,8 @@ SELECT numero_dpe AS id, code_insee_ban AS commune_code,
   TRY_CAST(TRY_CAST(annee_construction AS DOUBLE) AS INTEGER) AS construction_year,
   TRY_CAST(surface_habitable_logement AS DOUBLE) AS living_area,
   CASE WHEN street_only IS NOT TRUE THEN identifiant_ban ELSE typed.id END AS address_id,
-  id_rnb AS rnb_id, is_new
+  id_rnb AS rnb_id, is_new,
+  nullif(trim(numero_dpe_immeuble_associe), '') AS building_diagnosis_id
 FROM diagnosis
 LEFT JOIN address typed ON street_only
   AND typed.id = identifiant_ban || '_' || ${typedAddressKey('adresse_brut')}

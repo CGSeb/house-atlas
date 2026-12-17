@@ -106,6 +106,7 @@ export const energyDiagnosis = pgTable(
     addressId: text('address_id'),
     rnbId: text('rnb_id'),
     isNew: boolean('is_new').notNull().default(false),
+    buildingDiagnosisId: text('building_diagnosis_id'),
   },
   (table) => [
     index('energy_diagnosis_address_id_idx').on(table.addressId),

@@ -94,9 +94,9 @@
       "table": "energy_diagnosis",
       "source": "dpe",
       "origin": "https://data.ademe.fr/data-fair/api/v1/datasets",
-      "rows": 4301,
-      "sha256": "e3292addaf80953e387ee5cdcb90206304c59ee0fd53bcf99a0b3f574d995f31",
-      "retrievedOn": "2026-11-21"
+      "rows": 4352,
+      "sha256": "b32223918fb860ab65be532b3274c380ccdb7591883c84be9c14c47dc57b343e",
+      "retrievedOn": "2026-12-17"
     },
     {
       "table": "iris_zone",
