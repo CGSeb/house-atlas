@@ -280,6 +280,24 @@ describe('DwellingSheet heating, insulation and consumption', () => {
     );
   });
 
+  it('keeps the equipment cards when only the heating mode is known', () => {
+    show(
+      withDetails({
+        ...emptyDetails,
+        insulation: florealDiagnosis.details.insulation,
+        heating: { energy: null, system: 'collective' },
+      }),
+    );
+
+    expect(groupText('Chauffage et ventilation')).not.toContain(
+      'Non renseigné par ce DPE.',
+    );
+    expect(groupCards('Chauffage et ventilation')).toHaveLength(5);
+    expect(groupCards('Chauffage et ventilation')[0]).toBe(
+      'ChauffageNon renseignéChauffage collectif',
+    );
+  });
+
   it('adds no card without a DPE', () => {
     show(withoutDiagnosis);
 
