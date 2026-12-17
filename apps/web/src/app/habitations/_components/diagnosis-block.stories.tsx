@@ -1,5 +1,23 @@
+import type { DiagnosisDetails } from '@house-atlas/shared';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { DiagnosisBlock } from './diagnosis-block';
+
+const details: DiagnosisDetails = {
+  insulation: {
+    overall: null,
+    walls: null,
+    roof: null,
+    floor: null,
+    windows: null,
+  },
+  heating: { energy: null, system: null },
+  hotWaterEnergy: null,
+  ventilation: null,
+  airConditioning: null,
+  summerComfort: null,
+  primaryEnergyPerSquareMeter: null,
+  annualCost: null,
+};
 
 const meta: Meta<typeof DiagnosisBlock> = {
   component: DiagnosisBlock,
@@ -30,6 +48,7 @@ export const OfTheDwelling: Story = {
       livingArea: 79.3,
       isNew: false,
       othersAtAddress: 0,
+      details,
     },
   },
 };
@@ -45,6 +64,7 @@ export const AmongOthersAtTheAddress: Story = {
       livingArea: 64.2,
       isNew: false,
       othersAtAddress: 2,
+      details,
     },
   },
 };
@@ -61,6 +81,7 @@ export const NewBuilding: Story = {
       livingArea: 43,
       isNew: true,
       othersAtAddress: 24,
+      details,
     },
   },
 };
@@ -77,6 +98,7 @@ export const OfTheBuilding: Story = {
       livingArea: null,
       isNew: false,
       othersAtAddress: 0,
+      details,
     },
   },
 };

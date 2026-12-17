@@ -5,6 +5,11 @@ import { fetchAllPages } from '../http.ts';
 import { parquetFile } from '../manifest.ts';
 import { keepRawFile, toNdjson } from '../raw-files.ts';
 import { readNdjson, sqlString } from '../sql.ts';
+import {
+  DETAILS_SELECT,
+  DETAIL_COLUMNS,
+  unknownValuesQuery,
+} from './dpe-details.ts';
 import type { Source } from './source.ts';
 
 const DATASETS = 'https://data.ademe.fr/data-fair/api/v1/datasets';
@@ -12,11 +17,19 @@ const DATASETS = 'https://data.ademe.fr/data-fair/api/v1/datasets';
 const NEW_PREFIX = 'dpe-neuf';
 
 const KINDS = [
-  { dataset: 'dpe03existant', prefix: 'dpe' },
-  { dataset: 'dpe02neuf', prefix: NEW_PREFIX },
+  { dataset: 'dpe03existant', prefix: 'dpe', unpublished: [] },
+  {
+    dataset: 'dpe02neuf',
+    prefix: NEW_PREFIX,
+    unpublished: [
+      'qualite_isolation_plancher_haut_comble_perdu',
+      'qualite_isolation_plancher_haut_toit_terrasse',
+      'type_energie_climatisation',
+    ],
+  },
 ] as const;
 
-const COLUMNS = {
+const COLUMNS: Record<string, string> = {
   numero_dpe: 'VARCHAR',
   numero_dpe_remplace: 'VARCHAR',
   date_etablissement_dpe: 'VARCHAR',
@@ -30,7 +43,16 @@ const COLUMNS = {
   id_rnb: 'VARCHAR',
   code_insee_ban: 'VARCHAR',
   numero_dpe_immeuble_associe: 'VARCHAR',
+  ...DETAIL_COLUMNS,
 };
+
+type Dataset = (typeof KINDS)[number]['dataset'];
+
+export function requestedColumns(dataset: Dataset): string[] {
+  const unpublished: readonly string[] =
+    KINDS.find((kind) => kind.dataset === dataset)?.unpublished ?? [];
+  return Object.keys(COLUMNS).filter((column) => !unpublished.includes(column));
+}
 
 const LineSchema = z.record(z.string(), z.unknown());
 
@@ -77,7 +99,8 @@ SELECT numero_dpe AS id, code_insee_ban AS commune_code,
   TRY_CAST(surface_habitable_logement AS DOUBLE) AS living_area,
   CASE WHEN street_only IS NOT TRUE THEN identifiant_ban ELSE typed.id END AS address_id,
   id_rnb AS rnb_id, is_new,
-  nullif(trim(numero_dpe_immeuble_associe), '') AS building_diagnosis_id
+  nullif(trim(numero_dpe_immeuble_associe), '') AS building_diagnosis_id,
+  ${DETAILS_SELECT}
 FROM diagnosis
 LEFT JOIN address typed ON street_only
   AND typed.id = identifiant_ban || '_' || ${typedAddressKey('adresse_brut')}
@@ -105,7 +128,7 @@ export const dpe: Source = {
           const query = new URLSearchParams({
             qs: `code_insee_ban:"${code}"`,
             size: '1000',
-            select: Object.keys(COLUMNS).join(','),
+            select: requestedColumns(dataset).join(','),
           });
           const url = `${DATASETS}/${dataset}/lines?${query}`;
           return toNdjson(await fetchAllPages(url, LineSchema));
@@ -131,6 +154,7 @@ export const dpe: Source = {
           rows,
           `read_parquet(${sqlString(parquetFile('address'))})`,
         ),
+        warnings: unknownValuesQuery(rows),
       },
     ];
   },

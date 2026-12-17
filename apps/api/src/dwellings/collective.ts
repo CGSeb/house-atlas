@@ -1,4 +1,5 @@
 import type { DwellingCollective } from '@house-atlas/shared';
+import { type DetailRow, diagnosisDetails } from './diagnosis-details.js';
 
 export interface DiagnosisRow {
   id: string;
@@ -9,6 +10,7 @@ export interface DiagnosisRow {
   livingArea: number | null;
   isNew: boolean;
   buildingDiagnosisId: string | null;
+  detail: DetailRow;
 }
 
 export type Scope = 'address' | 'building';
@@ -87,7 +89,8 @@ function buildingDiagnosis(
   );
   if (!sameLabels) return null;
   const { issuedOn, energyLabel, climateLabel } = first;
-  return { issuedOn, energyLabel, climateLabel };
+  const details = diagnosisDetails(first.detail, first.buildingType);
+  return { issuedOn, energyLabel, climateLabel, details };
 }
 
 const sameValue = <T>(left: T | null, right: T | null): boolean =>
@@ -144,7 +147,16 @@ function latestApartmentDiagnosis(
   );
   if (latest === undefined) return null;
   const { issuedOn, energyLabel, climateLabel, livingArea, isNew } = latest;
-  return { issuedOn, energyLabel, climateLabel, livingArea, isNew, scope };
+  const details = diagnosisDetails(latest.detail, latest.buildingType);
+  return {
+    issuedOn,
+    energyLabel,
+    climateLabel,
+    livingArea,
+    isNew,
+    scope,
+    details,
+  };
 }
 
 export const EMPTY_COLLECTIVE: DwellingCollective = {

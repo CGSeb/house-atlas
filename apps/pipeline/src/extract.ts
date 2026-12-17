@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { DuckDBConnection } from '@duckdb/node-api';
+import { z } from 'zod';
 import { COMMUNES, EXTRACT_DIR, RAW_DIR } from './config.ts';
 import { withDuckDb } from './duckdb.ts';
 import {
@@ -46,6 +47,18 @@ const SOURCES: readonly Source[] = [
   rentMap,
 ];
 
+const WarningSchema = z.object({ message: z.string() });
+
+export async function warningMessages(
+  connection: DuckDBConnection,
+  query: string,
+): Promise<string[]> {
+  const reader = await connection.runAndReadAll(query);
+  return WarningSchema.array()
+    .parse(reader.getRowObjectsJS())
+    .map(({ message }) => message);
+}
+
 async function extractSource(
   connection: DuckDBConnection,
   source: Source,
@@ -58,11 +71,16 @@ async function extractSource(
     await connection.run(`INSTALL ${extension}; LOAD ${extension};`);
   }
   const tables: Manifest['tables'] = [];
-  for (const { table, query } of source.outputs(files)) {
+  for (const { table, query, warnings } of source.outputs(files)) {
     const path = parquetFile(table);
     const result = await connection.run(
       `COPY (${query}) TO ${sqlString(path)} (FORMAT parquet, COMPRESSION zstd)`,
     );
+    if (warnings !== undefined) {
+      for (const message of await warningMessages(connection, warnings)) {
+        process.stderr.write(`${message}\n`);
+      }
+    }
     tables.push({
       table,
       source: source.id,

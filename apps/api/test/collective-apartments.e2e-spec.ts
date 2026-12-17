@@ -1,5 +1,6 @@
 import {
   type CollectiveApp,
+  NO_DETAILS,
   apartmentLabels,
   dpe,
   startCollectiveApp,
@@ -114,6 +115,7 @@ describe('GET /dwellings/:addressId collective apartments (e2e, real PostGIS)', 
         livingArea: 61.5,
         isNew: false,
         scope: 'address',
+        details: NO_DETAILS,
       },
     });
   });
@@ -136,6 +138,7 @@ describe('GET /dwellings/:addressId collective apartments (e2e, real PostGIS)', 
         livingArea: 55.2,
         isNew: true,
         scope: 'building',
+        details: NO_DETAILS,
       },
     });
   });

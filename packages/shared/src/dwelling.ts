@@ -9,6 +9,63 @@ export const DwellingParamsSchema = z.object({
 
 export type DwellingParams = z.infer<typeof DwellingParamsSchema>;
 
+export const INSULATION_QUALITIES = [
+  'insufficient',
+  'average',
+  'good',
+  'veryGood',
+] as const;
+
+export const DIAGNOSIS_ENERGIES = [
+  'electricity',
+  'gas',
+  'heatNetwork',
+  'wood',
+  'fuelOil',
+  'lpg',
+  'other',
+] as const;
+
+export const HEATING_SYSTEMS = ['individual', 'collective', 'mixed'] as const;
+
+export const VENTILATIONS = [
+  'mechanicalSingleFlow',
+  'mechanicalDoubleFlow',
+  'hybrid',
+  'naturalDuct',
+  'airVents',
+  'windowsOnly',
+  'other',
+] as const;
+
+export const SUMMER_COMFORTS = ['insufficient', 'average', 'good'] as const;
+
+const InsulationQualitySchema = z.enum(INSULATION_QUALITIES).nullable();
+
+const DiagnosisEnergySchema = z.enum(DIAGNOSIS_ENERGIES).nullable();
+
+const DiagnosisDetailsSchema = z.object({
+  insulation: z.object({
+    overall: InsulationQualitySchema,
+    walls: InsulationQualitySchema,
+    roof: InsulationQualitySchema,
+    floor: InsulationQualitySchema,
+    windows: InsulationQualitySchema,
+  }),
+  heating: z.object({
+    energy: DiagnosisEnergySchema,
+    system: z.enum(HEATING_SYSTEMS).nullable(),
+  }),
+  hotWaterEnergy: DiagnosisEnergySchema,
+  ventilation: z.enum(VENTILATIONS).nullable(),
+  airConditioning: z.boolean().nullable(),
+  summerComfort: z.enum(SUMMER_COMFORTS).nullable(),
+  primaryEnergyPerSquareMeter: z.number().int().nonnegative().nullable(),
+  annualCost: z.number().int().positive().nullable(),
+});
+
+export type DiagnosisDetails = z.infer<typeof DiagnosisDetailsSchema>;
+
 /**
  * The energy diagnosis (DPE) shown for an address: its latest one, else the
  * latest one of its building (`scope: 'building'`). Any field may be missing
@@ -24,6 +81,7 @@ const DwellingDiagnosisSchema = z.object({
   isNew: z.boolean(),
   /** How many other diagnoses are published for the address itself. */
   othersAtAddress: z.number().int().nonnegative(),
+  details: DiagnosisDetailsSchema,
 });
 
 export type DwellingDiagnosis = z.infer<typeof DwellingDiagnosisSchema>;
@@ -44,6 +102,7 @@ const DwellingCollectiveSchema = z.object({
       issuedOn: z.iso.date().nullable(),
       energyLabel: z.string().nullable(),
       climateLabel: z.string().nullable(),
+      details: DiagnosisDetailsSchema,
     })
     .nullable(),
   apartmentAreas: z
@@ -66,6 +125,7 @@ const DwellingCollectiveSchema = z.object({
       livingArea: z.number().nonnegative().nullable(),
       isNew: z.boolean(),
       scope: z.enum(['address', 'building']),
+      details: DiagnosisDetailsSchema,
     })
     .nullable(),
 });

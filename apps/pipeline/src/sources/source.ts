@@ -1,6 +1,7 @@
 interface SourceOutput {
   table: string;
   query: string;
+  warnings?: string;
 }
 
 export interface Source {

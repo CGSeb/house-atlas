@@ -24,6 +24,39 @@ const latest = {
   isNew: false,
 };
 
+const detail = {
+  insulationOverall: 'good',
+  insulationWalls: null,
+  insulationRoof: null,
+  insulationFloor: null,
+  insulationWindows: null,
+  heatingEnergy: 'gas',
+  heatingSystem: null,
+  hotWaterEnergy: 'gas',
+  ventilation: null,
+  airConditioning: false,
+  summerComfort: null,
+  primaryEnergyPerM2: 187.4,
+  annualCost: 1234,
+};
+
+const details = {
+  insulation: {
+    overall: 'good',
+    walls: null,
+    roof: null,
+    floor: null,
+    windows: null,
+  },
+  heating: { energy: 'gas', system: null },
+  hotWaterEnergy: 'gas',
+  ventilation: null,
+  airConditioning: false,
+  summerComfort: null,
+  primaryEnergyPerSquareMeter: 187,
+  annualCost: 1230,
+};
+
 const characteristics = {
   groupBuildingCount: 3,
   usage: 'Résidentiel individuel',
@@ -115,7 +148,7 @@ const rendered = (fragment: SQL | undefined): string =>
 describe('DwellingsService', () => {
   it('gives an address with its latest diagnosis, its parcels, its IRIS zone and the extract date', async () => {
     const { service, select, findOne } = serviceFinding(address, {
-      ofAddress: [{ ...latest, total: 1, constructionYear: 2000 }],
+      ofAddress: [{ ...latest, detail, total: 1, constructionYear: 2000 }],
       parcels,
       zones: [{ ...zone, kind: 'H' }],
       extracts: [
@@ -128,7 +161,7 @@ describe('DwellingsService', () => {
 
     expect(dwelling).toEqual({
       address,
-      diagnosis: { scope: 'address', ...latest, othersAtAddress: 0 },
+      diagnosis: { scope: 'address', ...latest, othersAtAddress: 0, details },
       constructionYear: 2000,
       buildingDetails: null,
       condominium: null,
@@ -144,7 +177,7 @@ describe('DwellingsService', () => {
 
   it('describes the building and its registered condominium', async () => {
     const { service } = serviceFinding(address, {
-      ofAddress: [{ ...latest, total: 1, constructionYear: 2000 }],
+      ofAddress: [{ ...latest, detail, total: 1, constructionYear: 2000 }],
       buildings: [{ details: characteristics, condominium: registered }],
     });
 
@@ -182,7 +215,7 @@ describe('DwellingsService', () => {
 
   it('counts the other diagnoses of the address and keeps the most recent construction year they give', async () => {
     const { service } = serviceFinding(address, {
-      ofAddress: [{ ...latest, total: 3, constructionYear: 1979 }],
+      ofAddress: [{ ...latest, detail, total: 3, constructionYear: 1979 }],
     });
 
     const dwelling = await service.findOne('31044_0329_00018');
@@ -193,7 +226,7 @@ describe('DwellingsService', () => {
 
   it('falls back on the latest diagnosis of the building when the address has none', async () => {
     const { service, calls } = serviceFinding(address, {
-      ofBuilding: [{ ...latest, total: 4, constructionYear: 2000 }],
+      ofBuilding: [{ ...latest, detail, total: 4, constructionYear: 2000 }],
     });
 
     const dwelling = await service.findOne('31044_0329_00014');
@@ -202,6 +235,7 @@ describe('DwellingsService', () => {
       scope: 'building',
       ...latest,
       othersAtAddress: 0,
+      details,
     });
     expect(dwelling.constructionYear).toBe(2000);
     expect(rendered(calls.wheres.at(-1))).toBe(

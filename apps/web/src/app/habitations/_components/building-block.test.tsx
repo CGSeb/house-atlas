@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { BuildingBlock } from './building-block';
 import { CondominiumBlock } from './condominium-block';
 import { DiagnosisBlock } from './diagnosis-block';
+import { emptyDetails } from '../../../../test/dwelling-fixtures';
 import type { BlockSource } from '../_lib/sheet-sources';
 
 const source = (name: string): BlockSource => ({
@@ -272,6 +273,7 @@ describe('DiagnosisBlock of a new dwelling', () => {
     livingArea: 61.2,
     isNew: true,
     othersAtAddress: 47,
+    details: emptyDetails,
   };
 
   it('says the diagnosis is the one of a new dwelling and keeps its own construction year', () => {
