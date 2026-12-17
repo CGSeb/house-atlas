@@ -3,16 +3,14 @@ import { Section } from '@/components/section';
 import type { BlockSource } from '../_lib/sheet-sources';
 
 interface SheetBlockProps {
-  id: string;
   title: string;
   source: BlockSource;
   children: ReactNode;
 }
 
-export function SheetBlock({ id, title, source, children }: SheetBlockProps) {
+export function SheetBlock({ title, source, children }: SheetBlockProps) {
   return (
     <Section
-      id={id}
       title={title}
       source={{
         title: source.title,

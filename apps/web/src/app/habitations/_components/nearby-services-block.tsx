@@ -89,7 +89,7 @@ export function NearbyServicesBlock({
   source: BlockSource;
 }) {
   return (
-    <SheetBlock id="services" title="Services à proximité" source={source}>
+    <SheetBlock title="Services à proximité" source={source}>
       {state.status === 'loading' ? (
         <output className="block text-muted">
           Chargement des services à proximité…

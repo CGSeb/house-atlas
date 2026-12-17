@@ -113,7 +113,7 @@ export function DiagnosisBlock({
   source,
 }: DiagnosisBlockProps) {
   return (
-    <SheetBlock id="energie" title="Énergie" source={source}>
+    <SheetBlock title="Énergie" source={source}>
       <p className="mb-4 text-muted">
         Le DPE estime la consommation d’énergie d’un logement (étiquette
         énergie) et ses émissions de gaz à effet de serre (étiquette climat), de

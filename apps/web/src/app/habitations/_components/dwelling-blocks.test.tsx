@@ -18,7 +18,7 @@ import { DwellingSheet } from './dwelling-sheet';
 vi.mock('maplibre-gl', () => import('../../../../test/maplibre-fake'));
 
 const block = (name: string): HTMLElement =>
-  screen.getByRole('region', { name });
+  screen.getByRole('region', { name, hidden: true });
 
 const sourceOf = (name: string) => {
   const details = block(name).querySelector('details');
@@ -35,11 +35,11 @@ describe('DwellingSheet blocks', () => {
     vi.unstubAllGlobals();
   });
 
-  it('shows its blocks in reading order, without an address block', () => {
+  it('keeps its blocks in reading order, without an address block', () => {
     render(<DwellingSheet dwelling={florealDwelling} />);
 
     const titles = screen
-      .getAllByRole('heading', { level: 2 })
+      .getAllByRole('heading', { level: 2, hidden: true })
       .map(({ textContent }) => textContent);
     expect(titles).toEqual([
       'Énergie',
@@ -51,38 +51,37 @@ describe('DwellingSheet blocks', () => {
       'Références',
     ]);
     expect(
-      [...document.querySelectorAll('section[id]')].map(({ id }) => id),
-    ).toEqual([
-      'energie',
-      'batiment',
-      'copropriete',
-      'services',
-      'risques',
-      'quartier',
-      'references',
-    ]);
-    expect(screen.queryByRole('region', { name: 'Adresse' })).toBeNull();
+      screen.queryByRole('region', { name: 'Adresse', hidden: true }),
+    ).toBeNull();
   });
 
-  it('lists the contents of the sheet in the same order', () => {
+  it('gives each block its tab, in the same order', () => {
     render(<DwellingSheet dwelling={florealDwelling} />);
 
-    const contents = screen.getByRole('navigation', {
-      name: 'Sommaire de la fiche',
-    });
+    const tabs = within(
+      screen.getByRole('tablist', { name: 'Rubriques de la fiche' }),
+    ).getAllByRole('tab');
     expect(
-      within(contents)
-        .getAllByRole('link')
-        .map((link) => [link.textContent, link.getAttribute('href')]),
+      tabs.map((tab) => [
+        tab.textContent,
+        document
+          .getElementById(tab.getAttribute('aria-controls') ?? '')
+          ?.querySelector('h2')?.textContent,
+      ]),
     ).toEqual([
-      ['Énergie', '#energie'],
-      ['Bâtiment', '#batiment'],
-      ['Copropriété', '#copropriete'],
-      ['Services', '#services'],
-      ['Risques', '#risques'],
-      ['Quartier', '#quartier'],
-      ['Références', '#references'],
+      ['Énergie', 'Énergie'],
+      ['Bâtiment', 'Bâtiment'],
+      ['Copropriété', 'Copropriété'],
+      ['Services', 'Services à proximité'],
+      ['Risques', 'Risques'],
+      ['Quartier', 'Quartier : Le Château'],
+      ['Références', 'Références'],
     ]);
+    expect(
+      screen
+        .getAllByRole('tabpanel', { hidden: true })
+        .map((panel) => panel.getAttribute('aria-labelledby')),
+    ).toEqual(tabs.map(({ id }) => id));
   });
 
   it('gathers the identifiers, parcels and IRIS zone in « Références »', () => {

@@ -1,12 +1,14 @@
 'use client';
 
 import type { Dwelling } from '@house-atlas/shared';
+import type { ReactNode } from 'react';
 import { DwellingSummary } from '@/components/dwelling-summary';
 import { SheetHeader } from '@/components/sheet-header';
 import { SheetLayout } from '@/components/sheet-layout';
 import { SituationMap } from './situation-map';
 import { type SheetBlockKey, blockSource } from '../_lib/sheet-sources';
 import {
+  type SheetBlockId,
   sheetEntries,
   climateTile,
   constructionFigure,
@@ -55,38 +57,53 @@ function Summary({ dwelling, risks, services }: SheetStates) {
   );
 }
 
-function Blocks({ dwelling, risks, services }: SheetStates) {
+function blocks({
+  dwelling,
+  risks,
+  services,
+}: SheetStates): Record<SheetBlockId, ReactNode> {
   const { address } = dwelling;
   const source = (block: SheetBlockKey) =>
     blockSource(dwelling.retrievedOn, block);
-  return (
-    <>
+  return {
+    energie: (
       <DiagnosisBlock
         diagnosis={dwelling.diagnosis}
         constructionYear={dwelling.constructionYear}
         source={source('energy')}
       />
+    ),
+    batiment: (
       <BuildingBlock
         rnbId={address.rnbId}
         details={dwelling.buildingDetails}
         source={source('building')}
       />
+    ),
+    copropriete: (
       <CondominiumBlock
         rnbId={address.rnbId}
         condominium={dwelling.condominium}
         source={source('condominium')}
       />
+    ),
+    services: (
       <NearbyServicesBlock state={services} source={source('services')} />
+    ),
+    risques: (
       <RisksBlock address={address} state={risks} source={source('risks')} />
-      {dwelling.iris === null ? null : (
+    ),
+    quartier:
+      dwelling.iris === null ? null : (
         <NeighbourhoodBlock
           iris={dwelling.iris}
           source={source('neighbourhood')}
         />
-      )}
+      ),
+    references: (
       <ReferencesBlock dwelling={dwelling} source={source('references')} />
-    </>
-  );
+    ),
+  };
 }
 
 export function DwellingSheet({ dwelling }: { dwelling: Dwelling }) {
@@ -96,6 +113,7 @@ export function DwellingSheet({ dwelling }: { dwelling: Dwelling }) {
     risks: useAddressRisks(address.id),
     services: useNearbyServices(address.id),
   };
+  const panels = blocks(states);
   return (
     <SheetLayout
       header={
@@ -114,9 +132,10 @@ export function DwellingSheet({ dwelling }: { dwelling: Dwelling }) {
           rnbId={address.rnbId}
         />
       }
-      entries={sheetEntries(dwelling)}
-    >
-      <Blocks {...states} />
-    </SheetLayout>
+      tabs={sheetEntries(dwelling).map((entry) => ({
+        ...entry,
+        panel: panels[entry.id],
+      }))}
+    />
   );
 }

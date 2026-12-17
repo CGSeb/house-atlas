@@ -42,7 +42,7 @@ function Labels({ state }: { state: DataState<Neighbourhood | null> }) {
 export function NeighbourhoodBlock({ iris, source }: NeighbourhoodBlockProps) {
   const { neighbourhood, prices, rents } = useNeighbourhoodBlock(iris.code);
   return (
-    <SheetBlock id="quartier" title={`Quartier : ${iris.name}`} source={source}>
+    <SheetBlock title={`Quartier : ${iris.name}`} source={source}>
       <div className="space-y-4">
         <div className="grid grid-cols-1 gap-2 min-[480px]:grid-cols-2">
           <PriceFigures prices={prices} />

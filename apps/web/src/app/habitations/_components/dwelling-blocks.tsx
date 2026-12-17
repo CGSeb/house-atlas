@@ -51,7 +51,7 @@ export function ReferencesBlock({ dwelling, source }: ReferencesBlockProps) {
   const { address, parcels, iris } = dwelling;
   const kind = iris === null ? null : irisKindLabel(iris);
   return (
-    <SheetBlock id="references" title="Références" source={source}>
+    <SheetBlock title="Références" source={source}>
       <Facts
         facts={[
           ['Identifiant BAN', address.id],

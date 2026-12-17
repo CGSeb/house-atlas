@@ -150,23 +150,24 @@ function sheet({
     ),
     summary: <DwellingSummary {...summary} />,
     map: <SituationPreview outlined={building !== 'Aucun bâtiment rattaché'} />,
-    entries: ENTRIES,
-    children: ENTRIES.map(({ id, label }) => (
-      <Section
-        key={id}
-        id={id}
-        title={label}
-        source={{
-          name: 'Source de démonstration',
-          date: '18/11/2026',
-          details: 'Texte complet de la source.',
-        }}
-      >
-        <p className="text-sm">
-          {id === 'batiment' ? building : `Contenu du bloc ${label}.`}
-        </p>
-      </Section>
-    )),
+    tabs: ENTRIES.map(({ id, label }) => ({
+      id,
+      label,
+      panel: (
+        <Section
+          title={label}
+          source={{
+            name: 'Source de démonstration',
+            date: '18/11/2026',
+            details: 'Texte complet de la source.',
+          }}
+        >
+          <p className="text-sm">
+            {id === 'batiment' ? building : `Contenu du bloc ${label}.`}
+          </p>
+        </Section>
+      ),
+    })),
   };
 }
 

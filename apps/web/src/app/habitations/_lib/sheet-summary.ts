@@ -8,7 +8,7 @@ import type {
   SummaryFigure,
   SummaryLabel,
 } from '@/components/dwelling-summary';
-import type { SheetEntry } from '@/components/sheet-contents';
+import type { SheetEntry } from '@/components/sheet-tabs';
 import type { SheetCrumbs } from '@/components/sheet-header';
 import { plural } from '@/lib/count-format';
 import { MISSING } from '@/lib/missing-data';
@@ -31,7 +31,15 @@ const SHEET_ENTRIES = [
   { id: 'references', label: 'Références' },
 ] as const;
 
-export const sheetEntries = ({ iris }: Pick<Dwelling, 'iris'>): SheetEntry[] =>
+export type SheetBlockId = (typeof SHEET_ENTRIES)[number]['id'];
+
+interface SheetBlockEntry extends SheetEntry {
+  id: SheetBlockId;
+}
+
+export const sheetEntries = ({
+  iris,
+}: Pick<Dwelling, 'iris'>): SheetBlockEntry[] =>
   SHEET_ENTRIES.filter(({ id }) => iris !== null || id !== 'quartier');
 
 const SEE_RISKS = { href: '#risques', linkLabel: 'Voir les risques' } as const;

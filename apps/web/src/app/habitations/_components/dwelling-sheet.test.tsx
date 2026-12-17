@@ -277,8 +277,8 @@ describe('DwellingSheet alerts', () => {
     expect(
       items.map((item) => within(item).getByRole('link').getAttribute('href')),
     ).toEqual(['#risques', '#energie', '#risques', '#risques']);
-    expect(document.getElementById('risques')).not.toBeNull();
-    expect(document.getElementById('energie')).not.toBeNull();
+    expect(screen.getByRole('tab', { name: 'Risques' })).toBeDefined();
+    expect(screen.getByRole('tab', { name: 'Énergie' })).toBeDefined();
   });
 
   it('warns of a strong seismic zone and of an F label', async () => {
@@ -318,9 +318,9 @@ describe('DwellingSheet alerts', () => {
     });
     render(<DwellingSheet dwelling={withoutDiagnosis} />);
 
-    await within(screen.getByRole('region', { name: 'Risques' })).findByText(
-      /ne remplacent pas/,
-    );
+    await within(
+      screen.getByRole('region', { name: 'Risques', hidden: true }),
+    ).findByText(/ne remplacent pas/);
     expect(screen.queryByRole('list', { name: 'Alertes' })).toBeNull();
   });
 });
