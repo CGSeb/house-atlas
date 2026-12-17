@@ -5,8 +5,18 @@ La carte sert à situer une adresse, parcourir les bâtiments et comparer les qu
 ## Navigation
 
 - Le fond de carte est le plan de l'IGN. Des boutons permettent de zoomer, de dézoomer et de remettre le nord en haut.
-- Le zoom et le centre de la carte sont gardés dans l'adresse de la page : recharger ou partager le lien rouvre la même vue.
+- Le zoom, le centre, l'orientation et l'inclinaison de la carte sont gardés dans l'adresse de la page : recharger ou partager le lien rouvre la même vue, en 3D si elle l'était. Une adresse dont l'inclinaison dépasse 60° ou est négative, ou dont l'orientation sort de −180° à 180°, ouvre la vue par défaut, la France à plat.
 - Selon le zoom, la carte montre les quartiers (voir [Quartiers](quartiers.md)) ou les bâtiments. Du zoom 8 au zoom 14, elle écrit aussi le nom des communes couvertes dans des étiquettes cliquables (voir [Communes](communes.md)).
+
+## Vue 3D
+
+- Un bouton « Vue 3D » se tient sous les boutons de zoom et de boussole, à toutes les échelles. La carte s'ouvre à plat, le bouton non enfoncé.
+- Appuyer sur « Vue 3D » incline la carte à 60° sans changer son centre, son zoom ni son orientation (sans animation quand le navigateur demande de réduire les animations), et le bouton devient enfoncé. Appuyer de nouveau remet la carte à plat, le nord en haut.
+- La carte est en 3D dès qu'elle est inclinée d'au moins 1°, quelle que soit la façon de l'incliner (le bouton, un clic droit glissé, deux doigts), et le bouton l'indique.
+- La boussole remet le nord en haut sans remettre la carte à plat.
+- En 3D, à partir du zoom 14, chaque bâtiment monte à sa hauteur, toujours de la couleur de son étiquette énergie (gris sans DPE publié), légèrement transparent. Un bâtiment dont la hauteur n'est pas connue et ne peut pas être estimée reste à plat, à sa couleur. À plat, la carte ne change pas.
+- En 3D, les filtres masquent les bâtiments comme à plat, un clic sur un bâtiment (façade ou toit) le sélectionne, et la liste « Bâtiments visibles » suit la même règle. Le bâtiment sélectionné est un volume gris très foncé, entouré au sol d'un contour blanc épais.
+- Au clavier, « Vue 3D » se trouve dans la carte, après les boutons de zoom et de boussole, et s'active avec Entrée ou Espace.
 
 ## Mise en page
 
@@ -28,7 +38,8 @@ La carte sert à situer une adresse, parcourir les bâtiments et comparer les qu
 - Seuls comptent ici les DPE rattachés à un bâtiment : un DPE qui n'est connu que par son adresse apparaît sur la fiche de l'adresse, pas sur la carte.
 - Cliquer un bâtiment le met en évidence et remplace le contenu du panneau par « Bâtiment sélectionné » :
   - en titre, sa première adresse et le nombre de ses autres adresses (« +3 adresses »), ou « Aucune adresse » ;
-  - son étiquette énergie en grand (ou « Aucun DPE publié »), son année de construction (ou « Année inconnue ») et son identifiant national de bâtiment ;
+  - son étiquette énergie en grand (ou « Aucun DPE publié »), son année de construction (ou « Année inconnue »), sa hauteur et son identifiant national de bâtiment ;
+  - la hauteur est celle que la carte dessine en 3D : « environ 12 m », arrondie au mètre, quand elle est connue ; sinon estimée à 3 m par niveau, « environ 9 m, estimée d’après ses 3 niveaux » (« environ 3 m, estimée d’après son niveau » pour un seul) ; sinon « Hauteur non renseignée » ;
   - un lien « Ouvrir la fiche » vers la [fiche](fiche-habitation.md) de son adresse choisie, sinon de sa première adresse. Un bâtiment sans adresse n'a pas de lien.
 - « Fermer », ou un clic hors de tout bâtiment, rend au panneau son contenu sans sélection.
 - Une seule sélection à la fois : choisir un bâtiment ou une adresse ferme la fiche d'un quartier, et inversement. Une adresse sans bâtiment s'ouvre de la même façon, dans « Adresse sélectionnée ».
@@ -39,7 +50,7 @@ La carte sert à situer une adresse, parcourir les bâtiments et comparer les qu
 - La légende est une barre posée en bas de la carte, centrée sur sa largeur. Elle donne les étiquettes A à G, chacune sur sa couleur, et « Sans DPE publié » sur le gris.
 - Chaque étiquette est un bouton qui masque ou rend ses bâtiments ; une étiquette masquée est barrée et pâlie.
 - En vue quartier, la barre ajoute « Zoomez pour voir les bâtiments ».
-- Le bouton « Filtres » de la barre ouvre les périodes de construction : « Avant 1949 », « 1949 à 1974 », « 1975 à 2000 », « 2001 à 2012 », « 2013 et après », « Année inconnue ». Ce sont les mêmes périodes que sur la fiche d'un quartier. La période vient de l'année indiquée dans le DPE. On y trouve aussi l'explication des couleurs, la source des DPE et « Tout afficher », qui retire tous les filtres.
+- Le bouton « Filtres » de la barre ouvre les périodes de construction : « Avant 1949 », « 1949 à 1974 », « 1975 à 2000 », « 2001 à 2012 », « 2013 et après », « Année inconnue ». Ce sont les mêmes périodes que sur la fiche d'un quartier. La période vient de l'année indiquée dans le DPE. On y trouve aussi l'explication des couleurs, « Tout afficher », qui retire tous les filtres, la source des DPE et l'origine des hauteurs de la vue 3D : la Base de données nationale des bâtiments (BDNB), une estimation à 3 m par niveau sans hauteur connue, et un bâtiment à plat sans l'un ni l'autre.
 - Un bâtiment masqué par un filtre n'est plus dessiné et ne peut plus être sélectionné d'un clic. Un bâtiment trouvé par la recherche s'affiche quand même.
 - Les filtres actifs sont gardés dans l'adresse de la page et survivent au rechargement.
 - Quand plus aucune étiquette ou plus aucune période n'est choisie, la carte dit « Aucun bâtiment affiché : choisissez au moins une étiquette et une période. ».
@@ -55,6 +66,7 @@ La carte sert à situer une adresse, parcourir les bâtiments et comparer les qu
 ## Limites
 
 - Aucune couche de ventes individuelles, ni de risques, ni de loyers sur la carte.
+- La vue 3D dessine des volumes à toit plat, sans relief du terrain ni ombres, et seulement sur cette carte : la carte de situation de la fiche, la page quartier et la page commune restent à plat.
 - Le fond de carte lui-même ne se parcourt pas au clavier : la liste des bâtiments visibles et celle des quartiers visibles en tiennent lieu.
 - Pas de liste des bâtiments visibles à la souris, ni de recherche par critères dans le panneau, ni de largeur de panneau réglable.
 - Sur téléphone, la carte ne se recentre pas quand la feuille cache le bâtiment choisi.

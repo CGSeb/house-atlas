@@ -104,6 +104,12 @@ function FilterDetails({ id, filters, onChange }: GroupProps & { id: string }) {
         </button>
       ) : null}
       <p className="mt-3 text-muted">Source : DPE publiés par l’ADEME.</p>
+      <p className="mt-3 text-muted">
+        En vue 3D, chaque bâtiment monte à sa hauteur, d’après la Base de
+        données nationale des bâtiments (BDNB). Sans hauteur connue, elle est
+        estimée à 3 m par niveau ; sans l’un ni l’autre, le bâtiment reste à
+        plat.
+      </p>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import type { Building } from '@house-atlas/shared';
 import { type RefObject, useEffect, useRef } from 'react';
 import { DwellingLink } from '@/components/dwelling-link';
 import { PanelBody, PanelHeader } from '@/components/map-panel';
+import { drawnHeightLabel } from '@/lib/building-height';
 import { NO_LABEL_COLOR, labelColors } from '@/lib/energy-labels';
 import { MISSING } from '@/lib/missing-data';
 import {
@@ -60,6 +61,8 @@ function BuildingFacts({ building }: { building: Building }) {
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
         <dt className="text-muted">Construction</dt>
         <dd>{building.constructionYear ?? MISSING.year}</dd>
+        <dt className="text-muted">Hauteur</dt>
+        <dd>{drawnHeightLabel(building)}</dd>
         <dt className="text-muted">Identifiant RNB</dt>
         <dd>{building.rnbId}</dd>
       </dl>

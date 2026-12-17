@@ -57,6 +57,22 @@ export const WithoutDiagnosis: Story = {
   },
 };
 
+export const HeightFromLevels: Story = {
+  args: {
+    selection: {
+      status: 'ready',
+      building: {
+        rnbId: '1K3ZEF251TEQ',
+        energyLabel: 'C',
+        constructionYear: 1985,
+        height: null,
+        levelCount: 3,
+        addresses: [address(12)],
+      },
+    },
+  },
+};
+
 export const Loading: Story = {
   args: { selection: { status: 'loading', rnbId: '1K3ZEF251TEQ' } },
 };

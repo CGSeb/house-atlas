@@ -258,11 +258,12 @@ describe('FranceMap', () => {
     const d = within(
       screen.getByRole('group', { name: 'Étiquette énergie' }),
     ).getByRole('button', { name: 'D' });
+    const filtersBefore = fake.filters.length;
     fireEvent.click(d);
     expect(d.getAttribute('aria-pressed')).toBe('false');
     expect(window.location.search).toBe('?dpe=A,B,C,E,F,G,aucun');
     expect(window.location.hash).toBe('#17/43.6/1.49');
-    expect(fake.filters.at(-1)).toEqual({
+    expect(fake.filters.slice(filtersBefore)).toContainEqual({
       id: 'buildings-fill',
       filter: layerFilter(readFilters('?dpe=A,B,C,E,F,G,aucun')),
     });

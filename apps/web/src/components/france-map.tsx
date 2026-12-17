@@ -1,6 +1,7 @@
 'use client';
 
 import { type ReactNode, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { AddressPanel } from '@/components/address-panel';
@@ -11,6 +12,7 @@ import { MapFilters } from '@/components/map-filters';
 import { MapPanel } from '@/components/map-panel';
 import { NeighbourhoodPanel } from '@/components/neighbourhood-panel';
 import { SiteHeader } from '@/components/site-header';
+import { ThreeDButton } from '@/components/three-d-button';
 import { VisibleBuildingsList } from '@/components/visible-buildings-list';
 import { VisibleCommunes } from '@/components/visible-communes';
 import { VisibleNeighbourhoods } from '@/components/visible-neighbourhoods';
@@ -173,6 +175,15 @@ export function FranceMap({ banner }: FranceMapProps) {
               aria-busy={map.busy}
             />
           </div>
+          {map.threeD.slot === null
+            ? null
+            : createPortal(
+                <ThreeDButton
+                  pressed={map.threeD.threeD}
+                  onToggle={map.threeD.toggle}
+                />,
+                map.threeD.slot,
+              )}
           <MapFilters
             filters={map.filters.filters}
             onChange={map.filters.setFilters}

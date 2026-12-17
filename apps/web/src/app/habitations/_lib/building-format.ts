@@ -15,7 +15,6 @@ export const MISSING_BUILDING = {
   usage: 'Usage non renseigné',
   material: 'Matériau non renseigné',
   levels: 'Nombre de niveaux non renseigné',
-  height: 'Hauteur non renseignée',
   dwellings: 'Nombre de logements non renseigné',
   name: 'Nom non renseigné',
   lots: 'Nombre de lots non renseigné',
@@ -100,11 +99,6 @@ export function levelsLabel(levels: number | null): string {
   if (levels === 1) return '1 niveau (plain-pied)';
   const floors = plural(levels - 1, 'étage', 'étages');
   return `${levels} niveaux (rez-de-chaussée + ${floors})`;
-}
-
-export function heightLabel(height: number | null): string {
-  const meters = height === null ? 0 : Math.round(height);
-  return meters < 1 ? MISSING_BUILDING.height : `environ ${meters} m`;
 }
 
 export function dwellingsLabel(dwellings: number | null): string {

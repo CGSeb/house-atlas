@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   dwellingsLabel,
-  heightLabel,
   levelsLabel,
   lotsLabel,
   managerTypeLabel,
@@ -58,16 +57,6 @@ describe('building labels', () => {
     [null, 'Nombre de niveaux non renseigné'],
   ])('says %s levels', (levels, expected) => {
     expect(levelsLabel(levels)).toBe(expected);
-  });
-
-  it.each([
-    [5.6, 'environ 6 m'],
-    [0.5, 'environ 1 m'],
-    [0.4, 'Hauteur non renseignée'],
-    [9, 'environ 9 m'],
-    [null, 'Hauteur non renseignée'],
-  ])('rounds the height %s to the meter', (height, expected) => {
-    expect(heightLabel(height)).toBe(expected);
   });
 
   it.each([
