@@ -28,7 +28,7 @@ Une commune du territoire chargé est la réunion de ses quartiers : son contour
 
 - « Voir sur la carte » ouvre la carte cadrée sur la commune : tout son contour est visible, la commune est sélectionnée et son contour tracé (voir [Communes](communes.md)). Le lien porte la sélection et la position de la carte. Si les contours des quartiers ne répondent pas, la carte s'ouvre sur la France avec la commune sélectionnée.
 - « Copier le lien » copie l'adresse de la page et annonce « Lien copié ».
-- À côté de l'en-tête sur desktop, dessous sur téléphone : une petite carte fixe sur le plan IGN, cadrée sur la commune. Son contour est mis en évidence, les contours de ses quartiers sont tracés finement à l'intérieur, et ceux des autres communes du territoire, plus discrètement.
+- À côté de l'en-tête sur desktop, dessous sur téléphone : une petite carte fixe sur le plan IGN, cadrée sur la commune. Son contour est mis en évidence, les contours de ses quartiers sont tracés finement à l'intérieur, et ceux des autres communes du territoire, plus discrètement. Comme sur la [carte](carte.md), un morceau du plan qui ne se charge pas reste blanc.
 
 ## Blocs, dans l'ordre
 
