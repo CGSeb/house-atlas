@@ -25,7 +25,7 @@ Sur l'accueil, l'en-tête ne répète pas la recherche : il garde la marque et l
 
 ## La carte du territoire
 
-- Elle montre seulement le plan IGN, avec ses rues et ses noms de lieux, le même que la petite carte des pages quartier et commune. Aucun contour de quartier n'y est tracé.
+- Elle montre seulement le plan IGN, avec ses rues et ses noms de lieux, le même que la petite carte des pages quartier et commune. Aucun contour de quartier n'y est tracé. Comme sur la [carte](carte.md), un morceau du plan qui ne se charge pas reste blanc.
 - Elle est cadrée sur tout le territoire pilote, avec une marge, et reste fixe : on ne peut ni la déplacer, ni zoomer, ni cliquer dessus. « Ouvrir la carte » mène à la carte complète.
 - Elle occupe la partie droite du bloc sur un grand écran, sur la hauteur du texte, et toute la largeur sous le texte sur téléphone.
 - Le plan se charge après le reste de l'accueil : la recherche d'adresse ne l'attend pas.

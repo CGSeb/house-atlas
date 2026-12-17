@@ -8,7 +8,12 @@ import {
 } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { emit, fake, resetFake } from '../../test/maplibre-fake';
+import {
+  emit,
+  fake,
+  resetFake,
+  WHITE_UNDER_IGN_PLAN,
+} from '../../test/maplibre-fake';
 import { layerFilter, readFilters } from '@/lib/map-filters';
 import { FranceMap } from './france-map';
 
@@ -137,6 +142,11 @@ describe('FranceMap', () => {
       screen.getByRole('heading', { level: 1, name: 'House Atlas' }),
     ).toBeDefined();
     expect(screen.getByRole('alert').textContent).toBe('Service indisponible');
+  });
+
+  it('lays the IGN plan on a white background, so a missing tile stays white', () => {
+    render(<FranceMap />);
+    expect(fake.drawnStyles).toEqual(WHITE_UNDER_IGN_PLAN);
   });
 
   it('keeps the position in the URL', () => {

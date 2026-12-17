@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { Map as MapLibreMap, setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { onWhiteBackground } from '@/lib/plan-background';
 import { publicEnv } from '@/lib/public-env';
 import { type ZoneBounds, zoneBounds } from '@/lib/zone-outline';
 
@@ -20,6 +21,7 @@ function stillMap(
     return new MapLibreMap({
       container,
       style: publicEnv.NEXT_PUBLIC_MAP_STYLE_URL,
+      transformStyle: onWhiteBackground,
       bounds,
       interactive: false,
       attributionControl: false,

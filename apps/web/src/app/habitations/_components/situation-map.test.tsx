@@ -1,6 +1,11 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { emit, fake, resetFake } from '../../../../test/maplibre-fake';
+import {
+  emit,
+  fake,
+  resetFake,
+  WHITE_UNDER_IGN_PLAN,
+} from '../../../../test/maplibre-fake';
 import { SituationMap } from './situation-map';
 
 vi.mock('maplibre-gl', () => import('../../../../test/maplibre-fake'));
@@ -65,6 +70,12 @@ describe('SituationMap', () => {
     expect(
       screen.getByRole('figure', { name: /l’adresse, marquée/ }),
     ).toBeDefined();
+  });
+
+  it('lays the IGN plan on a white background, so a missing tile stays white', () => {
+    render(<SituationMap {...FLOREAL} rnbId="1K3ZEF251TEQ" />);
+
+    expect(fake.drawnStyles).toEqual(WHITE_UNDER_IGN_PLAN);
   });
 
   it('says when it is drawn', () => {
