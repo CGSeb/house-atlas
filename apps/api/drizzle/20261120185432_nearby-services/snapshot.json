@@ -1,6 +1,6 @@
 {
   "type": "diff",
-  "version": "9",
+  "version": "10",
   "dialect": "postgres",
   "id": "86a521f6-2afb-4a95-962d-0e53183dabbf",
   "prevIds": ["7f5ae3f2-057b-4e05-a3f1-3e91f262cf50"],
@@ -351,7 +351,6 @@
         "where": null,
         "with": "",
         "method": "gist",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },
@@ -375,7 +374,6 @@
         "where": null,
         "with": "",
         "method": "gist",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },
@@ -399,7 +397,6 @@
         "where": null,
         "with": "",
         "method": "gist",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },
