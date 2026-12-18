@@ -74,6 +74,10 @@ async function extracted() {
       'batiment_groupe_id;code_departement_insee;accessible_pmr;nb_log',
       'bg-large;"31";1;24',
     ]),
+    csv('heat-network.csv', [
+      'batiment_groupe_id;id_reseau;id_reseau_bdnb;code_departement_insee;reseau_en_construction;perimetre_developpement_prioritaire;indicateur_distance_au_reseau',
+      'bg-large;3114C;rcu_169;"31";0;1;raccordé au reseau de chaleur',
+    ]),
   ];
   const [output, electricity] = bdnb.outputs(files);
   if (output?.warnings === undefined || electricity === undefined) {
@@ -128,6 +132,9 @@ describe('bdnb building characteristics', () => {
         historic_monument_distance: 63,
         social_dwelling_count: 24,
         has_accessible_social_dwelling: true,
+        heat_network_distance: 'connected',
+        heat_network_planned: false,
+        in_heat_network_priority_area: true,
       },
       {
         rnb_id: OTHER_PILOT_BUILDING,
@@ -155,6 +162,9 @@ describe('bdnb building characteristics', () => {
         historic_monument_distance: null,
         social_dwelling_count: null,
         has_accessible_social_dwelling: null,
+        heat_network_distance: null,
+        heat_network_planned: null,
+        in_heat_network_priority_area: null,
       },
     ]);
   });

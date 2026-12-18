@@ -31,6 +31,7 @@ const details: DwellingBuildingDetails = {
   electricity: null,
   heritage: null,
   socialHousing: null,
+  heatNetwork: null,
 };
 
 const condominium: DwellingCondominium = {

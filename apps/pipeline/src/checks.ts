@@ -178,6 +178,14 @@ export const CHECKS: readonly Check[] = [
     ),
   },
   {
+    id: 'heat-network-is-near-non-individual-buildings',
+    minimum: 0.9,
+    sql: share(
+      'building_characteristics c WHERE c.heat_network_distance IS NOT NULL',
+      `c.usage IS DISTINCT FROM 'Résidentiel individuel'`,
+    ),
+  },
+  {
     id: 'bdnb-condominium-is-registered',
     minimum: 0.95,
     sql: share(

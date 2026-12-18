@@ -142,6 +142,9 @@ export const TABLES: readonly LoadTable[] = [
     historic_monument_distance: 'integer',
     social_dwelling_count: 'integer',
     has_accessible_social_dwelling: 'boolean',
+    heat_network_distance: 'text',
+    heat_network_planned: 'boolean',
+    in_heat_network_priority_area: 'boolean',
   }),
   plain('building_electricity', {
     group_id: 'text',

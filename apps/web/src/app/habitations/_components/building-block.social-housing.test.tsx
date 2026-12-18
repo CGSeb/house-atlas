@@ -25,6 +25,7 @@ const details: DwellingBuildingDetails = {
   electricity: null,
   heritage: null,
   socialHousing: { dwellingCount: 12, hasAccessibleDwelling: true },
+  heatNetwork: null,
 };
 
 const source = {

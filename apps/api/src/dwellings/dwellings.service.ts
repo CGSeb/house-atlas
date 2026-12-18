@@ -9,6 +9,7 @@ import { type SQL, and, asc, eq, isNotNull, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { AddressSearchService } from '../address-search/address-search.service.js';
 import { buildingDetails, condominium } from './building-details.js';
+import { HEAT_NETWORK_COLUMNS } from './building-heat-network.js';
 import { HERITAGE_COLUMNS } from './building-heritage.js';
 import { SOCIAL_HOUSING_COLUMNS } from './building-social-housing.js';
 import { BuildingElectricityService } from './building-electricity.service.js';
@@ -97,6 +98,7 @@ export class DwellingsService {
           ...RENEWABLE_COLUMNS,
           ...HERITAGE_COLUMNS,
           ...SOCIAL_HOUSING_COLUMNS,
+          ...HEAT_NETWORK_COLUMNS,
         },
         condominium: {
           id: condominiumTable.id,

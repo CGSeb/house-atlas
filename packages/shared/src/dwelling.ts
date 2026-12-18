@@ -258,6 +258,22 @@ const BuildingSocialHousingSchema = z.object({
 
 export type BuildingSocialHousing = z.infer<typeof BuildingSocialHousingSchema>;
 
+const HEAT_NETWORK_DISTANCES = [
+  'connected',
+  'under100m',
+  'from100To200m',
+  'from200To400m',
+  'over400m',
+] as const;
+
+const BuildingHeatNetworkSchema = z.object({
+  distance: z.enum(HEAT_NETWORK_DISTANCES).nullable(),
+  planned: z.boolean().nullable(),
+  priorityArea: z.boolean(),
+});
+
+export type BuildingHeatNetwork = z.infer<typeof BuildingHeatNetworkSchema>;
+
 const DwellingBuildingDetailsSchema = z.object({
   groupBuildingCount: z.number().int().positive(),
   usage: z.enum(BUILDING_USAGES).nullable(),
@@ -271,6 +287,7 @@ const DwellingBuildingDetailsSchema = z.object({
   electricity: BuildingElectricitySchema.nullable(),
   heritage: BuildingHeritageSchema.nullable(),
   socialHousing: BuildingSocialHousingSchema.nullable(),
+  heatNetwork: BuildingHeatNetworkSchema.nullable(),
 });
 
 export type DwellingBuildingDetails = z.infer<
