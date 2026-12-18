@@ -23,6 +23,9 @@ const record = {
   historicMonumentDistance: null,
   socialDwellingCount: null,
   hasAccessibleSocialDwelling: null,
+  heatNetworkDistance: null,
+  heatNetworkPlanned: null,
+  inHeatNetworkPriorityArea: null,
 };
 
 const registered = {

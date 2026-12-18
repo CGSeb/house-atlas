@@ -6,6 +6,11 @@ import { fetchBytes } from '../http.ts';
 import { parquetFile } from '../manifest.ts';
 import { keepRawFile } from '../raw-files.ts';
 import { sqlString } from '../sql.ts';
+import {
+  heatNetworkRows,
+  heatNetworkSelect,
+  heatNetworkWarnings,
+} from './bdnb-heat-network.ts';
 import { heritageSelect, heritageWarnings } from './bdnb-heritage.ts';
 import { renewableSelect, renewableWarnings } from './bdnb-renewable.ts';
 import {
@@ -27,6 +32,7 @@ const TABLES = [
   'batiment_groupe_dle_elec_multimillesime',
   'batiment_groupe_urbanisme',
   'batiment_groupe_rpls',
+  'batiment_groupe_indicateur_reseau_chaud_froid',
 ] as const;
 
 const readCsv = (file: string): string =>
@@ -68,6 +74,7 @@ const buildingCharacteristics = (files: readonly string[]): string => {
   const [, , landFiles = '', condominiums = '', renovation = ''] = files;
   const heritage = files[6] ?? '';
   const socialHousing = files[7] ?? '';
+  const heatNetwork = files[8] ?? '';
   return `${buildingGroups(files)}
   SELECT b.rnb_id, b.group_id, s.building_count AS group_building_count,
     nullif(f.usage_niveau_1_txt, '') AS usage,
@@ -80,7 +87,8 @@ const buildingCharacteristics = (files: readonly string[]): string => {
     nullif(r.numero_immat_principal, '') AS condominium_id,
     ${renewableSelect('o')},
     ${heritageSelect('u')},
-    ${socialHousingSelect('p')}
+    ${socialHousingSelect('p')},
+    ${heatNetworkSelect('n')}
   FROM building b
   JOIN group_size s USING (group_id)
   LEFT JOIN ${readCsv(landFiles)} f ON f.batiment_groupe_id = b.group_id
@@ -88,6 +96,8 @@ const buildingCharacteristics = (files: readonly string[]): string => {
   LEFT JOIN ${readCsv(renovation)} o ON o.batiment_groupe_id = b.group_id
   LEFT JOIN ${readCsv(heritage)} u ON u.batiment_groupe_id = b.group_id
   LEFT JOIN ${readCsv(socialHousing)} p ON p.batiment_groupe_id = b.group_id
+  LEFT JOIN (${heatNetworkRows(`SELECT * FROM ${readCsv(heatNetwork)}`)}) n
+    ON n.batiment_groupe_id = b.group_id
   ORDER BY b.rnb_id`;
 };
 
@@ -109,6 +119,8 @@ const characteristicsWarnings = (files: readonly string[]): string => `
     SELECT message FROM (${heritageWarnings(groupRows(files, files[6] ?? ''))})
     UNION ALL
     SELECT message FROM (${socialHousingWarnings(keptSocialHousingRows(files))})
+    UNION ALL
+    SELECT message FROM (${heatNetworkWarnings(groupRows(files, files[8] ?? ''))})
   ) ORDER BY message`;
 
 const MIN_METERS = 10;

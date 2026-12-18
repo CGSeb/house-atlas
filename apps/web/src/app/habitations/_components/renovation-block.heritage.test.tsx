@@ -72,6 +72,7 @@ const details = (
   electricity: null,
   heritage,
   socialHousing: null,
+  heatNetwork: null,
 });
 
 function renderBlock(buildingDetails: DwellingBuildingDetails): void {

@@ -210,6 +210,7 @@ describe('DwellingsService', () => {
       electricity: null,
       heritage: null,
       socialHousing: null,
+      heatNetwork: null,
     });
     expect(findElectricity).not.toHaveBeenCalled();
     expect(dwelling.condominium).toEqual({

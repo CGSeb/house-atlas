@@ -53,6 +53,10 @@ const files = (rpls: readonly string[]): string[] => [
     'batiment_groupe_id;code_departement_insee;rpls_open;classe_ener_principale;accessible_pmr;dans_qpv;nb_log;type_construction',
     ...rpls,
   ]),
+  csv('heat-network.csv', [
+    'batiment_groupe_id;id_reseau;id_reseau_bdnb;code_departement_insee;reseau_en_construction;perimetre_developpement_prioritaire;indicateur_distance_au_reseau',
+    'bg-other;;rcu_1;"31";0;0;inferieure à 100m',
+  ]),
 ];
 
 async function extracted(rpls: readonly string[]) {

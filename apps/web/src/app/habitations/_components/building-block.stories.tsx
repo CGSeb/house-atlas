@@ -35,6 +35,7 @@ export const AttachedBuildings: Story = {
       electricity: null,
       heritage: null,
       socialHousing: null,
+      heatNetwork: null,
     },
   },
 };
@@ -54,6 +55,7 @@ export const SingleBuilding: Story = {
       electricity: null,
       heritage: null,
       socialHousing: null,
+      heatNetwork: null,
     },
   },
 };
@@ -73,6 +75,7 @@ export const UnknownFacts: Story = {
       electricity: null,
       heritage: null,
       socialHousing: null,
+      heatNetwork: null,
     },
   },
 };
@@ -90,6 +93,7 @@ const socialBuilding: DwellingBuildingDetails = {
   electricity: null,
   heritage: null,
   socialHousing: { dwellingCount: 12, hasAccessibleDwelling: true },
+  heatNetwork: null,
 };
 
 export const SocialHousing: Story = { args: { details: socialBuilding } };

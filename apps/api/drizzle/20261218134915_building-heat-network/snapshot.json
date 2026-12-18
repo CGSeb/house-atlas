@@ -1,0 +1,104 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "2fbc6883-2641-45c9-a52e-bdcf43f41a05",
+  "prevIds": ["bdb0f435-242f-44aa-b080-9e71247223e2"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "building_characteristics",
+        "heat_network_distance"
+      ],
+      "writes": [
+        "s|col|public.building_characteristics.heat_network_distance",
+        "n|col|public.building_characteristics.heat_network_distance",
+        "e|col|public.building_characteristics.heat_network_distance"
+      ],
+      "reads": ["n|tbl|public.building_characteristics", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "building_characteristics",
+        "heat_network_planned"
+      ],
+      "writes": [
+        "s|col|public.building_characteristics.heat_network_planned",
+        "n|col|public.building_characteristics.heat_network_planned",
+        "e|col|public.building_characteristics.heat_network_planned"
+      ],
+      "reads": ["n|tbl|public.building_characteristics", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "building_characteristics",
+        "in_heat_network_priority_area"
+      ],
+      "writes": [
+        "s|col|public.building_characteristics.in_heat_network_priority_area",
+        "n|col|public.building_characteristics.in_heat_network_priority_area",
+        "e|col|public.building_characteristics.in_heat_network_priority_area"
+      ],
+      "reads": ["n|tbl|public.building_characteristics", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "building_characteristics",
+        "name": "heat_network_distance",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "building_characteristics",
+        "name": "heat_network_planned",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "building_characteristics",
+        "name": "in_heat_network_priority_area",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

@@ -30,6 +30,7 @@ const details = (
   electricity: change === null ? null : { ...electricity, ...change },
   heritage: null,
   socialHousing: null,
+  heatNetwork: null,
 });
 
 const meta: Meta<typeof BuildingElectricity> = {

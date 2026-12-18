@@ -34,6 +34,7 @@ const details = (
   electricity: null,
   heritage,
   socialHousing: null,
+  heatNetwork: null,
 });
 
 const meta: Meta<typeof RenovationBlock> = {

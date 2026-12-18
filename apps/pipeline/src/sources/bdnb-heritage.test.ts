@@ -50,6 +50,10 @@ const files = (urbanism: readonly string[]): string[] => [
   ]),
   csv('urbanism.csv', [URBANISM_HEADER, ...urbanism]),
   csv('rpls.csv', ['batiment_groupe_id;accessible_pmr;nb_log', 'bg-other;1;4']),
+  csv('heat-network.csv', [
+    'batiment_groupe_id;id_reseau;id_reseau_bdnb;code_departement_insee;reseau_en_construction;perimetre_developpement_prioritaire;indicateur_distance_au_reseau',
+    'bg-other;;rcu_1;"31";0;0;inferieure à 100m',
+  ]),
 ];
 
 async function extracted(urbanism: readonly string[]) {

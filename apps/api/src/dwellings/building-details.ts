@@ -2,6 +2,10 @@ import type {
   DwellingBuildingDetails,
   DwellingCondominium,
 } from '@house-atlas/shared';
+import {
+  type HeatNetworkRecord,
+  buildingHeatNetwork,
+} from './building-heat-network.js';
 import { type HeritageRecord, buildingHeritage } from './building-heritage.js';
 import {
   type SocialHousingRecord,
@@ -70,7 +74,11 @@ const MANDATES: Record<string, NonNullable<DwellingCondominium['mandate']>> = {
 };
 
 export interface BuildingRecord
-  extends RenewableRecord, HeritageRecord, SocialHousingRecord {
+  extends
+    RenewableRecord,
+    HeritageRecord,
+    SocialHousingRecord,
+    HeatNetworkRecord {
   groupBuildingCount: number;
   usage: string | null;
   constructionYear: number | null;
@@ -133,6 +141,7 @@ export function buildingDetails(
     renewablePotential: renewablePotential(record),
     heritage: buildingHeritage(record),
     socialHousing: buildingSocialHousing(record),
+    heatNetwork: buildingHeatNetwork(record),
   };
 }
 
