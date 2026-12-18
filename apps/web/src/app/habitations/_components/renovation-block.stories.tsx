@@ -1,4 +1,5 @@
 import type {
+  BuildingHeritage,
   DwellingBuildingDetails,
   RenewablePotential,
 } from '@house-atlas/shared';
@@ -19,6 +20,7 @@ const favourable: RenewablePotential = {
 const details = (
   renewablePotential: RenewablePotential | null,
   groupBuildingCount = 1,
+  heritage: BuildingHeritage | null = null,
 ): DwellingBuildingDetails => ({
   groupBuildingCount,
   usage: 'individualHousing',
@@ -30,7 +32,7 @@ const details = (
   dwellingCount: 1,
   renewablePotential,
   electricity: null,
-  heritage: null,
+  heritage,
 });
 
 const meta: Meta<typeof RenovationBlock> = {
@@ -43,7 +45,7 @@ const meta: Meta<typeof RenovationBlock> = {
       name: 'BDNB (CSTB)',
       date: '18/11/2026',
       details: [
-        'BDNB (CSTB), à partir des études BatEnR du Cerema (cadastre solaire, données géothermiques du BRGM)',
+        'BDNB (CSTB), à partir des études BatEnR du Cerema (cadastre solaire, données géothermiques du BRGM), de la base Mérimée (ministère de la Culture) et du Géoportail de l’urbanisme',
       ],
     },
   },
@@ -140,4 +142,59 @@ export const InDark: Story = {
 export const OnAPhone: Story = {
   ...AquiferWithoutRoomForWells,
   globals: { viewport: { value: 'mobile1', isRotated: false } },
+};
+
+export const HistoricMonument: Story = {
+  args: {
+    details: details(favourable, 1, {
+      monumentStatus: 'monument',
+      monument: { name: 'Château de Thégra', distance: null },
+      planHeritage: false,
+    }),
+  },
+};
+
+export const MonumentSurroundingsAndPlanHeritage: Story = {
+  args: {
+    details: details(favourable, 1, {
+      monumentStatus: 'surroundings',
+      monument: { name: 'eglise saint-roch', distance: 88 },
+      planHeritage: true,
+    }),
+  },
+};
+
+export const MonumentSurroundingsWithoutName: Story = {
+  args: {
+    details: details(favourable, 1, {
+      monumentStatus: 'surroundings',
+      monument: null,
+      planHeritage: false,
+    }),
+  },
+};
+
+export const PlanHeritageOnly: Story = {
+  args: {
+    details: details(favourable, 1, {
+      monumentStatus: null,
+      monument: null,
+      planHeritage: true,
+    }),
+  },
+};
+
+export const HeritageWithoutRenewableIndication: Story = {
+  args: {
+    details: details(null, 3, {
+      monumentStatus: 'surroundings',
+      monument: { name: 'Château de Thégra', distance: 4 },
+      planHeritage: true,
+    }),
+  },
+};
+
+export const HeritageInDark: Story = {
+  ...MonumentSurroundingsAndPlanHeritage,
+  globals: { theme: 'dark' },
 };

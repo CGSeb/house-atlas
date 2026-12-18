@@ -19,7 +19,12 @@ import {
   verdictLabel,
 } from '../_lib/renovation-format';
 import type { BlockSource } from '../_lib/sheet-sources';
+import { hasHeritageCards } from '../_lib/heritage-format';
+import { MessageGroup } from './message-group';
+import { HeritageGroup } from './renovation-heritage';
 import { SheetBlock } from './sheet-block';
+
+const RENEWABLE_TITLE = 'Énergies renouvelables';
 
 interface RenovationBlockProps {
   rnbId: string | null;
@@ -42,7 +47,7 @@ function detailLines(lines: (string | null)[]): { detail?: ReactNode } {
 function RenewableCards({ potential }: { potential: RenewablePotential }) {
   const { solarThermal, probeGeothermal, aquiferGeothermal } = potential;
   return (
-    <CardGroup title="Énergies renouvelables" tone="energy">
+    <CardGroup title={RENEWABLE_TITLE} tone="energy">
       <FactCard
         icon={Sun}
         tone="energy"
@@ -70,25 +75,37 @@ function RenewableCards({ potential }: { potential: RenewablePotential }) {
   );
 }
 
-function RenewablePotentialContent({
-  groupBuildingCount,
+function RenewableGroup({
   potential,
 }: {
-  groupBuildingCount: number;
-  potential: RenewablePotential;
+  potential: RenewablePotential | null;
 }) {
+  if (potential === null) {
+    return <MessageGroup title={RENEWABLE_TITLE} message={MISSING_RENEWABLE} />;
+  }
   return (
     <div className="space-y-4">
-      {groupBuildingCount > 1 ? (
-        <Callout icon={Building2} tone="energy">
-          <p>{attachedBuildingsLabel(groupBuildingCount)}</p>
-        </Callout>
-      ) : null}
       <RenewableCards potential={potential} />
       <p className="text-muted">
         Une première indication, calculée pour chaque bâtiment à partir de
         données nationales : elle ne remplace pas l’étude d’un professionnel.
       </p>
+    </div>
+  );
+}
+
+function RenovationGroups({ details }: { details: DwellingBuildingDetails }) {
+  const { groupBuildingCount, renewablePotential, heritage } = details;
+  const hasCards = renewablePotential !== null || hasHeritageCards(heritage);
+  return (
+    <div className="space-y-5">
+      {groupBuildingCount > 1 && hasCards ? (
+        <Callout icon={Building2} tone="energy">
+          <p>{attachedBuildingsLabel(groupBuildingCount)}</p>
+        </Callout>
+      ) : null}
+      <RenewableGroup potential={renewablePotential} />
+      <HeritageGroup heritage={heritage} />
     </div>
   );
 }
@@ -99,14 +116,7 @@ function RenovationContent({
 }: Omit<RenovationBlockProps, 'source'>) {
   if (rnbId === null) return <p>{MISSING.building}</p>;
   if (details === null) return <p>{MISSING_BUILDING.bdnb}</p>;
-  const potential = details.renewablePotential;
-  if (potential === null) return <p>{MISSING_RENEWABLE}</p>;
-  return (
-    <RenewablePotentialContent
-      groupBuildingCount={details.groupBuildingCount}
-      potential={potential}
-    />
-  );
+  return <RenovationGroups details={details} />;
 }
 
 export function RenovationBlock({

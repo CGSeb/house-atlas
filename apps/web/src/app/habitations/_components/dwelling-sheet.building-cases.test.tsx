@@ -1,5 +1,5 @@
 import type { Dwelling, DwellingBuildingDetails } from '@house-atlas/shared';
-import { cleanup, render, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   alsaceCollective,
@@ -186,5 +186,30 @@ describe('DwellingSheet of a building with a DPE but no building DPE nor apartme
     expect(tileText('Étiquette énergie')).toBe(
       'Étiquette énergieGDPE du 01/03/2025',
     );
+  });
+});
+
+describe('DwellingSheet of a historic monument', () => {
+  afterEach(afterEachTest);
+
+  async function summary(heritage: DwellingBuildingDetails['heritage']) {
+    show({ ...alsaceLorraine, buildingDetails: { ...details, heritage } });
+    const alerts = await alertTexts();
+    const region = screen.getByRole('region', { name: 'En bref' });
+    const text = region.textContent;
+    afterEachTest();
+    return { alerts, text };
+  }
+
+  it('adds no alert and changes nothing in the summary', async () => {
+    const plain = await summary(null);
+    const monument = await summary({
+      monumentStatus: 'monument',
+      monument: { name: 'Château de Thégra', distance: null },
+      planHeritage: true,
+    });
+
+    expect(monument).toEqual(plain);
+    expect(monument.text).not.toMatch(/monument|patrimoine/i);
   });
 });

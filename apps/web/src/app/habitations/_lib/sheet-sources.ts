@@ -45,7 +45,7 @@ const BLOCK_SOURCES = {
     name: 'BDNB (CSTB)',
     parts: [
       {
-        name: 'BDNB (CSTB), à partir des études BatEnR du Cerema (cadastre solaire, données géothermiques du BRGM)',
+        name: 'BDNB (CSTB), à partir des études BatEnR du Cerema (cadastre solaire, données géothermiques du BRGM), de la base Mérimée (ministère de la Culture) et du Géoportail de l’urbanisme',
         ids: ['bdnb'],
       },
     ],

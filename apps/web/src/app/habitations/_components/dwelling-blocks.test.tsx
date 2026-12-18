@@ -190,7 +190,7 @@ describe('DwellingSheet blocks', () => {
       ],
       Rénovation: [
         'Source : BDNB (CSTB) · 18/11/2026 · détail',
-        'BDNB (CSTB), à partir des études BatEnR du Cerema (cadastre solaire, données géothermiques du BRGM), données récupérées le 18/11/2026',
+        'BDNB (CSTB), à partir des études BatEnR du Cerema (cadastre solaire, données géothermiques du BRGM), de la base Mérimée (ministère de la Culture) et du Géoportail de l’urbanisme, données récupérées le 18/11/2026',
       ],
       Copropriété: [
         'Source : RNIC (Anah) · 18/11/2026 · détail',
