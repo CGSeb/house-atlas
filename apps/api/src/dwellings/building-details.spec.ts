@@ -16,6 +16,11 @@ const record = {
   aquiferMinorGeothermal: null,
   aquiferGeothermalPotential: null,
   aquiferWellSpace: null,
+  isHistoricMonument: null,
+  inMonumentSurroundings: null,
+  hasPlanHeritage: null,
+  historicMonumentName: null,
+  historicMonumentDistance: null,
 };
 
 const registered = {

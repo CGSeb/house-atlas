@@ -45,6 +45,7 @@ const details: DwellingBuildingDetails = {
   dwellingCount: 24,
   renewablePotential: null,
   electricity: null,
+  heritage: null,
 };
 
 const withoutDiagnoses = withCollective(

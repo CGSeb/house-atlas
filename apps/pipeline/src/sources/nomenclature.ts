@@ -9,6 +9,12 @@ export interface Nomenclature {
 
 export type CodedColumns = Readonly<Record<string, Nomenclature>>;
 
+export const BOOLEAN: Nomenclature = {
+  codes: { '1': 'true', '0': 'false' },
+  blanks: [],
+  unknown: null,
+};
+
 export const trimmed = (column: string): string => `trim(${column})`;
 
 const isBlank = (column: string, { blanks }: Nomenclature): string =>

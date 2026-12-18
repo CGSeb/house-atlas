@@ -162,6 +162,14 @@ export const CHECKS: readonly Check[] = [
     ),
   },
   {
+    id: 'monument-surroundings-have-a-name',
+    minimum: 0.95,
+    sql: share(
+      'building_characteristics c WHERE c.in_monument_surroundings',
+      'c.historic_monument_name IS NOT NULL',
+    ),
+  },
+  {
     id: 'bdnb-condominium-is-registered',
     minimum: 0.95,
     sql: share(

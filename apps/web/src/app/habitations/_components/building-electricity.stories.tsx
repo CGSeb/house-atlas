@@ -28,6 +28,7 @@ const details = (
   dwellingCount: 40,
   renewablePotential: null,
   electricity: change === null ? null : { ...electricity, ...change },
+  heritage: null,
 });
 
 const meta: Meta<typeof BuildingElectricity> = {

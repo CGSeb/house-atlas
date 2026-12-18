@@ -135,6 +135,11 @@ export const TABLES: readonly LoadTable[] = [
     aquifer_minor_geothermal: 'text',
     aquifer_geothermal_potential: 'text',
     aquifer_well_space: 'boolean',
+    is_historic_monument: 'boolean',
+    in_monument_surroundings: 'boolean',
+    has_plan_heritage: 'boolean',
+    historic_monument_name: 'text',
+    historic_monument_distance: 'integer',
   }),
   plain('building_electricity', {
     group_id: 'text',

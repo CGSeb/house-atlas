@@ -171,6 +171,7 @@ describe('GET /dwellings/:addressId building details (e2e, real PostGIS)', () =>
       dwellingCount: 1,
       renewablePotential: null,
       electricity: null,
+      heritage: null,
     });
     expect(dwelling.condominium).toBeNull();
   });

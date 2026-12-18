@@ -149,6 +149,11 @@ export const buildingCharacteristics = pgTable(
     aquiferMinorGeothermal: text('aquifer_minor_geothermal'),
     aquiferGeothermalPotential: text('aquifer_geothermal_potential'),
     aquiferWellSpace: boolean('aquifer_well_space'),
+    isHistoricMonument: boolean('is_historic_monument'),
+    inMonumentSurroundings: boolean('in_monument_surroundings'),
+    hasPlanHeritage: boolean('has_plan_heritage'),
+    historicMonumentName: text('historic_monument_name'),
+    historicMonumentDistance: integer('historic_monument_distance'),
   },
   (table) => [index('building_characteristics_group_id_idx').on(table.groupId)],
 );

@@ -2,6 +2,7 @@ import type {
   DwellingBuildingDetails,
   DwellingCondominium,
 } from '@house-atlas/shared';
+import { type HeritageRecord, buildingHeritage } from './building-heritage.js';
 import {
   type RenewableRecord,
   renewablePotential,
@@ -64,7 +65,7 @@ const MANDATES: Record<string, NonNullable<DwellingCondominium['mandate']>> = {
   'Mandat expiré avec successeur déclaré': 'expiredWithSuccessor',
 };
 
-export interface BuildingRecord extends RenewableRecord {
+export interface BuildingRecord extends RenewableRecord, HeritageRecord {
   groupBuildingCount: number;
   usage: string | null;
   constructionYear: number | null;
@@ -125,6 +126,7 @@ export function buildingDetails(
     height: plausibleHeight(record.height, record.levelCount),
     dwellingCount: record.dwellingCount,
     renewablePotential: renewablePotential(record),
+    heritage: buildingHeritage(record),
   };
 }
 

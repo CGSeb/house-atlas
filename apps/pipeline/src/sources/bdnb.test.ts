@@ -66,6 +66,10 @@ async function extracted() {
       'bg-outside;"31";"2020";20.000;0.000;40000.000;0.000',
       'bg-alone;"31";"2024";26.000;0.000;42779.500;0.000',
     ]),
+    csv('urbanism.csv', [
+      'batiment_groupe_id;code_departement_insee;contrainte_urbanisme_ac1;zone_plu_bati_patrimonial;monument_historique;source_monument_historique;denomination_monument_historique;distance_monument_historique',
+      'bg-large;"31";1;1;0;geoportail_urbanisme;château;63',
+    ]),
   ];
   const [output, electricity] = bdnb.outputs(files);
   if (output?.warnings === undefined || electricity === undefined) {
@@ -113,6 +117,11 @@ describe('bdnb building characteristics', () => {
         aquifer_minor_geothermal: 'ineligible',
         aquifer_geothermal_potential: 'high',
         aquifer_well_space: null,
+        is_historic_monument: false,
+        in_monument_surroundings: true,
+        has_plan_heritage: true,
+        historic_monument_name: 'château',
+        historic_monument_distance: 63,
       },
       {
         rnb_id: OTHER_PILOT_BUILDING,
@@ -133,6 +142,11 @@ describe('bdnb building characteristics', () => {
         aquifer_minor_geothermal: null,
         aquifer_geothermal_potential: null,
         aquifer_well_space: null,
+        is_historic_monument: null,
+        in_monument_surroundings: null,
+        has_plan_heritage: null,
+        historic_monument_name: null,
+        historic_monument_distance: null,
       },
     ]);
   });
