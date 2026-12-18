@@ -57,14 +57,17 @@ function Summary({ dwelling, risks, services }: SheetStates) {
   );
 }
 
-function blocks({
-  dwelling,
-  risks,
-  services,
-}: SheetStates): Record<SheetBlockId, ReactNode> {
+type BuildingBlockId = 'energie' | 'batiment' | 'renovation' | 'copropriete';
+
+function sourceOf(dwelling: Dwelling) {
+  return (block: SheetBlockKey) => blockSource(dwelling.retrievedOn, block);
+}
+
+function buildingBlocks(
+  dwelling: Dwelling,
+): Record<BuildingBlockId, ReactNode> {
   const { address } = dwelling;
-  const source = (block: SheetBlockKey) =>
-    blockSource(dwelling.retrievedOn, block);
+  const source = sourceOf(dwelling);
   return {
     energie: (
       <DiagnosisBlock
@@ -99,8 +102,24 @@ function blocks({
         source={source('condominium')}
       />
     ),
+  };
+}
+
+function blocks({
+  dwelling,
+  risks,
+  services,
+}: SheetStates): Record<SheetBlockId, ReactNode> {
+  const { address } = dwelling;
+  const source = sourceOf(dwelling);
+  return {
+    ...buildingBlocks(dwelling),
     services: (
-      <NearbyServicesBlock state={services} source={source('services')} />
+      <NearbyServicesBlock
+        internet={dwelling.internet}
+        state={services}
+        source={source('services')}
+      />
     ),
     risques: (
       <RisksBlock address={address} state={risks} source={source('risks')} />

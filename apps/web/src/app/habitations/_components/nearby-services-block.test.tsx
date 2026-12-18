@@ -65,11 +65,12 @@ const SOURCE_OF_BLOCK: BlockSource = {
 function showReady(ready: NearbyServices) {
   render(
     <NearbyServicesBlock
+      internet={null}
       state={{ status: 'ready', services: ready }}
       source={SOURCE_OF_BLOCK}
     />,
   );
-  return screen.getByRole('region', { name: 'Services à proximité' });
+  return screen.getByRole('region', { name: 'Services' });
 }
 
 function card(block: HTMLElement, label: string): HTMLElement {
@@ -107,6 +108,7 @@ const gramont = {
 function Services() {
   return (
     <NearbyServicesBlock
+      internet={null}
       state={useNearbyServices('31044_0329_00018')}
       source={SOURCE_OF_BLOCK}
     />
@@ -124,7 +126,7 @@ describe('NearbyServicesBlock', () => {
 
     render(<Services />);
 
-    const block = screen.getByRole('region', { name: 'Services à proximité' });
+    const block = screen.getByRole('region', { name: 'Services' });
     expect(
       within(block).getByText('Chargement des services à proximité…'),
     ).toBeDefined();
@@ -138,7 +140,13 @@ describe('NearbyServicesBlock', () => {
       within(block)
         .getAllByRole('heading', { level: 3 })
         .map(({ textContent }) => textContent),
-    ).toEqual(['Transports', 'Éducation', 'Santé', 'Commerces et services']);
+    ).toEqual([
+      'Internet',
+      'Transports',
+      'Éducation',
+      'Santé',
+      'Commerces et services',
+    ]);
     expect(cardTexts(groupOf(block, 'Transports'))).toEqual([
       'Arrêt210 mAérostiersBus 51',
       'Gare4,3 kmMontrabé',

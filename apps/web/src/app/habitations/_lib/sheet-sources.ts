@@ -61,8 +61,12 @@ const BLOCK_SOURCES = {
   },
   services: {
     title: 'Sources',
-    name: 'BPE (Insee), Éducation nationale, Tisséo',
+    name: 'ARCEP, BPE (Insee), Éducation nationale, Tisséo',
     parts: [
+      {
+        name: 'Ma connexion internet (ARCEP), situation au 30 septembre 2026',
+        ids: ['arcep'],
+      },
       {
         name: 'Base permanente des équipements 2025 (Insee), Annuaire de l’éducation (ministère de l’Éducation nationale), réseau Tisséo (licence ODbL)',
         ids: ['bpe', 'education', 'tisseo'],
