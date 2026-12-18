@@ -90,7 +90,7 @@ const BLOCK_SOURCES = {
   },
   neighbourhood: {
     title: 'Sources',
-    name: 'DVF (DGFiP), ANIL, DPE – ADEME',
+    name: 'DVF (DGFiP), ANIL, DPE – ADEME, BDNB (CSTB)',
     parts: [
       { name: 'DVF (Demandes de valeurs foncières), DGFiP', ids: ['dvf'] },
       {
@@ -98,6 +98,10 @@ const BLOCK_SOURCES = {
         ids: ['rent-map'],
       },
       { name: 'DPE – ADEME', ids: ['dpe'] },
+      {
+        name: 'BDNB (CSTB), projet de recherche Sat4BDNB (2022-2024)',
+        ids: ['bdnb'],
+      },
     ],
   },
 } satisfies Record<string, BlockSourceSpec>;

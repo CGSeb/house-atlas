@@ -4,6 +4,7 @@ import type { Neighbourhood, Territory } from '@house-atlas/shared';
 import Link from 'next/link';
 import { buttonStyle } from '@/components/button';
 import { NeighbourhoodEnergy } from '@/components/neighbourhood-energy';
+import { NeighbourhoodHeatIsland } from '@/components/neighbourhood-heat-island';
 import {
   NeighbourhoodHero,
   type NeighbourhoodHeroProps,
@@ -73,6 +74,7 @@ export function NeighbourhoodSheet(props: NeighbourhoodHeroProps) {
         />
         <NeighbourhoodEnergy neighbourhood={neighbourhood} />
       </div>
+      <NeighbourhoodHeatIsland neighbourhood={neighbourhood} />
       <OtherNeighbourhoods
         neighbourhood={neighbourhood}
         territory={props.territory}

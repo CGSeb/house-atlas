@@ -55,7 +55,7 @@ const laPlaine: Neighbourhood = {
   buildings: 481,
   energyLabels: labels(14, 57, 458, 192, 27, 8, 0),
   constructionPeriods: periods(5, 26, 330, 38, 82),
-  heatIsland: null,
+  heatIsland: { intensity: 7.1, level: 'medium' },
 };
 
 const laPlainePrices: NeighbourhoodPrices = {

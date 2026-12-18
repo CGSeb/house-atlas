@@ -198,11 +198,12 @@ Chaque bloc se termine par sa source, repliée sur une ligne avec sa date (« So
 
 - Son titre nomme le quartier IRIS de l'adresse : « Quartier : Le Château ».
 - Quatre tuiles : le prix médian au m² des maisons et celui des appartements du quartier, avec leur nombre de ventes (ou « Données insuffisantes » sous 5 ventes, voir [Prix du quartier](prix-quartier.md)), puis le loyer estimé au m² d'un appartement et celui d'une maison dans la commune, « Loyer appartement (commune) » et « Loyer maison (commune) », chacun avec « Aucune estimation » quand la commune n'en a pas pour ce type de bien (voir [Loyers de la commune](loyers-commune.md)).
+- Une cinquième tuile, « Îlot de chaleur », quand le quartier a été étudié : l'écart maximal de température estimé avec une zone sans effet de ville (« +6,5 °C ») et son niveau, « Écart maximal estimé, moins marqué qu'ailleurs » sous 6,5 °C, « Écart maximal estimé, dans la moyenne » de 6,5 à moins de 7,5 °C, « Écart maximal estimé, plus marqué qu'ailleurs » à partir de 7,5 °C, sans couleur ni alerte. Elle est seule sur sa ligne, de la largeur des autres tuiles. Elle n'apparaît pas pour un quartier non étudié, ni pendant le chargement, ni quand le quartier est introuvable ou que ses chiffres ne peuvent pas être lus : la [page du quartier](page-quartier.md) explique pourquoi. C'est une exception voulue à la règle qui annonce une donnée absente.
 - La barre des étiquettes énergie du quartier, avec le nombre de DPE sur lequel elle repose.
 - Le lien « Voir la fiche du quartier » ouvre la [page du quartier](page-quartier.md).
 - Ce sont des agrégats du quartier : le bloc ne montre aucune vente individuelle.
 - Tant que ses chiffres se chargent, une tuile affiche « … » ; s'ils ne peuvent pas être lus, « Indisponible pour le moment », et la barre est remplacée par « Les étiquettes énergie de ce quartier sont indisponibles pour le moment. »
-- Sources : « DVF (DGFiP), ANIL, DPE – ADEME ».
+- Sources : « DVF (DGFiP), ANIL, DPE – ADEME, BDNB (CSTB) », dépliées avec en dernière ligne « BDNB (CSTB), projet de recherche Sat4BDNB (2022-2024) » et sa date, que le quartier ait été étudié ou non.
 
 ### Références
 

@@ -153,7 +153,7 @@ describe('the neighbourhood page', () => {
     ).toBeDefined();
   });
 
-  it('orders the blocks: prices, then rents and energy, then the other neighbourhoods', async () => {
+  it('orders the blocks: prices, then rents and energy, then the heat island, then the other neighbourhoods', async () => {
     await showSheet('310440102', { neighbourhood: laPlaine });
 
     expect(
@@ -164,8 +164,13 @@ describe('the neighbourhood page', () => {
       'Prix de vente',
       'Loyers de la commune : Balma',
       'Énergie des logements',
+      'Îlot de chaleur',
       'Autres quartiers de Balma',
     ]);
+    expect(
+      screen.getByRole('region', { name: 'Îlot de chaleur' }).parentElement
+        ?.tagName,
+    ).toBe('MAIN');
   });
 
   it('links the other neighbourhoods of Balma, in alphabetical order', async () => {

@@ -2,8 +2,13 @@ import type { DwellingIris, Neighbourhood } from '@house-atlas/shared';
 import Link from 'next/link';
 import { buttonStyle } from '@/components/button';
 import { EnergyLabelBar } from '@/components/energy-label-bar';
+import { KeyFigure } from '@/components/key-figure';
 import { neighbourhoodLabelsMessage } from '@/components/neighbourhood-energy';
 import { PriceFigures, RentFigure } from '@/components/neighbourhood-figures';
+import {
+  HEAT_ISLAND_SHEET_LEVELS,
+  heatIslandIntensity,
+} from '@/lib/heat-island';
 import type { DataState } from '@/lib/use-neighbourhood-data';
 import type { BlockSource } from '../_lib/sheet-sources';
 import { useNeighbourhoodBlock } from '../_lib/use-neighbourhood-block';
@@ -39,6 +44,23 @@ function Labels({ state }: { state: DataState<Neighbourhood | null> }) {
   }
 }
 
+function HeatIslandFigure({
+  state,
+}: {
+  state: DataState<Neighbourhood | null>;
+}) {
+  const heatIsland =
+    state.status === 'ready' ? (state.data?.heatIsland ?? null) : null;
+  return heatIsland === null ? null : (
+    <KeyFigure
+      label="Îlot de chaleur"
+      value={heatIslandIntensity(heatIsland)}
+      unit="°C"
+      context={HEAT_ISLAND_SHEET_LEVELS[heatIsland.level]}
+    />
+  );
+}
+
 export function NeighbourhoodBlock({ iris, source }: NeighbourhoodBlockProps) {
   const { neighbourhood, prices, rents } = useNeighbourhoodBlock(iris.code);
   return (
@@ -48,6 +70,7 @@ export function NeighbourhoodBlock({ iris, source }: NeighbourhoodBlockProps) {
           <PriceFigures prices={prices} />
           <RentFigure rents={rents} propertyType="apartment" communeInLabel />
           <RentFigure rents={rents} propertyType="house" communeInLabel />
+          <HeatIslandFigure state={neighbourhood} />
         </div>
         <Labels state={neighbourhood} />
         <p>
