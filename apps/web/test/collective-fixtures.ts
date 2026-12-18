@@ -64,6 +64,7 @@ export const alsaceLorraine: Dwelling = {
     height: 18,
     dwellingCount: 24,
     renewablePotential: null,
+    electricity: null,
   },
   collective: alsaceCollective,
   parcels: [],

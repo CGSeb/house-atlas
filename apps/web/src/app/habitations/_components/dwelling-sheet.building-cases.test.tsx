@@ -44,6 +44,7 @@ const details: DwellingBuildingDetails = {
   height: 18,
   dwellingCount: 24,
   renewablePotential: null,
+  electricity: null,
 };
 
 const withoutDiagnoses = withCollective(

@@ -31,6 +31,7 @@ export const AttachedBuildings: Story = {
       height: 3.3,
       dwellingCount: 10,
       renewablePotential: null,
+      electricity: null,
     },
   },
 };
@@ -47,6 +48,7 @@ export const SingleBuilding: Story = {
       height: 6,
       dwellingCount: 1,
       renewablePotential: null,
+      electricity: null,
     },
   },
 };
@@ -63,6 +65,7 @@ export const UnknownFacts: Story = {
       height: null,
       dwellingCount: null,
       renewablePotential: null,
+      electricity: null,
     },
   },
 };

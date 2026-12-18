@@ -154,6 +154,14 @@ export const CHECKS: readonly Check[] = [
     ),
   },
   {
+    id: 'collective-building-has-electricity',
+    minimum: 0.8,
+    sql: share(
+      `building_characteristics c WHERE c.usage = 'Résidentiel collectif' AND c.dwelling_count >= 10`,
+      exists('building_electricity e', 'e.group_id = c.group_id'),
+    ),
+  },
+  {
     id: 'bdnb-condominium-is-registered',
     minimum: 0.95,
     sql: share(

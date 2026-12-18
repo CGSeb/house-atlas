@@ -45,7 +45,7 @@ const copies = (rows: readonly DiagnosisRow[]): Copy[] =>
       : [],
   );
 
-const byText = (left: string, right: string): number =>
+export const byText = (left: string, right: string): number =>
   left < right ? -1 : Number(left > right);
 
 const isIndividual = (row: DiagnosisRow): boolean =>
@@ -99,7 +99,9 @@ const sameValue = <T>(left: T | null, right: T | null): boolean =>
 const tenths = (area: number | null): number | null =>
   area === null ? null : Math.round(area * 10);
 
-function withoutDuplicates(rows: readonly DiagnosisRow[]): DiagnosisRow[] {
+export function withoutDuplicates<
+  T extends Pick<DiagnosisRow, 'issuedOn' | 'livingArea' | 'energyLabel'>,
+>(rows: readonly T[]): T[] {
   return rows.filter(
     (row, index) =>
       rows.findIndex(

@@ -37,3 +37,4 @@ Un détail d'implémentation qu'un relecteur comprend en lisant le code n'en mé
 | [0014](0014-suppression-des-fiches.md)            | Supprimer les fiches de vérification et leur rejeu             | Acceptée           |
 | [0015](0015-commune-union-des-iris.md)            | La commune est l'union de ses IRIS                             | Acceptée           |
 | [0016](0016-territoire-local-toulouse.md)         | Un territoire local plus large, hors du dépôt                  | Acceptée           |
+| [0017](0017-consommation-electrique-reelle.md)    | La consommation d'électricité réelle, à partir de 10 compteurs | Acceptée           |

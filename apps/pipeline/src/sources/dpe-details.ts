@@ -104,6 +104,7 @@ export const DETAIL_COLUMNS = {
   surface_climatisee: 'VARCHAR',
   conso_5_usages_par_m2_ep: 'VARCHAR',
   cout_total_5_usages: 'VARCHAR',
+  conso_5_usages_ef: 'VARCHAR',
 };
 
 function coded(column: string): string {
@@ -145,7 +146,9 @@ export const DETAILS_SELECT = `
   CASE WHEN ${plausibleConsumption}
     THEN ${number('conso_5_usages_par_m2_ep')} END AS primary_energy_per_m2,
   CASE WHEN ${plausibleConsumption} AND ${number('cout_total_5_usages')} > 0
-    THEN ${number('cout_total_5_usages')} END AS annual_cost`;
+    THEN ${number('cout_total_5_usages')} END AS annual_cost,
+  CASE WHEN ${plausibleConsumption} AND ${number('conso_5_usages_ef')} > 0
+    THEN ${number('conso_5_usages_ef')} END AS final_energy`;
 
 export const unknownValuesQuery = (rows: string): string =>
   unknownValuesOf('dpe', rows, CODED_COLUMNS);
