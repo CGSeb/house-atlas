@@ -10,6 +10,7 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { AddressSearchService } from '../address-search/address-search.service.js';
 import { buildingDetails, condominium } from './building-details.js';
 import { HERITAGE_COLUMNS } from './building-heritage.js';
+import { SOCIAL_HOUSING_COLUMNS } from './building-social-housing.js';
 import { BuildingElectricityService } from './building-electricity.service.js';
 import { CollectiveDiagnosesService } from './collective-diagnoses.service.js';
 import { DETAIL_COLUMNS, diagnosisDetails } from './diagnosis-details.js';
@@ -95,6 +96,7 @@ export class DwellingsService {
           dwellingCount: buildingCharacteristics.dwellingCount,
           ...RENEWABLE_COLUMNS,
           ...HERITAGE_COLUMNS,
+          ...SOCIAL_HOUSING_COLUMNS,
         },
         condominium: {
           id: condominiumTable.id,

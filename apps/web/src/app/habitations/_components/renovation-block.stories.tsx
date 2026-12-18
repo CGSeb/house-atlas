@@ -33,6 +33,7 @@ const details = (
   renewablePotential,
   electricity: null,
   heritage,
+  socialHousing: null,
 });
 
 const meta: Meta<typeof RenovationBlock> = {

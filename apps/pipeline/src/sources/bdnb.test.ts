@@ -70,6 +70,10 @@ async function extracted() {
       'batiment_groupe_id;code_departement_insee;contrainte_urbanisme_ac1;zone_plu_bati_patrimonial;monument_historique;source_monument_historique;denomination_monument_historique;distance_monument_historique',
       'bg-large;"31";1;1;0;geoportail_urbanisme;château;63',
     ]),
+    csv('rpls.csv', [
+      'batiment_groupe_id;code_departement_insee;accessible_pmr;nb_log',
+      'bg-large;"31";1;24',
+    ]),
   ];
   const [output, electricity] = bdnb.outputs(files);
   if (output?.warnings === undefined || electricity === undefined) {
@@ -122,6 +126,8 @@ describe('bdnb building characteristics', () => {
         has_plan_heritage: true,
         historic_monument_name: 'château',
         historic_monument_distance: 63,
+        social_dwelling_count: 24,
+        has_accessible_social_dwelling: true,
       },
       {
         rnb_id: OTHER_PILOT_BUILDING,
@@ -147,6 +153,8 @@ describe('bdnb building characteristics', () => {
         has_plan_heritage: null,
         historic_monument_name: null,
         historic_monument_distance: null,
+        social_dwelling_count: null,
+        has_accessible_social_dwelling: null,
       },
     ]);
   });

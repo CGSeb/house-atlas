@@ -170,6 +170,14 @@ export const CHECKS: readonly Check[] = [
     ),
   },
   {
+    id: 'social-dwellings-fit-the-building',
+    minimum: 0.9,
+    sql: share(
+      'building_characteristics c WHERE c.social_dwelling_count IS NOT NULL AND c.dwelling_count IS NOT NULL',
+      'c.social_dwelling_count <= c.dwelling_count',
+    ),
+  },
+  {
     id: 'bdnb-condominium-is-registered',
     minimum: 0.95,
     sql: share(

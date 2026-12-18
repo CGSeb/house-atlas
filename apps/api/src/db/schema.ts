@@ -153,6 +153,8 @@ export const buildingCharacteristics = pgTable(
     inMonumentSurroundings: boolean('in_monument_surroundings'),
     hasPlanHeritage: boolean('has_plan_heritage'),
     historicMonumentName: text('historic_monument_name'),
+    socialDwellingCount: integer('social_dwelling_count'),
+    hasAccessibleSocialDwelling: boolean('has_accessible_social_dwelling'),
     historicMonumentDistance: integer('historic_monument_distance'),
   },
   (table) => [index('building_characteristics_group_id_idx').on(table.groupId)],

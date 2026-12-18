@@ -40,6 +40,7 @@ const details = (
   renewablePotential,
   electricity: null,
   heritage: null,
+  socialHousing: null,
 });
 
 const ELIGIBLE = 'Déclaration simple (géothermie de minime importance)';

@@ -21,6 +21,8 @@ const record = {
   hasPlanHeritage: null,
   historicMonumentName: null,
   historicMonumentDistance: null,
+  socialDwellingCount: null,
+  hasAccessibleSocialDwelling: null,
 };
 
 const registered = {

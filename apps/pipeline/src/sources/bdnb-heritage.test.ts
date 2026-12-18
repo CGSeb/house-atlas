@@ -49,6 +49,7 @@ const files = (urbanism: readonly string[]): string[] => [
     'bg-other;2024;10;5000',
   ]),
   csv('urbanism.csv', [URBANISM_HEADER, ...urbanism]),
+  csv('rpls.csv', ['batiment_groupe_id;accessible_pmr;nb_log', 'bg-other;1;4']),
 ];
 
 async function extracted(urbanism: readonly string[]) {

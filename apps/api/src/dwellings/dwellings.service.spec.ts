@@ -74,6 +74,8 @@ const characteristics = {
   aquiferMinorGeothermal: null,
   aquiferGeothermalPotential: null,
   aquiferWellSpace: null,
+  socialDwellingCount: null,
+  hasAccessibleSocialDwelling: null,
 };
 
 const registered = {
@@ -207,6 +209,7 @@ describe('DwellingsService', () => {
       renewablePotential: null,
       electricity: null,
       heritage: null,
+      socialHousing: null,
     });
     expect(findElectricity).not.toHaveBeenCalled();
     expect(dwelling.condominium).toEqual({
