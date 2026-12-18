@@ -16,6 +16,7 @@ import { SOCIAL_HOUSING_COLUMNS } from './building-social-housing.js';
 import { BuildingElectricityService } from './building-electricity.service.js';
 import { CollectiveDiagnosesService } from './collective-diagnoses.service.js';
 import { DETAIL_COLUMNS, diagnosisDetails } from './diagnosis-details.js';
+import { INTERNET_COLUMNS, dwellingInternet } from './dwelling-internet.js';
 import { PERMIT_COLUMNS, dwellingPermit } from './dwelling-permits.js';
 import { RENEWABLE_COLUMNS } from './renewable-potential.js';
 import {
@@ -23,6 +24,8 @@ import {
   buildingCharacteristics,
   condominium as condominiumTable,
   energyDiagnosis,
+  internetAccess,
+  internetAddress,
   irisZone,
   parcel,
   parcelPermit,
@@ -72,6 +75,7 @@ export class DwellingsService {
       building,
       collective,
       permits,
+      internet,
     ] = await Promise.all([
       this.retainedDiagnosis(addressId, found.rnbId),
       this.parcels(addressId),
@@ -80,6 +84,7 @@ export class DwellingsService {
       this.building(found.rnbId),
       this.collectiveDiagnosesService.find(addressId, found.rnbId),
       this.permits(addressId),
+      this.internet(addressId),
     ]);
     return {
       address: found,
@@ -90,6 +95,7 @@ export class DwellingsService {
       iris,
       retrievedOn,
       permits,
+      internet,
     };
   }
 
@@ -233,6 +239,18 @@ export class DwellingsService {
         asc(parcelPermit.permitNumber),
       );
     return records.flatMap((record) => dwellingPermit(record) ?? []);
+  }
+
+  private async internet(addressId: string): Promise<Dwelling['internet']> {
+    const records = await this.db
+      .select(INTERNET_COLUMNS)
+      .from(internetAddress)
+      .leftJoin(
+        internetAccess,
+        eq(internetAccess.addressId, internetAddress.addressId),
+      )
+      .where(eq(internetAddress.addressId, addressId));
+    return dwellingInternet(records);
   }
 
   private async iris(addressId: string): Promise<DwellingIris | null> {

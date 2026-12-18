@@ -92,6 +92,14 @@ const registered = {
 const parcels = [{ id: '31044000CB0555', area: 3021 }];
 const zone = { code: '310440104', name: 'Le Château', commune: 'Balma' };
 
+const absentParts = {
+  buildingDetails: null,
+  condominium: null,
+  collective: null,
+  permits: [],
+  internet: null,
+};
+
 interface Calls {
   wheres: SQL[];
   orders: SQL[][];
@@ -125,6 +133,7 @@ const SELECTS = [
   'extracts',
   'buildings',
   'permits',
+  'internet',
   'ofBuilding',
 ] as const;
 
@@ -174,17 +183,14 @@ describe('DwellingsService', () => {
       address,
       diagnosis: { scope: 'address', ...latest, othersAtAddress: 0, details },
       constructionYear: 2000,
-      buildingDetails: null,
-      condominium: null,
-      collective: null,
+      ...absentParts,
       parcels,
       iris: { ...zone, kind: 'housing' },
       retrievedOn: { ban: '2026-11-18', dpe: '2026-11-20' },
-      permits: [],
     });
     expect(DwellingSchema.parse(dwelling)).toEqual(dwelling);
     expect(findOne).toHaveBeenCalledWith('31044_0329_00018');
-    expect(select).toHaveBeenCalledTimes(6);
+    expect(select).toHaveBeenCalledTimes(7);
   });
 
   it('describes the building and its registered condominium', async () => {
@@ -268,15 +274,12 @@ describe('DwellingsService', () => {
       address: { ...address, rnbId: null },
       diagnosis: null,
       constructionYear: null,
-      buildingDetails: null,
-      condominium: null,
-      collective: null,
+      ...absentParts,
       parcels: [],
       iris: null,
       retrievedOn: {},
-      permits: [],
     });
-    expect(select).toHaveBeenCalledTimes(5);
+    expect(select).toHaveBeenCalledTimes(6);
   });
 
   it('has no diagnosis when neither the address nor its building has one', async () => {
@@ -286,7 +289,7 @@ describe('DwellingsService', () => {
 
     expect(dwelling.diagnosis).toBeNull();
     expect(dwelling.constructionYear).toBeNull();
-    expect(select).toHaveBeenCalledTimes(7);
+    expect(select).toHaveBeenCalledTimes(8);
   });
 
   it.each([

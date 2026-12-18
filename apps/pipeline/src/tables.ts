@@ -60,6 +60,14 @@ export const TABLES: readonly LoadTable[] = [
       geom: POINT,
     },
   },
+  plain('internet_address', { address_id: 'text', building_count: 'integer' }),
+  plain('internet_access', {
+    address_id: 'text',
+    technology: 'text',
+    building_count: 'integer',
+    download_class: 'text',
+    operators: 'text[]',
+  }),
   {
     table: 'parcel',
     source: {

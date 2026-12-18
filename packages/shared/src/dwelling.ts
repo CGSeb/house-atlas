@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { AddressSuggestionSchema } from './address-search.js';
 import { IrisKindSchema } from './neighbourhood.js';
+import { DwellingInternetSchema } from './internet.js';
 import { DwellingPermitSchema } from './permit.js';
 
 /** Params of GET /dwellings/:addressId: a national address identifier (BAN). */
@@ -342,6 +343,7 @@ export const DwellingSchema = z.object({
   /** When the loaded extract was retrieved from its sources. */
   retrievedOn: z.record(z.string(), z.iso.date()),
   permits: z.array(DwellingPermitSchema),
+  internet: DwellingInternetSchema.nullable(),
 });
 
 export type Dwelling = z.infer<typeof DwellingSchema>;

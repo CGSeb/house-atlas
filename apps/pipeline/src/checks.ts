@@ -217,6 +217,33 @@ export const CHECKS: readonly Check[] = [
     minimum: 0.99,
     sql: `SELECT count(*)::int AS matched, ${HEAT_ISLAND_AREAS_AT_REFERENCE_VINTAGE} AS total FROM heat_island`,
   },
+  {
+    id: 'address-has-internet-data',
+    minimum: 0.9,
+    sql: share(
+      'address a',
+      exists('internet_address i', 'i.address_id = a.id'),
+    ),
+  },
+  {
+    id: 'internet-address-has-an-access',
+    minimum: 0.99,
+    sql: share(
+      'internet_address i',
+      exists('internet_access x', 'x.address_id = i.address_id'),
+    ),
+  },
+  {
+    id: 'internet-address-has-fibre',
+    minimum: 0.9,
+    sql: share(
+      'internet_address i',
+      exists(
+        'internet_access x',
+        `x.address_id = i.address_id AND x.technology = 'fibre'`,
+      ),
+    ),
+  },
   liesNearAnAddress('amenity'),
   liesNearAnAddress('school'),
   liesNearAnAddress('transit_stop'),

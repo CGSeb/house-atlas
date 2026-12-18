@@ -12,6 +12,7 @@ import {
   readManifest,
 } from './manifest.ts';
 import { sqlString } from './sql.ts';
+import { arcep } from './sources/arcep.ts';
 import { ban } from './sources/ban.ts';
 import { bdnb } from './sources/bdnb.ts';
 import { bpe } from './sources/bpe.ts';
@@ -45,6 +46,7 @@ const SOURCES: readonly Source[] = [
   education,
   tisseo,
   rentMap,
+  arcep,
 ];
 
 const WarningSchema = z.object({ message: z.string() });

@@ -230,7 +230,7 @@ describe('GET /dwellings/:addressId permits (e2e, real PostGIS)', () => {
     expect((await dwellingOf('withoutParcel')).permits).toEqual([]);
   });
 
-  it('adds the permits after the other fields, whose order does not change', async () => {
+  it('adds the permits, then the internet access, after the other fields, whose order does not change', async () => {
     const response = await app.inject({
       method: 'GET',
       url: `/dwellings/${addressId('withoutParcel')}`,
@@ -247,6 +247,7 @@ describe('GET /dwellings/:addressId permits (e2e, real PostGIS)', () => {
       'iris',
       'retrievedOn',
       'permits',
+      'internet',
     ]);
   });
 });

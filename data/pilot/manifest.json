@@ -115,6 +115,22 @@
       "retrievedOn": "2026-12-18"
     },
     {
+      "table": "internet_access",
+      "source": "arcep",
+      "origin": "https://data.arcep.fr/fixe/maconnexioninternet/",
+      "rows": 14507,
+      "sha256": "5d02c1fd7e7aa265d591788d8899ca9f1bf87b7c85a991008f1dd4db7b06f71b",
+      "retrievedOn": "2026-12-18"
+    },
+    {
+      "table": "internet_address",
+      "source": "arcep",
+      "origin": "https://data.arcep.fr/fixe/maconnexioninternet/",
+      "rows": 4840,
+      "sha256": "465aa3d714bb86bf908c35ca63be51698ad9fbbb088562aab5c94161240b1925",
+      "retrievedOn": "2026-12-18"
+    },
+    {
       "table": "iris_zone",
       "source": "iris",
       "origin": "https://data.geopf.fr/wfs/ows",

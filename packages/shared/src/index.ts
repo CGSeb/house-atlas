@@ -6,6 +6,7 @@ export * from './commune-prices.js';
 export * from './commune-rents.js';
 export * from './dwelling.js';
 export * from './health.js';
+export * from './internet.js';
 export * from './neighbourhood.js';
 export * from './neighbourhood-prices.js';
 export * from './neighbourhood-rents.js';
