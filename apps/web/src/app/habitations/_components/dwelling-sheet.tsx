@@ -80,6 +80,8 @@ function blocks({
       <BuildingBlock
         rnbId={address.rnbId}
         details={dwelling.buildingDetails}
+        permits={dwelling.permits}
+        parcelCount={dwelling.parcels.length}
         source={source('building')}
       />
     ),

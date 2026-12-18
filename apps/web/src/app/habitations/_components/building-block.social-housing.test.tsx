@@ -43,6 +43,8 @@ function show(
     <BuildingBlock
       rnbId="1K3ZEF251TEQ"
       details={{ ...details, ...change, socialHousing }}
+      permits={[]}
+      parcelCount={1}
       source={source}
     />,
   );
@@ -69,8 +71,11 @@ const cardTexts = (label: string): string[] =>
     .slice(1)
     .map(({ textContent }) => textContent);
 
-const lastHeading = (): string | null =>
-  screen.getAllByRole('heading', { level: 3 }).at(-1)?.textContent ?? null;
+const closingHeadings = (): string[] =>
+  screen
+    .getAllByRole('heading', { level: 3 })
+    .slice(-2)
+    .map(({ textContent }) => textContent);
 
 const hasBuildingTone = (): boolean =>
   screen
@@ -83,7 +88,10 @@ describe('BuildingBlock social housing', () => {
   it('ends the block with the number and the accessibility, then the note', () => {
     show({ dwellingCount: 12, hasAccessibleDwelling: true });
 
-    expect(lastHeading()).toBe('Logements sociaux');
+    expect(closingHeadings()).toEqual([
+      'Logements sociaux',
+      'Autorisations d’urbanisme',
+    ]);
     expect(hasBuildingTone()).toBe(true);
     const labels = within(group())
       .getAllByRole('listitem')
@@ -154,7 +162,10 @@ describe('BuildingBlock social housing', () => {
   it('says no social housing is listed, without cards nor note', () => {
     show(null);
 
-    expect(lastHeading()).toBe('Logements sociaux');
+    expect(closingHeadings()).toEqual([
+      'Logements sociaux',
+      'Autorisations d’urbanisme',
+    ]);
     expect(hasBuildingTone()).toBe(true);
     const title = screen.getByRole('heading', { name: 'Logements sociaux' });
     expect(title.nextElementSibling?.textContent).toBe(MISSING);
@@ -189,10 +200,20 @@ describe('BuildingBlock social housing', () => {
       'Aucune donnée de la BDNB pour ce bâtiment',
     ],
   ])('shows no social housing group with %s', (_case, rnbId, message) => {
-    render(<BuildingBlock rnbId={rnbId} details={null} source={source} />);
+    render(
+      <BuildingBlock
+        rnbId={rnbId}
+        details={null}
+        permits={[]}
+        parcelCount={1}
+        source={source}
+      />,
+    );
 
     expect(screen.getByText(message)).toBeDefined();
-    expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
+    expect(
+      screen.queryByRole('heading', { name: 'Logements sociaux' }),
+    ).toBeNull();
     expect(screen.queryByText(/logements? sociaux|logement social/)).toBeNull();
   });
 });

@@ -1,4 +1,7 @@
-import type { DwellingBuildingDetails } from '@house-atlas/shared';
+import type {
+  DwellingBuildingDetails,
+  DwellingPermit,
+} from '@house-atlas/shared';
 import {
   BrickWall,
   Building2,
@@ -24,12 +27,15 @@ import {
   wallMaterialsLabel,
 } from '../_lib/building-format';
 import type { BlockSource } from '../_lib/sheet-sources';
+import { PermitsGroup } from './building-permits';
 import { SocialHousingGroup } from './building-social-housing';
 import { SheetBlock } from './sheet-block';
 
 interface BuildingBlockProps {
   rnbId: string | null;
   details: DwellingBuildingDetails | null;
+  permits: DwellingPermit[];
+  parcelCount: number;
   source: BlockSource;
 }
 
@@ -109,7 +115,7 @@ function BuildingCards({ details }: { details: DwellingBuildingDetails }) {
 function BuildingContent({
   rnbId,
   details,
-}: Omit<BuildingBlockProps, 'source'>) {
+}: Pick<BuildingBlockProps, 'rnbId' | 'details'>) {
   if (rnbId === null) return <p>{MISSING.building}</p>;
   if (details === null) {
     return (
@@ -133,10 +139,19 @@ function BuildingContent({
   );
 }
 
-export function BuildingBlock({ rnbId, details, source }: BuildingBlockProps) {
+export function BuildingBlock({
+  rnbId,
+  details,
+  permits,
+  parcelCount,
+  source,
+}: BuildingBlockProps) {
   return (
     <SheetBlock title="Bâtiment" source={source}>
       <BuildingContent rnbId={rnbId} details={details} />
+      <div className="mt-5">
+        <PermitsGroup permits={permits} parcelCount={parcelCount} />
+      </div>
     </SheetBlock>
   );
 }

@@ -18,6 +18,20 @@ const source = (name: string): BlockSource => ({
   details: [`Détail de ${name}`],
 });
 
+const showBuilding = (
+  rnbId: string | null,
+  building: DwellingBuildingDetails | null,
+) =>
+  render(
+    <BuildingBlock
+      rnbId={rnbId}
+      details={building}
+      permits={[]}
+      parcelCount={1}
+      source={source('x')}
+    />,
+  );
+
 const details: DwellingBuildingDetails = {
   groupBuildingCount: 1,
   usage: 'individualHousing',
@@ -71,19 +85,14 @@ describe('BuildingBlock', () => {
   afterEach(cleanup);
 
   it('describes the building in the order of the spec', () => {
-    render(
-      <BuildingBlock
-        rnbId="29SEZFRXTAXT"
-        details={details}
-        source={source('x')}
-      />,
-    );
+    showBuilding('29SEZFRXTAXT', details);
 
     expect(screen.getByText('Identifiant RNB 29SEZFRXTAXT')).toBeDefined();
     expect(headings()).toEqual([
       'Construction',
       'Dimensions',
       'Logements sociaux',
+      'Autorisations d’urbanisme',
     ]);
     expect(cardLabels()).toEqual([
       'Usage',
@@ -113,13 +122,7 @@ describe('BuildingBlock', () => {
   });
 
   it('says when the data covers several attached buildings', () => {
-    render(
-      <BuildingBlock
-        rnbId="1K3ZEF251TEQ"
-        details={{ ...details, groupBuildingCount: 3 }}
-        source={source('x')}
-      />,
-    );
+    showBuilding('1K3ZEF251TEQ', { ...details, groupBuildingCount: 3 });
 
     const callout = screen.getByText(
       'Ces informations portent sur un ensemble de 3 bâtiments accolés.',
@@ -132,22 +135,16 @@ describe('BuildingBlock', () => {
   });
 
   it('says each missing piece of the building in its own words', () => {
-    render(
-      <BuildingBlock
-        rnbId="29SEZFRXTAXT"
-        details={{
-          ...details,
-          usage: null,
-          constructionYear: null,
-          wallMaterials: [],
-          roofMaterials: [],
-          levelCount: null,
-          height: null,
-          dwellingCount: null,
-        }}
-        source={source('x')}
-      />,
-    );
+    showBuilding('29SEZFRXTAXT', {
+      ...details,
+      usage: null,
+      constructionYear: null,
+      wallMaterials: [],
+      roofMaterials: [],
+      levelCount: null,
+      height: null,
+      dwellingCount: null,
+    });
 
     for (const missing of [
       'Usage non renseigné',
@@ -162,13 +159,7 @@ describe('BuildingBlock', () => {
   });
 
   it('says when the BDNB does not hold the building', () => {
-    render(
-      <BuildingBlock
-        rnbId="2187F2EJQ6RM"
-        details={null}
-        source={source('x')}
-      />,
-    );
+    showBuilding('2187F2EJQ6RM', null);
 
     expect(screen.getByText('Identifiant RNB 2187F2EJQ6RM')).toBeDefined();
     expect(cardLabels()).toEqual([]);
@@ -178,7 +169,7 @@ describe('BuildingBlock', () => {
   });
 
   it('says when the address has no building', () => {
-    render(<BuildingBlock rnbId={null} details={null} source={source('x')} />);
+    showBuilding(null, null);
 
     expect(screen.getByText('Aucun bâtiment rattaché')).toBeDefined();
   });
