@@ -1,6 +1,6 @@
 # Page quartier
 
-Un quartier a sa propre page, que je peux partager comme celle d'une adresse : j'y lis ses prix, ses loyers et son parc de logements, et je vois comment les prix ont évolué année après année.
+Un quartier a sa propre page, que je peux partager comme celle d'une adresse : j'y lis ses prix, ses loyers, son parc de logements et son îlot de chaleur, et je vois comment les prix ont évolué année après année.
 
 ## Accès
 
@@ -32,7 +32,13 @@ Un quartier a sa propre page, que je peux partager comme celle d'une adresse : j
 2. **Loyers de la commune** et **Énergie des logements**, côte à côte sur desktop :
    - les [loyers](loyers-commune.md) de la commune, appartement puis maison, avec leur fourchette, leur fiabilité et leur source ;
    - la barre des étiquettes énergie, qui dit sur combien de DPE elle repose, puis la répartition par période de construction (avant 1949, 1949 à 1974, 1975 à 2000, 2001 à 2012, 2013 et après), qui dit sur combien de DPE indiquant l'année elle repose. Les règles de comptage sont celles de [Quartiers](quartiers.md).
-3. **Autres quartiers de <commune>** : un lien vers la page de chaque autre quartier de la commune, par ordre alphabétique. Ce bloc n'apparaît pas pour une commune non découpée.
+3. **Îlot de chaleur**, sur toute la largeur, présent pour tout quartier, quartier d'activités et commune non découpée compris :
+   - sous le titre : « En ville, l'air est plus chaud qu'aux alentours : les bâtiments et les sols gardent la chaleur, et la végétation manque pour rafraîchir. » ;
+   - pour un quartier étudié, une tuile « Écart maximal estimé » (« +6,5 °C », toujours avec une décimale et un signe +) et son niveau dessous, puis trois phrases : ce qu'est cet écart (l'écart de température de l'air avec une zone où l'effet de la ville est négligeable, au plus fort d'une année type de 2010-2020, un calcul et pas une mesure sur place), « Le chiffre vaut pour un grand quartier de l'Insee : des quartiers voisins peuvent avoir le même. » (« Le chiffre vaut pour toute la commune. » pour une commune non découpée), et l'échelle : « Les 1 955 grands quartiers étudiés en France vont de +4,5 à +10,1 °C. House Atlas dit l'écart moins marqué sous 6,5 °C et plus marqué à partir de 7,5 °C. » ;
+   - les niveaux : « Moins marqué que dans la plupart des quartiers étudiés » sous 6,5 °C, « Dans la moyenne des quartiers étudiés » de 6,5 à moins de 7,5 °C, « Plus marqué que dans la plupart des quartiers étudiés » à partir de 7,5 °C. Aucun niveau n'a de couleur ni d'icône d'alerte ;
+   - pour un quartier non étudié, un message remplace la tuile et les trois phrases (voir « Messages ») ;
+   - la source, sans date : « Source : BDNB (CSTB), projet de recherche Sat4BDNB (2022-2024). »
+4. **Autres quartiers de <commune>** : un lien vers la page de chaque autre quartier de la commune, par ordre alphabétique. Ce bloc n'apparaît pas pour une commune non découpée.
 
 ## Règles
 
@@ -41,15 +47,16 @@ Un quartier a sa propre page, que je peux partager comme celle d'une adresse : j
 
 ## Messages
 
-| Situation                                                                 | Ce qui s'affiche                                                                                                           |
-| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Code de quartier inconnu                                                  | « Quartier introuvable »                                                                                                   |
-| Le service ne répond pas                                                  | « Informations indisponibles pour le moment », et un lien pour revenir à la carte                                          |
-| Les prix ne répondent pas                                                 | « Les prix de ce quartier sont indisponibles pour le moment. », et « Indisponible pour le moment » dans les tuiles de prix |
-| Les loyers ne répondent pas                                               | « Les loyers de cette commune sont indisponibles pour le moment. »                                                         |
-| Les contours des quartiers ne répondent pas                               | Pas de petite carte, et « Les autres quartiers de Balma sont indisponibles pour le moment. »                               |
-| Le plan IGN ne répond pas, ou le navigateur ne sait pas dessiner de carte | La petite carte montre les contours seuls, sans fond de carte                                                              |
-| Aucun DPE dans le quartier                                                | « Aucun DPE publié dans ce quartier : sa performance énergétique et l'âge de ses logements sont inconnus. »                |
+| Situation                                                                 | Ce qui s'affiche                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Code de quartier inconnu                                                  | « Quartier introuvable »                                                                                                                                                                                                   |
+| Le service ne répond pas                                                  | « Informations indisponibles pour le moment », et un lien pour revenir à la carte                                                                                                                                          |
+| Les prix ne répondent pas                                                 | « Les prix de ce quartier sont indisponibles pour le moment. », et « Indisponible pour le moment » dans les tuiles de prix                                                                                                 |
+| Les loyers ne répondent pas                                               | « Les loyers de cette commune sont indisponibles pour le moment. »                                                                                                                                                         |
+| Les contours des quartiers ne répondent pas                               | Pas de petite carte, et « Les autres quartiers de Balma sont indisponibles pour le moment. »                                                                                                                               |
+| Le plan IGN ne répond pas, ou le navigateur ne sait pas dessiner de carte | La petite carte montre les contours seuls, sans fond de carte                                                                                                                                                              |
+| Aucun DPE dans le quartier                                                | « Aucun DPE publié dans ce quartier : sa performance énergétique et l'âge de ses logements sont inconnus. »                                                                                                                |
+| Quartier non étudié pour l'îlot de chaleur                                | « Ce quartier n'a pas été étudié : l'estimation ne couvre qu'une partie des villes de France. Cela ne veut pas dire qu'il n'y fait pas plus chaud. » ; « Cette commune n'a pas été étudiée » pour une commune non découpée |
 
 ## Limites
 
