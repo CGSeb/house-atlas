@@ -81,11 +81,25 @@ const meta: Meta<typeof NearbyServicesBlock> = {
   component: NearbyServicesBlock,
   parameters: { layout: 'padded' },
   args: {
+    internet: {
+      buildingCount: 1,
+      accesses: [
+        {
+          technology: 'fibre',
+          buildingCount: 1,
+          download: { min: 1000, max: null },
+          operators: ['Free', 'Orange', 'SFR'],
+        },
+      ],
+    },
     source: {
       title: 'Sources',
-      name: 'Insee, Éducation nationale, Tisséo',
-      date: '20/11/2026',
-      details: ['Insee, données récupérées le 20/11/2026'],
+      name: 'ARCEP, BPE (Insee), Éducation nationale, Tisséo',
+      date: '18/12/2026',
+      details: [
+        'Ma connexion internet (ARCEP), situation au 30 septembre 2026, données récupérées le 18/12/2026',
+        'Base permanente des équipements 2025 (Insee), Annuaire de l’éducation (ministère de l’Éducation nationale), réseau Tisséo (licence ODbL), données récupérées le 20/11/2026',
+      ],
     },
   },
 };

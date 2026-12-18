@@ -46,7 +46,7 @@ describe('DwellingSheet blocks', () => {
       'Bâtiment',
       'Rénovation',
       'Copropriété',
-      'Services à proximité',
+      'Services',
       'Risques',
       'Quartier : Le Château',
       'Références',
@@ -74,7 +74,7 @@ describe('DwellingSheet blocks', () => {
       ['Bâtiment', 'Bâtiment'],
       ['Rénovation', 'Rénovation'],
       ['Copropriété', 'Copropriété'],
-      ['Services', 'Services à proximité'],
+      ['Services', 'Services'],
       ['Risques', 'Risques'],
       ['Quartier', 'Quartier : Le Château'],
       ['Références', 'Références'],
@@ -165,7 +165,7 @@ describe('DwellingSheet blocks', () => {
         'Bâtiment',
         'Rénovation',
         'Copropriété',
-        'Services à proximité',
+        'Services',
         'Risques',
         'Références',
       ].map((name) => [
@@ -196,8 +196,9 @@ describe('DwellingSheet blocks', () => {
         'Source : RNIC (Anah) · 18/11/2026 · détail',
         'Registre national d’immatriculation des copropriétés (Anah), fichier du 3e trimestre 2025, données récupérées le 18/11/2026',
       ],
-      'Services à proximité': [
-        'Sources : BPE (Insee), Éducation nationale, Tisséo · 20/11/2026 · détail',
+      Services: [
+        'Sources : ARCEP, BPE (Insee), Éducation nationale, Tisséo · 20/11/2026 · détail',
+        'Ma connexion internet (ARCEP), situation au 30 septembre 2026',
         'Base permanente des équipements 2025 (Insee), Annuaire de l’éducation (ministère de l’Éducation nationale), réseau Tisséo (licence ODbL), données récupérées le 20/11/2026',
       ],
       Risques: [

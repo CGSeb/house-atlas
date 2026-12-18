@@ -94,6 +94,13 @@ export const DATA_SOURCES: readonly DataSource[] = [
     url: 'https://data.education.gouv.fr/explore/dataset/fr-en-annuaire-education/',
   },
   {
+    name: 'Ma connexion internet',
+    producer: 'ARCEP',
+    use: 'la fibre et les autres accès à internet de chaque adresse',
+    licence: OPEN_LICENCE,
+    url: 'https://www.data.gouv.fr/datasets/ma-connexion-internet/',
+  },
+  {
     name: 'Cadastre',
     producer: 'DGFiP, Etalab',
     use: 'la parcelle de chaque adresse',

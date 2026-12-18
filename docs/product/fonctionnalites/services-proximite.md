@@ -2,9 +2,9 @@
 
 Depuis la fiche d'une habitation, je sais à quelle distance se trouvent les écoles, les soins, les commerces et les transports du quotidien.
 
-## Le bloc « Services à proximité »
+## Le bloc « Services »
 
-Le bloc se trouve sur la [fiche habitation](fiche-habitation.md), après la copropriété. Il a quatre groupes, chacun sous son titre et dans sa couleur, et chaque groupe une carte par service, dans cet ordre :
+Le bloc se trouve sur la [fiche habitation](fiche-habitation.md), après la copropriété, dans l'onglet « Services ». Il s'ouvre sur le groupe « Internet » (la fibre et les autres accès à internet de l'adresse, décrits sur la [fiche habitation](fiche-habitation.md#internet)), qui précède la phrase sur les distances et les quatre groupes de services à proximité. Ces quatre groupes ont chacun leur titre et leur couleur, et chaque groupe une carte par service, dans cet ordre :
 
 | Groupe                | Couleur | Cartes                                                      |
 | --------------------- | ------- | ----------------------------------------------------------- |
@@ -42,9 +42,9 @@ Le bloc se trouve sur la [fiche habitation](fiche-habitation.md), après la copr
 ## Sources et messages
 
 - Le bloc précise : « Distances à vol d'oiseau, le trajet réel est plus long. »
-- Il indique ses sources : « Sources : Base permanente des équipements 2025 (Insee), Annuaire de l'éducation (ministère de l'Éducation nationale), réseau Tisséo (licence ODbL), données récupérées le <date> ».
+- Il indique ses sources : « Sources : ARCEP, BPE (Insee), Éducation nationale, Tisséo », dépliées en deux lignes, chacune avec sa date : « Ma connexion internet (ARCEP), situation au 30 septembre 2026, données récupérées le <date> », puis « Base permanente des équipements 2025 (Insee), Annuaire de l'éducation (ministère de l'Éducation nationale), réseau Tisséo (licence ODbL), données récupérées le <date> ».
 - Les services sont cherchés jusqu'à 5 km, même hors de la commune de l'adresse. Un service introuvable à moins de 5 km garde sa carte, sans distance, avec sa propre formule : « Aucune crèche à moins de 5 km », « Aucun collège à moins de 5 km », « Aucun arrêt Tisséo à moins de 5 km »…
-- Si les services ne répondent pas alors que le reste de la fiche répond, le bloc affiche « Les services proches de cette adresse sont indisponibles pour le moment. »
+- Si les services ne répondent pas alors que le reste de la fiche répond, le bloc affiche « Les services proches de cette adresse sont indisponibles pour le moment. » Ce message, comme celui du chargement, vient après le groupe « Internet », qui reste affiché.
 
 ## Limites
 

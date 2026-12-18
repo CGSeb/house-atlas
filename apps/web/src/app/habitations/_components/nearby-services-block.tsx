@@ -1,4 +1,8 @@
-import type { AmenityKind, NearbyServices } from '@house-atlas/shared';
+import type {
+  AmenityKind,
+  DwellingInternet,
+  NearbyServices,
+} from '@house-atlas/shared';
 import {
   Baby,
   Blocks,
@@ -22,6 +26,7 @@ import {
 } from '../_lib/nearby-services-format';
 import type { BlockSource } from '../_lib/sheet-sources';
 import type { NearbyServicesState } from '../_lib/use-nearby-services';
+import { InternetGroup } from './internet-group';
 import { PlaceCard } from './place-card';
 import { SheetBlock } from './sheet-block';
 import { TransitCards } from './transit-cards';
@@ -81,15 +86,30 @@ function NearbyServicesList({ services }: { services: NearbyServices }) {
   );
 }
 
-export function NearbyServicesBlock({
-  state,
-  source,
-}: {
+interface NearbyServicesBlockProps {
+  internet: DwellingInternet | null;
   state: NearbyServicesState;
   source: BlockSource;
-}) {
+}
+
+export function NearbyServicesBlock({
+  internet,
+  state,
+  source,
+}: NearbyServicesBlockProps) {
   return (
-    <SheetBlock title="Services à proximité" source={source}>
+    <SheetBlock title="Services" source={source}>
+      <div className="space-y-5">
+        <InternetGroup internet={internet} />
+        <NearbyServicesContent state={state} />
+      </div>
+    </SheetBlock>
+  );
+}
+
+function NearbyServicesContent({ state }: { state: NearbyServicesState }) {
+  return (
+    <>
       {state.status === 'loading' ? (
         <output className="block text-muted">
           Chargement des services à proximité…
@@ -104,6 +124,6 @@ export function NearbyServicesBlock({
       {state.status === 'ready' ? (
         <NearbyServicesList services={state.services} />
       ) : null}
-    </SheetBlock>
+    </>
   );
 }

@@ -19,7 +19,7 @@ Une page décrit l'état actuel du produit, pas son histoire. Quand une fonction
 | [Page commune](page-commune.md)               | La page d'une commune : en-tête et tuiles, petite carte, graphique des prix, loyers, énergie, ses quartiers et leurs prix       |
 | [Prix du quartier](prix-quartier.md)          | Les prix médians de vente au m², leurs seuils et leur masquage                                                                  |
 | [Loyers de la commune](loyers-commune.md)     | Les loyers d'annonce estimés et leur fiabilité                                                                                  |
-| [Fiche habitation](fiche-habitation.md)       | La page d'une adresse : résumé et alertes, énergie, bâtiment, copropriété, quartier, références                                 |
+| [Fiche habitation](fiche-habitation.md)       | La page d'une adresse : résumé et alertes, énergie, bâtiment, copropriété, accès à internet, quartier, références               |
 | [Risques de l'adresse](risques-adresse.md)    | Argiles, sismicité, radon, risques recensés, plans de prévention, catastrophes                                                  |
 | [Services à proximité](services-proximite.md) | Écoles, santé, commerces et transports autour de l'adresse                                                                      |
 
