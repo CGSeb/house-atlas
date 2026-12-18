@@ -1,6 +1,6 @@
 {
   "type": "diff",
-  "version": "9",
+  "version": "10",
   "dialect": "postgres",
   "id": "b92fb736-1c1a-469a-8ccf-cd3fe5825de4",
   "prevIds": ["4066b41f-b8fd-4977-a283-e453010e26e4"],
@@ -1101,7 +1101,6 @@
         "where": null,
         "with": "",
         "method": "btree",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },
@@ -1125,7 +1124,6 @@
         "where": null,
         "with": "",
         "method": "gist",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },
@@ -1149,7 +1147,6 @@
         "where": null,
         "with": "",
         "method": "gist",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },
@@ -1173,7 +1170,6 @@
         "where": null,
         "with": "",
         "method": "btree",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },
@@ -1197,7 +1193,6 @@
         "where": null,
         "with": "",
         "method": "btree",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },
@@ -1221,7 +1216,6 @@
         "where": null,
         "with": "",
         "method": "btree",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },
@@ -1245,7 +1239,6 @@
         "where": null,
         "with": "",
         "method": "gist",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },
@@ -1269,7 +1262,6 @@
         "where": null,
         "with": "",
         "method": "btree",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },
@@ -1293,7 +1285,6 @@
         "where": null,
         "with": "",
         "method": "gist",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },
@@ -1317,7 +1308,6 @@
         "where": null,
         "with": "",
         "method": "btree",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },
@@ -1341,7 +1331,6 @@
         "where": null,
         "with": "",
         "method": "gist",
-        "concurrently": false,
         "entityType": "indexes"
       }
     },
