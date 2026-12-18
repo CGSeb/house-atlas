@@ -24,6 +24,8 @@ const meta: Meta<typeof DiagnosisBlock> = {
   parameters: { layout: 'padded' },
   args: {
     constructionYear: 2000,
+    rnbId: null,
+    buildingDetails: null,
     source: {
       title: 'Source',
       name: 'DPE – ADEME',

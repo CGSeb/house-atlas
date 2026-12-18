@@ -77,12 +77,12 @@ Pour un immeuble, trois tuiles changent :
 
 Dans chaque bloc, chaque information est une carte : une icône, son libellé, la valeur en grand et, au besoin, une ligne de détail. Les cartes sont regroupées sous des titres de catégorie. Chaque bloc a sa couleur, en clair comme en sombre : énergie et rénovation en vert, bâtiment et copropriété en sarcelle, transports en bleu, éducation en violet, santé en rose, commerces en ambre. La couleur ne porte jamais seule une information : l'icône, le titre et le texte la doublent. Sur téléphone, les cartes passent sur une colonne, l'icône à gauche.
 
-Chaque bloc se termine par sa source, repliée sur une ligne avec sa date (« Source : DPE – ADEME · 20/11/2026 ») ; un clic la déplie en entier (« DPE – ADEME, données récupérées le 20/11/2026 »).
+Chaque bloc se termine par sa source, repliée sur une ligne avec sa date (« Source : Géorisques · 20/11/2026 ») ; un clic la déplie en entier (« Géorisques (BRGM, ministère de la Transition écologique), données récupérées le 20/11/2026 »).
 
 ### Énergie
 
 - Deux échelles de A à G côte à côte (l'une sous l'autre sur téléphone) : « Étiquette énergie » et « Étiquette climat ». Chaque barre est plus longue que la précédente, aux couleurs officielles ; l'étiquette climat suit l'échelle officielle des gaz à effet de serre. La barre du logement est pleine, plus haute, encadrée et marquée « ce logement » ; les autres sont estompées. Un lecteur d'écran entend « Étiquette énergie : D, sur une échelle de A à G ».
-- Une étiquette absente du DPE garde son échelle, sans barre mise en avant, avec « Étiquette non renseignée ». Sans DPE, les échelles laissent la place à « Aucun DPE publié », sans cartes.
+- Une étiquette absente du DPE garde son échelle, sans barre mise en avant, avec « Étiquette non renseignée ». Sans DPE, les échelles laissent la place à « Aucun DPE publié », sans les cartes du DPE ; le groupe « Électricité réellement consommée » reste.
 - Sous les échelles, les cartes « Le diagnostic » :
   - **Date du DPE** : « DPE du 12/03/2024 », ou « DPE de logement neuf du 06/12/2023 ». Quand le DPE vient du bâtiment et non de l'adresse, la carte l'écrit : « DPE du bâtiment ». Quand l'adresse a plusieurs DPE : « N autres DPE publiés à cette adresse ».
   - **Type de logement** diagnostiqué (maison, appartement, immeuble).
@@ -94,7 +94,7 @@ Chaque bloc se termine par sa source, repliée sur une ligne avec sa date (« So
   - les cartes « L'immeuble » : **Tout l'immeuble**, « DPE de l'immeuble du 08/01/2026 », quand il existe ; **Appartements diagnostiqués**, « 6 appartements, de 62 à 223 m² » (« 1 appartement, 105 m² », « 6 appartements, surface non renseignée ») ;
   - les cartes « Dernier DPE d'appartement », quand un appartement a son propre DPE : **Date du DPE**, **Surface habitable** et **Année de construction**, comme ci-dessus, sans le type de logement ni le nombre d'autres DPE.
 - Un immeuble sans DPE de l'immeuble ni appartement diagnostiqué garde le bloc d'une autre adresse : celui du DPE affiché, sinon « Aucun DPE publié ».
-- À la fin du bloc, après toutes les cartes ci-dessus, trois groupes de cartes décrivent l'isolation, le chauffage et la consommation d'un seul DPE :
+- Après toutes les cartes ci-dessus, trois groupes de cartes décrivent l'isolation, le chauffage et la consommation d'un seul DPE :
   - pour une adresse qui n'est pas un immeuble, le DPE affiché ;
   - pour un immeuble, le dernier DPE d'appartement, sinon le DPE de l'immeuble, sinon le DPE affiché. Un encadré placé juste avant ces groupes dit lequel : « Ces informations viennent du dernier DPE d'appartement. » ou « Ces informations viennent du DPE de l'immeuble. » ; pas d'encadré quand c'est le DPE affiché ;
   - une information absente de ce DPE n'est jamais prise dans un autre DPE. Sans DPE, aucun de ces groupes n'apparaît.
@@ -109,7 +109,14 @@ Chaque bloc se termine par sa source, repliée sur une ligne avec sa date (« So
   - **Consommation** : « 187 kWh/m²/an », « Énergie primaire : chauffage, eau chaude, climatisation, éclairage et ventilation » ;
   - **Coût annuel** : « Environ 1 520 € par an », « Estimation du DPE pour un usage standard ». Quand les groupes décrivent le DPE de l'immeuble : « Non estimé pour un immeuble entier ».
 - Un DPE de logement neuf ne renseigne jamais l'eau chaude, et souvent ni la ventilation ni le confort d'été : ces cartes disent alors « Non renseigné » ou « Non renseignée ».
-- Source : « DPE – ADEME ».
+- Le bloc se termine par le groupe « Électricité réellement consommée », pour toute adresse, même sans DPE. Il dit combien d'électricité consomme réellement un logement de l'immeuble, d'après les compteurs, et, dans un immeuble tout électrique, le compare à ce qu'estimaient les DPE des appartements :
+  - quand ces chiffres portent sur un groupe de bâtiments accolés, un encadré placé sous le titre du groupe, avant ses cartes, le dit : « Ces informations portent sur un ensemble de 3 bâtiments accolés. » ;
+  - **Consommation réelle** : « 1 650 kWh par logement et par an », « Moyenne de 26 compteurs résidentiels en 2024, appareils compris ». C'est l'année la plus récente publiée, même ancienne ;
+  - **Estimation des DPE**, dans un immeuble tout électrique seulement : « 2 400 kWh par logement et par an », « Moyenne de 5 DPE d'appartement, chauffage et eau chaude électriques » ;
+  - sous les cartes, avec l'estimation : « Un écart est normal : le compteur mesure aussi les appareils, que le DPE ne compte pas, et dépend des habitudes des occupants. » ; sans elle : « Ce chiffre compte l'électricité des compteurs des logements, appareils compris, mais ni le gaz ni un chauffage collectif. Il ne se compare pas à la consommation estimée par un DPE. » ;
+  - quand plusieurs années sont publiées, un tableau « Par année » suit, de la plus récente à la plus ancienne, avec la consommation par logement (« 1 650 kWh ») et le nombre de compteurs (« 26 ») ; une année non publiée n'a pas de ligne. Avec une seule année, pas de tableau ;
+  - la consommation n'est publiée que pour un immeuble d'habitat collectif d'au moins 10 logements. Sans bâtiment rattaché, sans données de la BDNB ou sans consommation publiée, un seul message remplace l'encadré, les cartes, la phrase et le tableau (voir « Messages »).
+- Sources : « DPE – ADEME, BDNB (CSTB) », dépliées en deux lignes, chacune avec sa date : « DPE – ADEME » et « BDNB (CSTB), à partir des données locales de l'énergie (SDES) ».
 
 ### Bâtiment
 
@@ -186,8 +193,9 @@ La date d'une source repliée est la plus récente de ses données.
 | Pas d'année                                                                         | « Année inconnue »                                                                                                                                                                                         |
 | Pas de surface                                                                      | « Surface non renseignée »                                                                                                                                                                                 |
 | Pas d'étiquette, de type, de date                                                   | « Étiquette non renseignée », « Type non renseigné », « DPE non daté »                                                                                                                                     |
-| Pas de bâtiment                                                                     | « Aucun bâtiment rattaché », dans les blocs Bâtiment, Rénovation, Copropriété et Références                                                                                                                |
-| Bâtiment inconnu de la BDNB                                                         | « Aucune donnée de la BDNB pour ce bâtiment », à la place des lignes du bloc Bâtiment et des cartes du bloc Rénovation                                                                                     |
+| Pas de bâtiment                                                                     | « Aucun bâtiment rattaché », dans les blocs Bâtiment, Rénovation, Copropriété et Références, et sous « Électricité réellement consommée » du bloc Énergie                                                  |
+| Bâtiment inconnu de la BDNB                                                         | « Aucune donnée de la BDNB pour ce bâtiment », à la place des lignes du bloc Bâtiment, des cartes du bloc Rénovation et des chiffres du groupe « Électricité réellement consommée »                        |
+| Pas de consommation d'électricité publiée pour le bâtiment                          | « Aucune consommation publiée pour ce bâtiment : elle ne l'est que pour des immeubles d'au moins 10 logements. », sous « Électricité réellement consommée »                                                |
 | Ligne du bloc Bâtiment manquante                                                    | « Usage non renseigné », « Matériau non renseigné », « Nombre de niveaux non renseigné », « Hauteur non renseignée », « Nombre de logements non renseigné »                                                |
 | Pas d'indication sur les énergies renouvelables                                     | « Aucune indication sur les énergies renouvelables pour ce bâtiment. », à la place des cartes du bloc Rénovation ; ce message n'existe que sur la fiche, pas dans le panneau de la carte                   |
 | Pas de copropriété immatriculée                                                     | « Aucune copropriété immatriculée n'est rattachée à ce bâtiment. »                                                                                                                                         |

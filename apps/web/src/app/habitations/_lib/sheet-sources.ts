@@ -21,8 +21,15 @@ interface SourcePart {
 
 const BLOCK_SOURCES = {
   energy: {
-    name: 'DPE – ADEME',
-    parts: [{ name: 'DPE – ADEME', ids: ['dpe'] }],
+    title: 'Sources',
+    name: 'DPE – ADEME, BDNB (CSTB)',
+    parts: [
+      { name: 'DPE – ADEME', ids: ['dpe'] },
+      {
+        name: 'BDNB (CSTB), à partir des données locales de l’énergie (SDES)',
+        ids: ['bdnb'],
+      },
+    ],
   },
   building: {
     title: 'Sources',

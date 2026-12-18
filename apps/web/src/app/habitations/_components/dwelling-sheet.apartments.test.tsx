@@ -14,7 +14,7 @@ import {
   dimmedLetters,
   energyBlock,
   energyCards,
-  DETAIL_GROUPS,
+  CLOSING_GROUPS,
   energyGroups,
   headLine,
   rowTexts,
@@ -179,7 +179,7 @@ describe('DwellingSheet of a building known by its apartments', () => {
     expect(energyGroups()).toEqual([
       'L’immeuble',
       'Dernier DPE d’appartement',
-      ...DETAIL_GROUPS,
+      ...CLOSING_GROUPS,
     ]);
     expect(energyCards().slice(0, 4)).toEqual([
       'Appartements diagnostiqués6 appartements, de 62 à 223 m²',
@@ -213,7 +213,7 @@ describe('DwellingSheet of a building known by its apartments', () => {
   it('leaves the latest apartment DPE out without an individual apartment DPE', () => {
     show(withCollective({ latestApartmentDiagnosis: null }));
 
-    expect(energyGroups()).toEqual(['L’immeuble', ...DETAIL_GROUPS]);
+    expect(energyGroups()).toEqual(['L’immeuble', ...CLOSING_GROUPS]);
   });
 });
 

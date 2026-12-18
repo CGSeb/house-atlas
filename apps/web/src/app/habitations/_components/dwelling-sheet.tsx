@@ -71,6 +71,8 @@ function blocks({
         diagnosis={dwelling.diagnosis}
         collective={dwelling.collective}
         constructionYear={dwelling.constructionYear}
+        rnbId={address.rnbId}
+        buildingDetails={dwelling.buildingDetails}
         source={source('energy')}
       />
     ),

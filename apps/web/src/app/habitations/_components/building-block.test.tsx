@@ -283,6 +283,8 @@ describe('DiagnosisBlock of a new dwelling', () => {
       <DiagnosisBlock
         diagnosis={diagnosis}
         constructionYear={2024}
+        rnbId={null}
+        buildingDetails={null}
         source={source('z')}
       />,
     );
@@ -304,6 +306,8 @@ describe('DiagnosisBlock of a new dwelling', () => {
       <DiagnosisBlock
         diagnosis={{ ...diagnosis, issuedOn: null }}
         constructionYear={null}
+        rnbId={null}
+        buildingDetails={null}
         source={source('z')}
       />,
     );
