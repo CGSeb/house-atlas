@@ -15,7 +15,8 @@ import {
 } from '../../../../test/dwelling-fixtures';
 import { resetFake } from '../../../../test/maplibre-fake';
 import {
-  DETAIL_GROUPS,
+  CLOSING_GROUPS,
+  ELECTRICITY_GROUP,
   energyBlock,
   energyGroups,
 } from '../../../../test/sheet-reading';
@@ -97,7 +98,7 @@ describe('DwellingSheet heating, insulation and consumption', () => {
   it('describes every card of a house with a complete DPE, at the end of the block', () => {
     show(florealDwelling);
 
-    expect(energyGroups()).toEqual(['Le diagnostic', ...DETAIL_GROUPS]);
+    expect(energyGroups()).toEqual(['Le diagnostic', ...CLOSING_GROUPS]);
     expect(callout()).toBeUndefined();
     expect(groupCards('Isolation')).toEqual([
       'Ensemble du logementMoyenne',
@@ -147,7 +148,7 @@ describe('DwellingSheet heating, insulation and consumption', () => {
       }),
     );
 
-    expect(energyGroups()).toEqual(['Le diagnostic', ...DETAIL_GROUPS]);
+    expect(energyGroups()).toEqual(['Le diagnostic', ...CLOSING_GROUPS]);
     expect(groupText('Isolation')).toBe('IsolationNon renseigné par ce DPE.');
     expect(groupText('Consommation estimée')).toBe(
       'Consommation estiméeNon renseigné par ce DPE.',
@@ -302,7 +303,7 @@ describe('DwellingSheet heating, insulation and consumption', () => {
     show(withoutDiagnosis);
 
     expect(within(energyBlock()).getByText('Aucun DPE publié')).toBeDefined();
-    expect(energyGroups()).toEqual([]);
+    expect(energyGroups()).toEqual([ELECTRICITY_GROUP]);
     expect(within(energyBlock()).queryAllByRole('listitem')).toEqual([]);
     expect(screen.queryByText(/^Ces informations viennent/)).toBeNull();
   });

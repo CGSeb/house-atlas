@@ -132,18 +132,28 @@ describe('DwellingSheet blocks', () => {
   });
 
   it('folds each source on one line and unfolds it in full', () => {
-    render(<DwellingSheet dwelling={florealDwelling} />);
+    render(
+      <DwellingSheet
+        dwelling={{
+          ...florealDwelling,
+          retrievedOn: { ...florealDwelling.retrievedOn, bdnb: '2026-11-21' },
+        }}
+      />,
+    );
 
     const energy = sourceOf('Énergie');
     expect(energy.open).toBe(false);
     expect(energy.querySelector('summary')?.textContent).toBe(
-      'Source : DPE – ADEME · 18/11/2026 · détail',
+      'Sources : DPE – ADEME, BDNB (CSTB) · 21/11/2026 · détail',
     );
-    fireEvent.click(within(energy).getByText(/^Source : DPE – ADEME/));
+    fireEvent.click(within(energy).getByText(/^Sources : DPE – ADEME/));
     expect(energy.open).toBe(true);
     expect(
-      within(energy).getByText('DPE – ADEME, données récupérées le 18/11/2026'),
-    ).toBeDefined();
+      [...energy.querySelectorAll('p')].map(({ textContent }) => textContent),
+    ).toEqual([
+      'DPE – ADEME, données récupérées le 18/11/2026',
+      'BDNB (CSTB), à partir des données locales de l’énergie (SDES), données récupérées le 21/11/2026',
+    ]);
   });
 
   it('keeps the full text of each source', () => {
@@ -170,8 +180,9 @@ describe('DwellingSheet blocks', () => {
     );
     expect(sources).toEqual({
       Énergie: [
-        'Source : DPE – ADEME · 18/11/2026 · détail',
+        'Sources : DPE – ADEME, BDNB (CSTB) · 18/11/2026 · détail',
         'DPE – ADEME, données récupérées le 18/11/2026',
+        'BDNB (CSTB), à partir des données locales de l’énergie (SDES), données récupérées le 18/11/2026',
       ],
       Bâtiment: [
         'Sources : RNB, BDNB (CSTB) · 18/11/2026 · détail',
@@ -236,7 +247,7 @@ describe('DwellingSheet blocks', () => {
     );
 
     expect(sourceOf('Énergie').querySelector('summary')?.textContent).toBe(
-      'Source : DPE – ADEME · détail',
+      'Sources : DPE – ADEME, BDNB (CSTB) · détail',
     );
     expect(within(sourceOf('Énergie')).getByText('DPE – ADEME')).toBeDefined();
   });

@@ -1,4 +1,5 @@
 import type {
+  DwellingBuildingDetails,
   DwellingCollective,
   DwellingDiagnosis,
 } from '@house-atlas/shared';
@@ -17,6 +18,7 @@ import {
 import { hasCollectiveEnergy } from '../_lib/collective-format';
 import { describedDiagnosis } from '../_lib/diagnosis-details-format';
 import type { BlockSource } from '../_lib/sheet-sources';
+import { BuildingElectricity } from './building-electricity';
 import { BuildingScopeNote, CollectiveDiagnosis } from './collective-diagnosis';
 import { DiagnosisDetailsGroups } from './diagnosis-details';
 import { SheetBlock } from './sheet-block';
@@ -27,6 +29,8 @@ interface DiagnosisBlockProps {
   diagnosis: DwellingDiagnosis | null;
   collective?: DwellingCollective | null;
   constructionYear: number | null;
+  rnbId: string | null;
+  buildingDetails: DwellingBuildingDetails | null;
   source: BlockSource;
 }
 
@@ -145,6 +149,10 @@ function EnergyContent(props: Omit<DiagnosisBlockProps, 'source'>) {
       {described === null ? null : (
         <DiagnosisDetailsGroups described={described} />
       )}
+      <BuildingElectricity
+        rnbId={props.rnbId}
+        details={props.buildingDetails}
+      />
     </div>
   );
 }

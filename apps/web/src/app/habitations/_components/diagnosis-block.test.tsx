@@ -44,6 +44,8 @@ function show(diagnosis: DwellingDiagnosis | null, constructionYear = 2000) {
     <DiagnosisBlock
       diagnosis={diagnosis}
       constructionYear={constructionYear}
+      rnbId={null}
+      buildingDetails={null}
       source={source}
     />,
   );
