@@ -71,6 +71,11 @@ const cardTexts = (label: string): string[] =>
 const lastHeading = (): string | null =>
   screen.getAllByRole('heading', { level: 3 }).at(-1)?.textContent ?? null;
 
+const hasBuildingTone = (): boolean =>
+  screen
+    .getByRole('heading', { level: 3, name: 'Logements sociaux' })
+    .classList.contains('text-tone-building');
+
 describe('BuildingBlock social housing', () => {
   afterEach(cleanup);
 
@@ -78,6 +83,7 @@ describe('BuildingBlock social housing', () => {
     show({ dwellingCount: 12, hasAccessibleDwelling: true });
 
     expect(lastHeading()).toBe('Logements sociaux');
+    expect(hasBuildingTone()).toBe(true);
     const labels = within(group())
       .getAllByRole('listitem')
       .map((item) => item.firstElementChild?.children[1]?.textContent);
@@ -148,6 +154,7 @@ describe('BuildingBlock social housing', () => {
     show(null);
 
     expect(lastHeading()).toBe('Logements sociaux');
+    expect(hasBuildingTone()).toBe(true);
     const title = screen.getByRole('heading', { name: 'Logements sociaux' });
     expect(title.nextElementSibling?.textContent).toBe(MISSING);
     expect(screen.queryByText('Nombre')).toBeNull();
