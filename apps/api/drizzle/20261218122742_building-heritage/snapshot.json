@@ -1,0 +1,166 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "7de8ddb0-a77d-4e1f-b41b-65f6b38f4328",
+  "prevIds": ["4de1f74e-ca39-47bb-bdeb-6b19efcf9a22"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "building_characteristics",
+        "is_historic_monument"
+      ],
+      "writes": [
+        "s|col|public.building_characteristics.is_historic_monument",
+        "n|col|public.building_characteristics.is_historic_monument",
+        "e|col|public.building_characteristics.is_historic_monument"
+      ],
+      "reads": ["n|tbl|public.building_characteristics", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "building_characteristics",
+        "in_monument_surroundings"
+      ],
+      "writes": [
+        "s|col|public.building_characteristics.in_monument_surroundings",
+        "n|col|public.building_characteristics.in_monument_surroundings",
+        "e|col|public.building_characteristics.in_monument_surroundings"
+      ],
+      "reads": ["n|tbl|public.building_characteristics", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "building_characteristics",
+        "has_plan_heritage"
+      ],
+      "writes": [
+        "s|col|public.building_characteristics.has_plan_heritage",
+        "n|col|public.building_characteristics.has_plan_heritage",
+        "e|col|public.building_characteristics.has_plan_heritage"
+      ],
+      "reads": ["n|tbl|public.building_characteristics", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "building_characteristics",
+        "historic_monument_name"
+      ],
+      "writes": [
+        "s|col|public.building_characteristics.historic_monument_name",
+        "n|col|public.building_characteristics.historic_monument_name",
+        "e|col|public.building_characteristics.historic_monument_name"
+      ],
+      "reads": ["n|tbl|public.building_characteristics", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "building_characteristics",
+        "historic_monument_distance"
+      ],
+      "writes": [
+        "s|col|public.building_characteristics.historic_monument_distance",
+        "n|col|public.building_characteristics.historic_monument_distance",
+        "e|col|public.building_characteristics.historic_monument_distance"
+      ],
+      "reads": ["n|tbl|public.building_characteristics", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "building_characteristics",
+        "name": "is_historic_monument",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "building_characteristics",
+        "name": "in_monument_surroundings",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "building_characteristics",
+        "name": "has_plan_heritage",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "building_characteristics",
+        "name": "historic_monument_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "building_characteristics",
+        "name": "historic_monument_distance",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

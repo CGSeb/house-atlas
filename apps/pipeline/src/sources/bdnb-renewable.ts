@@ -1,15 +1,10 @@
 import {
+  BOOLEAN,
   type CodedColumns,
   type Nomenclature,
   coded,
   unknownValuesQuery,
 } from './nomenclature.ts';
-
-const BOOLEAN: Nomenclature = {
-  codes: { '1': 'true', '0': 'false' },
-  blanks: [],
-  unknown: null,
-};
 
 const MINOR_GEOTHERMAL: Nomenclature = {
   codes: {

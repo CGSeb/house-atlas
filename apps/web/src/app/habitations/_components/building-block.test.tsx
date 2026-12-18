@@ -29,6 +29,7 @@ const details: DwellingBuildingDetails = {
   dwellingCount: 1,
   renewablePotential: null,
   electricity: null,
+  heritage: null,
 };
 
 const condominium: DwellingCondominium = {

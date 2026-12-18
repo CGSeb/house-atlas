@@ -206,6 +206,7 @@ describe('DwellingsService', () => {
       dwellingCount: 1,
       renewablePotential: null,
       electricity: null,
+      heritage: null,
     });
     expect(findElectricity).not.toHaveBeenCalled();
     expect(dwelling.condominium).toEqual({

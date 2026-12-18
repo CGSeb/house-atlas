@@ -42,6 +42,7 @@ const building: DwellingBuildingDetails = {
   dwellingCount: 40,
   renewablePotential: null,
   electricity,
+  heritage: null,
 };
 
 const source: BlockSource = {

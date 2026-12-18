@@ -6,6 +6,7 @@ import { fetchBytes } from '../http.ts';
 import { parquetFile } from '../manifest.ts';
 import { keepRawFile } from '../raw-files.ts';
 import { sqlString } from '../sql.ts';
+import { heritageSelect, heritageWarnings } from './bdnb-heritage.ts';
 import { renewableSelect, renewableWarnings } from './bdnb-renewable.ts';
 import type { Source } from './source.ts';
 
@@ -19,6 +20,7 @@ const TABLES = [
   'batiment_groupe_rnc',
   'batiment_groupe_contrainte_opportunite_renovation',
   'batiment_groupe_dle_elec_multimillesime',
+  'batiment_groupe_urbanisme',
 ] as const;
 
 const readCsv = (file: string): string =>
@@ -58,6 +60,7 @@ const buildingGroups = ([
 
 const buildingCharacteristics = (files: readonly string[]): string => {
   const [, , landFiles = '', condominiums = '', renovation = ''] = files;
+  const heritage = files[6] ?? '';
   return `${buildingGroups(files)}
   SELECT b.rnb_id, b.group_id, s.building_count AS group_building_count,
     nullif(f.usage_niveau_1_txt, '') AS usage,
@@ -68,20 +71,30 @@ const buildingCharacteristics = (files: readonly string[]): string => {
     TRY_CAST(f.nb_log AS INTEGER) AS dwelling_count,
     b.height,
     nullif(r.numero_immat_principal, '') AS condominium_id,
-    ${renewableSelect('o')}
+    ${renewableSelect('o')},
+    ${heritageSelect('u')}
   FROM building b
   JOIN group_size s USING (group_id)
   LEFT JOIN ${readCsv(landFiles)} f ON f.batiment_groupe_id = b.group_id
   LEFT JOIN ${readCsv(condominiums)} r ON r.batiment_groupe_id = b.group_id
   LEFT JOIN ${readCsv(renovation)} o ON o.batiment_groupe_id = b.group_id
+  LEFT JOIN ${readCsv(heritage)} u ON u.batiment_groupe_id = b.group_id
   ORDER BY b.rnb_id`;
 };
 
-const renovationRows = (
+const groupRows = (
   files: readonly string[],
+  table: string,
 ): string => `${buildingGroups(files)}
-  SELECT * FROM ${readCsv(files[4] ?? '')}
+  SELECT * FROM ${readCsv(table)}
   WHERE batiment_groupe_id IN (SELECT group_id FROM building)`;
+
+const characteristicsWarnings = (files: readonly string[]): string => `
+  SELECT message FROM (
+    SELECT message FROM (${renewableWarnings(groupRows(files, files[4] ?? ''))})
+    UNION ALL
+    SELECT message FROM (${heritageWarnings(groupRows(files, files[6] ?? ''))})
+  ) ORDER BY message`;
 
 const MIN_METERS = 10;
 const MIN_PER_METER = 300;
@@ -143,7 +156,7 @@ export const bdnb: Source = {
     {
       table: 'building_characteristics',
       query: buildingCharacteristics(files),
-      warnings: renewableWarnings(renovationRows(files)),
+      warnings: characteristicsWarnings(files),
     },
     { table: 'building_electricity', query: electricityRows(files) },
   ],
