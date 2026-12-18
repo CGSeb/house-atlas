@@ -89,7 +89,7 @@ describe('the sources page', () => {
     {
       name: 'Base de données nationale des bâtiments (BDNB)',
       producer: 'CSTB',
-      use: "Utilisée pour les caractéristiques des bâtiments et la consommation d'électricité des immeubles.",
+      use: "Utilisée pour les caractéristiques des bâtiments, leur protection au titre du patrimoine et la consommation d'électricité des immeubles.",
       licence: 'Licence Ouverte 2.0',
       url: 'https://bdnb.io',
     },

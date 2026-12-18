@@ -95,9 +95,11 @@ describe('RenovationBlock', () => {
   it('shows a building favourable to the three renewable energies', () => {
     renderBlock(favourable);
 
-    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe(
-      'Énergies renouvelables',
-    );
+    expect(
+      screen
+        .getAllByRole('heading', { level: 3 })
+        .map(({ textContent }) => textContent),
+    ).toEqual(['Énergies renouvelables', 'Patrimoine']);
     expect(cards()).toEqual([
       'Solaire thermique',
       'Géothermie sur sondes',
@@ -123,9 +125,9 @@ describe('RenovationBlock', () => {
     ).toEqual([true, true, true]);
     expect(
       screen
-        .getByRole('heading', { level: 3 })
-        .classList.contains('text-tone-energy'),
-    ).toBe(true);
+        .getAllByRole('heading', { level: 3 })
+        .map(({ classList }) => classList.contains('text-tone-energy')),
+    ).toEqual([true, true]);
   });
 
   it('says an aquifer lacks room for two wells, on its own line', () => {
@@ -268,14 +270,8 @@ describe('RenovationBlock', () => {
       null,
       'Aucune donnée de la BDNB pour ce bâtiment',
     ],
-    [
-      'the building has no renewable indication',
-      '29SEZFRXTAXT',
-      details(null, 3),
-      'Aucune indication sur les énergies renouvelables pour ce bâtiment.',
-    ],
   ])(
-    'replaces the cards with one message when %s',
+    'replaces the whole block with one message when %s',
     (_, rnbId, buildingDetails, message) => {
       render(
         <RenovationBlock
@@ -289,6 +285,11 @@ describe('RenovationBlock', () => {
       expect(screen.queryAllByRole('listitem')).toEqual([]);
       expect(screen.queryByText(DISCLAIMER)).toBeNull();
       expect(screen.queryByText(ATTACHED)).toBeNull();
+      expect(screen.queryAllByRole('heading', { level: 3 })).toEqual([]);
+      expect(screen.getByText(message).parentElement?.textContent).toBe(
+        message,
+      );
+      expect(screen.queryByText(/Patrimoine|Aucune protection/)).toBeNull();
     },
   );
 });
