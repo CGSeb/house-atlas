@@ -7,6 +7,8 @@ const meta: Meta<typeof BuildingBlock> = {
   parameters: { layout: 'padded' },
   args: {
     rnbId: '1K3ZEF251TEQ',
+    permits: [],
+    parcelCount: 1,
     source: {
       title: 'Sources',
       name: 'RNB, BDNB (CSTB)',
