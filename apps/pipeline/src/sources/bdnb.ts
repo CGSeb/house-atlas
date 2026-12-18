@@ -12,6 +12,7 @@ import {
   heatNetworkWarnings,
 } from './bdnb-heat-network.ts';
 import { heritageSelect, heritageWarnings } from './bdnb-heritage.ts';
+import { permitsOutput } from './bdnb-permits.ts';
 import { renewableSelect, renewableWarnings } from './bdnb-renewable.ts';
 import {
   keptSocialHousing,
@@ -33,6 +34,8 @@ const TABLES = [
   'batiment_groupe_urbanisme',
   'batiment_groupe_rpls',
   'batiment_groupe_indicateur_reseau_chaud_froid',
+  'sitadel',
+  'rel_parcelle_sitadel',
 ] as const;
 
 const readCsv = (file: string): string =>
@@ -186,5 +189,6 @@ export const bdnb: Source = {
       warnings: characteristicsWarnings(files),
     },
     { table: 'building_electricity', query: electricityRows(files) },
+    permitsOutput(readCsv(files[10] ?? ''), readCsv(files[9] ?? '')),
   ],
 };

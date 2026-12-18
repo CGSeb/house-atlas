@@ -10,4 +10,5 @@ export * from './neighbourhood.js';
 export * from './neighbourhood-prices.js';
 export * from './neighbourhood-rents.js';
 export * from './nearby-services.js';
+export * from './permit.js';
 export * from './territory.js';

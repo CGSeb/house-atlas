@@ -206,6 +206,11 @@ export const CHECKS: readonly Check[] = [
     minimum: 0.96,
     sql: share('property_sale s', exists('parcel p', 'p.id = s.parcel_id')),
   },
+  {
+    id: 'permit-parcel-exists',
+    minimum: 0.95,
+    sql: share('parcel_permit t', exists('parcel p', 'p.id = t.parcel_id')),
+  },
   liesNearAnAddress('amenity'),
   liesNearAnAddress('school'),
   liesNearAnAddress('transit_stop'),

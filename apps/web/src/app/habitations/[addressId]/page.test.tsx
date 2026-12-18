@@ -26,6 +26,7 @@ const complete = {
   parcels: [],
   iris: null,
   retrievedOn: { ban: '2026-11-18' },
+  permits: [],
 };
 
 const NOT_FOUND = 'NEXT_HTTP_ERROR_FALLBACK;404';

@@ -1,4 +1,4 @@
-interface SourceOutput {
+export interface SourceOutput {
   table: string;
   query: string;
   warnings?: string;

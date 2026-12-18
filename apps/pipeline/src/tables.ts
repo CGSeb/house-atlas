@@ -1,3 +1,5 @@
+import { BDNB_TABLES } from './bdnb-tables.ts';
+
 export interface LoadTable {
   table: string;
   /** Columns of the frozen extract, with their PostgreSQL type. */
@@ -116,42 +118,7 @@ export const TABLES: readonly LoadTable[] = [
     annual_cost: 'double precision',
     final_energy: 'double precision',
   }),
-  plain('building_characteristics', {
-    rnb_id: 'text',
-    group_id: 'text',
-    group_building_count: 'integer',
-    usage: 'text',
-    construction_year: 'integer',
-    wall_materials: 'text',
-    roof_materials: 'text',
-    level_count: 'integer',
-    dwelling_count: 'integer',
-    height: 'double precision',
-    condominium_id: 'text',
-    solar_thermal_favourable: 'boolean',
-    probe_geothermal_favourable: 'boolean',
-    probe_minor_geothermal: 'text',
-    aquifer_geothermal_favourable: 'boolean',
-    aquifer_minor_geothermal: 'text',
-    aquifer_geothermal_potential: 'text',
-    aquifer_well_space: 'boolean',
-    is_historic_monument: 'boolean',
-    in_monument_surroundings: 'boolean',
-    has_plan_heritage: 'boolean',
-    historic_monument_name: 'text',
-    historic_monument_distance: 'integer',
-    social_dwelling_count: 'integer',
-    has_accessible_social_dwelling: 'boolean',
-    heat_network_distance: 'text',
-    heat_network_planned: 'boolean',
-    in_heat_network_priority_area: 'boolean',
-  }),
-  plain('building_electricity', {
-    group_id: 'text',
-    year: 'integer',
-    meter_count: 'double precision',
-    consumption: 'double precision',
-  }),
+  ...Object.entries(BDNB_TABLES).map(([table, source]) => plain(table, source)),
   plain('condominium', {
     id: 'text',
     name: 'text',

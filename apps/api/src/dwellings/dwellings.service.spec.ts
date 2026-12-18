@@ -113,31 +113,28 @@ function query(rows: unknown[], calls: Calls): unknown {
         return step();
       },
       limit: step,
+      groupBy: step,
     });
   return step();
 }
 
-interface Tables {
-  ofAddress?: unknown[];
-  ofBuilding?: unknown[];
-  parcels?: unknown[];
-  zones?: unknown[];
-  extracts?: unknown[];
-  buildings?: unknown[];
-}
+const SELECTS = [
+  'ofAddress',
+  'parcels',
+  'zones',
+  'extracts',
+  'buildings',
+  'permits',
+  'ofBuilding',
+] as const;
+
+type Tables = Partial<Record<(typeof SELECTS)[number], unknown[]>>;
 
 function serviceFinding(found: AddressSuggestion | null, tables: Tables) {
   const calls: Calls = { wheres: [], orders: [] };
   const select = vi.fn<() => unknown>();
-  for (const rows of [
-    tables.ofAddress,
-    tables.parcels,
-    tables.zones,
-    tables.extracts,
-    tables.buildings,
-    tables.ofBuilding,
-  ]) {
-    select.mockReturnValueOnce(query(rows ?? [], calls));
+  for (const name of SELECTS) {
+    select.mockReturnValueOnce(query(tables[name] ?? [], calls));
   }
   const findOne = vi
     .fn<AddressSearchService['findOne']>()
@@ -183,10 +180,11 @@ describe('DwellingsService', () => {
       parcels,
       iris: { ...zone, kind: 'housing' },
       retrievedOn: { ban: '2026-11-18', dpe: '2026-11-20' },
+      permits: [],
     });
     expect(DwellingSchema.parse(dwelling)).toEqual(dwelling);
     expect(findOne).toHaveBeenCalledWith('31044_0329_00018');
-    expect(select).toHaveBeenCalledTimes(5);
+    expect(select).toHaveBeenCalledTimes(6);
   });
 
   it('describes the building and its registered condominium', async () => {
@@ -276,8 +274,9 @@ describe('DwellingsService', () => {
       parcels: [],
       iris: null,
       retrievedOn: {},
+      permits: [],
     });
-    expect(select).toHaveBeenCalledTimes(4);
+    expect(select).toHaveBeenCalledTimes(5);
   });
 
   it('has no diagnosis when neither the address nor its building has one', async () => {
@@ -287,7 +286,7 @@ describe('DwellingsService', () => {
 
     expect(dwelling.diagnosis).toBeNull();
     expect(dwelling.constructionYear).toBeNull();
-    expect(select).toHaveBeenCalledTimes(6);
+    expect(select).toHaveBeenCalledTimes(7);
   });
 
   it.each([
