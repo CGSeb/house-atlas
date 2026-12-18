@@ -107,6 +107,14 @@
       "retrievedOn": "2026-12-18"
     },
     {
+      "table": "heat_island",
+      "source": "bdnb",
+      "origin": "https://open-data.s3.fr-par.scw.cloud/bdnb_millesime_2026-02-b/millesime_2026-02-b_dep31/open_data_millesime_2026-02-b_dep31_csv.zip",
+      "rows": 1955,
+      "sha256": "e6c43abd177629231be9b9e621e4fa75e39dcd0c5b69444839f30ab54b72683a",
+      "retrievedOn": "2026-12-18"
+    },
+    {
       "table": "iris_zone",
       "source": "iris",
       "origin": "https://data.geopf.fr/wfs/ows",

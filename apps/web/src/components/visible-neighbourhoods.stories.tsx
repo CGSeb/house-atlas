@@ -46,6 +46,7 @@ function summary(
         counts: labels,
       },
       constructionPeriods: { diagnoses: 0, counts: [] },
+      heatIsland: null,
     },
     prices: {
       code,

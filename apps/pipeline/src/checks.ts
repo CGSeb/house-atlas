@@ -20,6 +20,7 @@ export interface CheckResult {
 }
 
 const NEW_DIAGNOSES_ATTACHED_AT_REFERENCE_EXTRACT = 295;
+const HEAT_ISLAND_AREAS_AT_REFERENCE_VINTAGE = 1955;
 
 const share = (from: string, condition: string): string =>
   `SELECT count(*) FILTER (WHERE ${condition})::int AS matched, count(*)::int AS total FROM ${from}`;
@@ -210,6 +211,11 @@ export const CHECKS: readonly Check[] = [
     id: 'permit-parcel-exists',
     minimum: 0.95,
     sql: share('parcel_permit t', exists('parcel p', 'p.id = t.parcel_id')),
+  },
+  {
+    id: 'heat-island-covers-the-studied-areas',
+    minimum: 0.99,
+    sql: `SELECT count(*)::int AS matched, ${HEAT_ISLAND_AREAS_AT_REFERENCE_VINTAGE} AS total FROM heat_island`,
   },
   liesNearAnAddress('amenity'),
   liesNearAnAddress('school'),
