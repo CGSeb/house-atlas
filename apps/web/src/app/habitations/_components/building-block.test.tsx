@@ -79,7 +79,11 @@ describe('BuildingBlock', () => {
     );
 
     expect(screen.getByText('Identifiant RNB 29SEZFRXTAXT')).toBeDefined();
-    expect(headings()).toEqual(['Construction', 'Dimensions']);
+    expect(headings()).toEqual([
+      'Construction',
+      'Dimensions',
+      'Logements sociaux',
+    ]);
     expect(cardLabels()).toEqual([
       'Usage',
       'Année de construction',

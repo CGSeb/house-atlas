@@ -121,7 +121,7 @@ Chaque bloc se termine par sa source, repliée sur une ligne avec sa date (« So
 ### Bâtiment
 
 - L'identifiant du bâtiment dans le Référentiel national des bâtiments (RNB) ouvre le bloc.
-- Quand ces informations décrivent un groupe de bâtiments accolés, un encadré en tête de bloc le dit, avec l'identifiant RNB : « Ces informations portent sur un ensemble de 3 bâtiments accolés. » La hauteur reste celle du bâtiment de l'adresse.
+- Quand ces informations décrivent un groupe de bâtiments accolés, un encadré en tête de bloc le dit, une seule fois, avec l'identifiant RNB : « Ces informations portent sur un ensemble de 3 bâtiments accolés. » Il vaut pour tout le bloc, logements sociaux compris. La hauteur reste celle du bâtiment de l'adresse.
 - Puis des cartes, sous « Construction » (usage, année, murs, toit) et « Dimensions » (niveaux, hauteur, logements) :
   - **Usage** : « habitat individuel », « habitat collectif », « bureaux, commerces ou services », « activité industrielle » ou « dépendance (garage, abri…) ».
   - **Année de construction**, « Selon les fichiers fonciers ».
@@ -129,7 +129,14 @@ Chaque bloc se termine par sa source, repliée sur une ligne avec sa date (« So
   - **Niveaux** : « 1 niveau (plain-pied) », « 2 niveaux (rez-de-chaussée + 1 étage) ».
   - **Hauteur** : arrondie au mètre, « environ 6 m ». Une hauteur invraisemblable, de moins de 1,5 m par niveau, est « non renseignée » ; le nombre de niveaux reste affiché.
   - **Logements** : « 1 logement », « 12 logements », « Aucun logement recensé ».
-- Sources : « RNB, BDNB (CSTB) », en entier « Référentiel national des bâtiments ; BDNB (CSTB), à partir des fichiers fonciers (DGFiP) et de la BD TOPO (IGN) ».
+- Le bloc se termine par le groupe « Logements sociaux », qui dit si le bâtiment compte des logements sociaux, combien, et si au moins un est accessible. Deux cartes, dans cet ordre :
+  - **Nombre** : « 12 logements sociaux », « 1 200 logements sociaux ». La ligne de détail le compare au nombre de logements de la carte **Logements** : « Sur les 24 logements recensés » quand il y en a plus, « Tous les logements recensés » quand il y en a autant. Quand ce nombre manque ou est plus petit que celui des logements sociaux, pas de ligne de détail. Un groupe compte toujours au moins 2 logements sociaux.
+  - **Accessibilité** : « Au moins un logement accessible », « Aucun logement accessible signalé » ou « Non renseignée », avec « Aux personnes à mobilité réduite ».
+- Sous les cartes : « Logements du parc locatif des bailleurs sociaux, selon leur déclaration au 1er janvier 2025. »
+- Sans immeuble ni groupe de logements sociaux recensé, un message remplace les cartes et la phrase sous le titre « Logements sociaux » (voir « Messages ») : la fiche ne dit jamais qu'un bâtiment n'a pas de logement social, car un logement social isolé n'est pas signalé.
+- Les logements sociaux ne donnent ni alerte ni tuile dans le résumé.
+- Sans bâtiment rattaché ou sans données de la BDNB, le message du bloc le remplace en entier, sans le groupe « Logements sociaux » ni son titre.
+- Sources : « RNB, BDNB (CSTB) », en entier « Référentiel national des bâtiments ; BDNB (CSTB), à partir des fichiers fonciers (DGFiP), de la BD TOPO (IGN) et du répertoire des logements locatifs des bailleurs sociaux (SDES) ».
 
 ### Rénovation
 
@@ -209,6 +216,7 @@ La date d'une source repliée est la plus récente de ses données.
 | Ligne du bloc Bâtiment manquante                                                    | « Usage non renseigné », « Matériau non renseigné », « Nombre de niveaux non renseigné », « Hauteur non renseignée », « Nombre de logements non renseigné »                                                                                                                                                                                                     |
 | Pas d'indication sur les énergies renouvelables                                     | « Aucune indication sur les énergies renouvelables pour ce bâtiment. », sous « Énergies renouvelables » du bloc Rénovation, à la place de ses cartes et de sa phrase ; ce message n'existe que sur la fiche, pas dans le panneau de la carte                                                                                                                    |
 | Pas de protection repérée au titre du patrimoine                                    | « Aucune protection repérée pour ce bâtiment. Cette source n'identifie ni les sites patrimoniaux remarquables ni les sites classés ou inscrits : vérifiez en mairie avant des travaux extérieurs. », sous « Patrimoine » du bloc Rénovation, à la place de ses cartes et de ses phrases ; ce message n'existe que sur la fiche, pas dans le panneau de la carte |
+| Pas d'immeuble ni de groupe de logements sociaux recensé                            | « Aucun immeuble ou groupe de logements sociaux recensé ici. Un logement social isolé n'est pas signalé. », sous « Logements sociaux » du bloc Bâtiment, à la place de ses cartes et de sa phrase ; ce message n'existe que sur la fiche, pas dans le panneau de la carte                                                                                       |
 | Pas de copropriété immatriculée                                                     | « Aucune copropriété immatriculée n'est rattachée à ce bâtiment. »                                                                                                                                                                                                                                                                                              |
 | Ligne du bloc Copropriété manquante                                                 | « Période de construction non renseignée », « Type de syndic non renseigné »                                                                                                                                                                                                                                                                                    |
 | Carte du chauffage, de l'isolation ou de la consommation sans valeur                | « Non renseignée » (Isolation, Ventilation, Climatisation, Consommation) ou « Non renseigné » (Chauffage, Eau chaude, Confort d'été, Coût annuel), sur la fiche seulement, pas dans le panneau de la carte                                                                                                                                                      |

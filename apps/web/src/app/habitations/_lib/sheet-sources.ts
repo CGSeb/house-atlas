@@ -36,7 +36,7 @@ const BLOCK_SOURCES = {
     name: 'RNB, BDNB (CSTB)',
     parts: [
       {
-        name: 'Référentiel national des bâtiments ; BDNB (CSTB), à partir des fichiers fonciers (DGFiP) et de la BD TOPO (IGN)',
+        name: 'Référentiel national des bâtiments ; BDNB (CSTB), à partir des fichiers fonciers (DGFiP), de la BD TOPO (IGN) et du répertoire des logements locatifs des bailleurs sociaux (SDES)',
         ids: ['rnb', 'bdnb'],
       },
     ],

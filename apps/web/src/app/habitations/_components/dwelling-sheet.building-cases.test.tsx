@@ -214,3 +214,29 @@ describe('DwellingSheet of a historic monument', () => {
     expect(monument.text).not.toMatch(/monument|patrimoine/i);
   });
 });
+
+describe('DwellingSheet of a building with social housing', () => {
+  afterEach(afterEachTest);
+
+  async function summary(
+    socialHousing: DwellingBuildingDetails['socialHousing'],
+  ) {
+    show({ ...alsaceLorraine, buildingDetails: { ...details, socialHousing } });
+    const alerts = await alertTexts();
+    const region = screen.getByRole('region', { name: 'En bref' });
+    const text = region.textContent;
+    afterEachTest();
+    return { alerts, text };
+  }
+
+  it('adds no alert and changes nothing in the summary', async () => {
+    const plain = await summary(null);
+    const social = await summary({
+      dwellingCount: 12,
+      hasAccessibleDwelling: true,
+    });
+
+    expect(social).toEqual(plain);
+    expect(social.text).not.toMatch(/social|sociaux/i);
+  });
+});
