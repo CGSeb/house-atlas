@@ -47,7 +47,7 @@ const meta: Meta<typeof RenovationBlock> = {
       name: 'BDNB (CSTB)',
       date: '18/11/2026',
       details: [
-        'BDNB (CSTB), à partir des études BatEnR du Cerema (cadastre solaire, données géothermiques du BRGM), de la base Mérimée (ministère de la Culture) et du Géoportail de l’urbanisme',
+        'BDNB (CSTB), à partir des études BatEnR du Cerema (cadastre solaire, données géothermiques du BRGM), de France Chaleur Urbaine, des données locales de l’énergie (SDES), de la base Mérimée (ministère de la Culture) et du Géoportail de l’urbanisme',
       ],
     },
   },

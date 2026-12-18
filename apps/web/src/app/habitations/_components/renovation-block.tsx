@@ -21,6 +21,7 @@ import {
 import type { BlockSource } from '../_lib/sheet-sources';
 import { hasHeritageCards } from '../_lib/heritage-format';
 import { MessageGroup } from './message-group';
+import { HeatNetworkGroup } from './renovation-heat-network';
 import { HeritageGroup } from './renovation-heritage';
 import { SheetBlock } from './sheet-block';
 
@@ -95,8 +96,12 @@ function RenewableGroup({
 }
 
 function RenovationGroups({ details }: { details: DwellingBuildingDetails }) {
-  const { groupBuildingCount, renewablePotential, heritage } = details;
-  const hasCards = renewablePotential !== null || hasHeritageCards(heritage);
+  const { groupBuildingCount, renewablePotential, heritage, heatNetwork } =
+    details;
+  const hasCards =
+    renewablePotential !== null ||
+    heatNetwork !== null ||
+    hasHeritageCards(heritage);
   return (
     <div className="space-y-5">
       {groupBuildingCount > 1 && hasCards ? (
@@ -105,6 +110,7 @@ function RenovationGroups({ details }: { details: DwellingBuildingDetails }) {
         </Callout>
       ) : null}
       <RenewableGroup potential={renewablePotential} />
+      <HeatNetworkGroup heatNetwork={heatNetwork} />
       <HeritageGroup heritage={heritage} />
     </div>
   );
