@@ -15,7 +15,7 @@ import { createTestDatabase } from './database.js';
 
 const POINT = 'SRID=4326;POINT(1.45 43.6)';
 
-export const COLLECTIVE_HOUSING = 'Résidentiel collectif';
+const COLLECTIVE_HOUSING = 'Résidentiel collectif';
 
 export interface ElectricityGroup {
   id: string;
