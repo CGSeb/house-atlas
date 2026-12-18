@@ -101,7 +101,7 @@ describe('RenovationBlock', () => {
       screen
         .getAllByRole('heading', { level: 3 })
         .map(({ textContent }) => textContent),
-    ).toEqual(['Énergies renouvelables', 'Patrimoine']);
+    ).toEqual(['Énergies renouvelables', 'Réseau de chaleur', 'Patrimoine']);
     expect(cards()).toEqual([
       'Solaire thermique',
       'Géothermie sur sondes',
@@ -129,7 +129,7 @@ describe('RenovationBlock', () => {
       screen
         .getAllByRole('heading', { level: 3 })
         .map(({ classList }) => classList.contains('text-tone-energy')),
-    ).toEqual([true, true]);
+    ).toEqual([true, true, true]);
   });
 
   it('says an aquifer lacks room for two wells, on its own line', () => {

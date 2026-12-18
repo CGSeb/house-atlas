@@ -39,6 +39,11 @@ const MISSING_HERITAGE =
   'Aucune protection repérée pour ce bâtiment. Cette source n’identifie ni les sites patrimoniaux remarquables ni les sites classés ou inscrits : vérifiez en mairie avant des travaux extérieurs.';
 const MISSING_RENEWABLE =
   'Aucune indication sur les énergies renouvelables pour ce bâtiment.';
+const HEAT_NETWORK = [
+  '# Réseau de chaleur',
+  'Aucun réseau de chaleur repéré près de ce bâtiment. Les maisons sont rarement étudiées.',
+  'Estimation à partir des réseaux et des projets connus : un bâtiment déjà raccordé peut ne pas être repéré ici.',
+];
 
 const surroundings = (
   name: string | null,
@@ -120,6 +125,7 @@ describe('RenovationBlock heritage group', () => {
       '# Énergies renouvelables',
       ...RENEWABLE_CARDS,
       DISCLAIMER,
+      ...HEAT_NETWORK,
       '# Patrimoine',
       'card: Monuments historiques | Repéré comme monument historique | Château de Thégra',
       MONUMENT_NOTE,
@@ -211,6 +217,7 @@ describe('RenovationBlock heritage group', () => {
     expect(outline()).toEqual([
       '# Énergies renouvelables',
       MISSING_RENEWABLE,
+      ...HEAT_NETWORK,
       '# Patrimoine',
       'card: Monuments historiques | Repéré comme monument historique | Château de Thégra',
       MONUMENT_NOTE,
@@ -223,6 +230,7 @@ describe('RenovationBlock heritage group', () => {
     expect(outline()).toEqual([
       '# Énergies renouvelables',
       MISSING_RENEWABLE,
+      ...HEAT_NETWORK,
       '# Patrimoine',
       MISSING_HERITAGE,
     ]);
@@ -250,6 +258,7 @@ describe('RenovationBlock attached buildings callout', () => {
     expect(outline()).toEqual([
       '# Énergies renouvelables',
       MISSING_RENEWABLE,
+      ...HEAT_NETWORK,
       '# Patrimoine',
       MISSING_HERITAGE,
     ]);

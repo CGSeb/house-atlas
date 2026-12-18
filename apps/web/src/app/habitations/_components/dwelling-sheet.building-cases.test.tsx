@@ -241,3 +241,28 @@ describe('DwellingSheet of a building with social housing', () => {
     expect(social.text).not.toMatch(/social|sociaux/i);
   });
 });
+
+describe('DwellingSheet of a building in a heat network priority area', () => {
+  afterEach(afterEachTest);
+
+  async function summary(heatNetwork: DwellingBuildingDetails['heatNetwork']) {
+    show({ ...alsaceLorraine, buildingDetails: { ...details, heatNetwork } });
+    const alerts = await alertTexts();
+    const region = screen.getByRole('region', { name: 'En bref' });
+    const text = region.textContent;
+    afterEachTest();
+    return { alerts, text };
+  }
+
+  it('adds no alert and changes nothing in the summary', async () => {
+    const plain = await summary(null);
+    const priority = await summary({
+      distance: 'under100m',
+      planned: false,
+      priorityArea: true,
+    });
+
+    expect(priority).toEqual(plain);
+    expect(priority.text).not.toMatch(/réseau|chaleur|raccord|périmètre/i);
+  });
+});
