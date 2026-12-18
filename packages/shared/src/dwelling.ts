@@ -251,6 +251,13 @@ const BuildingHeritageSchema = z.object({
 
 export type BuildingHeritage = z.infer<typeof BuildingHeritageSchema>;
 
+const BuildingSocialHousingSchema = z.object({
+  dwellingCount: z.number().int().min(2),
+  hasAccessibleDwelling: z.boolean().nullable(),
+});
+
+export type BuildingSocialHousing = z.infer<typeof BuildingSocialHousingSchema>;
+
 const DwellingBuildingDetailsSchema = z.object({
   groupBuildingCount: z.number().int().positive(),
   usage: z.enum(BUILDING_USAGES).nullable(),
@@ -263,6 +270,7 @@ const DwellingBuildingDetailsSchema = z.object({
   renewablePotential: RenewablePotentialSchema.nullable(),
   electricity: BuildingElectricitySchema.nullable(),
   heritage: BuildingHeritageSchema.nullable(),
+  socialHousing: BuildingSocialHousingSchema.nullable(),
 });
 
 export type DwellingBuildingDetails = z.infer<

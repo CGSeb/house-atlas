@@ -39,3 +39,4 @@ Un détail d'implémentation qu'un relecteur comprend en lisant le code n'en mé
 | [0016](0016-territoire-local-toulouse.md)         | Un territoire local plus large, hors du dépôt                  | Acceptée           |
 | [0017](0017-consommation-electrique-reelle.md)    | La consommation d'électricité réelle, à partir de 10 compteurs | Acceptée           |
 | [0018](0018-nom-des-monuments-historiques.md)     | Le nom officiel d'un monument historique peut être affiché     | Acceptée           |
+| [0019](0019-logements-sociaux-au-moins-deux.md)   | Les logements sociaux d'un bâtiment, à partir de 2             | Acceptée           |
