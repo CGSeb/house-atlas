@@ -186,7 +186,7 @@ describe('DwellingSheet blocks', () => {
       ],
       Bâtiment: [
         'Sources : RNB, BDNB (CSTB) · 18/11/2026 · détail',
-        'Référentiel national des bâtiments ; BDNB (CSTB), à partir des fichiers fonciers (DGFiP) et de la BD TOPO (IGN), données récupérées le 18/11/2026',
+        'Référentiel national des bâtiments ; BDNB (CSTB), à partir des fichiers fonciers (DGFiP), de la BD TOPO (IGN) et du répertoire des logements locatifs des bailleurs sociaux (SDES), données récupérées le 18/11/2026',
       ],
       Rénovation: [
         'Source : BDNB (CSTB) · 18/11/2026 · détail',

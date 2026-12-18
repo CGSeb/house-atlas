@@ -24,6 +24,7 @@ import {
   wallMaterialsLabel,
 } from '../_lib/building-format';
 import type { BlockSource } from '../_lib/sheet-sources';
+import { SocialHousingGroup } from './building-social-housing';
 import { SheetBlock } from './sheet-block';
 
 interface BuildingBlockProps {
@@ -126,6 +127,7 @@ function BuildingContent({
       />
       <div className="mt-4 space-y-5">
         <BuildingCards details={details} />
+        <SocialHousingGroup details={details} />
       </div>
     </>
   );

@@ -1,3 +1,4 @@
+import type { DwellingBuildingDetails } from '@house-atlas/shared';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { BuildingBlock } from './building-block';
 
@@ -72,6 +73,42 @@ export const UnknownFacts: Story = {
       electricity: null,
       heritage: null,
       socialHousing: null,
+    },
+  },
+};
+
+const socialBuilding: DwellingBuildingDetails = {
+  groupBuildingCount: 1,
+  usage: 'collectiveHousing',
+  constructionYear: 1972,
+  wallMaterials: ['concrete'],
+  roofMaterials: ['concrete'],
+  levelCount: 6,
+  height: 18,
+  dwellingCount: 24,
+  renewablePotential: null,
+  electricity: null,
+  heritage: null,
+  socialHousing: { dwellingCount: 12, hasAccessibleDwelling: true },
+};
+
+export const SocialHousing: Story = { args: { details: socialBuilding } };
+
+export const AllDwellingsSocial: Story = {
+  args: {
+    details: {
+      ...socialBuilding,
+      socialHousing: { dwellingCount: 24, hasAccessibleDwelling: false },
+    },
+  },
+};
+
+export const SocialHousingWithoutTotal: Story = {
+  args: {
+    details: {
+      ...socialBuilding,
+      dwellingCount: null,
+      socialHousing: { dwellingCount: 12, hasAccessibleDwelling: null },
     },
   },
 };
