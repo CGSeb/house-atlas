@@ -14,7 +14,7 @@ describe('database schema (e2e, real PostGIS)', () => {
   const tables = Object.values(schema).filter((value) => isTable(value));
 
   it('declares the territory tables', () => {
-    expect(tables).toHaveLength(20);
+    expect(tables).toHaveLength(21);
   });
 
   it.each(tables.map((table) => [table]))(

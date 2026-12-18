@@ -131,6 +131,14 @@
       "retrievedOn": "2026-11-18"
     },
     {
+      "table": "parcel_permit",
+      "source": "bdnb",
+      "origin": "https://open-data.s3.fr-par.scw.cloud/bdnb_millesime_2026-02-b/millesime_2026-02-b_dep31/open_data_millesime_2026-02-b_dep31_csv.zip",
+      "rows": 544,
+      "sha256": "21df6b82dd2428dc2eba7b13b6c26d59a8185de1055469134178903bf2a39c7f",
+      "retrievedOn": "2026-12-18"
+    },
+    {
       "table": "prevention_plan",
       "source": "gaspar",
       "origin": "https://files.georisques.fr/GASPAR/gaspar.zip",

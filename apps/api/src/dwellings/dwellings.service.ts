@@ -4,6 +4,7 @@ import type {
   Dwelling,
   DwellingIris,
   DwellingParcel,
+  DwellingPermit,
 } from '@house-atlas/shared';
 import { type SQL, and, asc, eq, isNotNull, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
@@ -15,6 +16,7 @@ import { SOCIAL_HOUSING_COLUMNS } from './building-social-housing.js';
 import { BuildingElectricityService } from './building-electricity.service.js';
 import { CollectiveDiagnosesService } from './collective-diagnoses.service.js';
 import { DETAIL_COLUMNS, diagnosisDetails } from './diagnosis-details.js';
+import { PERMIT_COLUMNS, dwellingPermit } from './dwelling-permits.js';
 import { RENEWABLE_COLUMNS } from './renewable-potential.js';
 import {
   address,
@@ -23,6 +25,7 @@ import {
   energyDiagnosis,
   irisZone,
   parcel,
+  parcelPermit,
   sourceExtract,
 } from '../db/schema.js';
 
@@ -61,15 +64,23 @@ export class DwellingsService {
     if (found === null) {
       throw new NotFoundException(`No address ${addressId}`);
     }
-    const [retained, parcels, iris, retrievedOn, building, collective] =
-      await Promise.all([
-        this.retainedDiagnosis(addressId, found.rnbId),
-        this.parcels(addressId),
-        this.iris(addressId),
-        this.retrievedOn(),
-        this.building(found.rnbId),
-        this.collectiveDiagnosesService.find(addressId, found.rnbId),
-      ]);
+    const [
+      retained,
+      parcels,
+      iris,
+      retrievedOn,
+      building,
+      collective,
+      permits,
+    ] = await Promise.all([
+      this.retainedDiagnosis(addressId, found.rnbId),
+      this.parcels(addressId),
+      this.iris(addressId),
+      this.retrievedOn(),
+      this.building(found.rnbId),
+      this.collectiveDiagnosesService.find(addressId, found.rnbId),
+      this.permits(addressId),
+    ]);
     return {
       address: found,
       ...retained,
@@ -78,6 +89,7 @@ export class DwellingsService {
       parcels,
       iris,
       retrievedOn,
+      permits,
     };
   }
 
@@ -201,6 +213,26 @@ export class DwellingsService {
       .leftJoin(parcel, eq(parcel.id, addressParcel))
       .where(eq(address.id, addressId))
       .orderBy(addressParcel);
+  }
+
+  private async permits(addressId: string): Promise<DwellingPermit[]> {
+    const records = await this.db
+      .select({
+        ...PERMIT_COLUMNS,
+        hasParcelLink: sql<boolean>`bool_or(${parcelPermit.link} = 'parcel')`,
+      })
+      .from(parcelPermit)
+      .innerJoin(
+        address,
+        sql`${parcelPermit.parcelId} = ANY(${address.parcelIds})`,
+      )
+      .where(eq(address.id, addressId))
+      .groupBy(...Object.values(PERMIT_COLUMNS))
+      .orderBy(
+        sql`${parcelPermit.authorizedOn} DESC NULLS LAST`,
+        asc(parcelPermit.permitNumber),
+      );
+    return records.flatMap((record) => dwellingPermit(record) ?? []);
   }
 
   private async iris(addressId: string): Promise<DwellingIris | null> {

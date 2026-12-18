@@ -110,6 +110,7 @@ export const florealDwelling: Dwelling = {
     education: '2026-11-20',
     tisseo: '2026-11-18',
   },
+  permits: [],
 };
 
 export const gerardPhilipe: Dwelling = {
