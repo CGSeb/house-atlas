@@ -114,7 +114,7 @@ function plausibleHeight(
 
 export function buildingDetails(
   record: BuildingRecord,
-): DwellingBuildingDetails {
+): Omit<DwellingBuildingDetails, 'electricity'> {
   return {
     groupBuildingCount: record.groupBuildingCount,
     usage: known(USAGES, record.usage),

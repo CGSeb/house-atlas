@@ -38,6 +38,7 @@ const details = (
   height: 5.2,
   dwellingCount: 1,
   renewablePotential,
+  electricity: null,
 });
 
 const ELIGIBLE = 'Déclaration simple (géothermie de minime importance)';

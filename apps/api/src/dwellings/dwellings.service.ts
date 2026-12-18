@@ -9,6 +9,7 @@ import { type SQL, and, asc, eq, isNotNull, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { AddressSearchService } from '../address-search/address-search.service.js';
 import { buildingDetails, condominium } from './building-details.js';
+import { BuildingElectricityService } from './building-electricity.service.js';
 import { CollectiveDiagnosesService } from './collective-diagnoses.service.js';
 import { DETAIL_COLUMNS, diagnosisDetails } from './diagnosis-details.js';
 import { RENEWABLE_COLUMNS } from './renewable-potential.js';
@@ -48,6 +49,7 @@ export class DwellingsService {
     @InjectDrizzle() private readonly db: NodePgDatabase,
     private readonly addressSearchService: AddressSearchService,
     private readonly collectiveDiagnosesService: CollectiveDiagnosesService,
+    private readonly buildingElectricityService: BuildingElectricityService,
   ) {}
 
   /** What the open data says about an address: its building, diagnosis, parcels and IRIS zone. */
@@ -80,6 +82,7 @@ export class DwellingsService {
     if (rnbId === null) return NO_BUILDING;
     const [found] = await this.db
       .select({
+        groupId: buildingCharacteristics.groupId,
         details: {
           groupBuildingCount: buildingCharacteristics.groupBuildingCount,
           usage: buildingCharacteristics.usage,
@@ -110,8 +113,13 @@ export class DwellingsService {
       .where(eq(buildingCharacteristics.rnbId, rnbId))
       .limit(1);
     if (found === undefined) return NO_BUILDING;
+    const details = buildingDetails(found.details);
+    const electricity =
+      details.usage === 'collectiveHousing'
+        ? await this.buildingElectricityService.find(found.groupId)
+        : null;
     return {
-      buildingDetails: buildingDetails(found.details),
+      buildingDetails: { ...details, electricity },
       condominium:
         found.condominium === null ? null : condominium(found.condominium),
     };

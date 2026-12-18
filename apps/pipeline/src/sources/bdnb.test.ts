@@ -53,16 +53,31 @@ async function extracted() {
       'bg-small;éligible;inconnu;1;éligible;1;1;1',
       'bg-outside;éligible;hors liste;1;éligible;1;1;1',
     ]),
+    csv('electricity.csv', [
+      'batiment_groupe_id;code_departement_insee;millesime;nb_pdl_res;nb_pdl_pro;conso_res;conso_pro',
+      'bg-large;"31";"2018";10.000;2.000;3000.000;90000.000',
+      'bg-large;"31";"2019";9.900;0.000;29700.000;0.000',
+      'bg-large;"31";"2020";10.500;0.000;157500.000;0.000',
+      'bg-large;"31";"2021";10.000;0.000;2999.000;0.000',
+      'bg-large;"31";"2022";10.000;0.000;150001.000;0.000',
+      'bg-large;"31";"2023";;0.000;5000.000;0.000',
+      'bg-large;"31";"2024";12.000;0.000;n/a;0.000',
+      'bg-large;"31";;12.000;0.000;24000.000;0.000',
+      'bg-outside;"31";"2020";20.000;0.000;40000.000;0.000',
+      'bg-alone;"31";"2024";26.000;0.000;42779.500;0.000',
+    ]),
   ];
-  const [output] = bdnb.outputs(files);
-  if (output?.warnings === undefined) {
+  const [output, electricity] = bdnb.outputs(files);
+  if (output?.warnings === undefined || electricity === undefined) {
     throw new Error('No building_characteristics');
   }
   const { query, warnings } = output;
   return withDuckDb(async (connection) => {
     const reader = await connection.runAndReadAll(query);
+    const electricityReader = await connection.runAndReadAll(electricity.query);
     return {
       rows: reader.getRowObjectsJson(),
+      electricity: electricityReader.getRowObjectsJson(),
       warnings: await warningMessages(connection, warnings),
     };
   });
@@ -127,6 +142,26 @@ describe('bdnb building characteristics', () => {
 
     expect((await extracted()).warnings).toEqual([
       'bdnb: unknown batenr_potentiel_implantation_puits_nappe value "oui" (1 rows)',
+    ]);
+  });
+
+  it('keeps the residential electricity of the groups it keeps, from 10 meters and within the bounds', async () => {
+    directory = mkdtempSync(join(tmpdir(), 'bdnb-'));
+
+    expect((await extracted()).electricity).toEqual([
+      {
+        group_id: 'bg-alone',
+        year: 2024,
+        meter_count: 26,
+        consumption: 42779.5,
+      },
+      { group_id: 'bg-large', year: 2018, meter_count: 10, consumption: 3000 },
+      {
+        group_id: 'bg-large',
+        year: 2020,
+        meter_count: 10.5,
+        consumption: 157500,
+      },
     ]);
   });
 });

@@ -4,6 +4,7 @@ import type { SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import type { AddressSearchService } from '../address-search/address-search.service.js';
+import type { BuildingElectricityService } from './building-electricity.service.js';
 import type { CollectiveDiagnosesService } from './collective-diagnoses.service.js';
 import { DwellingsService } from './dwellings.service.js';
 
@@ -139,14 +140,18 @@ function serviceFinding(found: AddressSuggestion | null, tables: Tables) {
   const findOne = vi
     .fn<AddressSearchService['findOne']>()
     .mockResolvedValue(found);
+  const findElectricity = vi
+    .fn<BuildingElectricityService['find']>()
+    .mockResolvedValue(null);
   const service = new DwellingsService(
     { select } as unknown as NodePgDatabase,
     { findOne } as unknown as AddressSearchService,
     {
       find: vi.fn<CollectiveDiagnosesService['find']>().mockResolvedValue(null),
     } as unknown as CollectiveDiagnosesService,
+    { find: findElectricity } as unknown as BuildingElectricityService,
   );
-  return { service, select, findOne, calls };
+  return { service, select, findOne, findElectricity, calls };
 }
 
 const rendered = (fragment: SQL | undefined): string =>
@@ -183,7 +188,7 @@ describe('DwellingsService', () => {
   });
 
   it('describes the building and its registered condominium', async () => {
-    const { service } = serviceFinding(address, {
+    const { service, findElectricity } = serviceFinding(address, {
       ofAddress: [{ ...latest, detail, total: 1, constructionYear: 2000 }],
       buildings: [{ details: characteristics, condominium: registered }],
     });
@@ -200,7 +205,9 @@ describe('DwellingsService', () => {
       height: 6.2,
       dwellingCount: 1,
       renewablePotential: null,
+      electricity: null,
     });
+    expect(findElectricity).not.toHaveBeenCalled();
     expect(dwelling.condominium).toEqual({
       ...registered,
       constructionPeriod: 'since2011',

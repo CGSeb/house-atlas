@@ -48,7 +48,15 @@
       "origin": "https://open-data.s3.fr-par.scw.cloud/bdnb_millesime_2026-02-b/millesime_2026-02-b_dep31/open_data_millesime_2026-02-b_dep31_csv.zip",
       "rows": 6942,
       "sha256": "a14a990eef1d72a435ebb26b5899db0dbde593b124107ddf3bb5c679e60d7fca",
-      "retrievedOn": "2026-12-17"
+      "retrievedOn": "2026-12-18"
+    },
+    {
+      "table": "building_electricity",
+      "source": "bdnb",
+      "origin": "https://open-data.s3.fr-par.scw.cloud/bdnb_millesime_2026-02-b/millesime_2026-02-b_dep31/open_data_millesime_2026-02-b_dep31_csv.zip",
+      "rows": 939,
+      "sha256": "fd30d69934d0e1c1c5e181ca4c52a7a09636577158bf454251fae6057452b9ef",
+      "retrievedOn": "2026-12-18"
     },
     {
       "table": "clay_exposure_zone",
@@ -95,8 +103,8 @@
       "source": "dpe",
       "origin": "https://data.ademe.fr/data-fair/api/v1/datasets",
       "rows": 4352,
-      "sha256": "d7146ec29c82276ad5f082d29657dd87261a0e6daaa9a9cda2f4fe7264ced15e",
-      "retrievedOn": "2026-12-17"
+      "sha256": "63ec1624514ae32c92d40c257a9eb7e702887414d1eda35614505cc4ad782f4d",
+      "retrievedOn": "2026-12-18"
     },
     {
       "table": "iris_zone",

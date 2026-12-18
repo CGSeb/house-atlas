@@ -18,6 +18,7 @@ const TABLES = [
   'batiment_groupe_ffo_bat',
   'batiment_groupe_rnc',
   'batiment_groupe_contrainte_opportunite_renovation',
+  'batiment_groupe_dle_elec_multimillesime',
 ] as const;
 
 const readCsv = (file: string): string =>
@@ -82,6 +83,28 @@ const renovationRows = (
   SELECT * FROM ${readCsv(files[4] ?? '')}
   WHERE batiment_groupe_id IN (SELECT group_id FROM building)`;
 
+const MIN_METERS = 10;
+const MIN_PER_METER = 300;
+const MAX_PER_METER = 15_000;
+
+const electricityRows = (
+  files: readonly string[],
+): string => `${buildingGroups(files)},
+  electricity AS (
+    SELECT batiment_groupe_id AS group_id,
+      TRY_CAST(TRY_CAST(millesime AS DOUBLE) AS INTEGER) AS year,
+      TRY_CAST(nb_pdl_res AS DOUBLE) AS meter_count,
+      TRY_CAST(conso_res AS DOUBLE) AS consumption
+    FROM ${readCsv(files[5] ?? '')}
+    WHERE batiment_groupe_id IN (SELECT group_id FROM building)
+  )
+  SELECT group_id, year, meter_count, consumption
+  FROM electricity
+  WHERE year IS NOT NULL
+    AND meter_count >= ${MIN_METERS}
+    AND consumption / meter_count BETWEEN ${MIN_PER_METER} AND ${MAX_PER_METER}
+  ORDER BY group_id, year`;
+
 function extractor(archivePath: string): (table: string) => Buffer {
   let entries: Record<string, Uint8Array> | undefined;
   return (table) => {
@@ -122,5 +145,6 @@ export const bdnb: Source = {
       query: buildingCharacteristics(files),
       warnings: renewableWarnings(renovationRows(files)),
     },
+    { table: 'building_electricity', query: electricityRows(files) },
   ],
 };

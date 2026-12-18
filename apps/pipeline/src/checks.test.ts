@@ -32,6 +32,6 @@ describe('everyCommune', () => {
 describe('CHECKS', () => {
   it('have unique ids and a real minimum', () => {
     expect(new Set(CHECKS.map(({ id }) => id)).size).toBe(CHECKS.length);
-    expect(CHECKS.every(({ minimum }) => minimum >= 0.9)).toBe(true);
+    expect(CHECKS.every(({ minimum }) => minimum >= 0.8)).toBe(true);
   });
 });

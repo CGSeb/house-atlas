@@ -28,6 +28,7 @@ const details: DwellingBuildingDetails = {
   height: 5.2,
   dwellingCount: 1,
   renewablePotential: null,
+  electricity: null,
 };
 
 const condominium: DwellingCondominium = {

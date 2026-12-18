@@ -220,6 +220,24 @@ const RenewablePotentialSchema = z.object({
 
 export type RenewablePotential = z.infer<typeof RenewablePotentialSchema>;
 
+const BuildingElectricitySchema = z.object({
+  years: z.array(
+    z.object({
+      year: z.number().int(),
+      meterCount: z.number().int().positive(),
+      perDwelling: z.number().nonnegative(),
+    }),
+  ),
+  diagnosisEstimate: z
+    .object({
+      perDwelling: z.number().nonnegative(),
+      diagnosisCount: z.number().int().positive(),
+    })
+    .nullable(),
+});
+
+export type BuildingElectricity = z.infer<typeof BuildingElectricitySchema>;
+
 const DwellingBuildingDetailsSchema = z.object({
   groupBuildingCount: z.number().int().positive(),
   usage: z.enum(BUILDING_USAGES).nullable(),
@@ -230,6 +248,7 @@ const DwellingBuildingDetailsSchema = z.object({
   height: z.number().positive().nullable(),
   dwellingCount: z.number().int().nonnegative().nullable(),
   renewablePotential: RenewablePotentialSchema.nullable(),
+  electricity: BuildingElectricitySchema.nullable(),
 });
 
 export type DwellingBuildingDetails = z.infer<

@@ -120,6 +120,7 @@ export const energyDiagnosis = pgTable(
     summerComfort: text('summer_comfort'),
     primaryEnergyPerM2: doublePrecision('primary_energy_per_m2'),
     annualCost: doublePrecision('annual_cost'),
+    finalEnergy: doublePrecision('final_energy'),
   },
   (table) => [
     index('energy_diagnosis_address_id_idx').on(table.addressId),
@@ -127,26 +128,41 @@ export const energyDiagnosis = pgTable(
   ],
 );
 
-export const buildingCharacteristics = pgTable('building_characteristics', {
-  rnbId: text('rnb_id').primaryKey(),
-  groupId: text('group_id').notNull(),
-  groupBuildingCount: integer('group_building_count').notNull(),
-  usage: text(),
-  constructionYear: integer('construction_year'),
-  wallMaterials: text('wall_materials'),
-  roofMaterials: text('roof_materials'),
-  levelCount: integer('level_count'),
-  dwellingCount: integer('dwelling_count'),
-  height: doublePrecision(),
-  condominiumId: text('condominium_id'),
-  solarThermalFavourable: boolean('solar_thermal_favourable'),
-  probeGeothermalFavourable: boolean('probe_geothermal_favourable'),
-  probeMinorGeothermal: text('probe_minor_geothermal'),
-  aquiferGeothermalFavourable: boolean('aquifer_geothermal_favourable'),
-  aquiferMinorGeothermal: text('aquifer_minor_geothermal'),
-  aquiferGeothermalPotential: text('aquifer_geothermal_potential'),
-  aquiferWellSpace: boolean('aquifer_well_space'),
-});
+export const buildingCharacteristics = pgTable(
+  'building_characteristics',
+  {
+    rnbId: text('rnb_id').primaryKey(),
+    groupId: text('group_id').notNull(),
+    groupBuildingCount: integer('group_building_count').notNull(),
+    usage: text(),
+    constructionYear: integer('construction_year'),
+    wallMaterials: text('wall_materials'),
+    roofMaterials: text('roof_materials'),
+    levelCount: integer('level_count'),
+    dwellingCount: integer('dwelling_count'),
+    height: doublePrecision(),
+    condominiumId: text('condominium_id'),
+    solarThermalFavourable: boolean('solar_thermal_favourable'),
+    probeGeothermalFavourable: boolean('probe_geothermal_favourable'),
+    probeMinorGeothermal: text('probe_minor_geothermal'),
+    aquiferGeothermalFavourable: boolean('aquifer_geothermal_favourable'),
+    aquiferMinorGeothermal: text('aquifer_minor_geothermal'),
+    aquiferGeothermalPotential: text('aquifer_geothermal_potential'),
+    aquiferWellSpace: boolean('aquifer_well_space'),
+  },
+  (table) => [index('building_characteristics_group_id_idx').on(table.groupId)],
+);
+
+export const buildingElectricity = pgTable(
+  'building_electricity',
+  {
+    groupId: text('group_id').notNull(),
+    year: integer().notNull(),
+    meterCount: doublePrecision('meter_count').notNull(),
+    consumption: doublePrecision().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.groupId, table.year] })],
+);
 
 export const condominium = pgTable('condominium', {
   id: text().primaryKey(),

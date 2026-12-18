@@ -114,6 +114,7 @@ export const TABLES: readonly LoadTable[] = [
     summer_comfort: 'text',
     primary_energy_per_m2: 'double precision',
     annual_cost: 'double precision',
+    final_energy: 'double precision',
   }),
   plain('building_characteristics', {
     rnb_id: 'text',
@@ -134,6 +135,12 @@ export const TABLES: readonly LoadTable[] = [
     aquifer_minor_geothermal: 'text',
     aquifer_geothermal_potential: 'text',
     aquifer_well_space: 'boolean',
+  }),
+  plain('building_electricity', {
+    group_id: 'text',
+    year: 'integer',
+    meter_count: 'double precision',
+    consumption: 'double precision',
   }),
   plain('condominium', {
     id: 'text',

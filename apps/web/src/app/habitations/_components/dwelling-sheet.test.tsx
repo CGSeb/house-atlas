@@ -123,6 +123,7 @@ describe('DwellingSheet header', () => {
         height: null,
         dwellingCount: null,
         renewablePotential: null,
+        electricity: null,
       },
     };
     render(<DwellingSheet dwelling={dwelling} />);

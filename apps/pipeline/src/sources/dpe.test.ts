@@ -297,6 +297,7 @@ describe('requestedColumns', () => {
     'indicateur_confort_ete',
     'conso_5_usages_par_m2_ep',
     'cout_total_5_usages',
+    'conso_5_usages_ef',
   ];
   const unpublishedByNew = [
     'qualite_isolation_plancher_haut_comble_perdu',
