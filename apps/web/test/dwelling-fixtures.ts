@@ -111,6 +111,7 @@ export const florealDwelling: Dwelling = {
     tisseo: '2026-11-18',
   },
   permits: [],
+  internet: null,
 };
 
 export const gerardPhilipe: Dwelling = {
