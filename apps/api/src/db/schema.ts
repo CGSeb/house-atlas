@@ -15,6 +15,7 @@ export {
   buildingCharacteristics,
   buildingElectricity,
 } from './building-schema.js';
+export { heatIsland } from './heat-island-schema.js';
 export { parcelPermit } from './permit-schema.js';
 
 const geometry = (type: 'Point' | 'MultiPolygon' | 'Geometry') =>

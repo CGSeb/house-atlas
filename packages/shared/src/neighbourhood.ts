@@ -32,6 +32,13 @@ const ConstructionPeriodSchema = z.object({
   count: countSchema,
 });
 
+const HeatIslandSchema = z
+  .object({
+    intensity: z.number().nonnegative(),
+    level: z.enum(['low', 'medium', 'high']),
+  })
+  .nullable();
+
 /**
  * Response of GET /neighbourhoods/:code. Each distribution gives the number of
  * energy diagnoses (DPE) it rests on: one per diagnosed dwelling or building.
@@ -53,6 +60,7 @@ export const NeighbourhoodSchema = z.object({
     diagnoses: countSchema,
     counts: z.array(ConstructionPeriodSchema),
   }),
+  heatIsland: HeatIslandSchema,
 });
 
 export type Neighbourhood = z.infer<typeof NeighbourhoodSchema>;

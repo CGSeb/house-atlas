@@ -11,7 +11,11 @@ const zone = {
   buildings: 953,
 };
 
-const typed = (kind: string) => ({ ...zone, kind });
+const typed = (kind: string, heatIntensity: string | null = null) => ({
+  ...zone,
+  kind,
+  heatIntensity,
+});
 
 interface Group {
   energyLabel: string | null;
@@ -104,6 +108,33 @@ describe('NeighbourhoodsService', () => {
     expect(NeighbourhoodSchema.parse(neighbourhood)).toEqual(neighbourhood);
     expect(neighbourhood.kind).toBe(expected);
   });
+
+  it('gives no heat island to a neighbourhood outside the studied areas', async () => {
+    const { service } = serviceFinding([typed('H')], []);
+
+    const neighbourhood = await service.findOne('310440103');
+
+    expect(neighbourhood.heatIsland).toBeNull();
+  });
+
+  it.each([
+    ['0.0', 0, 'low'],
+    ['6.4', 6.4, 'low'],
+    ['6.5', 6.5, 'medium'],
+    ['7.4', 7.4, 'medium'],
+    ['7.5', 7.5, 'high'],
+    ['10.1', 10.1, 'high'],
+  ])(
+    'ranks a rounded heat island of %s °C',
+    async (rounded, intensity, level) => {
+      const { service } = serviceFinding([typed('A', rounded)], []);
+
+      const neighbourhood = await service.findOne('310440103');
+
+      expect(NeighbourhoodSchema.parse(neighbourhood)).toEqual(neighbourhood);
+      expect(neighbourhood.heatIsland).toEqual({ intensity, level });
+    },
+  );
 
   it('reports an unknown neighbourhood without counting its diagnoses', async () => {
     const { service, execute } = serviceFinding([], []);

@@ -23,6 +23,7 @@ const centreAncien = {
     diagnoses: 1,
     counts: [{ from: 1949, to: 1974, count: 1 }],
   },
+  heatIsland: null,
 };
 
 const prices = {

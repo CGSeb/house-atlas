@@ -27,6 +27,7 @@ const centreAncien = {
     ],
   },
   constructionPeriods: { diagnoses: 0, counts: [] },
+  heatIsland: null,
 };
 
 const pricesOf = (

@@ -12,6 +12,7 @@ import {
   heatNetworkWarnings,
 } from './bdnb-heat-network.ts';
 import { heritageSelect, heritageWarnings } from './bdnb-heritage.ts';
+import { heatIslandOutput } from './bdnb-heat-island.ts';
 import { permitsOutput } from './bdnb-permits.ts';
 import { renewableSelect, renewableWarnings } from './bdnb-renewable.ts';
 import {
@@ -36,6 +37,7 @@ const TABLES = [
   'batiment_groupe_indicateur_reseau_chaud_froid',
   'sitadel',
   'rel_parcelle_sitadel',
+  'grand_iris_icu_sat4bdnb',
 ] as const;
 
 const readCsv = (file: string): string =>
@@ -190,5 +192,6 @@ export const bdnb: Source = {
     },
     { table: 'building_electricity', query: electricityRows(files) },
     permitsOutput(readCsv(files[10] ?? ''), readCsv(files[9] ?? '')),
+    heatIslandOutput(readCsv(files[11] ?? '')),
   ],
 };

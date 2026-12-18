@@ -8,7 +8,13 @@ import {
 import { type SQL, eq, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { neighbourhoodArea } from '../db/areas.js';
-import { address, building, energyDiagnosis, irisZone } from '../db/schema.js';
+import {
+  address,
+  building,
+  energyDiagnosis,
+  heatIsland,
+  irisZone,
+} from '../db/schema.js';
 import { IRIS_KINDS } from '../dwellings/dwellings.service.js';
 
 interface DiagnosisGroup {
@@ -38,6 +44,22 @@ function energyLabels(groups: DiagnosisGroup[]): Neighbourhood['energyLabels'] {
     ),
   }));
   return { diagnoses: countsTotal(counts), counts };
+}
+
+const MEDIUM_HEAT_ISLAND = 6.5;
+const HIGH_HEAT_ISLAND = 7.5;
+
+function heatIslandLevel(
+  intensity: number,
+): NonNullable<Neighbourhood['heatIsland']>['level'] {
+  if (intensity >= HIGH_HEAT_ISLAND) return 'high';
+  return intensity >= MEDIUM_HEAT_ISLAND ? 'medium' : 'low';
+}
+
+function heatIslandOf(rounded: string | null): Neighbourhood['heatIsland'] {
+  if (rounded === null) return null;
+  const intensity = Number(rounded);
+  return { intensity, level: heatIslandLevel(intensity) };
 }
 
 function constructionPeriods(
@@ -77,6 +99,11 @@ export class NeighbourhoodsService {
           SELECT count(*) FROM ${building}
           WHERE ST_Intersects(${irisZone.geom}, ${building.geom})
         )`.mapWith(Number),
+        heatIntensity: sql<string | null>`(
+          SELECT round(${heatIsland.intensity}::numeric, 1)::text
+          FROM ${heatIsland}
+          WHERE ${heatIsland.areaCode} = left(${irisZone.code}, 7)
+        )`,
       })
       .from(irisZone)
       .where(eq(irisZone.code, code));
@@ -84,10 +111,12 @@ export class NeighbourhoodsService {
     if (zone === undefined) {
       throw new NotFoundException(`No neighbourhood ${code}`);
     }
+    const { heatIntensity, ...fields } = zone;
     return {
-      ...zone,
+      ...fields,
       kind: IRIS_KINDS[zone.kind] ?? null,
       ...(await this.diagnosesIn(neighbourhoodArea(code))),
+      heatIsland: heatIslandOf(heatIntensity),
     };
   }
 

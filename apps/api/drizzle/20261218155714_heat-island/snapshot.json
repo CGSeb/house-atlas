@@ -1,0 +1,76 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e1d73e7d-dd8b-45ec-977e-862b361d88c6",
+  "prevIds": ["2d215b7f-b917-4eac-bf9e-d03a26755be0"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "heat_island"],
+      "writes": [
+        "s|tbl|public.heat_island",
+        "n|tbl|public.heat_island",
+        "e|tbl|public.heat_island",
+        "n|rel|public.heat_island",
+        "n|type|public.heat_island",
+        "n|rel|public.heat_island_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "heat_island",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "heat_island",
+        "name": "area_code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "heat_island",
+        "name": "intensity",
+        "type": "double precision",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "heat_island",
+        "name": "heat_island_pkey",
+        "columns": ["area_code"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

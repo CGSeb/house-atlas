@@ -20,6 +20,7 @@ const neighbourhood: Neighbourhood = {
   buildings: 395,
   energyLabels: { diagnoses: 0, counts: [] },
   constructionPeriods: { diagnoses: 0, counts: [] },
+  heatIsland: null,
 };
 
 export const ActivityZoneWhileItsFiguresLoad: Story = {

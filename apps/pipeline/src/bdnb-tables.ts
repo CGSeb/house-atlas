@@ -47,4 +47,8 @@ export const BDNB_TABLES: Readonly<Record<string, Record<string, string>>> = {
     progress: 'text',
     link: 'text',
   },
+  heat_island: {
+    area_code: 'text',
+    intensity: 'double precision',
+  },
 };

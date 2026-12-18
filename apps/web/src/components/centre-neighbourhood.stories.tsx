@@ -22,6 +22,7 @@ const centreAncien: Neighbourhood = {
     ],
   },
   constructionPeriods: { diagnoses: 0, counts: [] },
+  heatIsland: null,
 };
 
 const prices: NeighbourhoodPrices = {
