@@ -8,10 +8,9 @@ import { CentreNeighbourhood } from './centre-neighbourhood';
 import { DistributionChart } from './distribution-chart';
 import { DwellingLink } from './dwelling-link';
 import { FactCard } from './fact-card';
-import { HomeHero } from './home-hero';
+import { HomeScene } from './home-scene';
 import { PageNotFound } from './page-not-found';
 import { SheetHeader } from './sheet-header';
-import { SheetOverview } from './sheet-overview';
 import { SheetUnavailable } from './sheet-page';
 import { VisibleCommunes } from './visible-communes';
 
@@ -105,25 +104,13 @@ describe('the La coupe colors', () => {
     expect(colored?.className).not.toContain('bg-foreground');
   });
 
-  it('writes the home pill and the topic icons in the text color', () => {
-    render(
-      <>
-        <HomeHero search={null} />
-        <SheetOverview />
-      </>,
-    );
+  it('writes the home scene in the text color on the sky', () => {
+    render(<HomeScene search={null} />);
 
-    expect(screen.getByText(/^Pilote :/).className).toContain(
-      'bg-surface-sunken',
-    );
-    expect(screen.getByText(/^Pilote :/).className).toContain(
-      'text-foreground',
-    );
-    for (const topic of screen.getAllByRole('article')) {
-      expect(topic.querySelector('span')?.className).toContain(
-        'text-foreground',
-      );
-    }
+    const scene = screen.getByRole('region', {
+      name: "Regardez dans la maison avant d'y entrer",
+    });
+    expect(scene.className).toContain('bg-sky text-foreground');
   });
 
   it('writes the neighbourhood hint of the map centre in the text color', () => {

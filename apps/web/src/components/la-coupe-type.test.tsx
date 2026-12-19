@@ -7,7 +7,7 @@ import { NO_FILTER } from '@/lib/map-filters';
 import { AddressSearch } from './address-search';
 import { Button } from './button';
 import { EnergyLabelBadge } from './energy-label-badge';
-import { HomeHero } from './home-hero';
+import { HomeScene } from './home-scene';
 import { KeyFigure } from './key-figure';
 import { MapFilters } from './map-filters';
 import { PanelHeader } from './map-panel';
@@ -48,7 +48,7 @@ describe('the La coupe type and buttons', () => {
     render(
       <>
         <SiteHeader />
-        <HomeHero search={null} />
+        <HomeScene search={null} />
         <SheetHeader
           title="14 Rue Floréal"
           summary=""

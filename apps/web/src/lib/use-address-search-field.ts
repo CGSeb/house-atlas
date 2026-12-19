@@ -1,4 +1,7 @@
-import type { AddressSuggestion } from '@house-atlas/shared';
+import {
+  ADDRESS_QUERY_MIN_LENGTH,
+  type AddressSuggestion,
+} from '@house-atlas/shared';
 import {
   type FocusEvent,
   type KeyboardEvent,
@@ -144,4 +147,18 @@ export function useAddressSearchField({
       moveFromSuggestion(event, index, { fieldRef, listRef });
     },
   };
+}
+
+export function openFirstSuggestion(
+  search: ReturnType<typeof useAddressSearchField>,
+  field: HTMLInputElement | null,
+): void {
+  const first =
+    search.state.status === 'ready' ? search.state.suggestions[0] : undefined;
+  if (first !== undefined) {
+    search.choose(first);
+    return;
+  }
+  field?.focus();
+  if (search.query.trim().length >= ADDRESS_QUERY_MIN_LENGTH) search.reopen();
 }
