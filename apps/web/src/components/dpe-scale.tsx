@@ -67,7 +67,7 @@ function ScaleBar({
   return (
     <div className="flex items-center text-foreground">
       <div
-        className={`flex shrink-0 items-center rounded-l-sm rounded-r-xl pl-2 font-bold ${current ? 'my-0.5 h-9 text-lg ring-2 ring-foreground' : 'h-5.5 text-xs'} ${dimmed ? 'opacity-35' : 'opacity-100'}`}
+        className={`flex shrink-0 items-center rounded-l-sm rounded-r-xl pl-2 font-extrabold ${current ? 'my-0.5 h-9 text-lg ring-2 ring-foreground' : 'h-5.5 text-xs'} ${dimmed ? 'opacity-35' : 'opacity-100'}`}
         style={{
           width: `${34 + index * 11}%`,
           backgroundColor: colors?.background,

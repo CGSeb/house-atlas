@@ -33,7 +33,7 @@ interface BuildingElectricityProps {
 function YearTable({ years }: { years: ElectricityYear[] }) {
   return (
     <table className="w-full border-collapse text-left">
-      <caption className="mb-1 text-left text-xs font-medium text-muted">
+      <caption className="mb-1 text-left text-xs font-semibold text-muted">
         Par année
       </caption>
       <thead className="text-xs text-muted">

@@ -30,7 +30,7 @@ interface RiskPartProps {
 function RiskPart({ title, explanation, children }: RiskPartProps) {
   return (
     <div className="space-y-1">
-      <h3 className="font-medium">{title}</h3>
+      <h3 className="font-semibold">{title}</h3>
       {children}
       {explanation === undefined ? null : (
         <p className="text-muted">{explanation}</p>
@@ -98,7 +98,7 @@ function GroundCards({ risks }: { risks: AddressRisks }) {
 function PlansAndDisasters({ risks }: { risks: AddressRisks }) {
   return (
     <details>
-      <summary className="cursor-pointer font-medium text-foreground">
+      <summary className="cursor-pointer font-semibold text-foreground">
         {plansAndDisastersLabel(risks)}
       </summary>
       <div className="mt-3 space-y-4">
@@ -154,7 +154,7 @@ function RiskParts({
 }) {
   return (
     <div className="space-y-4">
-      <p className="font-medium">{DISCLAIMER}</p>
+      <p>{DISCLAIMER}</p>
       <GroundCards risks={risks} />
       <CommuneParts risks={risks} />
       <p>

@@ -40,9 +40,7 @@ function EstimateNotes({ estimate }: { estimate: RentEstimate }) {
       {estimate.scale === 'nearbyCommunes' ? (
         <p className="text-xs text-muted">{NEARBY_COMMUNES_NOTE}</p>
       ) : null}
-      {reliability === null ? null : (
-        <p className="text-xs font-medium">{reliability}</p>
-      )}
+      {reliability === null ? null : <p className="text-xs">{reliability}</p>}
     </>
   );
 }

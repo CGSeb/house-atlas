@@ -85,7 +85,7 @@ export function NeighbourhoodHero({
       <header className="space-y-4">
         <NeighbourhoodCrumbs neighbourhood={neighbourhood} />
         <div>
-          <h1 className="text-2xl font-semibold min-[720px]:text-page-title">
+          <h1 className="text-2xl font-extrabold min-[720px]:text-page-title">
             {neighbourhood.name}
           </h1>
           <p className="mt-1 text-muted">{subtitleOf(neighbourhood)}</p>

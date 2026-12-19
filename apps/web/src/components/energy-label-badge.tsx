@@ -29,7 +29,7 @@ export function EnergyLabelBadge({
   }
   return (
     <span
-      className={`inline-block text-center font-semibold ${SIZES[size]}`}
+      className={`inline-block text-center font-extrabold ${SIZES[size]}`}
       style={{ backgroundColor: colors.background, color: colors.text }}
     >
       {label}

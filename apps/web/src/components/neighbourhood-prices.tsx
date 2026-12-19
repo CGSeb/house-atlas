@@ -67,7 +67,7 @@ function YearTable({ prices }: { prices: PropertyTypePrices }) {
 function TypePrices({ prices }: { prices: PropertyTypePrices }) {
   return (
     <div className="mt-3">
-      <h3 className="font-medium">{TYPE_NAMES[prices.propertyType]}</h3>
+      <h3 className="font-semibold">{TYPE_NAMES[prices.propertyType]}</h3>
       {prices.price === null ? (
         <p className="text-muted">
           Données insuffisantes : moins de 5 ventes sur la période.
@@ -115,7 +115,7 @@ function PricesBody({
         <>
           <PriceChart prices={state.data} />
           <details className="mt-3">
-            <summary className="cursor-pointer font-medium text-foreground">
+            <summary className="cursor-pointer font-semibold text-foreground">
               Voir le détail par année
             </summary>
             {state.data.propertyTypes.map((prices) => (

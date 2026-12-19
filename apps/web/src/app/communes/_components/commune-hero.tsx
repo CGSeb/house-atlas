@@ -68,7 +68,7 @@ export function CommuneHero({
     <div className="grid grid-cols-1 gap-6 min-[960px]:grid-cols-[minmax(0,1fr)_24rem] min-[960px]:items-start">
       <header className="space-y-4">
         <div>
-          <h1 className="text-2xl font-semibold min-[720px]:text-page-title">
+          <h1 className="text-2xl font-extrabold min-[720px]:text-page-title">
             {commune.name}
           </h1>
           <Subtitle commune={commune} />

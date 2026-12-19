@@ -70,7 +70,7 @@ export function AddressSearch({
         onClick={search.reopen}
         onKeyDown={search.onFieldKeyDown}
         aria-describedby={search.hint === null ? undefined : hintId}
-        className={`w-full rounded-full border border-muted bg-surface-raised text-foreground placeholder:text-muted focus:border-accent ${sized.field} ${search.hint === null ? 'pr-4' : 'pr-28'}`}
+        className={`w-full rounded-md border-2 border-foreground bg-surface-raised text-foreground placeholder:text-muted focus:border-accent ${sized.field} ${search.hint === null ? 'pr-4' : 'pr-28'}`}
       />
       <Search
         aria-hidden

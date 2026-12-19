@@ -59,7 +59,7 @@ function Row({
         <EnergyMiniBar energyLabels={ready.neighbourhood.energyLabels} />
       )}
       <span className="min-w-0">
-        <span className="font-medium">{neighbourhood.name}</span>
+        <span className="font-semibold">{neighbourhood.name}</span>
         <span className="sr-only">, </span>
         <small className="block text-xs text-muted">
           {neighbourhood.commune}

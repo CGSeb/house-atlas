@@ -62,7 +62,7 @@ export function SheetHeader({
     <header className="space-y-3">
       {crumbs === null ? null : <Breadcrumb items={crumbItems(crumbs)} />}
       <div>
-        <h1 className="text-2xl font-semibold min-[720px]:text-page-title">
+        <h1 className="text-2xl font-extrabold min-[720px]:text-page-title">
           {title}
         </h1>
         {summary === '' ? null : <p className="mt-1 text-muted">{summary}</p>}

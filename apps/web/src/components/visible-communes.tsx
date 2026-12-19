@@ -36,7 +36,7 @@ export function VisibleCommunes({
                   commune.code === selectedCode ? 'true' : undefined
                 }
                 onClick={() => onSelect(commune)}
-                className="w-full cursor-pointer rounded-lg px-3 py-2 text-left font-medium hover:bg-surface-sunken focus-visible:bg-surface-sunken aria-[current=true]:bg-surface-sunken aria-[current=true]:text-accent"
+                className="w-full cursor-pointer rounded-lg px-3 py-2 text-left font-semibold hover:bg-surface-sunken focus-visible:bg-surface-sunken aria-[current=true]:bg-surface-sunken aria-[current=true]:text-accent"
               >
                 {commune.name}
               </button>

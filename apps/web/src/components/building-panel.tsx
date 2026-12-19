@@ -29,7 +29,7 @@ function LargeLabel({ label }: { label: string | null }) {
     <div className="flex items-center gap-4">
       <span
         aria-hidden="true"
-        className="grid size-14 shrink-0 place-items-center rounded-lg text-3xl font-bold"
+        className="grid size-14 shrink-0 place-items-center rounded-lg text-3xl font-extrabold"
         style={{
           backgroundColor: colors?.background ?? NO_LABEL_COLOR,
           color: colors?.text ?? '#000000',

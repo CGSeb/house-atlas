@@ -22,7 +22,7 @@ function BuildingsSkipLink({ onOpen }: { onOpen: () => void }) {
         event.preventDefault();
         onOpen();
       }}
-      className="sr-only rounded-lg border-2 border-accent px-3 py-2 font-medium text-foreground focus:not-sr-only"
+      className="sr-only rounded-lg border-2 border-accent px-3 py-2 font-semibold text-foreground focus:not-sr-only"
     >
       Parcourir les bâtiments visibles au clavier
     </a>

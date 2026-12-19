@@ -38,7 +38,7 @@ describe('NeighbourhoodPrices', () => {
     expect(details?.open).toBe(false);
     expect(
       within(block()).getByText('Voir le détail par année').className,
-    ).toContain('font-medium text-foreground');
+    ).toContain('font-semibold text-foreground');
     const table = screen.getByRole('table', {
       name: 'Prix des maisons par année',
       hidden: true,

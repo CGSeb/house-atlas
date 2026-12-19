@@ -43,7 +43,7 @@ export default function SourcesPage() {
     <div className="flex min-h-dvh flex-col">
       <SearchHeader />
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-6 px-4 py-6 min-[720px]:px-6">
-        <h1 className="text-xl font-semibold">Sources des données</h1>
+        <h1 className="text-xl font-extrabold">Sources des données</h1>
         <p>
           House Atlas assemble des données publiques françaises. Chaque
           information du site nomme sa source ; voici leur détail.

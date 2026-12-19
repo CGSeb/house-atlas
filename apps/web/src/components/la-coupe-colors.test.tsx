@@ -138,7 +138,7 @@ describe('the La coupe colors', () => {
       screen.getByRole('link', {
         name: 'Parcourir les bâtiments visibles au clavier',
       }).className,
-    ).toContain('border-accent px-3 py-2 font-medium text-foreground');
+    ).toContain('border-accent px-3 py-2 font-semibold text-foreground');
   });
 
   it('gives the neutral card a text-colored icon and the warning card a red triangle on its warning colors', () => {

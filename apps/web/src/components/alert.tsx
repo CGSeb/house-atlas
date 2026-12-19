@@ -25,7 +25,7 @@ export function Alert({
         {link === undefined ? null : (
           <>
             {' '}
-            <a href={link.href} className="font-medium underline">
+            <a href={link.href} className="font-semibold underline">
               {link.label}
             </a>
           </>

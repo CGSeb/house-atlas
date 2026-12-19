@@ -28,7 +28,7 @@ export function PanelHeader({
         {eyebrow === undefined ? null : (
           <p className="text-sm text-muted">{eyebrow}</p>
         )}
-        <h2 className="text-section-title leading-tight font-semibold">
+        <h2 className="text-section-title leading-tight font-extrabold">
           {title}
         </h2>
         {children}

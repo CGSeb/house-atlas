@@ -24,7 +24,7 @@ export function Section({ title, lede, children, source, id }: SectionProps) {
       aria-labelledby={titleId}
       className="scroll-mt-20 rounded-xl border border-border bg-surface-raised p-4.5 min-[720px]:p-6"
     >
-      <h2 id={titleId} className="text-section-title font-semibold">
+      <h2 id={titleId} className="text-section-title font-extrabold">
         {title}
       </h2>
       {lede === undefined ? null : (
