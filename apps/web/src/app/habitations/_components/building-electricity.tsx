@@ -2,12 +2,9 @@ import type {
   BuildingElectricity as Electricity,
   DwellingBuildingDetails,
 } from '@house-atlas/shared';
-import { Building2, Gauge, PlugZap } from 'lucide-react';
+import { Building2 } from 'lucide-react';
+import { useId } from 'react';
 import { Callout } from '@/components/callout';
-import { CardGroup } from '@/components/card-group';
-import { FactCard } from '@/components/fact-card';
-import { CARD_TONES } from '@/lib/card-tones';
-import { formatWholeNumber } from '@/lib/count-format';
 import { MISSING } from '@/lib/missing-data';
 import {
   MISSING_BUILDING,
@@ -17,11 +14,12 @@ import {
   ELECTRICITY_NOTES,
   MISSING_ELECTRICITY,
   estimateDetail,
+  estimateLabel,
   kilowattHoursLabel,
   latestFirst,
   meteredDetail,
-  perDwellingLabel,
 } from '../_lib/electricity-format';
+import { ElectricityYears } from './electricity-years';
 
 type ElectricityYear = Electricity['years'][number];
 
@@ -30,70 +28,31 @@ interface BuildingElectricityProps {
   details: DwellingBuildingDetails | null;
 }
 
-function YearTable({ years }: { years: ElectricityYear[] }) {
+function Message({ children }: { children: string }) {
+  return <p className="min-[960px]:col-span-2">{children}</p>;
+}
+
+function LatestFigure({ latest }: { latest: ElectricityYear }) {
   return (
-    <table className="w-full border-collapse text-left">
-      <caption className="mb-1 text-left text-xs font-semibold text-muted">
-        Par année
-      </caption>
-      <thead className="text-xs text-muted">
-        <tr>
-          <th scope="col" className="py-0.5 font-normal">
-            Année
-          </th>
-          <th scope="col" className="py-0.5 text-right font-normal">
-            Par logement
-          </th>
-          <th scope="col" className="py-0.5 text-right font-normal">
-            Compteurs
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {years.map(({ year, perDwelling, meterCount }) => (
-          <tr key={year} className="border-t border-border">
-            <th scope="row" className="py-0.5 font-normal tabular-nums">
-              {year}
-            </th>
-            <td className="py-0.5 text-right tabular-nums">
-              {kilowattHoursLabel(perDwelling)}
-            </td>
-            <td className="py-0.5 text-right tabular-nums">
-              {formatWholeNumber(meterCount)}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div>
+      <p className="text-key-figure leading-tight font-extrabold tabular-nums">
+        {kilowattHoursLabel(latest.perDwelling)}
+      </p>
+      <p>{meteredDetail(latest)}</p>
+    </div>
   );
 }
 
-function ElectricityCards({
-  latest,
+function EstimateLine({
   estimate,
 }: {
-  latest: ElectricityYear;
-  estimate: Electricity['diagnosisEstimate'];
+  estimate: NonNullable<Electricity['diagnosisEstimate']>;
 }) {
   return (
-    <CardGroup tone="energy">
-      <FactCard
-        icon={PlugZap}
-        tone="energy"
-        label="Consommation réelle"
-        value={perDwellingLabel(latest.perDwelling)}
-        detail={meteredDetail(latest)}
-      />
-      {estimate === null ? null : (
-        <FactCard
-          icon={Gauge}
-          tone="energy"
-          label="Estimation des DPE"
-          value={perDwellingLabel(estimate.perDwelling)}
-          detail={estimateDetail(estimate.diagnosisCount)}
-        />
-      )}
-    </CardGroup>
+    <div>
+      <p className="font-semibold">{estimateLabel(estimate.perDwelling)}</p>
+      <p className="text-muted">{estimateDetail(estimate.diagnosisCount)}</p>
+    </div>
   );
 }
 
@@ -106,30 +65,35 @@ function ElectricityFigures({
 }) {
   const years = latestFirst(electricity.years);
   const [latest] = years;
-  if (latest === undefined) return <p>{MISSING_ELECTRICITY}</p>;
+  if (latest === undefined) return <Message>{MISSING_ELECTRICITY}</Message>;
   const estimate = electricity.diagnosisEstimate;
   return (
-    <div className="space-y-4">
-      {groupBuildingCount > 1 ? (
-        <Callout icon={Building2} tone="energy">
-          <p>{attachedBuildingsLabel(groupBuildingCount)}</p>
-        </Callout>
-      ) : null}
-      <ElectricityCards latest={latest} estimate={estimate} />
-      <p className="text-muted">
-        {estimate === null
-          ? ELECTRICITY_NOTES.withoutEstimate
-          : ELECTRICITY_NOTES.withEstimate}
-      </p>
-      {years.length > 1 ? <YearTable years={years} /> : null}
-    </div>
+    <>
+      <div className="min-w-0 space-y-4">
+        {groupBuildingCount > 1 ? (
+          <Callout icon={Building2} tone="energy">
+            <p>{attachedBuildingsLabel(groupBuildingCount)}</p>
+          </Callout>
+        ) : null}
+        <LatestFigure latest={latest} />
+        {estimate === null ? null : <EstimateLine estimate={estimate} />}
+        <p className="text-muted">
+          {estimate === null
+            ? ELECTRICITY_NOTES.withoutEstimate
+            : ELECTRICITY_NOTES.withEstimate}
+        </p>
+      </div>
+      {years.length > 1 ? <ElectricityYears years={years} /> : null}
+    </>
   );
 }
 
 function ElectricityContent({ rnbId, details }: BuildingElectricityProps) {
-  if (rnbId === null) return <p>{MISSING.building}</p>;
-  if (details === null) return <p>{MISSING_BUILDING.bdnb}</p>;
-  if (details.electricity === null) return <p>{MISSING_ELECTRICITY}</p>;
+  if (rnbId === null) return <Message>{MISSING.building}</Message>;
+  if (details === null) return <Message>{MISSING_BUILDING.bdnb}</Message>;
+  if (details.electricity === null) {
+    return <Message>{MISSING_ELECTRICITY}</Message>;
+  }
   return (
     <ElectricityFigures
       electricity={details.electricity}
@@ -139,14 +103,16 @@ function ElectricityContent({ rnbId, details }: BuildingElectricityProps) {
 }
 
 export function BuildingElectricity(props: BuildingElectricityProps) {
+  const titleId = useId();
   return (
-    <div>
-      <h3
-        className={`mb-2 text-sm font-semibold tracking-wide uppercase ${CARD_TONES.energy.title}`}
-      >
+    <section
+      aria-labelledby={titleId}
+      className="grid grid-cols-1 gap-x-12 gap-y-4 min-[960px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[960px]:grid-rows-[auto_1fr]"
+    >
+      <h3 id={titleId} className="text-section-title font-extrabold">
         Électricité réellement consommée
       </h3>
       <ElectricityContent {...props} />
-    </div>
+    </section>
   );
 }

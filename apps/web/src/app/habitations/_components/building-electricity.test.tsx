@@ -81,19 +81,11 @@ const withElectricity = (
 });
 
 function group(): HTMLElement {
-  const heading = screen.getByRole('heading', { name: ELECTRICITY_GROUP });
-  const element = heading.parentElement;
-  if (element === null) throw new Error('no electricity group');
-  return element;
+  return screen.getByRole('region', { name: ELECTRICITY_GROUP });
 }
 
 const spaced = (text: string | null | undefined): string | undefined =>
   text?.replace(/\s/gu, ' ');
-
-const cards = (): (string | undefined)[] =>
-  within(group())
-    .queryAllByRole('listitem')
-    .map(({ textContent }) => spaced(textContent));
 
 const rows = (): (string | undefined)[][] =>
   within(group())
@@ -103,6 +95,11 @@ const rows = (): (string | undefined)[][] =>
         spaced(textContent),
       ),
     );
+
+const barWidths = (): string[] =>
+  [...group().querySelectorAll('[aria-hidden="true"] > div')].map((bar) =>
+    bar instanceof HTMLElement ? bar.style.width : '',
+  );
 
 const paragraphs = (): (string | undefined)[] =>
   [...group().querySelectorAll('p')].map(({ textContent }) =>
@@ -114,10 +111,14 @@ const WITH_ESTIMATE =
 const WITHOUT_ESTIMATE =
   'Ce chiffre compte l’électricité des compteurs des logements, appareils compris, mais ni le gaz ni un chauffage collectif. Il ne se compare pas à la consommation estimée par un DPE.';
 
+const LATEST = '1 650 kWhpar logement en 2024, en moyenne sur 26 compteurs.';
+const ESTIMATE_LINE =
+  'Estimation des DPE : 2 400 kWhMoyenne de 5 DPE d’appartement, chauffage et eau chaude électriques';
+
 describe('BuildingElectricity in the energy block', () => {
   afterEach(cleanup);
 
-  it('ends the block with the real and estimated consumption, the note and the years, latest first', () => {
+  it('ends the block with the latest figure, the estimate, the note and the years, latest first', () => {
     show();
 
     expect(energyGroups()).toEqual([
@@ -125,11 +126,14 @@ describe('BuildingElectricity in the energy block', () => {
       'Ce que la maison consomme',
       ...CLOSING_GROUPS,
     ]);
-    expect(cards()).toEqual([
-      'Consommation réelle1 650 kWh par logement et par anMoyenne de 26 compteurs résidentiels en 2024, appareils compris',
-      'Estimation des DPE2 400 kWh par logement et par anMoyenne de 5 DPE d’appartement, chauffage et eau chaude électriques',
+    expect(within(group()).queryAllByRole('listitem')).toHaveLength(0);
+    expect(paragraphs()).toEqual([
+      '1 650 kWh',
+      'par logement en 2024, en moyenne sur 26 compteurs.',
+      'Estimation des DPE : 2 400 kWh',
+      'Moyenne de 5 DPE d’appartement, chauffage et eau chaude électriques',
+      WITH_ESTIMATE,
     ]);
-    expect(paragraphs()).toEqual([WITH_ESTIMATE]);
     expect(
       within(group()).getByRole('table', { name: 'Par année' }),
     ).toBeDefined();
@@ -141,37 +145,72 @@ describe('BuildingElectricity in the energy block', () => {
     ]);
   });
 
-  it('shows one card and says what the figure counts without an estimate', () => {
-    show({ details: withElectricity({ diagnosisEstimate: null }) });
+  it('draws one hidden bar per year, as long as its value, the latest in ink', () => {
+    show();
 
-    expect(cards()).toEqual([
-      'Consommation réelle1 650 kWh par logement et par anMoyenne de 26 compteurs résidentiels en 2024, appareils compris',
+    expect(barWidths()).toEqual([
+      `${(1650 / 1810) * 100}%`,
+      `${(1720 / 1810) * 100}%`,
+      '100%',
     ]);
-    expect(paragraphs()).toEqual([WITHOUT_ESTIMATE]);
+    const bars = [...group().querySelectorAll('[aria-hidden="true"] > div')];
+    expect(
+      bars.map(({ className }) => className.includes('bg-foreground')),
+    ).toEqual([true, false, false]);
+    expect(
+      within(group())
+        .getAllByRole('row')[1]
+        ?.querySelector('[aria-hidden="true"]'),
+    ).not.toBeNull();
   });
 
-  it('shows an old single year without a table', () => {
+  it('keeps the text in order: figure, estimate, note, then the table', () => {
+    show();
+
+    const text = group().textContent ?? '';
+    expect(spaced(text)).toContain(`${LATEST}${ESTIMATE_LINE}${WITH_ESTIMATE}`);
+    const table = within(group()).getByRole('table', { name: 'Par année' });
+    const note = within(group()).getByText(WITH_ESTIMATE);
+    expect(
+      note.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('shows the figure and says what it counts without an estimate', () => {
+    show({ details: withElectricity({ diagnosisEstimate: null }) });
+
+    expect(paragraphs()).toEqual([
+      '1 650 kWh',
+      'par logement en 2024, en moyenne sur 26 compteurs.',
+      WITHOUT_ESTIMATE,
+    ]);
+    expect(within(group()).queryByText(/Estimation des DPE/)).toBeNull();
+  });
+
+  it('shows an old single year, with one meter, without a table', () => {
     show({
       details: withElectricity({
-        years: [{ year: 2019, meterCount: 12, perDwelling: 980 }],
+        years: [{ year: 2019, meterCount: 1, perDwelling: 980 }],
       }),
     });
 
-    expect(cards()[0]).toBe(
-      'Consommation réelle980 kWh par logement et par anMoyenne de 12 compteurs résidentiels en 2019, appareils compris',
-    );
+    expect(paragraphs().slice(0, 2)).toEqual([
+      '980 kWh',
+      'par logement en 2019, en moyenne sur 1 compteur.',
+    ]);
     expect(within(group()).queryByRole('table')).toBeNull();
   });
 
-  it('says the figures cover a group of attached buildings, before the cards', () => {
+  it('says the figures cover a group of attached buildings, before the figure', () => {
     show({ details: withElectricity({}, 3) });
 
     const callout = within(group()).getByText(
       'Ces informations portent sur un ensemble de 3 bâtiments accolés.',
     );
-    const list = within(group()).getByRole('list');
+    const figure = within(group()).getByText('1 650 kWh', { selector: 'p' });
     expect(
-      callout.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING,
+      callout.compareDocumentPosition(figure) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
 
@@ -209,7 +248,7 @@ describe('BuildingElectricity in the energy block', () => {
 
     expect(screen.getByText('Aucun DPE publié')).toBeDefined();
     expect(energyGroups()).toEqual([ELECTRICITY_GROUP]);
-    expect(cards()).toHaveLength(2);
+    expect(paragraphs()).toHaveLength(5);
   });
 });
 
@@ -244,7 +283,7 @@ describe('BuildingElectricity on the dwelling sheet', () => {
     expect(
       within(
         screen.getByRole('region', { name: 'Énergie', hidden: true }),
-      ).getByText(/1\s650 kWh par logement et par an/),
+      ).getByText(/par logement en 2024, en moyenne sur 26 compteurs/),
     ).toBeDefined();
   });
 });
