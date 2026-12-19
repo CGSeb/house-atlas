@@ -5,7 +5,7 @@ Une commune a sa propre page, comme un quartier : j'y lis les prix de vente, les
 ## Accès
 
 - La commune du fil d'Ariane de la [page quartier](page-quartier.md).
-- La commune du fil d'Ariane de la [fiche habitation](fiche-habitation.md), quand l'adresse a un quartier connu.
+- Le nom de la commune dans le résumé de l'en-tête de la [fiche habitation](fiche-habitation.md), quand l'adresse a un quartier connu.
 - Le lien « Ouvrir la fiche de la commune » du panneau « Commune sélectionnée » de la [carte](communes.md).
 - Son lien partagé : l'adresse de la page porte le code Insee de la commune.
 

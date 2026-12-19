@@ -22,14 +22,14 @@ export async function generateMetadata({
 }
 
 export default function DwellingPage({ params }: DwellingPageProps) {
+  const banner = (
+    <Suspense fallback={null}>
+      <ApiBanner />
+    </Suspense>
+  );
   return (
-    <>
-      <Suspense fallback={null}>
-        <ApiBanner />
-      </Suspense>
-      <Suspense fallback={<SheetLoading />}>
-        <DwellingContent params={params} />
-      </Suspense>
-    </>
+    <Suspense fallback={<SheetLoading banner={banner} />}>
+      <DwellingContent params={params} banner={banner} />
+    </Suspense>
   );
 }

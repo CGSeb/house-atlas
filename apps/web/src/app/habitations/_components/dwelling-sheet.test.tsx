@@ -12,8 +12,8 @@ import {
 } from '../../../../test/dwelling-fixtures';
 import { DwellingSheet } from './dwelling-sheet';
 
-const breadcrumb = () =>
-  screen.getByRole('navigation', { name: 'Fil d’Ariane' });
+const sentence = () =>
+  screen.getByRole('heading', { level: 1 }).nextElementSibling;
 
 const summary = () => screen.getByRole('region', { name: 'En bref' });
 
@@ -34,35 +34,33 @@ describe('DwellingSheet header', () => {
     stubSheetApi();
     render(<DwellingSheet dwelling={florealDwelling} />);
 
-    expect(breadcrumb().textContent).toBe('Balma›Le Château');
     expect(
-      within(breadcrumb()).getByRole('link', { name: 'Balma' }),
-    ).toHaveProperty('href', 'http://localhost:3000/communes/31044');
-    expect(
-      within(breadcrumb()).getByRole('link', { name: 'Le Château' }),
-    ).toHaveProperty('href', 'http://localhost:3000/quartiers/310440104');
+      screen.queryByRole('navigation', { name: 'Fil d’Ariane' }),
+    ).toBeNull();
+    expect(screen.getByRole('link', { name: 'Balma' })).toHaveProperty(
+      'href',
+      'http://localhost:3000/communes/31044',
+    );
+    expect(screen.getByRole('link', { name: 'Le Château' })).toHaveProperty(
+      'href',
+      'http://localhost:3000/quartiers/310440104',
+    );
   });
 
   it('links the commune alone for a commune Insee does not split, by the first 5 characters of its IRIS code', () => {
     stubSheetApi();
     render(
       <DwellingSheet
-        dwelling={{
-          ...florealDwelling,
-          iris: {
-            code: '314110000',
-            name: 'Pechbusque',
-            kind: 'wholeCommune',
-            commune: 'Pechbusque',
-          },
-        }}
+        dwelling={{ ...florealDwelling, iris: withoutDiagnosis.iris }}
       />,
     );
 
-    expect(breadcrumb().textContent).toBe('Pechbusque');
+    expect(sentence()?.textContent).toBe(
+      'Maison de 79 m², construite en 2000, Pechbusque',
+    );
     expect(
-      within(breadcrumb())
-        .getAllByRole('link')
+      screen
+        .getAllByRole('link', { name: 'Pechbusque' })
         .map((link) => link.getAttribute('href')),
     ).toEqual(['/communes/31411']);
   });
@@ -71,11 +69,13 @@ describe('DwellingSheet header', () => {
     stubSheetApi();
     render(<DwellingSheet dwelling={{ ...florealDwelling, iris: null }} />);
 
-    expect(breadcrumb().textContent).toBe('Balma');
-    expect(within(breadcrumb()).queryByRole('link')).toBeNull();
+    expect(sentence()?.textContent).toBe(
+      'Maison de 79 m², construite en 2000, Balma',
+    );
+    expect(screen.queryByRole('link', { name: 'Balma' })).toBeNull();
   });
 
-  it('has no breadcrumb when neither the IRIS zone nor the address names a commune', () => {
+  it('keeps the full label and omits the sentence when neither the IRIS zone nor the address names a commune', () => {
     stubSheetApi();
     render(
       <DwellingSheet
@@ -88,6 +88,10 @@ describe('DwellingSheet header', () => {
     );
 
     expect(
+      screen.getByRole('heading', { level: 1, name: 'Lieu-dit Floréal' }),
+    ).toBeDefined();
+    expect(sentence()).toBeNull();
+    expect(
       screen.queryByRole('navigation', { name: 'Fil d’Ariane' }),
     ).toBeNull();
   });
@@ -97,9 +101,9 @@ describe('DwellingSheet header', () => {
     render(<DwellingSheet dwelling={florealDwelling} />);
 
     const title = screen.getByRole('heading', { level: 1 });
-    expect(title.textContent).toBe('18 Rue Floréal, 31130 Balma');
+    expect(title.textContent).toBe('18 Rue Floréal');
     expect(title.nextElementSibling?.textContent).toBe(
-      'Maison de 79 m² · construite en 2000 · quartier Le Château',
+      'Maison de 79 m², construite en 2000, quartier Le Château, Balma',
     );
   });
 
@@ -127,7 +131,7 @@ describe('DwellingSheet header', () => {
     };
     render(<DwellingSheet dwelling={dwelling} />);
 
-    expect(screen.getByText(/· construit en 1998 ·/)).toBeDefined();
+    expect(screen.getByText(/, construit en 1998,/)).toBeDefined();
     expect(within(tile('Construction')).getByText('1998')).toBeDefined();
     expect(within(tile('Construction')).getByText('1 niveau')).toBeDefined();
   });
@@ -138,25 +142,36 @@ describe('DwellingSheet header', () => {
 
     expect(
       screen.getByRole('heading', { level: 1 }).nextElementSibling?.textContent,
-    ).toBe('Maison de 70 m² · construite en 1962');
+    ).toBe('Maison de 70 m², construite en 1962, Balma');
   });
 
-  it('says nothing under the title when nothing is known', () => {
+  it('shows the commune alone when only it is known', () => {
     stubSheetApi();
     render(<DwellingSheet dwelling={withoutDiagnosis} />);
 
-    const title = screen.getByRole('heading', { level: 1 });
-    expect(title.nextElementSibling).toBeNull();
-    expect(breadcrumb().textContent).toBe('Pechbusque');
+    expect(sentence()?.textContent).toBe('Pechbusque');
+  });
+
+  it('capitalizes the first known part', () => {
+    stubSheetApi();
+    render(
+      <DwellingSheet
+        dwelling={{ ...withoutDiagnosis, constructionYear: 2000 }}
+      />,
+    );
+    expect(sentence()?.textContent).toBe('Construit en 2000, Pechbusque');
   });
 
   it('opens the map on the address', () => {
     stubSheetApi();
     render(<DwellingSheet dwelling={florealDwelling} />);
 
-    const mapLink = screen.getByRole('link', { name: 'Voir sur la carte' });
-    expect(mapLink).toHaveProperty('pathname', '/carte');
-    expect(mapLink).toHaveProperty('hash', '#18/43.61436/1.49562');
+    for (const mapLink of screen.getAllByRole('link', {
+      name: 'Voir sur la carte',
+    })) {
+      expect(mapLink).toHaveProperty('pathname', '/carte');
+      expect(mapLink).toHaveProperty('hash', '#18/43.61436/1.49562');
+    }
     expect(
       screen.getByRole('button', { name: 'Copier le lien' }),
     ).toBeDefined();

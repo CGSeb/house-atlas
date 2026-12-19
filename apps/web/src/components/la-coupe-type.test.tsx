@@ -12,7 +12,7 @@ import { KeyFigure } from './key-figure';
 import { MapFilters } from './map-filters';
 import { PanelHeader } from './map-panel';
 import { Section } from './section';
-import { SheetHeader } from './sheet-header';
+import { AddressHeader } from './address-header';
 import { SheetTabs } from './sheet-tabs';
 import { SiteHeader } from './site-header';
 
@@ -49,10 +49,10 @@ describe('the La coupe type and buttons', () => {
       <>
         <SiteHeader />
         <HomeScene search={null} />
-        <SheetHeader
-          title="14 Rue Floréal"
-          summary=""
-          crumbs={null}
+        <AddressHeader
+          address="14 Rue Floréal"
+          onSelectAddress={() => undefined}
+          summary={[]}
           position={{ latitude: 43.61, longitude: 1.49 }}
         />
         <Section title="Énergie">contenu</Section>

@@ -1,4 +1,6 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import type { ReactElement, SuspenseProps } from 'react';
+import type * as Navigation from 'next/navigation';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { pathOf } from '../../../../test/neighbourhood-fixtures';
 import { resolveServerTree } from '../../../../test/server-tree';
@@ -6,6 +8,11 @@ import NotFound from './not-found';
 import { DwellingContent } from '../_components/dwelling-content';
 import { SheetLoading } from '../_components/sheet-loading';
 import DwellingPage, { generateMetadata } from './page';
+
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof Navigation>()),
+  useRouter: () => ({ push: vi.fn<(href: string) => void>() }),
+}));
 
 const address = {
   id: '31044_0329_00018',
@@ -59,8 +66,25 @@ describe('the dwelling sheet', () => {
     const [url] = fetchMock.mock.calls[0] ?? [];
     expect(url).toHaveProperty('pathname', '/dwellings/31044_0329_00018');
     expect(
-      screen.getByRole('heading', { level: 1, name: address.label }),
+      screen.getByRole('heading', { level: 1, name: '18 Rue Floréal' }),
     ).toBeDefined();
+  });
+
+  it('starts a fresh search when the address replaces the loading header', async () => {
+    const view = render(<SheetLoading />);
+    fireEvent.change(screen.getByRole('searchbox'), {
+      target: { value: 'ru' },
+    });
+    expect(screen.getByRole('searchbox')).toHaveProperty('value', 'ru');
+    answering(Response.json(complete));
+    view.rerender(await DwellingContent(props(address.id)));
+    expect(
+      screen.queryByRole('navigation', { name: 'Navigation du site' }),
+    ).toBeNull();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Rechercher une adresse' }),
+    );
+    expect(screen.getByRole('searchbox')).toHaveProperty('value', '');
   });
 
   it('is not found for an unknown address', async () => {
@@ -97,6 +121,7 @@ describe('the dwelling sheet', () => {
         name: 'Informations indisponibles pour le moment',
       }),
     ).toBeDefined();
+    expect(screen.getByRole('banner')).toBeDefined();
     expect(screen.getByRole('alert')).toBeDefined();
     expect(
       screen.getByRole('link', { name: 'Revenir à la carte' }),
@@ -147,11 +172,37 @@ describe('the dwelling sheet', () => {
     expect(DwellingPage(props('31044_0329_00018'))).toBeDefined();
 
     render(<SheetLoading />);
+    expect(screen.getByRole('banner')).toBeDefined();
 
     expect(screen.getByText('Chargement de la fiche…')).toBeDefined();
   });
 
-  it('announces the outage of the API above the sheet', async () => {
+  it.each(['loading', 'unavailable'])(
+    'puts the outage below the common header while %s',
+    async (state) => {
+      answering(new Error('down'));
+      const page: ReactElement<SuspenseProps> = DwellingPage(props(address.id));
+      render(
+        await resolveServerTree(
+          state === 'loading' ? page.props.fallback : page,
+        ),
+      );
+      const header = screen.getByRole('banner');
+      const outage = screen.getByText(
+        /Le service est momentanément indisponible/,
+      );
+      expect(
+        header.compareDocumentPosition(outage) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(
+        outage.compareDocumentPosition(screen.getByRole('main')) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    },
+  );
+
+  it('announces the outage of the API between the address and the tiles', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn<typeof fetch>((input) =>
@@ -171,20 +222,26 @@ describe('the dwelling sheet', () => {
 
     const heading = screen.getByRole('heading', {
       level: 1,
-      name: address.label,
+      name: '18 Rue Floréal',
     });
     const banner = screen.getByRole('alert');
+    expect(
+      banner.compareDocumentPosition(
+        screen.getByRole('region', { name: 'En bref' }),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(banner.textContent).toBe(
       'Le service est momentanément indisponible : certaines informations peuvent manquer.',
     );
     expect(
-      banner.compareDocumentPosition(heading) &
+      heading.compareDocumentPosition(banner) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
 
   it('says that an unknown address cannot be found', () => {
     render(<NotFound />);
+    expect(screen.getByRole('banner')).toBeDefined();
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Adresse introuvable' }),

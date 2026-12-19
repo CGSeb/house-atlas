@@ -49,8 +49,17 @@ describe('DwellingSheet of a building known by its apartments', () => {
   it('shows the letters of the apartments, best first, and those without a label', () => {
     show(withF);
 
+    expect(screen.getByRole('link', { name: 'Saint-Rome' })).toHaveProperty(
+      'pathname',
+      '/quartiers/315550101',
+    );
+    expect(screen.getByRole('link', { name: 'Toulouse' })).toHaveProperty(
+      'pathname',
+      '/communes/31555',
+    );
+
     expect(headLine()).toBe(
-      'Immeuble de 24 logements · logements de 62 à 223 m² · construit en 1750 · quartier Saint-Rome',
+      'Immeuble de 24 logements, logements de 62 à 223 m², construit en 1750, quartier Saint-Rome, Toulouse',
     );
     const energy = tile('Étiquette énergie');
     expect(
@@ -231,7 +240,7 @@ describe('DwellingSheet of a building with one surface or none', () => {
     );
 
     expect(headLine()).toBe(
-      'Immeuble de 24 logements · logement de 105 m² · construit en 1750 · quartier Saint-Rome',
+      'Immeuble de 24 logements, logement de 105 m², construit en 1750, quartier Saint-Rome, Toulouse',
     );
     expect(tileText('Logements')).toBe(
       'Logements105 m²1 appartement diagnostiqué',
@@ -254,7 +263,7 @@ describe('DwellingSheet of a building with one surface or none', () => {
     show(withCollective({ apartmentAreas: null }));
 
     expect(headLine()).toBe(
-      'Immeuble de 24 logements · construit en 1750 · quartier Saint-Rome',
+      'Immeuble de 24 logements, construit en 1750, quartier Saint-Rome, Toulouse',
     );
     expect(tileText('Logements')).toBe('LogementsSurface non renseignée');
     expect(energyRows('Le diagnostic')[0]).toBe(

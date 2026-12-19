@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import type { ComponentProps } from 'react';
 import { DwellingSummary } from './dwelling-summary';
 import { Section } from './section';
-import { type SheetCrumbs, SheetHeader } from './sheet-header';
+import { type SummaryPiece, AddressHeader } from './address-header';
 import { SheetLayout } from './sheet-layout';
 
 type Summary = ComponentProps<typeof DwellingSummary>;
@@ -76,8 +76,7 @@ const PECHBUSQUE: Summary = {
 
 interface SheetState {
   title: string;
-  summaryLine: string;
-  crumbs: SheetCrumbs;
+  summaryLine: SummaryPiece[];
   position: { latitude: number; longitude: number };
   summary: Summary;
   building: string;
@@ -86,17 +85,16 @@ interface SheetState {
 function sheet({
   title,
   summaryLine,
-  crumbs,
   position,
   summary,
   building,
 }: SheetState): ComponentProps<typeof SheetLayout> {
   return {
     header: (
-      <SheetHeader
-        title={title}
+      <AddressHeader
+        address={title}
         summary={summaryLine}
-        crumbs={crumbs}
+        onSelectAddress={() => undefined}
         position={position}
       />
     ),
@@ -134,15 +132,18 @@ type Story = StoryObj<typeof SheetLayout>;
 const WIDE = { viewport: { value: 'wide', isRotated: false } };
 const PHONE = { viewport: { value: 'phone', isRotated: false } };
 
-const LE_CHATEAU: SheetCrumbs = {
-  commune: { name: 'Balma', code: '31044' },
-  neighbourhood: { name: 'Le Château', code: '310440104' },
-};
+const LE_CHATEAU: SummaryPiece[] = [
+  { lead: 'quartier ', text: 'Le Château', href: '/quartiers/310440104' },
+  { text: 'Balma', href: '/communes/31044' },
+];
 
 const floreal = sheet({
-  title: '18 Rue Floréal, 31130 Balma',
-  summaryLine: 'Maison de 79 m² · construite en 2000 · quartier Le Château',
-  crumbs: LE_CHATEAU,
+  title: '18 Rue Floréal',
+  summaryLine: [
+    { text: 'Maison de 79 m²' },
+    { text: 'construite en 2000' },
+    ...LE_CHATEAU,
+  ],
   position: { latitude: 43.61436, longitude: 1.49562 },
   summary: FLOREAL,
   building: 'Identifiant RNB 1K3ZEF251TEQ',
@@ -154,12 +155,8 @@ const withoutAlert = {
 };
 
 const withoutBuilding = sheet({
-  title: '49 Route des Pyrénées, 31320 Pechbusque',
-  summaryLine: '',
-  crumbs: {
-    commune: { name: 'Pechbusque', code: '31411' },
-    neighbourhood: null,
-  },
+  title: '49 Route des Pyrénées',
+  summaryLine: [{ text: 'Pechbusque', href: '/communes/31411' }],
   position: { latitude: 43.516535, longitude: 1.462488 },
   summary: PECHBUSQUE,
   building: 'Aucun bâtiment rattaché',
@@ -177,9 +174,8 @@ export const PhoneWithoutAlert: Story = {
 };
 export const WithoutDiagnosis: Story = {
   args: sheet({
-    title: '15 Rue Floréal, 31130 Balma',
-    summaryLine: 'construit en 2000 · quartier Le Château',
-    crumbs: LE_CHATEAU,
+    title: '15 Rue Floréal',
+    summaryLine: [{ text: 'Construit en 2000' }, ...LE_CHATEAU],
     position: { latitude: 43.61458, longitude: 1.49571 },
     summary: FIFTEEN_FLOREAL,
     building: 'Identifiant RNB 3JN41SNF92X2',

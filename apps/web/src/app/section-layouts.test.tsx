@@ -13,7 +13,6 @@ const params = Promise.resolve({});
 describe.each([
   ['commune', CommunesLayout],
   ['neighbourhood', QuartiersLayout],
-  ['dwelling', HabitationsLayout],
 ] as const)('the layout of the %s pages', (_, Layout) => {
   afterEach(cleanup);
 
@@ -39,4 +38,24 @@ describe.each([
         .hasAttribute('aria-current'),
     ).toBe(false);
   });
+});
+
+it('leaves the dwelling header to the page and keeps its footer', () => {
+  render(
+    <HabitationsLayout params={params}>
+      <main>Fiche</main>
+    </HabitationsLayout>,
+  );
+  expect(screen.queryByRole('banner')).toBeNull();
+  const footer = screen.getByRole('contentinfo');
+  expect(
+    screen.getByRole('main').compareDocumentPosition(footer) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  expect(
+    within(footer)
+      .getByRole('link', { name: 'Sources des données' })
+      .hasAttribute('aria-current'),
+  ).toBe(false);
+  cleanup();
 });
