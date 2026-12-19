@@ -44,7 +44,7 @@ export function CommuneNeighbourhoods({
           >
             <Link
               href={`/quartiers/${encodeURIComponent(code)}`}
-              className="text-accent underline"
+              className="text-foreground underline"
             >
               {name}
             </Link>

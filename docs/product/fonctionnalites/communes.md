@@ -6,7 +6,7 @@ Une commune du territoire couvert est la réunion de ses quartiers : son contour
 
 ## Vue commune sur la carte
 
-- Du zoom 8 jusqu'au zoom 14, la carte écrit le nom de chaque commune couverte dans une étiquette cliquable : une pastille bleu très clair, au bord et au texte bleu marine, les mêmes en thème clair et en thème sombre. Elle se distingue des noms du plan IGN, qui restent. La pastille de la commune sélectionnée est pleine, bleu marine, au texte bleu très clair en gras, entourée d'un anneau bleu très clair. Au survol, le curseur devient une main.
+- Du zoom 8 jusqu'au zoom 14, la carte écrit le nom de chaque commune couverte dans une étiquette cliquable : une pastille bleu très clair, au bord et au texte bleu marine. Elle se distingue des noms du plan IGN, qui restent. La pastille de la commune sélectionnée est pleine, bleu marine, au texte bleu très clair en gras, entourée d'un anneau bleu très clair. Au survol, le curseur devient une main.
 - Au zoom 14 et au-delà, les étiquettes ne sont plus dessinées.
 - Quand deux étiquettes se recouvrent, l'une est masquée, comme tout nom de la carte ; nos étiquettes passent avant les noms du plan IGN. Une étiquette masquée n'est ni cliquable ni listée.
 - Cliquer une étiquette sélectionne la commune : son contour est tracé d'un trait épais, sans remplissage, et le contenu du panneau devient « Commune sélectionnée ». Le clic sur l'étiquette l'emporte sur le quartier qui est dessous, et la carte ne bouge pas.

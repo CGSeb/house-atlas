@@ -27,7 +27,7 @@ export function SheetUnavailable({ subject }: { subject: string }) {
         Réessayez plus tard.
       </p>
       <p>
-        <Link href="/carte" className="text-accent underline">
+        <Link href="/carte" className="text-foreground underline">
           Revenir à la carte
         </Link>
       </p>

@@ -34,7 +34,7 @@ export function NeighbourhoodOutline({
             <path
               key={other.code}
               d={other.path}
-              className="fill-none stroke-accent/40"
+              className="fill-none stroke-foreground/40"
               strokeWidth={1}
               vectorEffect="non-scaling-stroke"
             />
@@ -42,7 +42,7 @@ export function NeighbourhoodOutline({
         <path
           data-zone={code}
           d={zone.path}
-          className="fill-accent/15 stroke-accent"
+          className="fill-foreground/15 stroke-foreground"
           strokeWidth={3}
           strokeLinejoin="round"
           vectorEffect="non-scaling-stroke"

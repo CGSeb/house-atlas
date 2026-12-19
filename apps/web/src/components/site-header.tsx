@@ -97,7 +97,7 @@ function SiteNav({ onMap, children }: SiteNavProps) {
       <Link
         href={MAP_PATH}
         aria-current={onMap ? 'page' : undefined}
-        className="rounded-full px-3 py-2 font-medium text-foreground hover:bg-surface-sunken aria-[current=page]:bg-surface-sunken"
+        className="rounded-full px-3 py-2 font-medium text-foreground hover:bg-surface-raised aria-[current=page]:bg-surface-raised"
       >
         Carte
       </Link>
@@ -148,7 +148,7 @@ function HeaderSearch({ onSelectAddress, prefill, onMap }: HeaderSearchProps) {
           aria-label="Rechercher une adresse"
           aria-expanded={open}
           onClick={show}
-          className="px-2.5 min-[720px]:hidden"
+          className="px-2.5 hover:bg-surface-raised! min-[720px]:hidden"
         >
           <Search aria-hidden className="size-5" />
         </Button>
@@ -164,7 +164,7 @@ export function SiteHeader({
   onMap = false,
 }: SiteHeaderProps) {
   return (
-    <header className="relative z-30 flex h-15 flex-none items-center gap-3 border-b border-border bg-surface-raised px-4 min-[720px]:gap-6 min-[720px]:px-6">
+    <header className="relative z-30 flex h-15 flex-none items-center gap-3 border-b border-border bg-sky px-4 min-[720px]:gap-6 min-[720px]:px-6">
       <Brand asHeading={brandAsHeading} />
       {onSelectAddress === undefined ? (
         <SiteNav onMap={onMap} />

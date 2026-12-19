@@ -22,12 +22,16 @@ const SERIES_STYLES: Record<
   { stroke: string; fill: string; dash: string | undefined }
 > = {
   house: { stroke: 'stroke-warning', fill: 'fill-warning', dash: undefined },
-  apartment: { stroke: 'stroke-accent', fill: 'fill-accent', dash: '6 4' },
+  apartment: {
+    stroke: 'stroke-foreground',
+    fill: 'fill-foreground',
+    dash: '6 4',
+  },
 };
 
 const SWATCHES: Record<PropertyType, string> = {
   house: 'border-warning',
-  apartment: 'border-accent border-dashed',
+  apartment: 'border-foreground border-dashed',
 };
 
 const PLOT_BOTTOM = CHART_BOX.height - CHART_BOX.bottom;

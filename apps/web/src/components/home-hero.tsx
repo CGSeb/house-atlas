@@ -11,7 +11,7 @@ export function HomeHero({ search }: HomeHeroProps) {
       aria-labelledby={titleId}
       className="mx-auto w-full max-w-3xl px-4 pt-12 pb-8 text-center min-[720px]:px-6 min-[720px]:pt-24 min-[720px]:pb-12"
     >
-      <p className="mb-6 inline-block rounded-full bg-surface-sunken px-3.5 py-1.5 text-sm font-medium text-accent">
+      <p className="mb-6 inline-block rounded-full bg-surface-sunken px-3.5 py-1.5 text-sm font-medium text-foreground">
         Pilote : Balma et Pechbusque (Haute-Garonne)
       </p>
       <h1

@@ -21,7 +21,6 @@ export default meta;
 type Story = StoryObj<typeof Callout>;
 
 export const AttachedBuildings: Story = {};
-export const InDark: Story = { globals: { theme: 'dark' } };
 export const OnAPhone: Story = {
   globals: { viewport: { value: 'mobile1', isRotated: false } },
 };

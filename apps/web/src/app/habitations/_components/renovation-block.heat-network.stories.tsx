@@ -139,8 +139,3 @@ export const HeatNetworkOnlyInAttachedBuildings: Story = {
     ),
   },
 };
-
-export const HeatNetworkInDark: Story = {
-  ...HeatNetworkPriorityArea,
-  globals: { theme: 'dark' },
-};

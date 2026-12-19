@@ -15,7 +15,6 @@ export default meta;
 
 type Story = StoryObj<typeof FactCard>;
 
-const DARK = { theme: 'dark' };
 const PHONE = { viewport: { value: 'mobile1', isRotated: false } };
 
 export const WithDetail: Story = {
@@ -73,6 +72,4 @@ export const Alert: Story = {
       'Un sol argileux gonfle quand il est humide et se rétracte quand il sèche, ce qui peut fissurer les maisons.',
   },
 };
-export const InDark: Story = { ...NearbyStop, globals: DARK };
-export const AlertInDark: Story = { ...Alert, globals: DARK };
 export const OnAPhone: Story = { ...WithDetail, globals: PHONE };

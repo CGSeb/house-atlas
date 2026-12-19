@@ -27,7 +27,12 @@ L'état du service n'est pas affiché quand tout va bien. Quand le service ne r�
 
 ## Thème
 
-Le site suit le réglage clair ou sombre du système. Il n'y a pas de sélecteur de thème.
+Le site est toujours clair, aux couleurs de « La coupe » : texte bleu nuit sur fond très pâle, en-tête couleur ciel, rouge de toit pour le choix en cours, le focus et les alertes. Un navigateur réglé en sombre affiche la même chose, pages et carte. Il n'y a pas de sélecteur de thème.
+
+- Les liens sont de la couleur du texte, et toujours soulignés dans un texte.
+- Dans l'en-tête, couleur ciel, la page actuelle et l'élément survolé ont un fond blanc.
+- Dans une liste, la ligne choisie est écrite en rouge sur fond grisé.
+- Le bouton principal est plein, de la couleur du texte, à texte blanc.
 
 ## Accessibilité
 

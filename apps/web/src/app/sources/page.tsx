@@ -27,7 +27,7 @@ function SourceCard({ source }: { source: DataSource }) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Site officiel de ${source.name} (nouvel onglet)`}
-              className="text-accent underline"
+              className="text-foreground underline"
             >
               Site officiel
             </a>

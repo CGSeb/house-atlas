@@ -86,11 +86,6 @@ export const WithHeatingAndInsulation: Story = {
   },
 };
 
-export const WithHeatingAndInsulationInDark: Story = {
-  ...WithHeatingAndInsulation,
-  globals: { theme: 'dark' },
-};
-
 export const AmongOthersAtTheAddress: Story = {
   args: {
     diagnosis: {
@@ -145,8 +140,6 @@ export const WithoutDiagnosis: Story = {
   args: { diagnosis: null, constructionYear: null },
 };
 
-export const InDark: Story = { ...OfTheDwelling, globals: { theme: 'dark' } };
-
 export const OnAPhone: Story = {
   ...OfTheDwelling,
   globals: { viewport: { value: 'mobile1', isRotated: false } },
@@ -200,9 +193,4 @@ export const OfAnApartmentBuildingWithItsDpe: Story = {
       latestApartmentDiagnosis,
     },
   },
-};
-
-export const OfAnApartmentBuildingInDark: Story = {
-  ...OfAnApartmentBuildingWithItsDpe,
-  globals: { theme: 'dark' },
 };

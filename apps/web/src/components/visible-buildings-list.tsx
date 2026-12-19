@@ -96,7 +96,7 @@ export function VisibleBuildingsList({
                   building.rnbId === selectedRnbId ? 'true' : undefined
                 }
                 onClick={() => onChoose(building.rnbId)}
-                className="w-full cursor-pointer rounded-lg px-3 py-2 text-left hover:bg-surface-sunken focus-visible:bg-surface-sunken aria-[current=true]:font-semibold aria-[current=true]:text-accent"
+                className="w-full cursor-pointer rounded-lg px-3 py-2 text-left hover:bg-surface-sunken focus-visible:bg-surface-sunken aria-[current=true]:font-semibold aria-[current=true]:bg-surface-sunken aria-[current=true]:text-accent"
               >
                 {buildingName(building, addressOf(building.rnbId))}
               </button>

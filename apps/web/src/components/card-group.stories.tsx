@@ -20,7 +20,6 @@ export default meta;
 
 type Story = StoryObj<typeof CardGroup>;
 
-const DARK = { theme: 'dark' };
 const PHONE = { viewport: { value: 'mobile1', isRotated: false } };
 
 export const Transport: Story = {
@@ -86,7 +85,5 @@ export const Risks: Story = {
   },
 };
 
-export const TransportInDark: Story = { ...Transport, globals: DARK };
-export const RisksInDark: Story = { ...Risks, globals: DARK };
 export const TransportOnAPhone: Story = { ...Transport, globals: PHONE };
 export const RisksOnAPhone: Story = { ...Risks, globals: PHONE };

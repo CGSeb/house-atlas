@@ -118,8 +118,6 @@ export const Loading: Story = { args: { state: { status: 'loading' } } };
 
 export const Failed: Story = { args: { state: { status: 'error' } } };
 
-export const InDark: Story = { ...Ready, globals: { theme: 'dark' } };
-
 export const OnAPhone: Story = {
   ...Ready,
   globals: { viewport: { value: 'mobile1', isRotated: false } },

@@ -40,7 +40,7 @@ export function SheetOverview() {
           key={title}
           className="rounded-xl border border-border bg-surface-raised p-4.5"
         >
-          <span className="grid size-9 place-items-center rounded-lg bg-surface-sunken text-accent">
+          <span className="grid size-9 place-items-center rounded-lg bg-surface-sunken text-foreground">
             <Icon aria-hidden className="size-5" />
           </span>
           <h2 className="mt-2.5 mb-1 font-semibold">{title}</h2>

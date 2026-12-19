@@ -12,7 +12,7 @@ export function SiteFooter({ onSources = false }: SiteFooterProps) {
         <Link
           href="/sources"
           aria-current={onSources ? 'page' : undefined}
-          className="text-accent underline aria-[current=page]:font-medium aria-[current=page]:text-foreground aria-[current=page]:no-underline"
+          className="text-foreground underline aria-[current=page]:font-medium aria-[current=page]:text-foreground aria-[current=page]:no-underline"
         >
           Sources des données
         </Link>{' '}

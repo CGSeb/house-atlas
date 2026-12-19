@@ -59,7 +59,7 @@ function NeighbourhoodCrumbs({
           content: (
             <Link
               href={`/communes/${encodeURIComponent(neighbourhood.communeCode)}`}
-              className="text-accent underline"
+              className="text-foreground underline"
             >
               {communeOf(neighbourhood)}
             </Link>

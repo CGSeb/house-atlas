@@ -136,11 +136,6 @@ export const MissingFromTheBdnb: Story = { args: { details: null } };
 
 export const WithoutBuilding: Story = { args: { rnbId: null, details: null } };
 
-export const InDark: Story = {
-  ...AttachedBuildings,
-  globals: { theme: 'dark' },
-};
-
 export const OnAPhone: Story = {
   ...AquiferWithoutRoomForWells,
   globals: { viewport: { value: 'mobile1', isRotated: false } },
@@ -194,9 +189,4 @@ export const HeritageWithoutRenewableIndication: Story = {
       planHeritage: true,
     }),
   },
-};
-
-export const HeritageInDark: Story = {
-  ...MonumentSurroundingsAndPlanHeritage,
-  globals: { theme: 'dark' },
 };

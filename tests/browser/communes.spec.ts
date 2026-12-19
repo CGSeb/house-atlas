@@ -113,23 +113,19 @@ test('Voir sur la carte depuis la page de la commune', async ({ page }) => {
   }
 });
 
-test.describe('Pastille en thème sombre', () => {
-  test.use({ colorScheme: 'dark' });
-
-  test('La pastille choisie passe au bleu marine', async ({ page }) => {
-    await page.goto(`/carte${COMMUNES_VIEW}`);
-    await waitForMapIdle(page);
-    await expect(communeList(page)).toBeVisible();
-    const around = (hex: string) =>
-      pixelsOfColorAround(page, hex, BALMA_LABEL, PILL_RADIUS_PX);
-    const lightBefore = await around(PILL_LIGHT);
-    const navyBefore = await around(PILL_NAVY);
-    expect(lightBefore).toBeGreaterThan(MIN_PILL_CHANGE);
-    await clickMap(page, BALMA_LABEL);
-    await expect(communePanel(page)).toBeVisible();
-    await expect
-      .poll(() => around(PILL_NAVY))
-      .toBeGreaterThan(navyBefore + MIN_PILL_CHANGE);
-    expect(await around(PILL_LIGHT)).toBeLessThan(lightBefore);
-  });
+test('La pastille choisie passe au bleu marine', async ({ page }) => {
+  await page.goto(`/carte${COMMUNES_VIEW}`);
+  await waitForMapIdle(page);
+  await expect(communeList(page)).toBeVisible();
+  const around = (hex: string) =>
+    pixelsOfColorAround(page, hex, BALMA_LABEL, PILL_RADIUS_PX);
+  const lightBefore = await around(PILL_LIGHT);
+  const navyBefore = await around(PILL_NAVY);
+  expect(lightBefore).toBeGreaterThan(MIN_PILL_CHANGE);
+  await clickMap(page, BALMA_LABEL);
+  await expect(communePanel(page)).toBeVisible();
+  await expect
+    .poll(() => around(PILL_NAVY))
+    .toBeGreaterThan(navyBefore + MIN_PILL_CHANGE);
+  expect(await around(PILL_LIGHT)).toBeLessThan(lightBefore);
 });
