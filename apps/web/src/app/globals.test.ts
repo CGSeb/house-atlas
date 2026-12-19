@@ -52,7 +52,15 @@ const DRAWINGS = {
   roof: '#c8402a',
 };
 
-const MOCKUP_TINTS = ['facade-pale', 'roof-pale', 'furniture'];
+const MOCKUP_TINTS = [
+  'facade-pale',
+  'roof-pale',
+  'furniture',
+  'facade-sand',
+  'facade-pink',
+  'facade-sage',
+  'roof-slate',
+];
 
 const TEXT_ON_SURFACE: [string, string][] = [
   ['foreground', 'background'],

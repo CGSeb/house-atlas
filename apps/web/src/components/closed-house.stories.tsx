@@ -58,3 +58,28 @@ export const OtherColorsWide: Story = {
     roof: 'var(--tone-education)',
   },
 };
+
+export const BuildingWide: Story = {
+  globals: WIDE,
+  args: {
+    x: 600,
+    y: 347,
+    width: 263,
+    storeys: 3,
+    roofPitch: 'low',
+    facade: 'var(--facade-sand)',
+    roof: 'var(--roof-slate)',
+  },
+};
+
+export const NarrowUpperStoreyPhone: Story = {
+  globals: PHONE,
+  args: {
+    x: 195,
+    y: 237,
+    scale: 0.7,
+    width: 150,
+    storeys: 2,
+    facade: 'var(--facade-sage)',
+  },
+};
