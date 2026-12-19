@@ -145,13 +145,46 @@ describe('legendsFit', () => {
       'nappe',
       'Nom',
       'Défavorable, la nappe est trop profonde',
-      { x: 0, y: 100, edge: 'left' },
+      { x: 0.2, y: 100, edge: 'left' },
     );
     const beside = (x: number) =>
       legend('sol', 'Sol', 'Argile', { x, y: 100, edge: 'left' });
-    expect(legendsFit([wrapped, beside(249 / 1200)], 1200)).toBe(false);
-    expect(legendsFit([wrapped, beside(200 / 1200)], 1200)).toBe(false);
-    expect(legendsFit([wrapped, beside(251 / 1200)], 1200)).toBe(true);
+    expect(legendsFit([wrapped, beside(0.2 + 249 / 1200)], 1200)).toBe(false);
+    expect(legendsFit([wrapped, beside(0.2 + 200 / 1200)], 1200)).toBe(false);
+    expect(legendsFit([wrapped, beside(0.2 + 251 / 1200)], 1200)).toBe(true);
+  });
+
+  it.each(['\u00a0', '\u202f'])(
+    'does not wrap on a non-breaking space (%j)',
+    (space) => {
+      const box = (joint: string) =>
+        legend(
+          'prix',
+          'Prix',
+          `aaaaaaaaaa bbbbbbbb${joint}cccccccc dddddddddd`,
+          {
+            x: 0.5,
+            y: 0,
+            edge: 'top',
+          },
+        );
+      const under = legend('sous', 'Sous', 'Rien', {
+        x: 0.5,
+        y: 90,
+        edge: 'top',
+      });
+      expect(legendsFit([box(' '), under], 1280)).toBe(true);
+      expect(legendsFit([box(space), under], 1280)).toBe(false);
+    },
+  );
+
+  it('counts the scrollbar that narrows a 960 px window', () => {
+    const at = (x: number) => [
+      legend('bord', 'Sol', 'Argile', { x, y: 100, edge: 'left' }),
+    ];
+    expect(legendsFit(at(0.1), 960)).toBe(false);
+    expect(legendsFit(at(0.105), 960)).toBe(false);
+    expect(legendsFit(at(0.11), 960)).toBe(true);
   });
 
   it('breaks a word longer than a legend over several lines', () => {

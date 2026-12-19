@@ -6,6 +6,11 @@ interface LegendListProps {
   onChoose: (id: string) => void;
 }
 
+function explanationIndent({ number, color }: LegendRow): string {
+  if (number !== undefined) return color === undefined ? 'pl-13' : 'pl-19';
+  return color === undefined ? 'pl-5' : 'pl-11';
+}
+
 function RowLabel({ row }: { row: LegendRow }) {
   return (
     <>
@@ -57,7 +62,7 @@ export function LegendList({ rows, selected, onChoose }: LegendListProps) {
             </button>
             {pressed && (
               <div
-                className={`space-y-2 pr-5 pb-3 text-sm leading-6 ${row.number === undefined && row.color === undefined ? 'pl-5' : 'pl-13'}`}
+                className={`space-y-2 pr-5 pb-3 text-sm leading-6 ${explanationIndent(row)}`}
               >
                 {row.explanation}
               </div>

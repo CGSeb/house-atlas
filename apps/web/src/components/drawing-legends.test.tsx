@@ -144,6 +144,35 @@ describe('DrawingLegends on a wide screen', () => {
     expect(screen.getByRole('status').textContent).toBe('Patrimoine : Chargé');
   });
 
+  it('keeps the opening legend when new data puts another one first', () => {
+    const { rerender } = render(
+      <DrawingLegends drawing={DRAWING} items={ITEMS} />,
+    );
+    rerender(
+      <DrawingLegends
+        drawing={DRAWING}
+        items={[legend('nouvelle', 'Nouvelle', 'Oui', 0.6), ...ITEMS]}
+      />,
+    );
+    expect(legendButton('Solaire thermique').getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(screen.getByRole('status').textContent).toBe('');
+  });
+
+  it('keeps the legend pressed after the chosen one disappears, even when that one returns', () => {
+    const { rerender } = render(
+      <DrawingLegends drawing={DRAWING} items={ITEMS} />,
+    );
+    fireEvent.click(legendButton('Patrimoine'));
+    rerender(<DrawingLegends drawing={DRAWING} items={ITEMS.slice(0, 2)} />);
+    fireEvent.click(legendButton('Solaire thermique'));
+    rerender(<DrawingLegends drawing={DRAWING} items={ITEMS} />);
+    expect(legendButton('Solaire thermique').getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+  });
+
   it('falls back to the opening legend when the chosen one disappears', () => {
     const { rerender } = render(
       <DrawingLegends drawing={DRAWING} items={ITEMS} openingId="sondes" />,

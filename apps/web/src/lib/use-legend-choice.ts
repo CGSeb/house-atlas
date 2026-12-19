@@ -11,18 +11,19 @@ export function useLegendChoice(
   legends: readonly ChoosableLegend[],
   openingId?: string,
 ) {
-  const [chosenId, setChosenId] = useState<string | null>(null);
-  const [announcement, setAnnouncement] = useState('');
   const ids = legends.map(({ id }) => id);
   const opening =
     openingId !== undefined && ids.includes(openingId) ? openingId : ids[0];
+  const [chosenId, setChosenId] = useState(opening);
+  const [announcement, setAnnouncement] = useState('');
   const selected =
-    chosenId !== null && ids.includes(chosenId) ? chosenId : opening;
+    chosenId !== undefined && ids.includes(chosenId) ? chosenId : opening;
 
   const choose = (id: string): void => {
     const legend = legends.find((candidate) => candidate.id === id);
-    if (legend === undefined || id === selected) return;
+    if (legend === undefined) return;
     setChosenId(id);
+    if (id === selected) return;
     setAnnouncement(`${legend.longName ?? legend.name} : ${legend.value}`);
   };
 

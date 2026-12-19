@@ -62,6 +62,8 @@ const LEGEND_INNER = LEGEND_MAX_WIDTH - 2 * (LEGEND_PADDING_X + LEGEND_BORDER);
 const NAME_TEXT: TextStyle = { charWidth: 8.5, lineHeight: 20 };
 const VALUE_TEXT: TextStyle = { charWidth: 11, lineHeight: 24 };
 const GROUP_TEXT: TextStyle = { charWidth: 10, lineHeight: 24 };
+const BREAKING_SPACES = /[^\S\u00a0\u202f]+/;
+const SCROLLBAR_WIDTH = 17;
 
 export const EDGE_SHIFT: Record<LegendEdge, readonly [number, number]> = {
   top: [-0.5, 0],
@@ -125,7 +127,7 @@ function wrappedText(
   let lines = 0;
   let line = 0;
   let widest = 0;
-  for (const word of text.split(/\s+/).filter(Boolean)) {
+  for (const word of text.split(BREAKING_SPACES).filter(Boolean)) {
     const width = word.length * charWidth;
     const joined = line === 0 ? width : line + charWidth + width;
     if (joined <= LEGEND_INNER) {
@@ -185,7 +187,8 @@ export function legendsFit(
   items: readonly LegendItem[],
   windowWidth: number,
 ): boolean {
-  const hidden = Math.max(0, (FRAME_WIDTH.wide - windowWidth) / 2);
+  const visible = windowWidth - SCROLLBAR_WIDTH;
+  const hidden = Math.max(0, (FRAME_WIDTH.wide - visible) / 2);
   const boxes = items.map((item) =>
     isLegendGroup(item) ? groupBox(item) : legendBox(item),
   );
