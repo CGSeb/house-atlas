@@ -179,6 +179,9 @@ describe('VisibleNeighbourhoods', () => {
     );
     expect(button('Quartier 05').getAttribute('aria-current')).toBe('true');
     expect(button('Quartier 05').hasAttribute('aria-pressed')).toBe(false);
+    expect(button('Quartier 05').className).toContain(
+      'aria-[current=true]:bg-surface-sunken aria-[current=true]:text-accent',
+    );
     expect(tabStops()).toEqual([button('Quartier 05')]);
 
     fireEvent.click(button('Quartier 05'));

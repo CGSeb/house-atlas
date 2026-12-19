@@ -36,6 +36,15 @@ describe('NeighbourhoodOutline', () => {
     });
     expect(map.getAttribute('viewBox')).toBe('850 -2150 1300 1300');
     expect(map.querySelectorAll('path')).toHaveLength(3);
+    expect(
+      [...map.querySelectorAll('path')].map((path) =>
+        path.getAttribute('class'),
+      ),
+    ).toEqual([
+      'fill-none stroke-foreground/40',
+      'fill-none stroke-foreground/40',
+      'fill-foreground/15 stroke-foreground',
+    ]);
     expect(map.querySelector('[data-zone]')?.getAttribute('data-zone')).toBe(
       '310440102',
     );

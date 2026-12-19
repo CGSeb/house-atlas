@@ -79,6 +79,9 @@ describe('the map link of the neighbourhood hero', () => {
     const url = mapLink();
     expect(url.pathname).toBe('/carte');
     expect(url.search).toBe('?quartier=310440102');
+    expect(screen.getByRole('link', { name: 'Balma' }).className).toBe(
+      'text-foreground underline',
+    );
     expect(url.hash).toMatch(/^#\d+(\.\d+)?\/-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/);
     const view = viewOf(url.hash);
     expect(view.zoom).toBeGreaterThanOrEqual(10);

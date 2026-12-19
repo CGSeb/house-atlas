@@ -129,6 +129,7 @@ describe('the sources page', () => {
       expect(link.getAttribute('href')).toBe(url);
       expect(link.getAttribute('target')).toBe('_blank');
       expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+      expect(link.className).toBe('text-foreground underline');
     },
   );
 

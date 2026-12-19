@@ -43,6 +43,20 @@ describe('PriceChart', () => {
     expect(series('apartment').querySelectorAll('circle')).toHaveLength(5);
   });
 
+  it('draws the apartments dashed in the text color, legend included, and the houses in the warning color', () => {
+    render(<PriceChart prices={laPlainePrices} />);
+
+    const apartmentLine = series('apartment').querySelector('path');
+    expect(apartmentLine?.getAttribute('class')).toBe('stroke-foreground');
+    expect(apartmentLine?.getAttribute('stroke-dasharray')).toBe('6 4');
+    expect(series('house').querySelector('path')?.getAttribute('class')).toBe(
+      'stroke-warning',
+    );
+    expect(
+      document.querySelector('.border-foreground.border-dashed'),
+    ).not.toBeNull();
+  });
+
   it('gives each year a zone of the tab order, from the oldest', () => {
     render(<PriceChart prices={laPlainePrices} />);
 

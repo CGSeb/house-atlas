@@ -173,6 +173,7 @@ describe('RisksBlock', () => {
     const folded = summary.closest('details');
 
     expect(folded?.open).toBe(false);
+    expect(summary.className).toContain('text-foreground');
     expect(
       within(folded ?? block)
         .getAllByRole('heading', { level: 3 })
@@ -259,6 +260,7 @@ describe('RisksBlock', () => {
 
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(link.className).toBe('text-foreground underline');
     const url = new URL(link.getAttribute('href') ?? '');
     expect(`${url.origin}${url.pathname}`).toBe(
       'https://www.georisques.gouv.fr/mes-risques/connaitre-les-risques-pres-de-chez-moi/rapport2',
