@@ -8,7 +8,7 @@ export const MISSING_HEAT_NETWORK =
 export const ESTIMATE_NOTE =
   'Estimation à partir des réseaux et des projets connus : un bâtiment déjà raccordé peut ne pas être repéré ici.';
 
-const PRIORITY_NOTE =
+export const PRIORITY_NOTE =
   'Dans ce périmètre, se raccorder peut être obligatoire au remplacement d’un chauffage collectif : vérifiez en mairie avant de commencer.';
 
 export const PRIORITY_AREA = {
