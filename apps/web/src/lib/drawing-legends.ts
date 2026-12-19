@@ -1,0 +1,178 @@
+import type { ReactNode } from 'react';
+
+export interface DrawingPoint {
+  x: number;
+  y: number;
+}
+
+export type LegendEdge = 'top' | 'right' | 'bottom' | 'left';
+
+export interface LegendPlace extends DrawingPoint {
+  edge: LegendEdge;
+}
+
+export interface DrawingLegend {
+  id: string;
+  name: string;
+  longName?: string;
+  value: string;
+  explanation: ReactNode;
+  place: LegendPlace;
+  point?: DrawingPoint;
+  phonePoint: DrawingPoint;
+}
+
+export interface LegendGroup {
+  title: string;
+  shortTitle?: string;
+  place: DrawingPoint;
+  phonePlace: DrawingPoint;
+}
+
+export type LegendItem = DrawingLegend | LegendGroup;
+
+export interface LegendRow {
+  id: string;
+  name: string;
+  value: string;
+  explanation: ReactNode;
+  number?: number;
+  color?: string;
+  category?: string;
+}
+
+interface LegendSection {
+  title?: string;
+  rows: LegendRow[];
+}
+
+interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+interface TextStyle {
+  charWidth: number;
+  lineHeight: number;
+}
+
+const WIDE_FRAME = 1200;
+const LEGEND_MAX_WIDTH = 250;
+const LEGEND_PADDING_X = 12;
+const LEGEND_PADDING_Y = 6;
+const LEGEND_BORDER = 2;
+const LEGEND_INNER = LEGEND_MAX_WIDTH - 2 * (LEGEND_PADDING_X + LEGEND_BORDER);
+const NAME_TEXT: TextStyle = { charWidth: 8.5, lineHeight: 20 };
+const VALUE_TEXT: TextStyle = { charWidth: 11, lineHeight: 24 };
+
+export const EDGE_SHIFT: Record<LegendEdge, readonly [number, number]> = {
+  top: [-0.5, 0],
+  right: [-1, -0.5],
+  bottom: [-0.5, -1],
+  left: [0, -0.5],
+};
+
+const PASTILLE_RADIUS = 14;
+
+export function pastillePosition(
+  { x, y }: DrawingPoint,
+  frameHeight: number,
+): { left: string; top: number } {
+  return {
+    left: `clamp(${PASTILLE_RADIUS}px, ${x * 100}%, calc(100% - ${PASTILLE_RADIUS}px))`,
+    top: Math.min(Math.max(y, PASTILLE_RADIUS), frameHeight - PASTILLE_RADIUS),
+  };
+}
+
+export function isLegendGroup(item: LegendItem): item is LegendGroup {
+  return 'title' in item;
+}
+
+export function legendsOf(items: readonly LegendItem[]): DrawingLegend[] {
+  return items.filter((item): item is DrawingLegend => !isLegendGroup(item));
+}
+
+export function sectionsOf(items: readonly LegendItem[]): LegendSection[] {
+  const sections: LegendSection[] = [];
+  let number = 0;
+  for (const item of items) {
+    if (isLegendGroup(item)) {
+      sections.push({ title: item.title, rows: [] });
+      continue;
+    }
+    number += 1;
+    const section = sections.at(-1) ?? { rows: [] };
+    if (sections.length === 0) sections.push(section);
+    section.rows.push({
+      id: item.id,
+      name: item.longName ?? item.name,
+      value: item.value,
+      explanation: item.explanation,
+      number,
+    });
+  }
+  return sections;
+}
+
+function wrappedText(
+  text: string,
+  { charWidth, lineHeight }: TextStyle,
+): { width: number; height: number } {
+  let lines = 0;
+  let line = 0;
+  let widest = 0;
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const width = word.length * charWidth;
+    const joined = line === 0 ? width : line + charWidth + width;
+    if (joined <= LEGEND_INNER) {
+      line = joined;
+    } else if (width <= LEGEND_INNER) {
+      lines += line === 0 ? 0 : 1;
+      line = width;
+    } else {
+      lines += (line === 0 ? 0 : 1) + Math.ceil(width / LEGEND_INNER);
+      line = 0;
+    }
+    widest = Math.min(LEGEND_INNER, Math.max(widest, line, width));
+  }
+  lines += line === 0 ? 0 : 1;
+  return { width: widest, height: Math.max(1, lines) * lineHeight };
+}
+
+function legendSize(legend: DrawingLegend): { width: number; height: number } {
+  const name = wrappedText(legend.name, NAME_TEXT);
+  const value = wrappedText(legend.value, VALUE_TEXT);
+  return {
+    width:
+      Math.max(name.width, value.width) +
+      2 * (LEGEND_PADDING_X + LEGEND_BORDER),
+    height: name.height + value.height + 2 * (LEGEND_PADDING_Y + LEGEND_BORDER),
+  };
+}
+
+function legendBox(legend: DrawingLegend, frameWidth: number): Box {
+  const { width, height } = legendSize(legend);
+  const [shiftX, shiftY] = EDGE_SHIFT[legend.place.edge];
+  const left = legend.place.x * frameWidth + shiftX * width;
+  const top = legend.place.y + shiftY * height;
+  return { left, top, right: left + width, bottom: top + height };
+}
+
+function boxesMeet(a: Box, b: Box): boolean {
+  return (
+    a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+  );
+}
+
+export function legendsOverlap(
+  items: readonly LegendItem[],
+  windowWidth: number,
+): boolean {
+  const frameWidth = Math.min(windowWidth, WIDE_FRAME);
+  const boxes = legendsOf(items).map((legend) => legendBox(legend, frameWidth));
+  return boxes.some((box, index) =>
+    boxes.slice(index + 1).some((other) => boxesMeet(box, other)),
+  );
+}
