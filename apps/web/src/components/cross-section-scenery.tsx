@@ -125,7 +125,7 @@ export function CrossSectionScenery({
         width={frame.width}
         height={frame.height}
         viewBox={`0 0 ${frame.width} ${frame.height}`}
-        className="absolute top-0 left-1/2 max-w-none -translate-x-1/2"
+        className="absolute top-0 left-1/2 max-w-none -translate-x-1/2 overflow-visible"
       >
         {cracks && <Cracks frame={frame} />}
         {children}

@@ -63,7 +63,7 @@ export const CompleteWide: Story = {
     cracks: true,
     children: (
       <>
-        <Signpost x={150} y={348} outline="dashed" />
+        <Signpost x={230} y={348} outline="dashed" />
         <ClosedHouse x={-20} y={347} pale />
         <OpenHouse x={600} y={347} />
         <ClosedHouse x={1220} y={347} pale />

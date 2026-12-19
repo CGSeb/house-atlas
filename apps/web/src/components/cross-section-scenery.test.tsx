@@ -79,7 +79,7 @@ describe('the cross-section scenery', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('keeps the frame at its own size, centred, while the sky and the ground fill the width', () => {
+  it('keeps the frame at its own size, centred, lets pieces run past it, while the sky and the ground fill the width', () => {
     const { container } = renderCompleteScene();
     const svg = container.querySelector('svg');
 
@@ -89,6 +89,7 @@ describe('the cross-section scenery', () => {
     expect(svg?.getAttribute('preserveAspectRatio')).toBeNull();
     expect(svg?.getAttribute('class')).toContain('left-1/2 max-w-none');
     expect(svg?.getAttribute('class')).toContain('-translate-x-1/2');
+    expect(svg?.getAttribute('class')).toContain('overflow-visible');
     const scenery = drawing(container);
     expect(scenery.className).toContain('w-full overflow-hidden bg-sky');
     expect(scenery.style.height).toBe('520px');
