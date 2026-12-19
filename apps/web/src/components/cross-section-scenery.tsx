@@ -14,6 +14,7 @@ interface SceneryFrame {
 
 interface CrossSectionSceneryProps extends SceneryFrame {
   cracks?: boolean;
+  cracksWidth?: number;
   children?: ReactNode;
 }
 
@@ -34,7 +35,11 @@ const SOIL_CLASSES = ['bg-soil-top', 'bg-soil-middle', 'bg-soil-deep'];
 const CRACK_SPACING = 440;
 const CRACK_HEIGHT = 80;
 
-function soilLayers({ height, ground, layers = 2 }: SceneryFrame): SoilLayer[] {
+export function soilLayers({
+  height,
+  ground,
+  layers = 2,
+}: SceneryFrame): SoilLayer[] {
   const soilTop = ground + GRASS_HEIGHT;
   const soilHeight = Math.max(0, height - soilTop);
   const shares = SOIL_SHARES[layers];
@@ -71,16 +76,16 @@ function crackPath(x: number, layer: SoilLayer): string {
   ].join(' ');
 }
 
-function Cracks({ frame }: { frame: SceneryFrame }) {
+function Cracks({ frame, width }: { frame: SceneryFrame; width: number }) {
   const layer = crackedLayer(frame);
   if (layer === undefined || layer.height <= 0) return null;
-  const count = 2 * Math.max(1, Math.round(frame.width / CRACK_SPACING));
+  const count = 2 * Math.max(1, Math.round(width / CRACK_SPACING));
   return (
     <g data-part="cracks" className="fill-none stroke-foreground">
       {Array.from({ length: count }, (_, index) => (
         <path
           key={index}
-          d={crackPath(((index + 0.5) / count) * frame.width, layer)}
+          d={crackPath(((index + 0.5) / count) * width, layer)}
           strokeWidth={3}
           strokeLinejoin="round"
         />
@@ -97,6 +102,7 @@ export function sceneryPoints(frame: SceneryFrame): { soil: DrawingPoint } {
 
 export function CrossSectionScenery({
   cracks = false,
+  cracksWidth,
   children,
   ...frame
 }: CrossSectionSceneryProps) {
@@ -127,7 +133,7 @@ export function CrossSectionScenery({
         viewBox={`0 0 ${frame.width} ${frame.height}`}
         className="absolute top-0 left-1/2 max-w-none -translate-x-1/2 overflow-visible"
       >
-        {cracks && <Cracks frame={frame} />}
+        {cracks && <Cracks frame={frame} width={cracksWidth ?? frame.width} />}
         {children}
       </svg>
     </div>
