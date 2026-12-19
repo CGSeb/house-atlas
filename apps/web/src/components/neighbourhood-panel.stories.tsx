@@ -57,7 +57,7 @@ const meta: Meta<typeof NeighbourhoodPanel> = {
   },
   decorators: [
     (Story) => (
-      <div className="relative h-160 w-88">
+      <div className="relative h-180 w-100">
         <Story />
       </div>
     ),
@@ -151,5 +151,55 @@ export const RentsUnavailable: Story = {
   args: {
     selection: { status: 'ready', neighbourhood: centreAncien },
     rents: { status: 'error' },
+  },
+};
+
+const bothPrices = {
+  status: 'ready' as const,
+  data: {
+    code: '310440103',
+    period: { from: 2021, to: 2025 },
+    propertyTypes: [
+      {
+        propertyType: 'house' as const,
+        price: { medianPricePerSqm: 3960, sales: 65 },
+        years: [],
+      },
+      {
+        propertyType: 'apartment' as const,
+        price: { medianPricePerSqm: 3380, sales: 40 },
+        years: [],
+      },
+    ],
+  },
+};
+
+export const BothPrices: Story = {
+  args: {
+    selection: { status: 'ready', neighbourhood: centreAncien },
+    prices: bothPrices,
+  },
+};
+
+export const WithoutHousePrice: Story = {
+  args: {
+    selection: { status: 'ready', neighbourhood: centreAncien },
+    prices: {
+      ...bothPrices,
+      data: {
+        ...bothPrices.data,
+        propertyTypes: bothPrices.data.propertyTypes.map((type) =>
+          type.propertyType === 'house' ? { ...type, price: null } : type,
+        ),
+      },
+    },
+  },
+};
+
+export const PricesLoading: Story = {
+  args: {
+    selection: { status: 'ready', neighbourhood: centreAncien },
+    prices: { status: 'loading' },
+    rents: { status: 'loading' },
   },
 };

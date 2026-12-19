@@ -117,7 +117,7 @@ describe('FranceMap panel', () => {
     await waitFor(() => {
       expect(
         within(list).getByRole('button').textContent.replace(/\s/g, ' '),
-      ).toBe('Centre Ancien, Balma · 953 bâtiments, 3 250 €/m²appartements');
+      ).toBe('Centre Ancien, Balma · 953 bâtiments, Maison, 4 230 € le m²');
     });
     emit('idle');
     expect(calls(fetchMock, '/neighbourhoods/310440103')).toBe(1);

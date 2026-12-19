@@ -7,7 +7,7 @@ Un quartier est une zone IRIS de l'Insee : le découpage statistique des commune
 ## Vue quartier sur la carte
 
 - Du zoom 10 jusqu'au zoom 14, la carte dessine les contours des quartiers du territoire couvert, tracés à l'encre du site avec un léger remplissage, à la place des bâtiments.
-- Le panneau de la carte donne alors les « Quartiers visibles » : chaque quartier à l'écran, sans limite de nombre, avec sa commune, son nombre de bâtiments, une petite barre de ses étiquettes DPE (grise s'il n'a aucun DPE publié) et le prix médian au m² de ses appartements quand il repose sur au moins 5 ventes ; sinon, aucun prix.
+- Le panneau de la carte donne alors les « Quartiers visibles » : chaque quartier à l'écran, sans limite de nombre, avec sa commune, son nombre de bâtiments, une petite barre de ses étiquettes DPE (grise s'il n'a aucun DPE publié) et le prix médian au m² de ses maisons (« Maison, 3 960 € le m² ») quand il repose sur au moins 5 ventes ; sinon, aucun prix.
 - Tant que ses chiffres se chargent, ou si le service ne répond pas, un quartier garde son nom et sa commune, sans chiffre et sans message.
 - Sans quartier à l'écran, le panneau invite à zoomer sur le territoire pilote ; quand des communes sont listées au-dessus (voir [Communes](communes.md)), il dit « Zoomez pour voir les quartiers de ces communes. ».
 - La liste forme un seul arrêt de tabulation et se parcourt avec les flèches, Début et Fin.
@@ -20,10 +20,12 @@ Un quartier est une zone IRIS de l'Insee : le découpage statistique des commune
 
 Dans l'ordre :
 
-1. Le nom du quartier, sa commune et son code IRIS.
-2. Quatre chiffres : le prix médian au m² des maisons et celui des appartements (ou « Données insuffisantes »), le loyer estimé au m² d'un appartement dans la commune (ou « Aucune estimation »), et le nombre de bâtiments du quartier, habités ou non.
-3. La barre des étiquettes DPE, qui dit sur combien de DPE elle repose (« sur 512 DPE ») et donne, pour chaque étiquette, l'effectif et la part.
-4. Le lien « Ouvrir la fiche du quartier », qui ouvre la [page du quartier](page-quartier.md) : ses prix année par année, les loyers de sa commune, l'énergie et l'âge de ses logements.
+1. « Le quartier », puis son nom en titre, sa commune et son code IRIS.
+2. Le prix médian au m² d'une maison en grand (« 3 960 € le m² »), puis « Prix médian de 65 ventes de maisons. Les appartements se vendent 3 380 € le m². ». Sans prix de maison, « Données insuffisantes » en grand et « Moins de 5 ventes de maisons sur la période. » ; sans prix d'appartement, « Données insuffisantes pour les appartements. ». Pendant le chargement, « … » ; si le service ne répond pas, « Indisponible pour le moment ».
+3. Le loyer estimé au m² d'un appartement dans la commune, charges comprises (ou « Aucune estimation »), et le nombre de bâtiments du quartier, habités ou non.
+4. La barre des étiquettes DPE, qui dit sur combien de DPE elle repose (« sur 512 DPE ») et donne, pour chaque étiquette, l'effectif et la part.
+5. La source des prix, avec les années qu'ils couvrent (« Source : DVF (DGFiP), 2021-2025 ») ; sans les années tant que les prix ne sont pas là.
+6. Le bouton « Ouvrir la fiche du quartier », qui ouvre la [page du quartier](page-quartier.md) : ses prix année par année, les loyers de sa commune, l'énergie et l'âge de ses logements.
 
 ## Règles
 

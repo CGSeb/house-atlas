@@ -1,17 +1,21 @@
 import Link from 'next/link';
+import { buttonStyle } from '@/components/button';
 
 interface DwellingLinkProps {
   addressId: string;
+  label?: string;
 }
 
-/** The way from the map to the sheet of an address, at a URL that can be shared. */
-export function DwellingLink({ addressId }: DwellingLinkProps) {
+export function DwellingLink({
+  addressId,
+  label = 'Ouvrir la fiche',
+}: DwellingLinkProps) {
   return (
     <Link
       href={`/habitations/${encodeURIComponent(addressId)}`}
-      className="mt-3 inline-block font-semibold text-foreground underline"
+      className={`${buttonStyle('primary')} w-full justify-center`}
     >
-      Ouvrir la fiche
+      {label}
     </Link>
   );
 }

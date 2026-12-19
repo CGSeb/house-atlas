@@ -6,17 +6,13 @@ import type {
 import { KeyFigure } from '@/components/key-figure';
 import { formatWholeNumber } from '@/lib/count-format';
 import { priceOf } from '@/lib/neighbourhood-summary';
+import { NO_RENT_ESTIMATE, rentPerSqmOf } from '@/lib/rent-per-sqm';
 import type { DataState } from '@/lib/use-neighbourhood-data';
 
 const PRICE_LABELS: Record<PropertyType, string> = {
   house: 'Maisons, prix médian',
   apartment: 'Appartements, prix médian',
 };
-
-const tenth = new Intl.NumberFormat('fr-FR', {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-});
 
 interface FigureText {
   value: string;
@@ -56,17 +52,10 @@ function rentText(
   type: PropertyType,
   context: string,
 ): FigureText {
-  const estimate = rents.propertyTypes.find(
-    ({ propertyType }) => propertyType === type,
-  )?.estimate;
-  if (estimate === undefined || estimate === null) {
-    return { value: '–', context: 'Aucune estimation' };
-  }
-  return {
-    value: tenth.format(estimate.rentPerSqm),
-    unit: '€/m²',
-    context,
-  };
+  const rent = rentPerSqmOf(rents, type);
+  return rent === null
+    ? { value: '–', context: NO_RENT_ESTIMATE }
+    : { value: rent, unit: '€/m²', context };
 }
 
 function textOf<T>(

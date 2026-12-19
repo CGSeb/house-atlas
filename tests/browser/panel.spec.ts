@@ -48,7 +48,7 @@ test.describe('Sur téléphone', () => {
     await clickMap(page, FLOREAL);
     await expect(
       page.getByRole('region', { name: 'Bâtiment sélectionné' }),
-    ).toContainText('1K3ZEF251TEQ');
+    ).toContainText('14 Rue Floréal (+3 adresses)');
     await expect
       .poll(async () =>
         heightGap(sheet, (await boxOf(page.getByRole('contentinfo'))).y / 2),
