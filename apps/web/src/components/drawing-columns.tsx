@@ -3,8 +3,9 @@
 import { ChevronDown } from 'lucide-react';
 import { type ReactNode, useId, useState } from 'react';
 import { useMediaQuery } from '@/lib/use-media-query';
-import { SHEET_DESKTOP } from '@/lib/use-sheet-tab';
 import { type DrawingRow, DrawingRows } from './drawing-rows';
+
+const WIDE_WINDOW = '(min-width: 960px)';
 
 type ColumnBody = { rows: readonly DrawingRow[] } | { text: ReactNode };
 
@@ -133,7 +134,7 @@ export function DrawingColumns({
   aside,
   source,
 }: DrawingColumnsProps) {
-  const desktop = useMediaQuery(SHEET_DESKTOP);
+  const desktop = useMediaQuery(WIDE_WINDOW);
   return (
     <div className="bg-surface-raised">
       <div className="mx-auto w-full max-w-[1232px] space-y-6 px-4 py-6">
