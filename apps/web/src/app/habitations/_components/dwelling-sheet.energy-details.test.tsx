@@ -17,7 +17,9 @@ import {
   CLOSING_GROUPS,
   ELECTRICITY_GROUP,
   energyBlock,
+  energyGroup,
   energyGroups,
+  energyRows,
 } from '../../../../test/sheet-reading';
 import { DwellingSheet } from './dwelling-sheet';
 
@@ -26,25 +28,13 @@ function show(dwelling: Dwelling) {
   render(<DwellingSheet dwelling={dwelling} />);
 }
 
-function group(title: string): HTMLElement {
-  const heading = within(energyBlock()).getByRole('heading', {
-    level: 3,
-    name: title,
-  });
-  const element = heading.parentElement;
-  if (element === null) throw new Error(`no group ${title}`);
-  return element;
-}
-
 const groupCards = (title: string): (string | null)[] =>
-  within(group(title))
+  within(energyGroup(title))
     .queryAllByRole('listitem')
     .map(({ textContent }) => textContent);
 
-const groupText = (title: string): string | null => group(title).textContent;
-
-const callout = (): string | null | undefined =>
-  within(energyBlock()).queryByText(/^Ces informations viennent/)?.textContent;
+const note = (): string | null | undefined =>
+  within(energyBlock()).queryByText(/viennent du/)?.parentElement?.textContent;
 
 const withDetails = (details: Partial<DiagnosisDetails>): Dwelling => ({
   ...florealDwelling,
@@ -91,13 +81,16 @@ describe('DwellingSheet heating, insulation and consumption', () => {
     vi.unstubAllGlobals();
   });
 
-  it('describes every card of a house with a complete DPE, at the end of the block', () => {
+  it('describes the consumption rows and the cards of a house with a complete DPE', () => {
     show(florealDwelling);
 
-    expect(energyGroups()).toEqual(['Le diagnostic', ...CLOSING_GROUPS]);
-    expect(callout()).toBeUndefined();
+    expect(energyGroups()).toEqual([
+      'Le diagnostic',
+      'Ce que la maison consomme',
+      ...CLOSING_GROUPS,
+    ]);
+    expect(note()).toBeUndefined();
     expect(groupCards('Isolation')).toEqual([
-      'Ensemble du logementMoyenne',
       'MursInsuffisante',
       'ToitTrès bonne',
       'Plancher basMoyenne',
@@ -107,16 +100,10 @@ describe('DwellingSheet heating, insulation and consumption', () => {
       'ChauffageGaz',
       'Eau chaudeGaz',
       'VentilationVMC simple flux',
-      'ClimatisationNon',
-      'Confort d’étéMoyenSelon l’isolation, l’inertie et les protections solaires',
-    ]);
-    expect(groupCards('Consommation estimée')).toEqual([
-      'Consommation187 kWh/m²/anÉnergie primaire : chauffage, eau chaude, climatisation, éclairage et ventilation',
-      'Coût annuelEnviron 1\u202f520 € par anEstimation du DPE pour un usage standard',
     ]);
   });
 
-  it('says « Non renseigné » for the hot water and air conditioning a new DPE lacks', () => {
+  it('says « Non renseigné » for the hot water, air conditioning and summer comfort a new DPE lacks', () => {
     show(
       withDetails({
         hotWaterEnergy: null,
@@ -130,12 +117,14 @@ describe('DwellingSheet heating, insulation and consumption', () => {
       'ChauffageGaz',
       'Eau chaudeNon renseigné',
       'VentilationNon renseignée',
-      'ClimatisationNon renseignée',
+    ]);
+    expect(energyRows('Ce que la maison consomme').slice(2, 4)).toEqual([
       'Confort d’étéNon renseigné',
+      'ClimatisationNon renseignée',
     ]);
   });
 
-  it('replaces a group whose cards are all empty with one line', () => {
+  it('keeps every card of an empty group with « Non renseignée », without the empty group sentence', () => {
     show(
       withDetails({
         insulation: emptyDetails.insulation,
@@ -144,38 +133,26 @@ describe('DwellingSheet heating, insulation and consumption', () => {
       }),
     );
 
-    expect(energyGroups()).toEqual(['Le diagnostic', ...CLOSING_GROUPS]);
-    expect(groupText('Isolation')).toBe('IsolationNon renseigné par ce DPE.');
-    expect(groupText('Consommation estimée')).toBe(
-      'Consommation estiméeNon renseigné par ce DPE.',
-    );
-    expect(groupCards('Chauffage et ventilation')).toHaveLength(5);
+    expect(groupCards('Isolation')).toEqual([
+      'MursNon renseignée',
+      'ToitNon renseignée',
+      'Plancher basNon renseignée',
+      'FenêtresNon renseignée',
+    ]);
+    expect(energyRows('Ce que la maison consomme').slice(0, 2)).toEqual([
+      'Consommation estiméeNon renseignée',
+      'Coût annuel estiméNon renseigné',
+    ]);
+    expect(energyBlock().textContent).not.toContain('Non renseigné par ce DPE');
   });
 
-  it('says « Non renseignée » for a missing consumption, without its detail', () => {
-    show(withDetails({ primaryEnergyPerSquareMeter: null }));
+  it('describes the latest apartment DPE of a building, with its cost and its note', () => {
+    show(alsaceLorraineWithApartmentDetails());
 
-    expect(groupCards('Consommation estimée')[0]).toBe(
-      'ConsommationNon renseignée',
-    );
-  });
-
-  it('describes the latest apartment DPE of a building, with its cost and a callout', () => {
-    show(
-      withCollective({
-        buildingDiagnosis,
-        latestApartmentDiagnosis: {
-          ...apartmentLatest(),
-          details: apartmentDetails,
-        },
-      }),
-    );
-
-    expect(callout()).toBe(
-      'Ces informations viennent du dernier DPE d’appartement.',
+    expect(note()).toBe(
+      'Isolation, chauffage et consommation viennent du dernier DPE d’appartement, du 25/06/2026. Les autres logements peuvent être différents.',
     );
     expect(groupCards('Isolation')).toEqual([
-      'Ensemble du logementBonne',
       'MursBonne',
       'ToitNon renseignée',
       'Plancher basTrès bonne',
@@ -185,54 +162,29 @@ describe('DwellingSheet heating, insulation and consumption', () => {
       'ChauffageRéseau de chaleurChauffage collectif',
       'Eau chaudeÉlectricité',
       'VentilationVentilation naturelle par conduit',
-      'ClimatisationOui',
+    ]);
+    expect(energyRows('Ce que cet appartement consomme')).toEqual([
+      'Consommation estimée1 240 kWh/m²/an',
+      'Coût annuel estiméEnviron 810 € par an',
       'Confort d’étéBonSelon l’isolation, l’inertie et les protections solaires',
+      'ClimatisationOui',
+      'Isolation de l’ensembleBonne',
     ]);
-    expect(groupCards('Consommation estimée')).toEqual([
-      'Consommation1\u202f240 kWh/m²/anÉnergie primaire : chauffage, eau chaude, climatisation, éclairage et ventilation',
-      'Coût annuelEnviron 810 € par anEstimation du DPE pour un usage standard',
-    ]);
-  });
-
-  it('places the callout just before the Isolation title', () => {
-    show(alsaceLorraineWithApartmentDetails());
-
-    const note = within(energyBlock()).getByText(
-      'Ces informations viennent du dernier DPE d’appartement.',
-    );
-    const isolation = group('Isolation');
-    expect(note.closest('div')?.parentElement?.nextElementSibling).toBe(
-      isolation,
-    );
   });
 
   it('describes the building DPE without estimating its cost', () => {
     show(withCollective({ buildingDiagnosis, latestApartmentDiagnosis: null }));
 
-    expect(callout()).toBe('Ces informations viennent du DPE de l’immeuble.');
+    expect(note()).toBe(
+      'Isolation, chauffage et consommation viennent du DPE de l’immeuble, du 08/01/2026.',
+    );
     expect(groupCards('Chauffage et ventilation')[0]).toBe(
       'ChauffageGazChauffage individuel et collectif',
     );
-    expect(groupCards('Consommation estimée')).toEqual([
-      'Consommation98 kWh/m²/anÉnergie primaire : chauffage, eau chaude, climatisation, éclairage et ventilation',
-      'Coût annuelNon estimé pour un immeuble entier',
+    expect(energyRows('Ce que l’immeuble consomme').slice(0, 2)).toEqual([
+      'Consommation estimée98 kWh/m²/an',
+      'Coût annuel estiméNon estimé pour un immeuble entier',
     ]);
-  });
-
-  it('counts the building cost as empty when the consumption is missing too', () => {
-    show(
-      withCollective({
-        buildingDiagnosis: {
-          ...buildingDiagnosis,
-          details: { ...buildingDetails, primaryEnergyPerSquareMeter: null },
-        },
-        latestApartmentDiagnosis: null,
-      }),
-    );
-
-    expect(groupText('Consommation estimée')).toBe(
-      'Consommation estiméeNon renseigné par ce DPE.',
-    );
   });
 
   it('borrows nothing from another DPE when a field of the described one is empty', () => {
@@ -246,27 +198,35 @@ describe('DwellingSheet heating, insulation and consumption', () => {
       }),
     );
 
-    expect(callout()).toBe(
-      'Ces informations viennent du dernier DPE d’appartement.',
-    );
-    expect(groupText('Consommation estimée')).toBe(
-      'Consommation estiméeNon renseigné par ce DPE.',
-    );
-    expect(groupText('Chauffage et ventilation')).toBe(
-      'Chauffage et ventilationNon renseigné par ce DPE.',
+    expect(energyRows('Ce que cet appartement consomme').slice(0, 2)).toEqual([
+      'Consommation estiméeNon renseignée',
+      'Coût annuel estiméNon renseigné',
+    ]);
+    expect(groupCards('Chauffage et ventilation')[0]).toBe(
+      'ChauffageNon renseigné',
     );
   });
 
-  it('describes the DPE shown, without a callout, for a building with no building nor apartment DPE', () => {
+  it('describes the DPE shown, without a note, for a building with no building nor apartment DPE', () => {
     show(
       withCollective(
-        { buildingDiagnosis: null, latestApartmentDiagnosis: null },
+        {
+          buildingDiagnosis: null,
+          latestApartmentDiagnosis: null,
+          apartmentAreas: null,
+          apartmentLabels: {
+            total: 0,
+            energy: { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, G: 0 },
+            climate: { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, G: 0 },
+          },
+        },
         { diagnosis: florealDiagnosis },
       ),
     );
 
-    expect(callout()).toBeUndefined();
-    expect(groupCards('Isolation')[0]).toBe('Ensemble du logementMoyenne');
+    expect(note()).toBeUndefined();
+    expect(energyGroups()[1]).toBe('Ce que la maison consomme');
+    expect(groupCards('Isolation')[0]).toBe('MursInsuffisante');
   });
 
   it('gives a collective heating of unknown energy its mode', () => {
@@ -277,31 +237,13 @@ describe('DwellingSheet heating, insulation and consumption', () => {
     );
   });
 
-  it('keeps the equipment cards when only the heating mode is known', () => {
-    show(
-      withDetails({
-        ...emptyDetails,
-        insulation: florealDiagnosis.details.insulation,
-        heating: { energy: null, system: 'collective' },
-      }),
-    );
-
-    expect(groupText('Chauffage et ventilation')).not.toContain(
-      'Non renseigné par ce DPE.',
-    );
-    expect(groupCards('Chauffage et ventilation')).toHaveLength(5);
-    expect(groupCards('Chauffage et ventilation')[0]).toBe(
-      'ChauffageNon renseignéChauffage collectif',
-    );
-  });
-
-  it('adds no card without a DPE', () => {
+  it('adds no card nor row without a DPE', () => {
     show(withoutDiagnosis);
 
     expect(within(energyBlock()).getByText('Aucun DPE publié')).toBeDefined();
     expect(energyGroups()).toEqual([ELECTRICITY_GROUP]);
-    expect(within(energyBlock()).queryAllByRole('listitem')).toEqual([]);
-    expect(screen.queryByText(/^Ces informations viennent/)).toBeNull();
+    expect(within(energyBlock()).queryAllByRole('definition')).toEqual([]);
+    expect(screen.queryByText(/viennent du/)).toBeNull();
   });
 });
 
