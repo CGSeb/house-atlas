@@ -5,14 +5,10 @@ import {
 } from '@house-atlas/shared';
 import { formatWholeNumber } from '@/lib/count-format';
 import { priceOf } from '@/lib/neighbourhood-summary';
+import { NO_RENT_ESTIMATE, rentPerSqmOf } from '@/lib/rent-per-sqm';
 import type { DataState } from '@/lib/use-neighbourhood-data';
 
 const PENDING = { loading: '…', error: 'Indisponible pour le moment' } as const;
-
-const tenth = new Intl.NumberFormat('fr-FR', {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-});
 
 export const perSqm = (price: number): string =>
   `${formatWholeNumber(price)} € le m²`;
@@ -52,16 +48,10 @@ export function apartmentRentFact(
   rents: DataState<NeighbourhoodRents>,
 ): readonly [string, string, string?] {
   if (rents.status !== 'ready') return [RENT, PENDING[rents.status]];
-  const estimate = rents.data.propertyTypes.find(
-    ({ propertyType }) => propertyType === 'apartment',
-  )?.estimate;
-  return estimate === undefined || estimate === null
-    ? [RENT, 'Aucune estimation']
-    : [
-        RENT,
-        `${tenth.format(estimate.rentPerSqm)} € le m²`,
-        'charges comprises',
-      ];
+  const rent = rentPerSqmOf(rents.data, 'apartment');
+  return rent === null
+    ? [RENT, NO_RENT_ESTIMATE]
+    : [RENT, `${rent} € le m²`, 'charges comprises'];
 }
 
 export function pricesSource(prices: DataState<NeighbourhoodPrices>): string {
