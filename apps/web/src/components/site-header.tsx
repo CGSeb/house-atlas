@@ -3,21 +3,15 @@
 import type { AddressSuggestion } from '@house-atlas/shared';
 import { Search } from 'lucide-react';
 import Link from 'next/link';
-import {
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
-import { AddressSearch } from '@/components/address-search';
+import type { ReactNode } from 'react';
 import { Button } from '@/components/button';
-import type { AddressSearchPrefill } from '@/lib/use-address-search-field';
+import { SearchOverlay, type SearchPrefill } from '@/components/search-overlay';
 import { MAP_PATH } from '@/lib/map-url';
+import { useSearchOverlay } from '@/lib/use-search-overlay';
 
 interface SiteHeaderProps {
   onSelectAddress?: ((suggestion: AddressSuggestion) => void) | undefined;
-  prefill?: { key: number; value?: AddressSearchPrefill | undefined };
+  prefill?: SearchPrefill;
   brandAsHeading?: boolean;
   onMap?: boolean;
 }
@@ -32,54 +26,6 @@ function Brand({ asHeading }: { asHeading: boolean }) {
     </Link>
   );
   return asHeading ? <h1 className="contents">{link}</h1> : link;
-}
-
-function makeOthersInert(element: HTMLElement): () => void {
-  const changed: Element[] = [];
-  let node: HTMLElement | null = element;
-  while (node !== null && node !== document.body) {
-    const parent: HTMLElement | null = node.parentElement;
-    for (const sibling of parent?.children ?? []) {
-      if (sibling !== node && !sibling.hasAttribute('inert')) {
-        sibling.setAttribute('inert', '');
-        changed.push(sibling);
-      }
-    }
-    node = parent;
-  }
-  return () => {
-    for (const element of changed) element.removeAttribute('inert');
-  };
-}
-
-function useSearchOverlay() {
-  const [open, setOpen] = useState(false);
-  const opener = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
-  const restoreOthers = useRef<() => void>(() => undefined);
-
-  const close = useCallback((): void => {
-    restoreOthers.current();
-    setOpen(false);
-    opener.current?.focus();
-  }, []);
-
-  useEffect(() => {
-    const element = panel.current;
-    if (!open || element === null) return;
-    restoreOthers.current = makeOthersInert(element);
-    element.querySelector('input')?.focus();
-    const closeOnEscape = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') close();
-    };
-    document.addEventListener('keydown', closeOnEscape);
-    return () => {
-      document.removeEventListener('keydown', closeOnEscape);
-      restoreOthers.current();
-    };
-  }, [open, close]);
-
-  return { open, opener, panel, show: (): void => setOpen(true), close };
 }
 
 interface SiteNavProps {
@@ -112,42 +58,23 @@ interface HeaderSearchProps {
 }
 
 function HeaderSearch({ onSelectAddress, prefill, onMap }: HeaderSearchProps) {
-  const { open, opener, panel, show, close } = useSearchOverlay();
+  const overlay = useSearchOverlay();
 
   return (
     <>
-      <div
-        ref={panel}
-        role={open ? 'dialog' : undefined}
-        aria-modal={open ? true : undefined}
-        aria-label={open ? 'Rechercher une adresse' : undefined}
-        className={
-          open
-            ? 'fixed inset-0 z-40 flex items-start gap-2 bg-background p-4'
-            : 'hidden max-w-[520px] flex-1 min-[720px]:block'
-        }
-      >
-        <AddressSearch
-          key={prefill?.key}
-          prefill={prefill?.value}
-          onSelect={(suggestion) => {
-            if (open) close();
-            onSelectAddress(suggestion);
-          }}
-        />
-        {open ? (
-          <Button variant="quiet" onClick={close}>
-            Fermer
-          </Button>
-        ) : null}
-      </div>
+      <SearchOverlay
+        overlay={overlay}
+        onSelectAddress={onSelectAddress}
+        prefill={prefill}
+        closedClassName="hidden max-w-[520px] flex-1 min-[720px]:block"
+      />
       <SiteNav onMap={onMap}>
         <Button
-          ref={opener}
+          ref={overlay.opener}
           variant="quiet"
           aria-label="Rechercher une adresse"
-          aria-expanded={open}
-          onClick={show}
+          aria-expanded={overlay.open}
+          onClick={overlay.show}
           className="px-2.5 min-[720px]:hidden"
         >
           <Search aria-hidden className="size-5" />

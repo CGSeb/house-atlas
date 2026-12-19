@@ -3,8 +3,7 @@ import Link from 'next/link';
 import { buttonStyle } from '@/components/button';
 import { Breadcrumb, type BreadcrumbItem } from '@/components/breadcrumb';
 import { CopyLinkButton } from '@/components/copy-link-button';
-
-const MAP_ZOOM = 18;
+import { mapHrefAt } from '@/lib/map-url';
 
 export interface SheetCrumbs {
   commune: { name: string; code: string | null };
@@ -68,10 +67,7 @@ export function SheetHeader({
         {summary === '' ? null : <p className="mt-1 text-muted">{summary}</p>}
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Link
-          href={`/carte#${MAP_ZOOM}/${position.latitude}/${position.longitude}`}
-          className={buttonStyle('secondary')}
-        >
+        <Link href={mapHrefAt(position)} className={buttonStyle('secondary')}>
           <MapIcon aria-hidden className="size-4" />
           Voir sur la carte
         </Link>

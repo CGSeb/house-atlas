@@ -47,3 +47,15 @@ export function writeZoneInUrl(param: ZoneUrlParam, code: string | null): void {
   }
   window.history.replaceState(null, '', url);
 }
+
+const SHEET_MAP_ZOOM = 18;
+
+export function mapHrefAt({
+  latitude,
+  longitude,
+}: {
+  latitude: number;
+  longitude: number;
+}): `${typeof MAP_PATH}#${string}` {
+  return `${MAP_PATH}#${SHEET_MAP_ZOOM}/${latitude}/${longitude}`;
+}
