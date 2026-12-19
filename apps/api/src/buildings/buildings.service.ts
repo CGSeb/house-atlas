@@ -1,6 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import type { Building } from '@house-atlas/shared';
+import {
+  BUILDING_USAGE_BY_BDNB_LABEL,
+  type Building,
+} from '@house-atlas/shared';
 import { eq, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { AddressSearchService } from '../address-search/address-search.service.js';
@@ -38,6 +41,8 @@ export class BuildingsService {
         ),
         height: knownHeight,
         levelCount: buildingLevelCount,
+        diagnosisDate: sql<string | null>`latest.issued_on::text`,
+        usage: buildingCharacteristics.usage,
       })
       .from(building)
       .leftJoin(
@@ -47,7 +52,8 @@ export class BuildingsService {
       .leftJoin(
         sql`LATERAL (
           SELECT ${energyDiagnosis.energyLabel} AS energy_label,
-                 ${energyDiagnosis.constructionYear} AS construction_year
+                 ${energyDiagnosis.constructionYear} AS construction_year,
+                 ${energyDiagnosis.issuedOn} AS issued_on
           FROM ${energyDiagnosis}
           WHERE ${energyDiagnosis.rnbId} = ${building.rnbId}
             AND ${energyDiagnosis.energyLabel} IS NOT NULL
@@ -61,8 +67,11 @@ export class BuildingsService {
     if (found === undefined) {
       throw new NotFoundException(`No building ${rnbId}`);
     }
+    const { usage, ...rest } = found;
     return {
-      ...found,
+      ...rest,
+      usage:
+        usage === null ? null : (BUILDING_USAGE_BY_BDNB_LABEL[usage] ?? null),
       addresses: await this.addressSearchService.ofBuilding(rnbId),
     };
   }

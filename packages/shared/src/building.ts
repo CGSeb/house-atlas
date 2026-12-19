@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { AddressSuggestionSchema } from './address-search.js';
+import { BuildingUsageSchema } from './building-usage.js';
 
 /** Params of GET /buildings/:rnbId: a national building identifier (RNB). */
 export const BuildingParamsSchema = z.object({
@@ -15,6 +16,8 @@ export const BuildingSchema = z.object({
   constructionYear: z.number().int().nullable(),
   height: z.number().positive().nullable(),
   levelCount: z.number().int().positive().nullable(),
+  diagnosisDate: z.iso.date().nullable(),
+  usage: BuildingUsageSchema.nullable(),
   addresses: z.array(AddressSuggestionSchema),
 });
 

@@ -33,6 +33,8 @@ const building = {
   constructionYear: 2000,
   height: 7.5,
   levelCount: 2,
+  diagnosisDate: null,
+  usage: null,
   addresses: [
     floreal,
     {
@@ -223,6 +225,8 @@ describe('FranceMap', () => {
         constructionYear: null,
         height: null,
         levelCount: null,
+        diagnosisDate: null,
+        usage: null,
         addresses: [],
       },
     );

@@ -38,6 +38,8 @@ describe('BuildingsService', () => {
         constructionYear: 2000,
         height: 7.5,
         levelCount: 2,
+        diagnosisDate: '2023-03-01',
+        usage: 'Résidentiel individuel',
       },
     ]);
 
@@ -49,6 +51,8 @@ describe('BuildingsService', () => {
       constructionYear: 2000,
       height: 7.5,
       levelCount: 2,
+      diagnosisDate: '2023-03-01',
+      usage: 'individualHousing',
       addresses: [address],
     });
     expect(BuildingSchema.parse(building)).toEqual(building);

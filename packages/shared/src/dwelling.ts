@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { AddressSuggestionSchema } from './address-search.js';
+import { BuildingUsageSchema } from './building-usage.js';
 import { IrisKindSchema } from './neighbourhood.js';
 import { DwellingInternetSchema } from './internet.js';
 import { DwellingPermitSchema } from './permit.js';
@@ -156,14 +157,6 @@ const DwellingIrisSchema = z.object({
 
 export type DwellingIris = z.infer<typeof DwellingIrisSchema>;
 
-const BUILDING_USAGES = [
-  'individualHousing',
-  'collectiveHousing',
-  'tertiary',
-  'industrial',
-  'outbuilding',
-] as const;
-
 const WALL_MATERIALS = [
   'agglomerate',
   'concrete',
@@ -278,7 +271,7 @@ export type BuildingHeatNetwork = z.infer<typeof BuildingHeatNetworkSchema>;
 
 const DwellingBuildingDetailsSchema = z.object({
   groupBuildingCount: z.number().int().positive(),
-  usage: z.enum(BUILDING_USAGES).nullable(),
+  usage: BuildingUsageSchema.nullable(),
   constructionYear: z.number().int().nullable(),
   wallMaterials: z.array(z.enum(WALL_MATERIALS)),
   roofMaterials: z.array(z.enum(ROOF_MATERIALS)),
