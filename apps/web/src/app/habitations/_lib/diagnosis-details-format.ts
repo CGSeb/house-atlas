@@ -10,11 +10,13 @@ import type {
 } from '@house-atlas/shared';
 import { formatWholeNumber } from '@/lib/count-format';
 
-type DescribedOrigin = 'dwelling' | 'apartment' | 'building';
+export type DescribedOrigin = 'dwelling' | 'apartment' | 'building';
 
 export interface DescribedDiagnosis {
   details: DiagnosisDetails;
   origin: DescribedOrigin;
+  issuedOn: string | null;
+  buildingType: string | null;
 }
 
 export const NOT_FILLED = {
@@ -22,17 +24,7 @@ export const NOT_FILLED = {
   masculine: 'Non renseigné',
 } as const;
 
-export const EMPTY_GROUP = 'Non renseigné par ce DPE.';
-
-export const BUILDING_COST = 'Non estimé pour un immeuble entier';
-
-export const ORIGIN_NOTES: Record<
-  Exclude<DescribedOrigin, 'dwelling'>,
-  string
-> = {
-  apartment: 'Ces informations viennent du dernier DPE d’appartement.',
-  building: 'Ces informations viennent du DPE de l’immeuble.',
-};
+const BUILDING_COST = 'Non estimé pour un immeuble entier';
 
 const INSULATION: Record<(typeof INSULATION_QUALITIES)[number], string> = {
   insufficient: 'Insuffisante',
@@ -80,13 +72,23 @@ export function describedDiagnosis(
 ): DescribedDiagnosis | null {
   const apartment = collective?.latestApartmentDiagnosis ?? null;
   if (apartment !== null)
-    return { details: apartment.details, origin: 'apartment' };
+    return {
+      details: apartment.details,
+      origin: 'apartment',
+      issuedOn: apartment.issuedOn,
+      buildingType: null,
+    };
   const building = collective?.buildingDiagnosis ?? null;
   if (building !== null)
-    return { details: building.details, origin: 'building' };
-  return diagnosis === null
-    ? null
-    : { details: diagnosis.details, origin: 'dwelling' };
+    return {
+      details: building.details,
+      origin: 'building',
+      issuedOn: building.issuedOn,
+      buildingType: null,
+    };
+  if (diagnosis === null) return null;
+  const { details, issuedOn, buildingType } = diagnosis;
+  return { details, origin: 'dwelling', issuedOn, buildingType };
 }
 
 export const insulationLabel = (

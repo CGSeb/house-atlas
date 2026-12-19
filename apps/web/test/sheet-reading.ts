@@ -37,6 +37,21 @@ export const energyGroups = (): (string | null)[] =>
     .queryAllByRole('heading', { level: 3 })
     .map(({ textContent }) => textContent);
 
+export function energyGroup(title: string): HTMLElement {
+  const heading = within(energyBlock()).getByRole('heading', {
+    level: 3,
+    name: title,
+  });
+  const element = heading.parentElement;
+  if (element === null) throw new Error(`no group ${title}`);
+  return element;
+}
+
+export const energyRows = (title: string): (string | null)[] =>
+  [...energyGroup(title).querySelectorAll('dl > div')].map(
+    ({ textContent }) => textContent,
+  );
+
 function scaleRows(name: string): HTMLElement[] {
   const figure = within(energyBlock()).getByRole('figure', { name });
   const bars = figure.querySelector('[aria-hidden="true"]');
@@ -55,11 +70,7 @@ export const dimmedLetters = (name: string): (string | null)[] =>
     .filter((bar) => bar?.classList.contains('opacity-35') === true)
     .map((bar) => bar?.textContent ?? null);
 
-const DETAIL_GROUPS = [
-  'Isolation',
-  'Chauffage et ventilation',
-  'Consommation estimée',
-] as const;
+const DETAIL_GROUPS = ['Isolation', 'Chauffage et ventilation'] as const;
 
 export const ELECTRICITY_GROUP = 'Électricité réellement consommée';
 

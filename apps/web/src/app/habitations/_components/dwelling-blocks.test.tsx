@@ -265,10 +265,10 @@ describe('DwellingSheet blocks', () => {
 
     expect(within(block('Énergie')).getByText('DPE du bâtiment')).toBeDefined();
     expect(
-      within(block('Énergie')).getByText(
-        '2 autres DPE publiés à cette adresse',
-      ),
-    ).toBeDefined();
+      within(block('Énergie')).getByRole('definition', {
+        name: 'Autres DPE à cette adresse',
+      }).textContent,
+    ).toBe('2');
   });
 
   it.each([

@@ -15,6 +15,7 @@ import {
   energyCards,
   CLOSING_GROUPS,
   energyGroups,
+  energyRows,
   headLine,
   tileText,
 } from '../../../../test/sheet-reading';
@@ -167,13 +168,18 @@ describe('DwellingSheet of a building with a DPE but no building DPE nor apartme
     const energy = within(energyBlock()).getByRole('figure', {
       name: 'Étiquette énergie : E, sur une échelle de A à G',
     });
-    expect(within(energy).getByText('◀ ce logement')).toBeDefined();
-    expect(energyGroups()).toEqual(['Le diagnostic', ...CLOSING_GROUPS]);
-    expect(energyCards().slice(0, 4)).toEqual([
-      'Date du DPEDPE du 01/03/20251 autre DPE publié à cette adresse',
+    expect(within(energy).getByText('◀ cet immeuble')).toBeDefined();
+    expect(energyGroups()).toEqual([
+      'Le diagnostic',
+      'Ce que l’immeuble consomme',
+      ...CLOSING_GROUPS,
+    ]);
+    expect(energyRows('Le diagnostic')).toEqual([
+      'DateDPE du 01/03/2025',
       'Type de logementImmeuble',
       'Surface habitable840 m²',
-      'Année de construction1750Indiquée par le DPE',
+      'Année de construction, selon le DPE1750',
+      'Autres DPE à cette adresse1',
     ]);
   });
 

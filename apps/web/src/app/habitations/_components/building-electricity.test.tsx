@@ -120,7 +120,11 @@ describe('BuildingElectricity in the energy block', () => {
   it('ends the block with the real and estimated consumption, the note and the years, latest first', () => {
     show();
 
-    expect(energyGroups()).toEqual(['Le diagnostic', ...CLOSING_GROUPS]);
+    expect(energyGroups()).toEqual([
+      'Le diagnostic',
+      'Ce que la maison consomme',
+      ...CLOSING_GROUPS,
+    ]);
     expect(cards()).toEqual([
       'Consommation réelle1 650 kWh par logement et par anMoyenne de 26 compteurs résidentiels en 2024, appareils compris',
       'Estimation des DPE2 400 kWh par logement et par anMoyenne de 5 DPE d’appartement, chauffage et eau chaude électriques',
