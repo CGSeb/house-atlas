@@ -65,6 +65,38 @@ describe('DrawingColumns', () => {
     vi.unstubAllGlobals();
   });
 
+  it('caps a long value at 60 % of the row and lets it wrap, even without spaces', () => {
+    render(
+      <DrawingColumns
+        columns={[
+          {
+            key: 'identifiant',
+            body: {
+              rows: [
+                {
+                  label: 'Accessibilité',
+                  value: 'Aucun logement accessible signalé',
+                },
+                {
+                  label: 'Identifiant',
+                  value: 'BDNB-1K3ZEF251TEQ1K3ZEF251TEQ',
+                },
+              ],
+            },
+          },
+        ]}
+      />,
+    );
+
+    for (const name of ['Accessibilité', 'Identifiant']) {
+      const value = screen.getByRole('definition', { name });
+      expect(value.className).toContain('[overflow-wrap:anywhere]');
+      expect(value.parentElement?.className).toContain(
+        'grid-cols-[minmax(0,1fr)_fit-content(60%)]',
+      );
+    }
+  });
+
   it('reads each value with its label, and its detail below', () => {
     render(<DrawingColumns columns={[CONSTRUCTION]} />);
 
