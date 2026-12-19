@@ -33,16 +33,30 @@ tracker:
 
 agents:
   # Coding agents that work on this repository: claude-code, codex, copilot, gemini-cli, cursor, or another name.
-  used: [claude-code]
+  used: [codex, claude-code]
   instructions_file: AGENTS.md
   skills_folder: .claude/skills/
   # A model name the agent that runs build-feature accepts for a subagent, or session-default.
   # With several agents, map each one to its model: { claude-code: haiku, codex: <model> }.
   models:
-    spec_check: opus
+    spec_check:
+      codex: session-default
+      claude-code: opus
     worker: session-default
     reviewer: session-default
-    shipper: haiku
+    shipper:
+      codex: gpt-6-luna
+      claude-code: haiku
+  model_aliases:
+    light:
+      codex: gpt-6-luna
+      claude-code: haiku
+    standard:
+      codex: gpt-6.2-sol
+      claude-code: sonnet
+    advanced:
+      codex: gpt-6.3-astra
+      claude-code: opus
 
 people:
   # Language of issue comments, questions, pull request bodies and score reports.
@@ -148,7 +162,9 @@ protected_paths:
   - CLAUDE.md
   - docs/agents/
   - docs/product/vision.md
+  - .agents/
   - .claude/
+  - .codex/
   - .github/
   - scripts/
   - packages/tsconfig/
