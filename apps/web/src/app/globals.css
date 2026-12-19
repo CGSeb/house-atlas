@@ -41,6 +41,10 @@
   --roof: #c8402a;
   --roof-pale: #d98b78;
   --furniture: #e8a690;
+  --facade-sand: #f4d9a8;
+  --facade-pink: #e9a88f;
+  --facade-sage: #9db7a0;
+  --roof-slate: #5c6e76;
 }
 
 @theme inline {
@@ -83,6 +87,10 @@
   --color-roof: var(--roof);
   --color-roof-pale: var(--roof-pale);
   --color-furniture: var(--furniture);
+  --color-facade-sand: var(--facade-sand);
+  --color-facade-pink: var(--facade-pink);
+  --color-facade-sage: var(--facade-sage);
+  --color-roof-slate: var(--roof-slate);
   --font-sans: var(--font-bricolage-grotesque);
   --text-page-title: 2rem;
   --text-section-title: 1.25rem;
