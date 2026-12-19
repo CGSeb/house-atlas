@@ -37,17 +37,29 @@ export function minorGeothermalLabel(
   return minorGeothermal === null ? null : MINOR_GEOTHERMAL[minorGeothermal];
 }
 
-function aquiferReason({
+export type AquiferReasonKind = 'lowPotential' | 'noWellSpace';
+
+export function aquiferReasonKind({
   verdict,
   potential,
   wellSpace,
-}: AquiferGeothermal): string | null {
+}: AquiferGeothermal): AquiferReasonKind | null {
   if (verdict !== 'unfavourable' || potential === null) return null;
-  if (LOW_POTENTIALS.includes(potential)) return 'Nappe au potentiel faible';
+  if (LOW_POTENTIALS.includes(potential)) return 'lowPotential';
   if (HIGH_POTENTIALS.includes(potential) && wellSpace === false) {
-    return 'Pas la place pour deux puits sur la parcelle';
+    return 'noWellSpace';
   }
   return null;
+}
+
+const AQUIFER_REASONS: Record<AquiferReasonKind, string> = {
+  lowPotential: 'Nappe au potentiel faible',
+  noWellSpace: 'Pas la place pour deux puits sur la parcelle',
+};
+
+function aquiferReason(aquifer: AquiferGeothermal): string | null {
+  const kind = aquiferReasonKind(aquifer);
+  return kind === null ? null : AQUIFER_REASONS[kind];
 }
 
 export function aquiferDetailLines(
