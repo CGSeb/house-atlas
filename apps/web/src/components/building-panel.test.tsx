@@ -6,6 +6,8 @@ const building = {
   rnbId: '1K3ZEF251TEQ',
   energyLabel: 'D',
   constructionYear: 2000,
+  diagnosisDate: null,
+  usage: null,
   addresses: [],
 };
 

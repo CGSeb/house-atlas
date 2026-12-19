@@ -38,6 +38,8 @@ describe('BuildingsService', () => {
         constructionYear: 2000,
         height: 7.5,
         levelCount: 2,
+        diagnosisDate: '2023-03-01',
+        usage: 'Résidentiel individuel',
       },
     ]);
 
@@ -49,10 +51,30 @@ describe('BuildingsService', () => {
       constructionYear: 2000,
       height: 7.5,
       levelCount: 2,
+      diagnosisDate: '2023-03-01',
+      usage: 'individualHousing',
       addresses: [address],
     });
     expect(BuildingSchema.parse(building)).toEqual(building);
     expect(ofBuilding).toHaveBeenCalledWith('1K3ZEF251TEQ');
+  });
+
+  it('gives no usage for a label that is not a known usage', async () => {
+    const { service } = serviceFinding([
+      {
+        rnbId: '1K3ZEF251TEQ',
+        energyLabel: null,
+        constructionYear: null,
+        height: null,
+        levelCount: null,
+        diagnosisDate: null,
+        usage: 'constructor',
+      },
+    ]);
+
+    const building = await service.findOne('1K3ZEF251TEQ');
+
+    expect(building.usage).toBeNull();
   });
 
   it('reports an unknown building without looking for its addresses', async () => {

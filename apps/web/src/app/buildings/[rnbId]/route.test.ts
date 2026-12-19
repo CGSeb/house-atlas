@@ -12,6 +12,8 @@ const building = {
   constructionYear: 2000,
   height: 7.5,
   levelCount: 2,
+  diagnosisDate: null,
+  usage: null,
   addresses: [
     {
       id: '31044_0329_00014',

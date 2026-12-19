@@ -1,6 +1,7 @@
 export * from './address-risks.js';
 export * from './address-search.js';
 export * from './building.js';
+export * from './building-usage.js';
 export * from './commune.js';
 export * from './commune-prices.js';
 export * from './commune-rents.js';

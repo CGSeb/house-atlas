@@ -1,6 +1,7 @@
-import type {
-  DwellingBuildingDetails,
-  DwellingCondominium,
+import {
+  buildingUsageOfBdnbLabel,
+  type DwellingBuildingDetails,
+  type DwellingCondominium,
 } from '@house-atlas/shared';
 import {
   type HeatNetworkRecord,
@@ -18,14 +19,6 @@ import {
 
 type WallMaterial = DwellingBuildingDetails['wallMaterials'][number];
 type RoofMaterial = DwellingBuildingDetails['roofMaterials'][number];
-
-const USAGES: Record<string, NonNullable<DwellingBuildingDetails['usage']>> = {
-  'Résidentiel individuel': 'individualHousing',
-  'Résidentiel collectif': 'collectiveHousing',
-  'Tertiaire & Autres': 'tertiary',
-  Secondaire: 'industrial',
-  Dépendance: 'outbuilding',
-};
 
 const WALL_MATERIALS: Record<string, WallMaterial> = {
   AGGLOMERE: 'agglomerate',
@@ -101,7 +94,7 @@ export interface CondominiumRecord {
 }
 
 const known = <T>(labels: Record<string, T>, code: string | null): T | null =>
-  code === null ? null : (labels[code] ?? null);
+  code !== null && Object.hasOwn(labels, code) ? (labels[code] ?? null) : null;
 
 function materials<T>(labels: Record<string, T>, codes: string | null): T[] {
   return (codes ?? '')
@@ -131,7 +124,7 @@ export function buildingDetails(
 ): Omit<DwellingBuildingDetails, 'electricity'> {
   return {
     groupBuildingCount: record.groupBuildingCount,
-    usage: known(USAGES, record.usage),
+    usage: buildingUsageOfBdnbLabel(record.usage),
     constructionYear: record.constructionYear,
     wallMaterials: materials(WALL_MATERIALS, record.wallMaterials),
     roofMaterials: materials(ROOF_MATERIALS, record.roofMaterials),
