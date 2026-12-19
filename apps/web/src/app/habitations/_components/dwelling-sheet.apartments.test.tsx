@@ -12,9 +12,9 @@ import {
   alertTexts,
   dimmedLetters,
   energyBlock,
-  energyCards,
   CLOSING_GROUPS,
   energyGroups,
+  energyRows,
   headLine,
   rowTexts,
   tile,
@@ -173,15 +173,15 @@ describe('DwellingSheet of a building known by its apartments', () => {
     show(withF);
 
     expect(energyGroups()).toEqual([
-      'L’immeuble',
-      'Dernier DPE d’appartement',
+      'Le diagnostic',
+      'Ce que cet appartement consomme',
       ...CLOSING_GROUPS,
     ]);
-    expect(energyCards().slice(0, 4)).toEqual([
+    expect(energyRows('Le diagnostic')).toEqual([
       'Appartements diagnostiqués6 appartements, de 62 à 223 m²',
-      'Date du DPEDPE du 25/06/2026',
-      'Surface habitable105 m²',
-      'Année de construction1750Indiquée par le DPE',
+      'Dernier DPE d’appartementDPE du 25/06/2026',
+      'Surface de cet appartement105 m²',
+      'Année de construction, selon le DPE1750',
     ]);
   });
 
@@ -200,16 +200,18 @@ describe('DwellingSheet of a building known by its apartments', () => {
       }),
     );
 
-    expect(energyCards().slice(1, 3)).toEqual([
-      'Date du DPEDPE de logement neuf du 24/05/2024DPE du bâtiment : aucun DPE n’est publié pour cette adresse, celui-ci a été établi pour une autre adresse du même bâtiment.',
-      'Surface habitableSurface non renseignée',
+    expect(energyRows('Le diagnostic').slice(1, 3)).toEqual([
+      'Dernier DPE d’appartementDPE de logement neuf du 24/05/2024DPE du bâtiment : aucun DPE n’est publié pour cette adresse, celui-ci a été établi pour une autre adresse du même bâtiment.',
+      'Surface de cet appartementNon renseignée',
     ]);
   });
 
   it('leaves the latest apartment DPE out without an individual apartment DPE', () => {
     show(withCollective({ latestApartmentDiagnosis: null }));
 
-    expect(energyGroups()).toEqual(['L’immeuble', ...CLOSING_GROUPS]);
+    expect(energyRows('Le diagnostic')).toEqual([
+      'Appartements diagnostiqués6 appartements, de 62 à 223 m²',
+    ]);
   });
 });
 
@@ -243,7 +245,7 @@ describe('DwellingSheet of a building with one surface or none', () => {
         'Étiquette énergie D : 1 appartement diagnostiqué',
       ),
     ).toBeDefined();
-    expect(energyCards()[0]).toBe(
+    expect(energyRows('Le diagnostic')[0]).toBe(
       'Appartements diagnostiqués1 appartement, 105 m²',
     );
   });
@@ -255,7 +257,7 @@ describe('DwellingSheet of a building with one surface or none', () => {
       'Immeuble de 24 logements · construit en 1750 · quartier Saint-Rome',
     );
     expect(tileText('Logements')).toBe('LogementsSurface non renseignée');
-    expect(energyCards()[0]).toBe(
+    expect(energyRows('Le diagnostic')[0]).toBe(
       'Appartements diagnostiqués6 appartements, surface non renseignée',
     );
   });

@@ -291,12 +291,14 @@ describe('DiagnosisBlock of a new dwelling', () => {
       screen.getByText('DPE de logement neuf du 06/12/2023'),
     ).toBeDefined();
     expect(
-      screen.getByText('47 autres DPE publiés à cette adresse'),
-    ).toBeDefined();
-    expect(cardValue('Année de construction')).toBe('2024');
+      screen.getByRole('definition', { name: 'Autres DPE à cette adresse' })
+        .textContent,
+    ).toBe('47');
     expect(
-      within(card('Année de construction')).getByText('Indiquée par le DPE'),
-    ).toBeDefined();
+      screen.getByRole('definition', {
+        name: 'Année de construction, selon le DPE',
+      }).textContent,
+    ).toBe('2024');
   });
 
   it('says an undated new diagnosis as such', () => {

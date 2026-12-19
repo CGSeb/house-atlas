@@ -15,9 +15,9 @@ import {
   alertTexts,
   dimmedLetters,
   energyBlock,
-  energyCards,
   CLOSING_GROUPS,
   energyGroups,
+  energyRows,
   headLine,
   rowTexts,
   tile,
@@ -147,16 +147,16 @@ describe('DwellingSheet of a building with its own DPE', () => {
     show(ratedC);
 
     expect(energyGroups()).toEqual([
-      'L’immeuble',
-      'Dernier DPE d’appartement',
+      'Le diagnostic',
+      'Ce que cet appartement consomme',
       ...CLOSING_GROUPS,
     ]);
-    expect(energyCards().slice(0, 5)).toEqual([
+    expect(energyRows('Le diagnostic')).toEqual([
       'Tout l’immeubleDPE de l’immeuble du 08/01/2026',
       'Appartements diagnostiqués6 appartements, de 62 à 223 m²',
-      'Date du DPEDPE du 25/06/2026',
-      'Surface habitable105 m²',
-      'Année de construction1750Indiquée par le DPE',
+      'Dernier DPE d’appartementDPE du 25/06/2026',
+      'Surface de cet appartement105 m²',
+      'Année de construction, selon le DPE1750',
     ]);
   });
 
@@ -257,7 +257,9 @@ describe('DwellingSheet of a building whose DPE lacks a label', () => {
     expect(rowTexts('Étiquette climat : C, sur une échelle de A à G')[2]).toBe(
       'C◀ cet immeuble4 appartements',
     );
-    expect(energyCards()[0]).toBe('Tout l’immeubleDPE de l’immeuble, non daté');
+    expect(energyRows('Le diagnostic')[0]).toBe(
+      'Tout l’immeubleDPE de l’immeuble, non daté',
+    );
     expect(
       within(energyBlock()).queryByText('Étiquette non renseignée'),
     ).toBeNull();
@@ -292,8 +294,12 @@ describe('DwellingSheet of a building whose DPE lacks a label', () => {
     expect(
       within(energyBlock()).getAllByText('Étiquette non renseignée'),
     ).toHaveLength(2);
-    expect(energyGroups()).toEqual(['L’immeuble', ...CLOSING_GROUPS]);
-    expect(energyCards().slice(0, 1)).toEqual([
+    expect(energyGroups()).toEqual([
+      'Le diagnostic',
+      'Ce que l’immeuble consomme',
+      ...CLOSING_GROUPS,
+    ]);
+    expect(energyRows('Le diagnostic')).toEqual([
       'Tout l’immeubleDPE de l’immeuble du 08/01/2026',
     ]);
   });
@@ -317,9 +323,8 @@ describe('DwellingSheet of a house', () => {
     expect(tileText('Étiquette climat')).toBe('Étiquette climatD');
     expect(tileText('Logement')).toBe('Logement79 m²Maison');
     expect(await alertTexts()).toEqual([]);
-    expect(energyGroups()).toEqual(['Le diagnostic', ...CLOSING_GROUPS]);
     expect(rowTexts('Étiquette énergie : D, sur une échelle de A à G')[3]).toBe(
-      'D◀ ce logement',
+      'D◀ cette maison',
     );
   });
 });

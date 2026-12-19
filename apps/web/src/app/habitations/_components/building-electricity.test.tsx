@@ -121,7 +121,11 @@ describe('BuildingElectricity in the energy block', () => {
   it('ends the block with the latest figure, the estimate, the note and the years, latest first', () => {
     show();
 
-    expect(energyGroups()).toEqual(['Le diagnostic', ...CLOSING_GROUPS]);
+    expect(energyGroups()).toEqual([
+      'Le diagnostic',
+      'Ce que la maison consomme',
+      ...CLOSING_GROUPS,
+    ]);
     expect(within(group()).queryAllByRole('listitem')).toHaveLength(0);
     expect(paragraphs()).toEqual([
       '1 650 kWh',

@@ -30,13 +30,6 @@ export function parcelLabel(id: string): string {
   return `Section ${section.replace(/^0/, '')}, n° ${Number(number)}`;
 }
 
-/** How many other diagnoses an address has, said in full (`2 autres DPE publiés à cette adresse`). */
-export function otherDiagnosesLabel(count: number): string {
-  return count === 1
-    ? '1 autre DPE publié à cette adresse'
-    : `${count} autres DPE publiés à cette adresse`;
-}
-
 /** A source named in plain words, with the date its data was retrieved when it is known. */
 export function sourceLabel(name: string, retrievedOn: string | null): string {
   return retrievedOn === null
