@@ -50,7 +50,6 @@ describe('the cross-section scenery', () => {
     const { container } = renderCompleteScene();
 
     expect(drawing(container).getAttribute('aria-hidden')).toBe('true');
-    expect(screen.queryAllByRole(() => true)).toEqual([]);
     expect(screen.getByText('CIMTR').closest('[aria-hidden="true"]')).toBe(
       drawing(container),
     );

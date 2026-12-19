@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { DrawingPoint } from '@/lib/cross-section';
 
-export const GRASS_HEIGHT = 14;
+const GRASS_HEIGHT = 14;
 
 type SoilLayerCount = 1 | 2 | 3;
 
