@@ -135,10 +135,13 @@ function wrappedText(
       lines += (line === 0 ? 0 : 1) + Math.ceil(width / LEGEND_INNER);
       line = 0;
     }
-    widest = Math.min(LEGEND_INNER, Math.max(widest, line, width));
+    widest = Math.max(widest, line, width);
   }
   lines += line === 0 ? 0 : 1;
-  return { width: widest, height: Math.max(1, lines) * lineHeight };
+  return {
+    width: lines > 1 ? LEGEND_INNER : Math.min(LEGEND_INNER, widest),
+    height: Math.max(1, lines) * lineHeight,
+  };
 }
 
 function legendSize(legend: DrawingLegend): { width: number; height: number } {

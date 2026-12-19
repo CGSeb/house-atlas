@@ -115,10 +115,10 @@ function WideDrawing({ drawing, items, selected, onChoose }: FrameProps) {
           {drawing.wide.art}
         </div>
         <LegendLines legends={legendsOf(items)} selected={selected} />
-        {items.map((item) =>
+        {items.map((item, index) =>
           isLegendGroup(item) ? (
             <h3
-              key={`group-${item.title}`}
+              key={`group-${index}`}
               className="absolute font-semibold"
               style={{ left: percent(item.place.x), top: item.place.y }}
             >
@@ -147,10 +147,10 @@ function PhoneDrawing({ drawing, items, selected, onChoose }: FrameProps) {
   return (
     <div aria-hidden className="relative overflow-hidden" style={{ height }}>
       {art}
-      {items.map((item) =>
+      {items.map((item, index) =>
         isLegendGroup(item) ? (
           <p
-            key={`group-${item.title}`}
+            key={`group-${index}`}
             className="absolute text-xs font-semibold"
             style={{
               left: percent(item.phonePlace.x),

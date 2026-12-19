@@ -127,6 +127,20 @@ describe('legendsOverlap', () => {
     ).toBe(true);
   });
 
+  it('counts a legend whose value wraps as the full legend width', () => {
+    const wrapped = legend(
+      'nappe',
+      'Nom',
+      'Défavorable, la nappe est trop profonde',
+      { x: 0, y: 100, edge: 'left' },
+    );
+    const beside = (x: number) =>
+      legend('sol', 'Sol', 'Argile', { x, y: 100, edge: 'left' });
+    expect(legendsOverlap([wrapped, beside(249 / 1200)], 1200)).toBe(true);
+    expect(legendsOverlap([wrapped, beside(200 / 1200)], 1200)).toBe(true);
+    expect(legendsOverlap([wrapped, beside(251 / 1200)], 1200)).toBe(false);
+  });
+
   it('breaks a word longer than a legend over several lines', () => {
     const word = legend(
       'mot',

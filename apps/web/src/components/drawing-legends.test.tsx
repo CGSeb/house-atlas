@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { composeStories } from '@storybook/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { type LegendItem, legendsOverlap } from '@/lib/drawing-legends';
 import {
   DRAWING,
@@ -193,6 +193,26 @@ describe('DrawingLegends on a wide screen', () => {
       headings[0]?.compareDocumentPosition(legendButton('Solaire thermique')),
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(screen.queryByText('À l’adresse')).toBeNull();
+  });
+
+  it('draws two groups that share a title', () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const group = {
+      title: 'Risques',
+      place: { x: 0, y: 0 },
+      phonePlace: { x: 0, y: 0 },
+    };
+    render(
+      <DrawingLegends
+        drawing={DRAWING}
+        items={[group, ...ITEMS.slice(0, 1), group, ...ITEMS.slice(1)]}
+      />,
+    );
+    expect(
+      screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent),
+    ).toEqual(['Risques', 'Risques']);
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
   });
 
   it('draws the drawing alone, without band, when it has no legend', () => {
