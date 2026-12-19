@@ -4,7 +4,8 @@ Je tape une adresse et j'arrive au bon endroit, sans connaître ses coordonnées
 
 ## Comportement
 
-- Le champ « Rechercher une adresse » est dans l'en-tête de chaque page (voir [Interface commune](interface-commune.md)), sauf sur l'[accueil](accueil.md), où il est en grand au milieu de la page, avec son libellé visible au-dessus et le bouton « Ouvrir la maison », qui ouvre la fiche de la première suggestion affichée.
+- Le champ « Rechercher une adresse » est dans l'en-tête commun (voir [Interface commune](interface-commune.md)), sauf sur l'[accueil](accueil.md), où il est en grand au milieu de la page, avec son libellé visible au-dessus et le bouton « Ouvrir la maison », qui ouvre la fiche de la première suggestion affichée.
+- Sur la [fiche habitation](fiche-habitation.md) chargée, la loupe ouvre une recherche en plein écran à toutes les largeurs. Le champ repart vide même si une recherche avait été commencée dans l'en-tête commun.
 - Des suggestions apparaissent à partir de 3 caractères. Elles se parcourent au clavier.
 - Sur la carte, choisir une suggestion centre la carte sur l'adresse et met à jour la position dans l'adresse de la page.
   - Si l'adresse appartient à un bâtiment, le panneau de ce bâtiment s'ouvre, avec un lien « Ouvrir la fiche ».

@@ -1,3 +1,4 @@
+import type * as Navigation from 'next/navigation';
 import type {
   AddressRisks,
   DiagnosisDetails,
@@ -14,6 +15,11 @@ import {
   leChateau,
   leChateauPrices,
 } from './neighbourhood-fixtures';
+
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof Navigation>()),
+  useRouter: () => ({ push: vi.fn<(href: string) => void>() }),
+}));
 
 const floreal = {
   id: '31044_0329_00018',

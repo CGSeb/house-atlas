@@ -9,7 +9,7 @@ import type {
   SummaryLabel,
 } from '@/components/dwelling-summary';
 import type { SheetEntry } from '@/components/sheet-tabs';
-import type { SheetCrumbs } from '@/components/sheet-header';
+import type { SummaryPiece } from '@/components/address-header';
 import { plural } from '@/lib/count-format';
 import { MISSING } from '@/lib/missing-data';
 import {
@@ -90,41 +90,42 @@ function headParts(dwelling: Dwelling): (string | null)[] {
     : collectiveHeadParts(dwelling, dwelling.collective);
 }
 
-function neighbourhoodOf({ iris }: Dwelling) {
-  return iris === null || iris.kind === 'wholeCommune' ? null : iris;
-}
-
-export function summaryLine(dwelling: Dwelling): string {
-  const neighbourhood = neighbourhoodOf(dwelling);
-  return [
-    ...headParts(dwelling),
-    builtPart(dwelling),
-    neighbourhood === null ? null : `quartier ${neighbourhood.name}`,
-  ]
-    .filter((part) => part !== null)
-    .join(' · ');
-}
-
 const COMMUNE_IN_LABEL = /\b\d{5} (.+)$/;
-
 const COMMUNE_CODE_LENGTH = 5;
 
-export function sheetCrumbs(dwelling: Dwelling): SheetCrumbs | null {
-  const neighbourhood = neighbourhoodOf(dwelling);
-  const name =
-    dwelling.iris?.commune ??
-    COMMUNE_IN_LABEL.exec(dwelling.address.label)?.[1];
-  if (name === undefined) return null;
-  return {
-    commune: {
-      name,
-      code: dwelling.iris?.code.slice(0, COMMUNE_CODE_LENGTH) ?? null,
-    },
-    neighbourhood:
-      neighbourhood === null
-        ? null
-        : { name: neighbourhood.name, code: neighbourhood.code },
+function placePieces(
+  { iris, address }: Dwelling,
+  first: boolean,
+): SummaryPiece[] {
+  if (iris === null) {
+    const name = COMMUNE_IN_LABEL.exec(address.label)?.[1];
+    return name === undefined ? [] : [{ text: name }];
+  }
+  const commune: SummaryPiece = {
+    text: iris.commune,
+    href: `/communes/${encodeURIComponent(iris.code.slice(0, COMMUNE_CODE_LENGTH))}`,
   };
+  if (iris.kind === 'wholeCommune') return [commune];
+  return [
+    {
+      lead: first ? 'Quartier ' : 'quartier ',
+      text: iris.name,
+      href: `/quartiers/${encodeURIComponent(iris.code)}`,
+    },
+    commune,
+  ];
+}
+
+export function summaryLine(dwelling: Dwelling): SummaryPiece[] {
+  const parts = [...headParts(dwelling), builtPart(dwelling)].filter(
+    (part) => part !== null,
+  );
+  return [
+    ...parts.map((text, index) => ({
+      text: index === 0 ? text.charAt(0).toUpperCase() + text.slice(1) : text,
+    })),
+    ...placePieces(dwelling, parts.length === 0),
+  ];
 }
 
 function dwellingPassoireText(

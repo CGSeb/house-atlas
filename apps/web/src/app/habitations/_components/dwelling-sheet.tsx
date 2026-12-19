@@ -3,7 +3,9 @@
 import type { Dwelling } from '@house-atlas/shared';
 import type { ReactNode } from 'react';
 import { DwellingSummary } from '@/components/dwelling-summary';
-import { SheetHeader } from '@/components/sheet-header';
+import { AddressHeader } from '@/components/address-header';
+import { streetOf } from '@/lib/address-label';
+import { useOpenDwelling } from '@/lib/use-open-dwelling';
 import { SheetLayout } from '@/components/sheet-layout';
 import { type SheetBlockKey, blockSource } from '../_lib/sheet-sources';
 import {
@@ -14,7 +16,6 @@ import {
   dwellingFigure,
   energyTile,
   sheetAlerts,
-  sheetCrumbs,
   summaryLine,
   transportFigure,
 } from '../_lib/sheet-summary';
@@ -136,7 +137,13 @@ function blocks({
   };
 }
 
-export function DwellingSheet({ dwelling }: { dwelling: Dwelling }) {
+export function DwellingSheet({
+  dwelling,
+  banner,
+}: {
+  dwelling: Dwelling;
+  banner?: ReactNode;
+}) {
   const { address } = dwelling;
   const states: SheetStates = {
     dwelling,
@@ -147,12 +154,15 @@ export function DwellingSheet({ dwelling }: { dwelling: Dwelling }) {
   return (
     <SheetLayout
       header={
-        <SheetHeader
-          title={address.label}
-          summary={summaryLine(dwelling)}
-          crumbs={sheetCrumbs(dwelling)}
-          position={address}
-        />
+        <>
+          <AddressHeader
+            address={streetOf(address.label)}
+            summary={summaryLine(dwelling)}
+            onSelectAddress={useOpenDwelling()}
+            position={address}
+          />
+          {banner}
+        </>
       }
       summary={<Summary {...states} />}
       tabs={sheetEntries(dwelling).map((entry) => ({

@@ -55,9 +55,8 @@ describe('DwellingSheet of a building with its own DPE', () => {
 
   it('sums up the building, its dwellings and its surfaces under the title', () => {
     show(ratedC);
-
     expect(headLine()).toBe(
-      'Immeuble de 24 logements · logements de 62 à 223 m² · construit en 1750 · quartier Saint-Rome',
+      'Immeuble de 24 logements, logements de 62 à 223 m², construit en 1750, quartier Saint-Rome, Toulouse',
     );
   });
 
@@ -181,7 +180,7 @@ describe('DwellingSheet of a building with its own DPE', () => {
     );
 
     expect(headLine()).toBe(
-      'Immeuble de 24 logements · logements de 62 à 223 m² · construit en 1750 · quartier Saint-Rome',
+      'Immeuble de 24 logements, logements de 62 à 223 m², construit en 1750, quartier Saint-Rome, Toulouse',
     );
   });
 });
@@ -205,7 +204,7 @@ describe('DwellingSheet of a building whose DPE lacks a label', () => {
     show(unlabelled);
 
     expect(headLine()).toBe(
-      'Immeuble de 24 logements · logements de 62 à 223 m² · construit en 1750 · quartier Saint-Rome',
+      'Immeuble de 24 logements, logements de 62 à 223 m², construit en 1750, quartier Saint-Rome, Toulouse',
     );
     const energy = tile('Étiquette énergie');
     expect(
@@ -315,7 +314,7 @@ describe('DwellingSheet of a house', () => {
     show(florealDwelling);
 
     expect(headLine()).toBe(
-      'Maison de 79 m² · construite en 2000 · quartier Le Château',
+      'Maison de 79 m², construite en 2000, quartier Le Château, Balma',
     );
     expect(tileText('Étiquette énergie')).toBe(
       'Étiquette énergieDDPE du 18/04/2023',

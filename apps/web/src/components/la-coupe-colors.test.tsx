@@ -10,7 +10,7 @@ import { DwellingLink } from './dwelling-link';
 import { FactCard } from './fact-card';
 import { HomeScene } from './home-scene';
 import { PageNotFound } from './page-not-found';
-import { SheetHeader } from './sheet-header';
+import { AddressHeader } from './address-header';
 import { SheetUnavailable } from './sheet-page';
 import { VisibleCommunes } from './visible-communes';
 
@@ -35,13 +35,17 @@ describe('the La coupe colors', () => {
       <>
         <PageNotFound />
         <SheetUnavailable subject="la fiche" />
-        <SheetHeader
-          title="14 Rue Floréal"
-          summary=""
-          crumbs={{
-            commune: { name: 'Balma', code: '31044' },
-            neighbourhood: { name: 'La Plaine', code: '310440102' },
-          }}
+        <AddressHeader
+          address="14 Rue Floréal"
+          onSelectAddress={() => undefined}
+          summary={[
+            { text: 'Balma', href: '/communes/31044' },
+            {
+              lead: 'quartier ',
+              text: 'La Plaine',
+              href: '/quartiers/310440102',
+            },
+          ]}
           position={{ latitude: 43.61, longitude: 1.49 }}
         />
       </>,

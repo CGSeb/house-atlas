@@ -73,7 +73,7 @@ describe('DwellingSheet of a building whose dwelling count cannot be shown', () 
     show({ ...alsaceLorraine, buildingDetails: { ...details, ...change } });
 
     expect(headLine()).toBe(
-      'Immeuble · logements de 62 à 223 m² · construit en 1750 · quartier Saint-Rome',
+      'Immeuble, logements de 62 à 223 m², construit en 1750, quartier Saint-Rome, Toulouse',
     );
     expect(tileText('Logements')).toBe(
       'Logements62 à 223 m²6 appartements diagnostiqués',
@@ -86,7 +86,7 @@ describe('DwellingSheet of a building whose dwelling count cannot be shown', () 
       buildingDetails: { ...details, dwellingCount: 6 },
     });
 
-    expect(headLine()).toMatch(/^Immeuble de 6 logements · /);
+    expect(headLine()).toMatch(/^Immeuble de 6 logements, /);
   });
 
   it('weighs the apartments with a surface when they outnumber the labelled ones', () => {
@@ -99,14 +99,14 @@ describe('DwellingSheet of a building whose dwelling count cannot be shown', () 
       },
     });
 
-    expect(headLine()).toMatch(/^Immeuble · /);
+    expect(headLine()).toMatch(/^Immeuble, /);
   });
 
   it('says « Immeuble » without building details, with the year of the DPE', () => {
     show({ ...alsaceLorraine, buildingDetails: null, constructionYear: 1880 });
 
     expect(headLine()).toBe(
-      'Immeuble · logements de 62 à 223 m² · construit en 1880 · quartier Saint-Rome',
+      'Immeuble, logements de 62 à 223 m², construit en 1880, quartier Saint-Rome, Toulouse',
     );
   });
 });
@@ -118,7 +118,7 @@ describe('DwellingSheet of a collective housing building without any DPE', () =>
     show(withoutDiagnoses);
 
     expect(headLine()).toBe(
-      'Immeuble de 24 logements · construit en 1750 · quartier Saint-Rome',
+      'Immeuble de 24 logements, construit en 1750, quartier Saint-Rome, Toulouse',
     );
     expect(tileText('Étiquette énergie')).toBe(
       'Étiquette énergieAucun DPE publié',
@@ -157,7 +157,7 @@ describe('DwellingSheet of a building with a DPE but no building DPE nor apartme
     show(sameDay('E'));
 
     expect(headLine()).toBe(
-      'Immeuble de 24 logements · construit en 1750 · quartier Saint-Rome',
+      'Immeuble de 24 logements, construit en 1750, quartier Saint-Rome, Toulouse',
     );
     expect(tileText('Étiquette énergie')).toBe(
       'Étiquette énergieEDPE du 01/03/2025',

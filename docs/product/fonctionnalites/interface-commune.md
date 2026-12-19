@@ -1,10 +1,11 @@
 # Interface commune
 
-Sur toutes les pages, on reconnaît le même site : même en-tête, mêmes couleurs, mêmes façons de montrer un chiffre, une alerte ou une source. Aucune information technique qui ne concerne pas l'utilisateur n'est affichée.
+Sur toutes les pages, on reconnaît le même site : mêmes couleurs, mêmes façons de montrer un chiffre, une alerte ou une source. Aucune information technique qui ne concerne pas l'utilisateur n'est affichée.
 
 ## En-tête
 
-- L'en-tête de chaque page montre la marque « House Atlas », qui ramène à l'accueil, le champ « Rechercher une adresse » et un lien « Carte ».
+- L'en-tête commun montre la marque « House Atlas », qui ramène à l'accueil, le champ « Rechercher une adresse » et un lien « Carte ».
+- La [fiche habitation](fiche-habitation.md) garde cet en-tête pendant le chargement, sur « Adresse introuvable » et sur « Informations indisponibles pour le moment ». Une fois chargée, elle le remplace par son propre en-tête avec l'adresse et son résumé. Les pages quartier et commune gardent l'en-tête commun.
 - Sur l'[accueil](accueil.md), l'en-tête ne répète pas la recherche, déjà en grand dans la page : il garde la marque et « Carte ».
 - Sur la carte, le lien « Carte » est marqué comme page actuelle, pour les lecteurs d'écran comme à l'écran ; il ne l'est sur aucune autre page.
 - Sur téléphone (moins de 720 px de large), l'en-tête garde la marque et « Carte », et remplace le champ par un bouton loupe « Rechercher une adresse ». Ce bouton ouvre la recherche en plein écran ; Échap ou « Fermer » la referme et rend le focus à la loupe.
