@@ -1,9 +1,8 @@
 import { Suspense } from 'react';
-import { HomeHero } from '@/components/home-hero';
-import { PilotTerritory } from '@/components/pilot-territory';
-import { SheetOverview } from '@/components/sheet-overview';
+import { HomeScene } from '@/components/home-scene';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
+import { TerritoryBand } from '@/components/territory-band';
 import { HomeSearch } from './_components/home-search';
 import { LegacyMapRedirect } from './_components/legacy-map-redirect';
 import { TerritoryBlock } from './_components/territory-block';
@@ -14,9 +13,8 @@ export default function Home() {
       <LegacyMapRedirect />
       <SiteHeader />
       <main className="flex-1">
-        <HomeHero search={<HomeSearch />} />
-        <SheetOverview />
-        <Suspense fallback={<PilotTerritory territory="loading" />}>
+        <HomeScene search={<HomeSearch />} />
+        <Suspense fallback={<TerritoryBand territory="loading" />}>
           <TerritoryBlock />
         </Suspense>
       </main>
