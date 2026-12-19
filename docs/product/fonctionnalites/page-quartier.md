@@ -24,7 +24,7 @@ Un quartier a sa propre page, que je peux partager comme celle d'une adresse : j
 | Bâtiments                 | le nombre de bâtiments du quartier                             |                                         |
 
 - Deux boutons : « Voir sur la carte » ouvre la carte cadrée sur ce quartier, sélectionné et son contour mis en évidence (si les contours des quartiers ne répondent pas, la carte s'ouvre sur la France avec le quartier sélectionné) ; « Copier le lien » copie l'adresse de la page et annonce « Lien copié ».
-- À côté de l'en-tête sur desktop, dessous sur téléphone : une petite carte fixe sur le plan IGN, cadrée sur le quartier, dont le contour est mis en évidence parmi ceux des quartiers voisins, tracés plus discrètement. Comme sur la [carte](carte.md), un morceau du plan qui ne se charge pas reste blanc.
+- À côté de l'en-tête sur desktop, dessous sur téléphone : une petite carte fixe sur le plan IGN, cadrée sur le quartier, dont le contour est mis en évidence parmi ceux des quartiers voisins, tracés plus discrètement. Le plan y a les mêmes couleurs que sur la [carte](carte.md) : sol vert, rues blanches, et un morceau du plan qui ne se charge pas montre le vert du sol.
 
 ## Blocs, dans l'ordre
 

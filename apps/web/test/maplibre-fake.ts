@@ -39,7 +39,7 @@ const IGN_PLAN_STYLE: StyleSpecification = {
       id: 'bckgrd',
       type: 'fill',
       source: 'plan_ign',
-      'source-layer': 'bckgrd',
+      'source-layer': 'fond_opaque',
       paint: { 'fill-color': '#FFFFFF' },
     },
   ],
@@ -217,14 +217,21 @@ class FakeMap {
 
 export { FakeMap as Map };
 
-export const WHITE_UNDER_IGN_PLAN = [
+export const GREEN_IGN_PLAN = [
   expect.objectContaining({
     layers: [
       expect.objectContaining({
         type: 'background',
-        paint: { 'background-color': '#FFFFFF' },
+        paint: { 'background-color': '#bcd3a6' },
       }),
-      expect.objectContaining({ id: 'bckgrd' }),
+      expect.objectContaining({
+        id: 'bckgrd',
+        paint: {
+          'fill-color': '#bcd3a6',
+          'fill-outline-color': '#bcd3a6',
+          'fill-opacity': 1,
+        },
+      }),
     ],
   }),
 ];
