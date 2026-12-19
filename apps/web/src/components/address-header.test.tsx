@@ -97,9 +97,12 @@ describe('AddressHeader', () => {
   it('leads to the map at the address from the primary button', () => {
     renderHeader();
 
-    const map = screen.getByRole('link', { name: 'Voir sur la carte' });
-    expect(map.getAttribute('href')).toBe('/carte#18/43.61436/1.49562');
-    expect(map.className).toContain('bg-foreground');
+    for (const map of screen.getAllByRole('link', {
+      name: 'Voir sur la carte',
+    })) {
+      expect(map.getAttribute('href')).toBe('/carte#18/43.61436/1.49562');
+      expect(map.className).toContain('bg-foreground');
+    }
   });
 
   it('writes the whole summary, with the neighbourhood and the commune as links', () => {
@@ -122,7 +125,9 @@ describe('AddressHeader', () => {
     expect(screen.getByRole('paragraph').textContent).toBe(
       'Immeuble de 12 logements',
     );
-    expect(screen.getAllByRole('link')).toHaveLength(2);
+    expect(
+      within(screen.getByRole('paragraph')).queryAllByRole('link'),
+    ).toHaveLength(0);
   });
 
   it('leaves the summary line out without any piece', () => {
@@ -140,12 +145,29 @@ describe('AddressHeader', () => {
     expect(title.className).toContain('min-[960px]:whitespace-normal');
   });
 
-  it('puts the map button before Copier le lien on a phone only', () => {
+  it('puts the map button before Copier le lien on a phone only, in the focus order too', () => {
     renderHeader();
 
+    const [phoneMap, desktopMap] = screen.getAllByRole('link', {
+      name: 'Voir sur la carte',
+    });
+    const copy = screen.getByRole('button', { name: /Copier le lien/ });
+    expect(phoneMap?.className).toContain('min-[960px]:hidden');
+    expect(desktopMap?.className).toContain('max-[959px]:hidden');
+    const focusOrder = [...document.querySelectorAll<HTMLElement>('a, button')];
     expect(
-      screen.getByRole('link', { name: 'Voir sur la carte' }).className,
-    ).toContain('-order-1 min-[960px]:order-none');
+      focusOrder.filter((element) =>
+        [phoneMap, copy, desktopMap].includes(element),
+      ),
+    ).toEqual([phoneMap, copy, desktopMap]);
+  });
+
+  it('keeps the buttons right below the address line on a phone without summary', () => {
+    renderHeader([]);
+
+    const actions = screen.getByRole('button', { name: /Copier le lien/ })
+      .parentElement?.parentElement;
+    expect(actions?.className).not.toMatch(/row-start/);
   });
 
   it('opens the full screen search from the magnifier, with its field at most 520 px wide', () => {

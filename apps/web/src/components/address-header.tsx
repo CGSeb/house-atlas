@@ -59,6 +59,24 @@ function Summary({ pieces }: { pieces: readonly SummaryPiece[] }) {
   );
 }
 
+function MapLink({
+  position,
+  className,
+}: {
+  position: AddressHeaderProps['position'];
+  className: string;
+}) {
+  return (
+    <Link
+      href={mapHrefAt(position)}
+      className={`${buttonStyle('primary')} ${className}`}
+    >
+      <MapIcon aria-hidden className="size-4" />
+      Voir sur la carte
+    </Link>
+  );
+}
+
 export function AddressHeader({
   address,
   summary,
@@ -85,15 +103,10 @@ export function AddressHeader({
       >
         <Search aria-hidden className="size-5" />
       </Button>
-      <div className="col-span-3 row-start-3 flex flex-wrap items-center gap-2 min-[960px]:flex-none">
+      <div className="col-span-3 flex flex-wrap items-center gap-2 min-[960px]:flex-none">
+        <MapLink position={position} className="min-[960px]:hidden" />
         <CopyLinkButton />
-        <Link
-          href={mapHrefAt(position)}
-          className={`${buttonStyle('primary')} -order-1 min-[960px]:order-none`}
-        >
-          <MapIcon aria-hidden className="size-4" />
-          Voir sur la carte
-        </Link>
+        <MapLink position={position} className="max-[959px]:hidden" />
       </div>
       <SearchOverlay overlay={overlay} onSelectAddress={onSelectAddress} />
     </header>
