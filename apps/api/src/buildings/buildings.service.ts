@@ -1,9 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import {
-  BUILDING_USAGE_BY_BDNB_LABEL,
-  type Building,
-} from '@house-atlas/shared';
+import { buildingUsageOfBdnbLabel, type Building } from '@house-atlas/shared';
 import { eq, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { AddressSearchService } from '../address-search/address-search.service.js';
@@ -70,8 +67,7 @@ export class BuildingsService {
     const { usage, ...rest } = found;
     return {
       ...rest,
-      usage:
-        usage === null ? null : (BUILDING_USAGE_BY_BDNB_LABEL[usage] ?? null),
+      usage: buildingUsageOfBdnbLabel(usage),
       addresses: await this.addressSearchService.ofBuilding(rnbId),
     };
   }

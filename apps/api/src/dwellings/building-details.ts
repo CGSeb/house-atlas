@@ -1,5 +1,5 @@
 import {
-  BUILDING_USAGE_BY_BDNB_LABEL,
+  buildingUsageOfBdnbLabel,
   type DwellingBuildingDetails,
   type DwellingCondominium,
 } from '@house-atlas/shared';
@@ -94,7 +94,7 @@ export interface CondominiumRecord {
 }
 
 const known = <T>(labels: Record<string, T>, code: string | null): T | null =>
-  code === null ? null : (labels[code] ?? null);
+  code !== null && Object.hasOwn(labels, code) ? (labels[code] ?? null) : null;
 
 function materials<T>(labels: Record<string, T>, codes: string | null): T[] {
   return (codes ?? '')
@@ -124,7 +124,7 @@ export function buildingDetails(
 ): Omit<DwellingBuildingDetails, 'electricity'> {
   return {
     groupBuildingCount: record.groupBuildingCount,
-    usage: known(BUILDING_USAGE_BY_BDNB_LABEL, record.usage),
+    usage: buildingUsageOfBdnbLabel(record.usage),
     constructionYear: record.constructionYear,
     wallMaterials: materials(WALL_MATERIALS, record.wallMaterials),
     roofMaterials: materials(ROOF_MATERIALS, record.roofMaterials),
