@@ -1,6 +1,5 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { resetFake } from '../../../../test/maplibre-fake';
 import { pathOf } from '../../../../test/neighbourhood-fixtures';
 import { resolveServerTree } from '../../../../test/server-tree';
 import NotFound from './not-found';
@@ -46,12 +45,9 @@ function answering(response: Response | Error) {
   return fetchMock;
 }
 
-vi.mock('maplibre-gl', () => import('../../../../test/maplibre-fake'));
-
 describe('the dwelling sheet', () => {
   afterEach(() => {
     cleanup();
-    resetFake();
     vi.unstubAllGlobals();
   });
 
@@ -108,7 +104,7 @@ describe('the dwelling sheet', () => {
     expect(screen.queryByText('Adresse introuvable')).toBeNull();
   });
 
-  it('lays the sheet out: summary, small map, tabs, then the open block', async () => {
+  it('lays the sheet out: summary, tabs, then the open block, without a small map', async () => {
     answering(Response.json(complete));
 
     render(await DwellingContent(props('31044_0329_00018')));
@@ -116,11 +112,12 @@ describe('the dwelling sheet', () => {
     const main = screen.getByRole('main');
     const parts = [
       screen.getByRole('region', { name: 'En bref' }),
-      screen.getByRole('figure', { name: /^Petite carte/ }),
       screen.getByRole('tablist', { name: 'Rubriques de la fiche' }),
       screen.getByRole('tabpanel', { name: 'Énergie' }),
     ];
     expect(screen.getAllByRole('tabpanel')).toHaveLength(1);
+    expect(screen.queryByRole('figure', { name: /carte/i })).toBeNull();
+    expect(main.querySelector('.maplibregl-map')).toBeNull();
     for (const part of parts) expect(main.contains(part)).toBe(true);
     const positions = parts.map((part) =>
       [...main.querySelectorAll('*')].indexOf(part),

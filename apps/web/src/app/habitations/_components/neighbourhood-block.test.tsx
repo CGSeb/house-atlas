@@ -11,11 +11,8 @@ import {
   florealDwelling,
   stubSheetApi,
 } from '../../../../test/dwelling-fixtures';
-import { resetFake } from '../../../../test/maplibre-fake';
 import { balmaRents } from '../../../../test/neighbourhood-fixtures';
 import { DwellingSheet } from './dwelling-sheet';
-
-vi.mock('maplibre-gl', () => import('../../../../test/maplibre-fake'));
 
 const BLOCK = 'Quartier : Le Château';
 
@@ -42,7 +39,6 @@ const failing = () => new Response(null, { status: 502 });
 describe('DwellingSheet neighbourhood block', () => {
   afterEach(() => {
     cleanup();
-    resetFake();
     vi.unstubAllGlobals();
     window.history.replaceState(null, '', '/');
   });

@@ -7,63 +7,55 @@ import {
   panelId,
   tabId,
 } from '@/components/sheet-tabs';
-import { useMediaQuery } from '@/lib/use-media-query';
-import { SHEET_DESKTOP, useSheetTab } from '@/lib/use-sheet-tab';
+import { SHEET_COLUMN } from '@/lib/sheet-column';
+import { useSheetTab } from '@/lib/use-sheet-tab';
 
 interface SheetTab extends SheetEntry {
   panel: ReactNode;
+  edgeToEdge?: boolean | undefined;
 }
 
 interface SheetLayoutProps {
   header: ReactNode;
   summary: ReactNode;
-  map: ReactNode;
   tabs: readonly SheetTab[];
 }
 
-export function SheetLayout({ header, summary, map, tabs }: SheetLayoutProps) {
-  const vertical = useMediaQuery(SHEET_DESKTOP);
-  const { selected, choose, mainRef, barRef, columnRef, panelsRef } =
-    useSheetTab(
-      tabs.map(({ id }) => id),
-      tabId,
-    );
+export function SheetLayout({ header, summary, tabs }: SheetLayoutProps) {
+  const { selected, choose, mainRef, barRef, panelsRef } = useSheetTab(
+    tabs.map(({ id }) => id),
+    tabId,
+  );
   return (
-    <main
-      ref={mainRef}
-      className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-6 min-[720px]:px-6"
-    >
-      {header}
-      {summary}
-      <div className="grid grid-cols-1 gap-6 min-[960px]:grid-cols-[18rem_minmax(0,1fr)] min-[960px]:items-start">
-        <div
-          ref={columnRef}
-          className="contents min-[960px]:sticky min-[960px]:top-4 min-[960px]:block min-[960px]:space-y-4"
-        >
-          {map}
-          <SheetTabs
-            entries={tabs}
-            selected={selected}
-            vertical={vertical}
-            onChoose={choose}
-            barRef={barRef}
-          />
-        </div>
-        <div ref={panelsRef} className="min-w-0">
-          {tabs.map(({ id, panel }) => (
-            <div
-              key={id}
-              role="tabpanel"
-              id={panelId(id)}
-              aria-labelledby={tabId(id)}
-              tabIndex={0}
-              hidden={id !== selected}
-              className="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              {panel}
-            </div>
-          ))}
-        </div>
+    <main ref={mainRef} className="w-full flex-1 pb-6">
+      <div className={`${SHEET_COLUMN} space-y-6 py-6`}>
+        {header}
+        {summary}
+      </div>
+      <SheetTabs
+        entries={tabs}
+        selected={selected}
+        onChoose={choose}
+        barRef={barRef}
+      />
+      <div ref={panelsRef} className="w-full">
+        {tabs.map(({ id, panel, edgeToEdge = false }) => (
+          <div
+            key={id}
+            role="tabpanel"
+            id={panelId(id)}
+            aria-labelledby={tabId(id)}
+            tabIndex={0}
+            hidden={id !== selected}
+            className="w-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+          >
+            {edgeToEdge ? (
+              panel
+            ) : (
+              <div className={`${SHEET_COLUMN} pt-6`}>{panel}</div>
+            )}
+          </div>
+        ))}
       </div>
     </main>
   );

@@ -22,10 +22,7 @@ import {
   gerardPhilipe,
   stubSheetApi,
 } from '../../../../test/dwelling-fixtures';
-import { resetFake } from '../../../../test/maplibre-fake';
 import { DwellingSheet } from './dwelling-sheet';
-
-vi.mock('maplibre-gl', () => import('../../../../test/maplibre-fake'));
 
 const SHEET = '/habitations/31044_0329_00018';
 
@@ -47,15 +44,6 @@ function openAt(hash: string, dwelling = florealDwelling): void {
   render(<DwellingSheet dwelling={dwelling} />);
 }
 
-function stubMatchMedia(desktop: boolean): void {
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: desktop,
-    media: query,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-  }));
-}
-
 describe('DwellingSheet tabs', () => {
   let replaceState: MockInstance<History['replaceState']>;
   let pushState: MockInstance<History['pushState']>;
@@ -65,7 +53,6 @@ describe('DwellingSheet tabs', () => {
 
   beforeEach(() => {
     stubSheetApi();
-    stubMatchMedia(true);
     replaceState = vi.spyOn(window.history, 'replaceState');
     pushState = vi.spyOn(window.history, 'pushState');
     scrollTo = vi.spyOn(window, 'scrollTo');
@@ -75,7 +62,6 @@ describe('DwellingSheet tabs', () => {
 
   afterEach(() => {
     cleanup();
-    resetFake();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     window.history.replaceState(null, '', '/');
@@ -191,11 +177,9 @@ describe('DwellingSheet tabs', () => {
     ['ArrowLeft', 'Bâtiment', 'Énergie'],
     ['ArrowLeft', 'Énergie', 'Références'],
     ['ArrowRight', 'Références', 'Énergie'],
-    ['ArrowDown', 'Énergie', 'Bâtiment'],
-    ['ArrowUp', 'Énergie', 'Références'],
     ['End', 'Bâtiment', 'Références'],
     ['Home', 'Risques', 'Énergie'],
-  ])('moves with %s from %s to %s on desktop', (key, from, to) => {
+  ])('moves with %s from %s to %s', (key, from, to) => {
     openAt('');
     fireEvent.click(tab(from));
 
@@ -206,8 +190,7 @@ describe('DwellingSheet tabs', () => {
     expect(window.location.hash).toBe(`#${tab(to).id.replace(/-tab$/, '')}`);
   });
 
-  it('leaves the up and down arrows to the page on a phone', () => {
-    stubMatchMedia(false);
+  it('leaves the up and down arrows to the page', () => {
     openAt('');
 
     expect(screen.getByRole('tablist').getAttribute('aria-orientation')).toBe(

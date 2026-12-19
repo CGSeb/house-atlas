@@ -12,10 +12,7 @@ import {
   stubSheetApi,
   withoutDiagnosis,
 } from '../../../../test/dwelling-fixtures';
-import { resetFake } from '../../../../test/maplibre-fake';
 import { DwellingSheet } from './dwelling-sheet';
-
-vi.mock('maplibre-gl', () => import('../../../../test/maplibre-fake'));
 
 const block = (name: string): HTMLElement =>
   screen.getByRole('region', { name, hidden: true });
@@ -31,7 +28,6 @@ describe('DwellingSheet blocks', () => {
 
   afterEach(() => {
     cleanup();
-    resetFake();
     vi.unstubAllGlobals();
   });
 

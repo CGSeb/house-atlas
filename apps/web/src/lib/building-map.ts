@@ -6,7 +6,7 @@ import type {
 import { z } from 'zod';
 import { ENERGY_COLORS } from '@/lib/energy-labels';
 import { INK_COLOR, NO_DPE_BUILDING_COLOR } from '@/lib/map-colors';
-import { type MapFilters, NO_FILTER, layerFilter } from '@/lib/map-filters';
+import { type MapFilters, layerFilter } from '@/lib/map-filters';
 
 const SOURCE_ID = 'buildings';
 const SOURCE_LAYER = 'building_map';
@@ -210,14 +210,4 @@ export function filterBuildings(map: MapLibreMap, filters: MapFilters): void {
     'visibility',
     threeD ? 'visible' : 'none',
   );
-}
-
-export function drawSituation(
-  map: MapLibreMap,
-  { origin, rnbId }: { origin: string; rnbId: string | null },
-): void {
-  map.on('load', () => {
-    addBuildings(map, origin, layerFilter(NO_FILTER));
-    if (rnbId !== null) addHighlight(map, rnbId);
-  });
 }

@@ -22,3 +22,21 @@ export const WithSource: Story = {
 export const WithoutSource: Story = {
   args: { title: 'Références', children: 'Parcelle 31044000AB0123.' },
 };
+export const EdgeToEdge: Story = {
+  args: {
+    title: 'Rénovation',
+    edgeToEdge: true,
+    children: (
+      <figure
+        aria-label="Dessin de démonstration d’un bord à l’autre"
+        className="h-48 w-full bg-sky"
+      />
+    ),
+    source: {
+      name: 'BDNB (CSTB)',
+      date: '18/12/2026',
+      details: 'Base de données nationale des bâtiments, CSTB.',
+    },
+  },
+  parameters: { layout: 'fullscreen' },
+};

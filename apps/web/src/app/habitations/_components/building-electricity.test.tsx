@@ -10,7 +10,6 @@ import {
   florealDwelling,
   stubSheetApi,
 } from '../../../../test/dwelling-fixtures';
-import { resetFake } from '../../../../test/maplibre-fake';
 import {
   CLOSING_GROUPS,
   ELECTRICITY_GROUP,
@@ -19,8 +18,6 @@ import {
 import type { BlockSource } from '../_lib/sheet-sources';
 import { DiagnosisBlock } from './diagnosis-block';
 import { DwellingSheet } from './dwelling-sheet';
-
-vi.mock('maplibre-gl', () => import('../../../../test/maplibre-fake'));
 
 const electricity: BuildingElectricity = {
   years: [
@@ -215,7 +212,6 @@ describe('BuildingElectricity in the energy block', () => {
 describe('BuildingElectricity on the dwelling sheet', () => {
   afterEach(() => {
     cleanup();
-    resetFake();
     vi.unstubAllGlobals();
   });
 

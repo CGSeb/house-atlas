@@ -8,7 +8,6 @@ import {
   withCollective,
 } from '../../../../test/collective-fixtures';
 import { emptyDetails, stubSheetApi } from '../../../../test/dwelling-fixtures';
-import { resetFake } from '../../../../test/maplibre-fake';
 import {
   alertTexts,
   dimmedLetters,
@@ -22,8 +21,6 @@ import {
   tileText,
 } from '../../../../test/sheet-reading';
 import { DwellingSheet } from './dwelling-sheet';
-
-vi.mock('maplibre-gl', () => import('../../../../test/maplibre-fake'));
 
 const ENERGY = 'Étiquette énergie, sur une échelle de A à G';
 const CLIMATE = 'Étiquette climat, sur une échelle de A à G';
@@ -43,7 +40,6 @@ function show(dwelling: Dwelling) {
 
 const afterEachTest = () => {
   cleanup();
-  resetFake();
   vi.unstubAllGlobals();
 };
 

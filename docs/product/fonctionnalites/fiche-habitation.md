@@ -59,16 +59,17 @@ Pour un immeuble, trois tuiles changent :
 
 ## Mise en page
 
-- L'en-tête, les alertes et les tuiles restent en haut de la fiche. En dessous, les blocs sont rangés dans des onglets, « Rubriques de la fiche » : un seul bloc est visible à la fois, celui de l'onglet choisi, marqué en gras sur fond grisé.
-- **Sur desktop** (960 px de large et plus), deux colonnes sous le résumé. À gauche, et qui restent à l'écran pendant la lecture : une petite carte non interactive centrée sur l'adresse, où les bâtiments sont coloriés par leur étiquette énergie, celui de l'adresse encadré et l'adresse marquée ; puis la liste des onglets, l'un sous l'autre. À droite, le bloc de l'onglet choisi.
-- Sans bâtiment rattaché, la petite carte ne met aucun bâtiment en évidence : seul le marqueur situe l'adresse.
-- La petite carte a le plan aux mêmes couleurs que la [carte](carte.md) : sol vert, rues blanches, et un morceau du plan qui ne se charge pas montre le vert du sol.
-- **Sur téléphone**, une colonne : le résumé, la petite carte, puis les onglets, qui défilent horizontalement et restent en haut de l'écran pendant la lecture, et enfin le bloc de l'onglet choisi.
+- L'en-tête, les alertes et les tuiles restent en haut de la fiche et défilent avec la page. En dessous, les blocs sont rangés dans des onglets, « Rubriques de la fiche » : un seul bloc est visible à la fois, celui de l'onglet choisi.
+- Les onglets forment une seule rangée horizontale, sur téléphone comme sur desktop, dans l'ordre des blocs. L'onglet choisi est une pilule pleine, couleur encre, au texte blanc. Quand la rangée ne tient pas dans la largeur, elle défile horizontalement et amène l'onglet choisi dans la vue.
+- La rangée a un fond blanc et un filet dessous sur toute la largeur de la fenêtre, et reste collée en haut de l'écran pendant la lecture.
+- Le bloc de l'onglet choisi prend toute la largeur de la fenêtre : un contenu peut aller d'un bord à l'autre. L'en-tête, les alertes, les tuiles et les blocs actuels, chacun dans son cadre, s'alignent sur une colonne de 1 200 px au plus, marges comprises, centrée dans la fenêtre.
+- Un bloc peut aussi aller d'un bord à l'autre, sans cadre : son titre n'est alors lu que par les lecteurs d'écran, et sa source reste alignée sur la colonne. Aucun bloc ne s'en sert encore.
+- La fiche n'a pas de petite carte : « Voir sur la carte », dans l'en-tête, ouvre la carte sur l'adresse.
 - Chaque onglet a son lien partageable : l'adresse de la page se termine par l'ancre de l'onglet (« #energie », « #batiment », « #renovation », « #copropriete », « #services », « #risques », « #quartier », « #references »). La fiche s'ouvre sur l'onglet que nomme l'ancre, et sur Énergie sans ancre ou avec une ancre qu'elle ne connaît pas. Elle s'ouvre toujours en haut, sur l'en-tête. Une ancre modifiée à la main dans la barre d'adresse change l'onglet de la même façon.
 - Choisir un onglet met son ancre dans l'adresse de la page sans ajouter d'étape à l'historique : le bouton retour quitte la fiche. « Copier le lien » copie donc le lien de l'onglet choisi. Tant qu'aucun onglet n'a été choisi, l'adresse de la page reste celle par laquelle on est arrivé.
-- Quand on change d'onglet alors que les onglets sont restés en haut de l'écran pendant la lecture, le haut du nouveau bloc vient juste sous eux ; sinon la page ne bouge pas.
+- Quand on change d'onglet alors que la rangée des onglets est collée en haut de l'écran, le haut du nouveau bloc vient contre elle ; les blocs gardent leur marge au-dessus de leur cadre. Sinon la page ne bouge pas.
 - Les liens « Voir les risques » et « Voir l'énergie » des alertes ouvrent leur onglet, comme un clic dessus, ramènent les onglets à l'écran et placent le clavier sur l'onglet ouvert.
-- Au clavier, les flèches gauche et droite (et haut et bas sur desktop) passent à l'onglet voisin et l'ouvrent, en boucle d'un bout à l'autre ; Début et Fin vont au premier et au dernier ; Tab passe de l'onglet au bloc ouvert.
+- Au clavier, les flèches gauche et droite passent à l'onglet voisin et l'ouvrent, en boucle d'un bout à l'autre ; haut et bas laissent la page défiler. Début et Fin vont au premier et au dernier ; Tab passe de l'onglet au bloc ouvert.
 - Tous les blocs se chargent dès l'ouverture de la fiche, même cachés : les alertes de risques et la tuile du transport s'affichent quel que soit l'onglet, et revenir sur un onglet ne recharge rien.
 
 ## Blocs, dans l'ordre

@@ -10,10 +10,7 @@ import {
   stubSheetApi,
   withoutDiagnosis,
 } from '../../../../test/dwelling-fixtures';
-import { resetFake } from '../../../../test/maplibre-fake';
 import { DwellingSheet } from './dwelling-sheet';
-
-vi.mock('maplibre-gl', () => import('../../../../test/maplibre-fake'));
 
 const breadcrumb = () =>
   screen.getByRole('navigation', { name: 'Fil d’Ariane' });
@@ -30,7 +27,6 @@ const tile = (title: string): HTMLElement => {
 describe('DwellingSheet header', () => {
   afterEach(() => {
     cleanup();
-    resetFake();
     vi.unstubAllGlobals();
   });
 
@@ -170,7 +166,6 @@ describe('DwellingSheet header', () => {
 describe('DwellingSheet summary', () => {
   afterEach(() => {
     cleanup();
-    resetFake();
     vi.unstubAllGlobals();
   });
 
@@ -252,7 +247,6 @@ describe('DwellingSheet summary', () => {
 describe('DwellingSheet alerts', () => {
   afterEach(() => {
     cleanup();
-    resetFake();
     vi.unstubAllGlobals();
   });
 

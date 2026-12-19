@@ -5,7 +5,6 @@ import type { ReactNode } from 'react';
 import { DwellingSummary } from '@/components/dwelling-summary';
 import { SheetHeader } from '@/components/sheet-header';
 import { SheetLayout } from '@/components/sheet-layout';
-import { SituationMap } from './situation-map';
 import { type SheetBlockKey, blockSource } from '../_lib/sheet-sources';
 import {
   type SheetBlockId,
@@ -156,13 +155,6 @@ export function DwellingSheet({ dwelling }: { dwelling: Dwelling }) {
         />
       }
       summary={<Summary {...states} />}
-      map={
-        <SituationMap
-          longitude={address.longitude}
-          latitude={address.latitude}
-          rnbId={address.rnbId}
-        />
-      }
       tabs={sheetEntries(dwelling).map((entry) => ({
         ...entry,
         panel: panels[entry.id],

@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import type { ComponentProps } from 'react';
-import { ENERGY_COLORS, NO_LABEL_COLOR } from '@/lib/energy-labels';
 import { DwellingSummary } from './dwelling-summary';
 import { Section } from './section';
 import { type SheetCrumbs, SheetHeader } from './sheet-header';
@@ -75,53 +74,6 @@ const PECHBUSQUE: Summary = {
   ],
 };
 
-const BUILDINGS = [
-  { x: 20, y: 30, label: 'D' },
-  { x: 110, y: 20, label: 'C' },
-  { x: 200, y: 40, label: 'E' },
-  { x: 40, y: 130, label: 'B' },
-  { x: 190, y: 140, label: 'F' },
-] as const;
-
-function SituationPreview({ outlined }: { outlined: boolean }) {
-  return (
-    <figure
-      aria-label={
-        outlined
-          ? 'Petite carte : le bâtiment de l’adresse, encadré, parmi les bâtiments coloriés par leur étiquette énergie'
-          : 'Petite carte : l’adresse, marquée, parmi les bâtiments coloriés par leur étiquette énergie'
-      }
-      className="h-56 w-full overflow-hidden rounded-xl border border-border bg-surface-sunken"
-    >
-      <svg viewBox="0 0 288 224" className="h-full w-full" aria-hidden>
-        {BUILDINGS.map(({ x, y, label }) => (
-          <rect
-            key={`${x}-${y}`}
-            x={x}
-            y={y}
-            width={70}
-            height={50}
-            fill={ENERGY_COLORS[label]}
-          />
-        ))}
-        <rect x={115} y={95} width={60} height={45} fill={NO_LABEL_COLOR} />
-        {outlined ? (
-          <rect
-            x={110}
-            y={90}
-            width={70}
-            height={55}
-            fill="none"
-            stroke="var(--accent)"
-            strokeWidth={4}
-          />
-        ) : null}
-        <circle cx={145} cy={117} r={8} fill="var(--accent)" />
-      </svg>
-    </figure>
-  );
-}
-
 interface SheetState {
   title: string;
   summaryLine: string;
@@ -149,7 +101,6 @@ function sheet({
       />
     ),
     summary: <DwellingSummary {...summary} />,
-    map: <SituationPreview outlined={building !== 'Aucun bâtiment rattaché'} />,
     tabs: ENTRIES.map(({ id, label }) => ({
       id,
       label,
@@ -180,7 +131,8 @@ export default meta;
 
 type Story = StoryObj<typeof SheetLayout>;
 
-const PHONE = { viewport: { value: 'mobile1', isRotated: false } };
+const WIDE = { viewport: { value: 'wide', isRotated: false } };
+const PHONE = { viewport: { value: 'phone', isRotated: false } };
 
 const LE_CHATEAU: SheetCrumbs = {
   commune: { name: 'Balma', code: '31044' },
@@ -213,9 +165,12 @@ const withoutBuilding = sheet({
   building: 'Aucun bâtiment rattaché',
 });
 
-export const DesktopWithAlert: Story = { args: floreal };
+export const DesktopWithAlert: Story = { args: floreal, globals: WIDE };
 export const PhoneWithAlert: Story = { args: floreal, globals: PHONE };
-export const DesktopWithoutAlert: Story = { args: withoutAlert };
+export const DesktopWithoutAlert: Story = {
+  args: withoutAlert,
+  globals: WIDE,
+};
 export const PhoneWithoutAlert: Story = {
   args: withoutAlert,
   globals: PHONE,
@@ -229,9 +184,50 @@ export const WithoutDiagnosis: Story = {
     summary: FIFTEEN_FLOREAL,
     building: 'Identifiant RNB 3JN41SNF92X2',
   }),
+  globals: WIDE,
 };
-export const WithoutBuilding: Story = { args: withoutBuilding };
+export const WithoutBuilding: Story = {
+  args: withoutBuilding,
+  globals: WIDE,
+};
 export const PhoneWithoutBuilding: Story = {
   args: withoutBuilding,
+  globals: PHONE,
+};
+
+const edgeToEdge = {
+  ...floreal,
+  tabs: floreal.tabs.map((tab) =>
+    tab.id === 'energie'
+      ? {
+          ...tab,
+          edgeToEdge: true,
+          panel: (
+            <Section
+              title="Énergie"
+              edgeToEdge
+              source={{
+                name: 'Source de démonstration',
+                date: '18/11/2026',
+                details: 'Texte complet de la source.',
+              }}
+            >
+              <figure
+                aria-label="Dessin de démonstration d’un bord à l’autre"
+                className="h-72 w-full bg-sky"
+              />
+            </Section>
+          ),
+        }
+      : tab,
+  ),
+};
+
+export const DesktopEdgeToEdgeBlock: Story = {
+  args: edgeToEdge,
+  globals: WIDE,
+};
+export const PhoneEdgeToEdgeBlock: Story = {
+  args: edgeToEdge,
   globals: PHONE,
 };

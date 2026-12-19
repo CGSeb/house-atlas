@@ -19,7 +19,6 @@ function renderStrip(selected: string) {
     <SheetTabs
       entries={ENTRIES}
       selected={selected}
-      vertical={false}
       onChoose={() => undefined}
     />,
   );
@@ -30,7 +29,6 @@ function renderStrip(selected: string) {
         <SheetTabs
           entries={ENTRIES}
           selected={id}
-          vertical={false}
           onChoose={() => undefined}
         />,
       ),
@@ -76,6 +74,25 @@ describe('SheetTabs', () => {
     select('batiment');
 
     expect(strip.scrollLeft).toBe(TAB_STEP);
+  });
+
+  it('marks the chosen tab as a full ink pill with white text', () => {
+    renderStrip('risques');
+
+    const chosen = screen.getByRole('tab', { name: 'Risques' });
+    expect(chosen.getAttribute('aria-selected')).toBe('true');
+    expect(chosen.className.split(' ')).toEqual(
+      expect.arrayContaining([
+        'rounded-full',
+        'aria-selected:bg-foreground',
+        'aria-selected:text-surface-raised',
+      ]),
+    );
+    expect(
+      screen
+        .getByRole('tab', { name: 'Énergie' })
+        .getAttribute('aria-selected'),
+    ).toBe('false');
   });
 
   it('leaves the strip as it is when the selected tab is in view', () => {
