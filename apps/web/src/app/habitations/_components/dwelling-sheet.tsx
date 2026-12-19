@@ -26,9 +26,9 @@ import {
 import { BuildingBlock } from './building-block';
 import { CondominiumBlock } from './condominium-block';
 import { DiagnosisBlock } from './diagnosis-block';
-import { ReferencesBlock } from './dwelling-blocks';
 import { NearbyServicesBlock } from './nearby-services-block';
 import { NeighbourhoodBlock } from './neighbourhood-block';
+import { ReferencesBlock } from './references-block';
 import { RenovationBlock } from './renovation-block';
 import { RisksBlock } from './risks-block';
 
@@ -157,6 +157,7 @@ export function DwellingSheet({ dwelling }: { dwelling: Dwelling }) {
       summary={<Summary {...states} />}
       tabs={sheetEntries(dwelling).map((entry) => ({
         ...entry,
+        edgeToEdge: entry.id === 'references',
         panel: panels[entry.id],
       }))}
     />

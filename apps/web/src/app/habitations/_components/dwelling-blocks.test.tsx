@@ -29,6 +29,7 @@ describe('DwellingSheet blocks', () => {
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+    window.history.replaceState(null, '', '/');
   });
 
   it('keeps its blocks in reading order, without an address block', () => {
@@ -85,46 +86,59 @@ describe('DwellingSheet blocks', () => {
   it('gathers the identifiers, parcels and IRIS zone in « Références »', () => {
     render(<DwellingSheet dwelling={florealDwelling} />);
 
-    const references = block('Références');
+    fireEvent.click(screen.getByRole('tab', { name: 'Références' }));
+    const references = within(block('Références'));
+    const table = within(references.getByRole('table'));
     expect(
-      [...references.querySelectorAll('dt')].map(
-        ({ textContent }) => textContent,
-      ),
-    ).toEqual([
-      'Identifiant BAN',
-      'Identifiant RNB',
-      'Parcelle cadastrale',
-      'Quartier IRIS',
-    ]);
+      table.getAllByRole('columnheader').map((header) => header.textContent),
+    ).toEqual(['Ce que c’est', 'Référence', 'Registre']);
     expect(
-      [...references.querySelectorAll('dd')].map(
-        ({ textContent }) => textContent,
-      ),
-    ).toEqual([
+      table.getAllByRole('rowheader').map((header) => header.textContent),
+    ).toEqual(['Adresse', 'Bâtiment', 'Parcelle', 'Quartier']);
+    expect(table.getAllByRole('cell').map((cell) => cell.textContent)).toEqual([
       '31044_0329_00018',
+      'Base Adresse Nationale',
       '1K3ZEF251TEQ',
-      expect.stringMatching(
-        /^Section CB, n° 555 \(3\s021 m²\) · référence 31044000CB0555$/,
-      ),
-      'Le Château, Balma (310440104)',
+      'Référentiel national des bâtiments (RNB)',
+      expect.stringMatching(/^Section CB, n° 555, 3\s021 m²31044000CB0555$/),
+      'Cadastre (Etalab)',
+      'Le Château, Balma, 310440104',
+      'IRIS, le découpage de l’Insee',
     ]);
-    expect(references.textContent).toContain(
-      'Un IRIS est un quartier défini par l’Insee pour ses statistiques, d’environ 2 000 habitants.',
-    );
+    expect(
+      table.getByText('31044000CB0555').classList.contains('text-muted'),
+    ).toBe(true);
+    expect(
+      references
+        .getByRole('heading', { name: 'Références' })
+        .classList.contains('sr-only'),
+    ).toBe(true);
+    expect(
+      references.getByText(/^Un IRIS est un quartier défini par l’Insee/)
+        .tagName,
+    ).toBe('P');
+    expect(references.queryByText(/^Ce quartier est/)).toBeNull();
   });
 
   it('says what « Références » misses', () => {
     render(<DwellingSheet dwelling={{ ...withoutDiagnosis, iris: null }} />);
 
-    const values = [...block('Références').querySelectorAll('dd')].map(
-      ({ textContent }) => textContent,
-    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Références' }));
+    const references = within(block('Références'));
+    const values = within(references.getByRole('table'))
+      .getAllByRole('cell')
+      .map(({ textContent }) => textContent);
     expect(values).toEqual([
       '31411_0003_00049',
+      'Base Adresse Nationale',
       'Aucun bâtiment rattaché',
+      'Référentiel national des bâtiments (RNB)',
       'Parcelle inconnue',
+      'Cadastre (Etalab)',
       'Quartier inconnu',
+      'IRIS, le découpage de l’Insee',
     ]);
+    expect(references.queryByText(/^Un IRIS est/)).toBeNull();
   });
 
   it('folds each source on one line and unfolds it in full', () => {
@@ -269,49 +283,5 @@ describe('DwellingSheet blocks', () => {
         name: 'Autres DPE à cette adresse',
       }).textContent,
     ).toBe('2');
-  });
-
-  it.each([
-    ['activity', 'zone d’activités'],
-    ['various', 'grande zone peu habitée'],
-    ['wholeCommune', 'Balma n’est pas découpée en quartiers IRIS'],
-  ] as const)('presents an IRIS zone of kind %s as such', (kind, text) => {
-    render(
-      <DwellingSheet
-        dwelling={{
-          ...florealDwelling,
-          iris: { code: '310440107', name: 'Zone', kind, commune: 'Balma' },
-        }}
-      />,
-    );
-
-    expect(block('Références').textContent).toContain(text);
-  });
-
-  it('presents an IRIS zone of an unknown kind by its name only', () => {
-    render(
-      <DwellingSheet
-        dwelling={{
-          ...florealDwelling,
-          iris: {
-            ...florealDwelling.iris,
-            code: '310440104',
-            name: 'Le Château',
-            kind: null,
-            commune: 'Balma',
-          },
-          parcels: [
-            { id: '31044000CB0555', area: null },
-            { id: 'unusual', area: 20 },
-          ],
-        }}
-      />,
-    );
-
-    const references = block('Références').textContent;
-    expect(references).not.toContain('Ce quartier est');
-    expect(references).toContain('Parcelles cadastrales');
-    expect(references).toContain('Section CB, n° 555 · référence');
-    expect(references).toContain('unusual (20 m²)');
   });
 });

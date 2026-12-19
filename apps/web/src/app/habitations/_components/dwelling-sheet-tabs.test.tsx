@@ -238,10 +238,10 @@ describe('DwellingSheet tabs', () => {
       .spyOn(Element.prototype, 'scrollIntoView')
       .mockImplementation(() => undefined);
     openAt('', gerardPhilipe);
-    const alerts = await screen.findByRole('list', { name: 'Alertes' });
+    const alerts = screen.getByRole('list', { name: 'Alertes' });
 
     fireEvent.click(
-      within(alerts).getByRole('link', { name: 'Voir les risques' }),
+      await within(alerts).findByRole('link', { name: 'Voir les risques' }),
     );
 
     expect(openTab()).toEqual(['Risques']);

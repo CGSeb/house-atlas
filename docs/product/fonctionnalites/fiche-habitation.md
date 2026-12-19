@@ -228,9 +228,11 @@ Le haut de l'onglet est fait de trois colonnes, l'une sous l'autre sur un écran
 
 ### Références
 
-- L'identifiant de l'adresse dans la Base Adresse Nationale (BAN) et celui du bâtiment dans le RNB.
-- Chaque parcelle cadastrale citée par l'adresse (« Section AB, n° 123 »), avec sa surface en m². Une parcelle absente du cadastre est listée sans surface.
-- Le quartier IRIS de l'adresse : son nom, sa commune et son code (« Le Château, Balma (310440104) »), et ce qu'est un IRIS en une phrase. Un IRIS d'activités ou une commune non découpée est présenté comme tel ; un IRIS divers est présenté comme « une grande zone peu habitée (parc, bois, zone portuaire…) ».
+- Le tableau présente trois colonnes, « Ce que c’est », « Référence » et « Registre ». Sur un écran de moins de 960 px, les informations de chaque ligne s'empilent.
+- Les lignes présentent, dans l'ordre, l'identifiant BAN de l'adresse, l'identifiant RNB du bâtiment, les parcelles et le quartier IRIS. Le registre est indiqué même lorsqu'une référence manque.
+- Chaque parcelle a sa propre ligne, avec sa section, son numéro et sa surface si elle est connue (« Section CB, n° 555, 3 021 m² »). Sa référence complète apparaît en petit sous ce libellé. Une référence d'un autre format apparaît telle quelle, suivie de sa surface si elle est connue.
+- La ligne du quartier indique son nom, sa commune et son code (« Le Château, Balma, 310440104 »). Pour une commune non découpée, elle indique la commune et le code (« Pechbusque, 314110000 »).
+- Quand le quartier est connu, une phrase sous le tableau explique ce qu'est un IRIS. Un second paragraphe précise, selon le cas, qu'il s'agit d'une zone d'activités, d'une grande zone peu habitée (parc, bois, zone portuaire…) ou d'une commune non découpée.
 - Sources : « BAN, RNB, Cadastre, IRIS », dépliées en une ligne par source avec sa date (« Base Adresse Nationale », « Référentiel national des bâtiments », « Cadastre (Etalab) », « IRIS – Insee »).
 
 La date d'une source repliée est la plus récente de ses données.
