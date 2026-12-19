@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { LegendBand } from '@/components/legend-band';
 import { LegendButton } from '@/components/legend-button';
 import { LegendList } from '@/components/legend-list';
+import { FRAME_WIDTH } from '@/lib/cross-section';
 import {
   type DrawingLegend,
   EDGE_SHIFT,
@@ -12,21 +13,23 @@ import {
   isLegendGroup,
   legendsOf,
   pastillePosition,
+  phoneLeft,
   sectionsOf,
 } from '@/lib/drawing-legends';
 import { useLegendChoice } from '@/lib/use-legend-choice';
 import { useMediaQuery } from '@/lib/use-media-query';
-import { SHEET_DESKTOP } from '@/lib/use-sheet-tab';
+
+const WIDE_WINDOW = '(min-width: 960px)';
 
 interface Framing {
   height: number;
   art: ReactNode;
+  backdrop?: ReactNode;
 }
 
 export interface Drawing {
   wide: Framing;
   phone: Framing;
-  backdrop?: ReactNode;
 }
 
 interface DrawingLegendsProps {
@@ -99,27 +102,47 @@ function LegendLines({
   );
 }
 
+function FramedArt({
+  framing: { art, backdrop },
+  width,
+}: {
+  framing: Framing;
+  width: number;
+}) {
+  return (
+    <div aria-hidden>
+      {backdrop !== undefined && (
+        <div className="absolute inset-0">{backdrop}</div>
+      )}
+      <div
+        data-part="frame"
+        className="absolute inset-y-0 left-1/2 -translate-x-1/2"
+        style={{ width }}
+      >
+        {art}
+      </div>
+    </div>
+  );
+}
+
 function WideDrawing({ drawing, items, selected, onChoose }: FrameProps) {
   return (
     <div
       className="relative overflow-hidden"
       style={{ height: drawing.wide.height }}
     >
-      {drawing.backdrop !== undefined && (
-        <div aria-hidden className="absolute inset-0">
-          {drawing.backdrop}
-        </div>
-      )}
-      <div className="relative mx-auto h-full max-w-[1200px]">
-        <div aria-hidden className="absolute inset-0">
-          {drawing.wide.art}
-        </div>
+      <FramedArt framing={drawing.wide} width={FRAME_WIDTH.wide} />
+      <div
+        data-part="legends"
+        className="absolute inset-y-0 left-1/2 -translate-x-1/2"
+        style={{ width: FRAME_WIDTH.wide }}
+      >
         <LegendLines legends={legendsOf(items)} selected={selected} />
         {items.map((item, index) =>
           isLegendGroup(item) ? (
             <h3
               key={`group-${index}`}
-              className="absolute font-semibold"
+              className="absolute leading-6 font-semibold whitespace-nowrap"
               style={{ left: percent(item.place.x), top: item.place.y }}
             >
               {item.title}
@@ -142,18 +165,18 @@ function WideDrawing({ drawing, items, selected, onChoose }: FrameProps) {
 }
 
 function PhoneDrawing({ drawing, items, selected, onChoose }: FrameProps) {
-  const { height, art } = drawing.phone;
+  const { height } = drawing.phone;
   const legends = legendsOf(items);
   return (
     <div aria-hidden className="relative overflow-hidden" style={{ height }}>
-      {art}
+      <FramedArt framing={drawing.phone} width={FRAME_WIDTH.phone} />
       {items.map((item, index) =>
         isLegendGroup(item) ? (
           <p
             key={`group-${index}`}
             className="absolute text-xs font-semibold"
             style={{
-              left: percent(item.phonePlace.x),
+              left: phoneLeft(item.phonePlace.x),
               top: item.phonePlace.y,
             }}
           >
@@ -199,7 +222,7 @@ export function DrawingLegends({
   items,
   openingId,
 }: DrawingLegendsProps) {
-  const wide = useMediaQuery(SHEET_DESKTOP);
+  const wide = useMediaQuery(WIDE_WINDOW);
   const legends = legendsOf(items);
   const { selected, choose, announcement } = useLegendChoice(
     legends,

@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { composeStories } from '@storybook/react';
 import { describe, expect, it, vi } from 'vitest';
-import { type LegendItem, legendsOverlap } from '@/lib/drawing-legends';
+import { type LegendItem, legendsFit } from '@/lib/drawing-legends';
 import {
   DRAWING,
   ITEMS,
@@ -215,6 +215,21 @@ describe('DrawingLegends on a wide screen', () => {
     errors.mockRestore();
   });
 
+  it('keeps the drawing and its legends in the same 1 200 px frame, over a backdrop that stretches', () => {
+    const { container } = render(
+      <DrawingLegends drawing={DRAWING} items={ITEMS} />,
+    );
+    const widths = ['frame', 'legends'].map(
+      (part) =>
+        container.querySelector<HTMLElement>(`[data-part="${part}"]`)?.style
+          .width,
+    );
+    expect(widths).toEqual(['1200px', '1200px']);
+    const backdrop = screen.getByText('Fond grand écran');
+    expect(backdrop.closest('[data-part="frame"]')).toBeNull();
+    expect(screen.queryByText('Fond téléphone')).toBeNull();
+  });
+
   it('draws the drawing alone, without band, when it has no legend', () => {
     render(<DrawingLegends drawing={DRAWING} items={[]} />);
     expect(screen.queryAllByRole('button')).toEqual([]);
@@ -235,8 +250,11 @@ describe('DrawingLegends stories', () => {
         ],
       ),
     ),
-  )('%s keeps its legends apart at %i px', (_, width, items) => {
-    expect(items.length).toBeGreaterThan(0);
-    expect(legendsOverlap(items, width)).toBe(false);
-  });
+  )(
+    '%s keeps its legends apart and inside the window at %i px',
+    (_, width, items) => {
+      expect(items.length).toBeGreaterThan(0);
+      expect(legendsFit(items, width)).toBe(true);
+    },
+  );
 });

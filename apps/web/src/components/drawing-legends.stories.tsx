@@ -1,15 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { FRAME_WIDTH } from '@/lib/cross-section';
 import type { DrawingLegend, LegendItem } from '@/lib/drawing-legends';
+import { CrossSectionScenery } from './cross-section-scenery';
 import { type Drawing, DrawingLegends } from './drawing-legends';
 
-function NeutralArt() {
+function NeutralArt({ width, height }: { width: number; height: number }) {
   return (
-    <svg width="100%" height="100%">
+    <svg width={width} height={height}>
       <rect
-        x="35%"
-        y="30%"
-        width="30%"
-        height="50%"
+        x={width * 0.35}
+        y={height * 0.3}
+        width={width * 0.3}
+        height={height * 0.5}
         fill="var(--surface-raised)"
         stroke="var(--foreground)"
         strokeWidth={2}
@@ -18,10 +20,23 @@ function NeutralArt() {
   );
 }
 
+function neutralFraming(width: number, height: number): Drawing['wide'] {
+  return {
+    height,
+    art: <NeutralArt width={width} height={height} />,
+    backdrop: (
+      <CrossSectionScenery
+        width={width}
+        height={height}
+        ground={height * 0.8}
+      />
+    ),
+  };
+}
+
 const DRAWING: Drawing = {
-  wide: { height: 420, art: <NeutralArt /> },
-  phone: { height: 260, art: <NeutralArt /> },
-  backdrop: <div className="size-full bg-sky" />,
+  wide: neutralFraming(FRAME_WIDTH.wide, 420),
+  phone: neutralFraming(FRAME_WIDTH.phone, 260),
 };
 
 function legend(
@@ -52,28 +67,28 @@ function legend(
 }
 
 const SEVEN: DrawingLegend[] = [
-  legend(1, 'Solaire thermique', 'Favorable', { x: 0.02, y: 60, edge: 'left' }),
+  legend(1, 'Solaire thermique', 'Favorable', { x: 0.11, y: 60, edge: 'left' }),
   legend(2, 'Géothermie sur sondes', 'Défavorable', {
-    x: 0.02,
+    x: 0.11,
     y: 200,
     edge: 'left',
   }),
   legend(3, 'Patrimoine', 'Aucune protection', {
-    x: 0.02,
+    x: 0.11,
     y: 340,
     edge: 'left',
   }),
   legend(4, 'Réseau de chaleur', 'Aucun repéré', {
-    x: 0.98,
+    x: 0.89,
     y: 60,
     edge: 'right',
   }),
   legend(5, 'Géothermie sur nappe', 'Favorable', {
-    x: 0.98,
+    x: 0.89,
     y: 200,
     edge: 'right',
   }),
-  legend(6, 'Toiture', 'Plate', { x: 0.98, y: 340, edge: 'right' }),
+  legend(6, 'Toiture', 'Plate', { x: 0.89, y: 340, edge: 'right' }),
   legend(7, 'Sol', 'Argileux', { x: 0.5, y: 410, edge: 'bottom' }),
 ];
 
@@ -86,19 +101,19 @@ const LONG_VALUES: DrawingLegend[] = [
     1,
     'Réseau de chaleur urbain le plus proche',
     'Aucun réseau repéré à moins de 500 mètres',
-    { x: 0.02, y: 80, edge: 'left' },
+    { x: 0.11, y: 80, edge: 'left' },
   ),
   legend(
     2,
     'Géothermie sur sondes verticales',
     'Défavorable, la nappe est trop profonde',
-    { x: 0.98, y: 80, edge: 'right' },
+    { x: 0.89, y: 80, edge: 'right' },
   ),
   legend(
     3,
     'Monument historique',
     'Dans le périmètre de l’église Saint-Martin',
-    { x: 0.02, y: 300, edge: 'left' },
+    { x: 0.11, y: 300, edge: 'left' },
   ),
 ];
 
@@ -106,8 +121,8 @@ const GROUPS: LegendItem[] = [
   {
     title: 'Ce qu’on sait à l’adresse',
     shortTitle: 'À l’adresse',
-    place: { x: 0.02, y: 16 },
-    phonePlace: { x: 0.03, y: 8 },
+    place: { x: 0.11, y: 16 },
+    phonePlace: { x: 0.06, y: 8 },
   },
   ...pick(2, 3),
   {

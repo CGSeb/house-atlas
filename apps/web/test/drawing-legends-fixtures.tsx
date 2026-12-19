@@ -4,8 +4,8 @@ import type { Drawing } from '@/components/drawing-legends';
 import type { LegendItem } from '@/lib/drawing-legends';
 
 export const DRAWING: Drawing = {
-  wide: { height: 400, art: <svg /> },
-  phone: { height: 300, art: <svg /> },
+  wide: { height: 400, art: <svg />, backdrop: <p>Fond grand écran</p> },
+  phone: { height: 300, art: <svg />, backdrop: <p>Fond téléphone</p> },
 };
 
 export function legend(id: string, name: string, value: string, x: number) {

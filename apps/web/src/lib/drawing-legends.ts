@@ -1,9 +1,5 @@
 import type { ReactNode } from 'react';
-
-export interface DrawingPoint {
-  x: number;
-  y: number;
-}
+import { type DrawingPoint, FRAME_WIDTH } from './cross-section';
 
 export type LegendEdge = 'top' | 'right' | 'bottom' | 'left';
 
@@ -58,7 +54,6 @@ interface TextStyle {
   lineHeight: number;
 }
 
-const WIDE_FRAME = 1200;
 const LEGEND_MAX_WIDTH = 250;
 const LEGEND_PADDING_X = 12;
 const LEGEND_PADDING_Y = 6;
@@ -66,6 +61,7 @@ const LEGEND_BORDER = 2;
 const LEGEND_INNER = LEGEND_MAX_WIDTH - 2 * (LEGEND_PADDING_X + LEGEND_BORDER);
 const NAME_TEXT: TextStyle = { charWidth: 8.5, lineHeight: 20 };
 const VALUE_TEXT: TextStyle = { charWidth: 11, lineHeight: 24 };
+const GROUP_TEXT: TextStyle = { charWidth: 10, lineHeight: 24 };
 
 export const EDGE_SHIFT: Record<LegendEdge, readonly [number, number]> = {
   top: [-0.5, 0],
@@ -76,12 +72,18 @@ export const EDGE_SHIFT: Record<LegendEdge, readonly [number, number]> = {
 
 const PASTILLE_RADIUS = 14;
 
+export function phoneLeft(x: number): string {
+  return `calc(50% + ${(x - 0.5) * FRAME_WIDTH.phone}px)`;
+}
+
 export function pastillePosition(
   { x, y }: DrawingPoint,
   frameHeight: number,
 ): { left: string; top: number } {
+  const inset = PASTILLE_RADIUS / FRAME_WIDTH.phone;
+  const inFrame = Math.min(Math.max(x, inset), 1 - inset);
   return {
-    left: `clamp(${PASTILLE_RADIUS}px, ${x * 100}%, calc(100% - ${PASTILLE_RADIUS}px))`,
+    left: `clamp(${PASTILLE_RADIUS}px, ${phoneLeft(inFrame)}, calc(100% - ${PASTILLE_RADIUS}px))`,
     top: Math.min(Math.max(y, PASTILLE_RADIUS), frameHeight - PASTILLE_RADIUS),
   };
 }
@@ -155,12 +157,22 @@ function legendSize(legend: DrawingLegend): { width: number; height: number } {
   };
 }
 
-function legendBox(legend: DrawingLegend, frameWidth: number): Box {
+function legendBox(legend: DrawingLegend): Box {
   const { width, height } = legendSize(legend);
   const [shiftX, shiftY] = EDGE_SHIFT[legend.place.edge];
-  const left = legend.place.x * frameWidth + shiftX * width;
+  const left = legend.place.x * FRAME_WIDTH.wide + shiftX * width;
   const top = legend.place.y + shiftY * height;
   return { left, top, right: left + width, bottom: top + height };
+}
+
+function groupBox({ title, place }: LegendGroup): Box {
+  const left = place.x * FRAME_WIDTH.wide;
+  return {
+    left,
+    top: place.y,
+    right: left + title.length * GROUP_TEXT.charWidth,
+    bottom: place.y + GROUP_TEXT.lineHeight,
+  };
 }
 
 function boxesMeet(a: Box, b: Box): boolean {
@@ -169,13 +181,18 @@ function boxesMeet(a: Box, b: Box): boolean {
   );
 }
 
-export function legendsOverlap(
+export function legendsFit(
   items: readonly LegendItem[],
   windowWidth: number,
 ): boolean {
-  const frameWidth = Math.min(windowWidth, WIDE_FRAME);
-  const boxes = legendsOf(items).map((legend) => legendBox(legend, frameWidth));
-  return boxes.some((box, index) =>
-    boxes.slice(index + 1).some((other) => boxesMeet(box, other)),
+  const hidden = Math.max(0, (FRAME_WIDTH.wide - windowWidth) / 2);
+  const boxes = items.map((item) =>
+    isLegendGroup(item) ? groupBox(item) : legendBox(item),
+  );
+  return boxes.every(
+    (box, index) =>
+      box.left >= hidden &&
+      box.right <= FRAME_WIDTH.wide - hidden &&
+      !boxes.slice(index + 1).some((other) => boxesMeet(box, other)),
   );
 }

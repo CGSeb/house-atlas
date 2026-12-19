@@ -89,6 +89,18 @@ describe('DrawingLegends in a 390 px window', () => {
     );
   });
 
+  it('keeps the drawing in a 390 px frame, over its own backdrop', () => {
+    const { container } = render(
+      <DrawingLegends drawing={DRAWING} items={ITEMS} />,
+    );
+    expect(
+      container.querySelector<HTMLElement>('[data-part="frame"]')?.style.width,
+    ).toBe('390px');
+    const backdrop = screen.getByText('Fond téléphone');
+    expect(backdrop.closest('[data-part="frame"]')).toBeNull();
+    expect(screen.queryByText('Fond grand écran')).toBeNull();
+  });
+
   it('places a pastille whose point is outside the frame on its edge', () => {
     render(
       <DrawingLegends
