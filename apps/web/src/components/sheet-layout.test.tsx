@@ -202,4 +202,27 @@ describe('SheetLayout', () => {
       .closest('div');
     expect(source?.className).toBe(COLUMN);
   });
+
+  it('shows the lede of an edge-to-edge block, aligned on the 1 200 px column', () => {
+    renderLayout([
+      {
+        id: 'energie',
+        label: 'Énergie',
+        edgeToEdge: true,
+        panel: (
+          <Section title="Énergie" lede="Le logement en coupe." edgeToEdge>
+            <figure aria-label="Dessin" />
+          </Section>
+        ),
+      },
+    ]);
+
+    const block = within(screen.getByRole('tabpanel')).getByRole('region', {
+      name: 'Énergie',
+    });
+    const lede = within(block).getByText('Le logement en coupe.');
+    expect(lede.className).toContain(COLUMN);
+    expect(lede.className).not.toContain('sr-only');
+    expect(lede.parentElement).toBe(block);
+  });
 });

@@ -40,3 +40,10 @@ export const EdgeToEdge: Story = {
   },
   parameters: { layout: 'fullscreen' },
 };
+export const EdgeToEdgeWithLede: Story = {
+  args: {
+    ...EdgeToEdge.args,
+    lede: 'Le logement en coupe, d’un bord à l’autre de la fenêtre.',
+  },
+  parameters: { layout: 'fullscreen' },
+};
