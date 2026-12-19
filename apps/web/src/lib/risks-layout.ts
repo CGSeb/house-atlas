@@ -20,7 +20,7 @@ export const RISKS_FRAMES = {
     height: 350,
     ground: 120,
     homeScale: 0.5,
-    riskScale: 0.45,
+    riskScale: 0.42,
     markScale: 0.55,
   },
 } as const;
@@ -28,6 +28,9 @@ export const RISKS_FRAMES = {
 export type RisksFrame = (typeof RISKS_FRAMES)[RisksFrameName];
 
 export const GRASS_MIDDLE = 7;
+
+export const DIVIDER = { strokeWidth: 3, gap: 8 } as const;
+export const RISK_STROKE = 4;
 
 export const WATER = { halfWidth: 52, depth: 30, wave: 16 } as const;
 export const DAM = {
@@ -67,11 +70,11 @@ export function riskSlots(
   frame: RisksFrame,
   risks: readonly RiskShape[],
 ): RiskSlot[] {
-  const half = frame.width / 2;
-  const slot = half / MAX_RISKS;
+  const start = frame.width / 2 + DIVIDER.gap;
+  const slot = (frame.width / 2 - DIVIDER.gap) / MAX_RISKS;
   return risks.slice(0, MAX_RISKS).map((shape, index) => ({
     shape,
-    x: half + (index + 0.5) * slot,
+    x: start + (index + 0.5) * slot,
     y: frame.ground + GRASS_MIDDLE,
     scale: frame.riskScale,
   }));

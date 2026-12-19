@@ -2,7 +2,9 @@ import type { ComponentType } from 'react';
 import { type DrawingPoint, placeTransform } from '@/lib/cross-section';
 import {
   DAM,
+  DIVIDER,
   GRASS_MIDDLE,
+  RISK_STROKE,
   RADON_POINT_BUBBLE,
   RISKS_FRAMES,
   type RiskShape,
@@ -108,7 +110,7 @@ function Water() {
       />
       <path
         d={`M ${-halfWidth} ${crest} q 13 -6 26 0 t 26 0 t 26 0 t 26 0`}
-        strokeWidth={4}
+        strokeWidth={RISK_STROKE}
         strokeDasharray="12 8"
         className="fill-none stroke-water"
       />
@@ -156,7 +158,7 @@ function WarningSign() {
       />
       <polygon
         points={svgPoints(signTriangle())}
-        strokeWidth={4}
+        strokeWidth={RISK_STROKE}
         strokeLinejoin="round"
         className="fill-warning-surface stroke-foreground"
       />
@@ -240,7 +242,7 @@ export function RisksDrawing({
         y1={0}
         x2={frame.width / 2}
         y2={frame.height}
-        strokeWidth={3}
+        strokeWidth={DIVIDER.strokeWidth}
         strokeDasharray="10 8"
         className="stroke-foreground"
       />
