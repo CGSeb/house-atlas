@@ -10,6 +10,7 @@ interface FilterOption {
 
 export interface EnergyOption extends FilterOption {
   color: string;
+  outlined?: boolean;
 }
 
 const UNKNOWN = 'inconnue';
@@ -21,7 +22,12 @@ export const ENERGY_OPTIONS: readonly EnergyOption[] = [
     label: value,
     color,
   })),
-  { value: NO_LABEL, label: 'Sans DPE publié', color: NO_DPE_BUILDING_COLOR },
+  {
+    value: NO_LABEL,
+    label: 'Sans DPE publié',
+    color: NO_DPE_BUILDING_COLOR,
+    outlined: true,
+  },
 ];
 
 export const PERIOD_OPTIONS: readonly FilterOption[] = [

@@ -1,6 +1,5 @@
 'use client';
 
-import { NO_DPE_BUILDING_COLOR } from '@/lib/map-colors';
 import { type RefObject, useId, useEffect, useRef, useState } from 'react';
 import {
   ENERGY_OPTIONS,
@@ -43,7 +42,7 @@ function LabelToggle({
       type="button"
       aria-pressed={filters.labels.includes(option.value)}
       onClick={() => onChange(toggleFilter(filters, 'labels', option.value))}
-      className={`${toggleStyle} ${short ? 'font-extrabold' : 'text-xs font-semibold'} ${option.color === NO_DPE_BUILDING_COLOR ? 'border border-border' : ''}`}
+      className={`${toggleStyle} ${short ? 'font-extrabold' : 'text-xs font-semibold'} ${option.outlined === true ? 'border border-border' : ''}`}
       style={{ backgroundColor: option.color }}
     >
       {short ? (

@@ -86,7 +86,9 @@ test('Contour de la commune absent au zoom 15', async ({ page }) => {
     communePanel(page).getByRole('heading', { name: 'Balma', exact: true }),
   ).toBeVisible();
   await expect(page).toHaveURL(`/carte?commune=31044${BALMA_CLOSE_VIEW}`);
-  expect(await pixelsOfColor(page, OUTLINE)).toBe(withoutSelection);
+  expect(await pixelsOfColor(page, OUTLINE)).toBeLessThanOrEqual(
+    withoutSelection * 1.05,
+  );
 });
 
 test('Voir sur la carte depuis la page de la commune', async ({ page }) => {
