@@ -6,6 +6,7 @@ const TileSchema = z.object({
   layer: z.enum([
     'building_map',
     'iris_map',
+    'iris_label_map',
     'commune_map',
     'commune_label_map',
   ]),
