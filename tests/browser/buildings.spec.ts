@@ -17,7 +17,8 @@ const FLOREAL = { lon: 1.495622, lat: 43.614343 };
 const NEIGHBOUR_WITHOUT_DIAGNOSIS = { lon: 1.495747, lat: 43.6142 };
 const OUTSIDE_ANY_BUILDING = { lon: 1.495782, lat: 43.614103 };
 const FLOREAL_ENTRY = '14 Rue Floréal, 31130 Balma, étiquette énergie D';
-const FLOREAL_ADDRESS = '14 Rue Floréal, 31130 Balma (+3 adresses)';
+const FLOREAL_ADDRESS = '14 Rue Floréal (+3 adresses)';
+const GERMINAL_ADDRESS = '17 Rue Germinal';
 const SELECTED_OUTLINE = '#1c2b30';
 
 function watchBuildingRequests(page: Page, rnbId: string): string[] {
@@ -53,10 +54,18 @@ test('Clic sur un bâtiment', async ({ page }) => {
   await waitForMapIdle(page);
   await clickMap(page, FLOREAL);
   const panel = page.getByRole('region', { name: 'Bâtiment sélectionné' });
-  await expect(panel).toContainText('1K3ZEF251TEQ');
-  await expect(panel).toContainText(FLOREAL_ADDRESS);
+  await expect(
+    panel.getByRole('heading', { name: FLOREAL_ADDRESS }),
+  ).toBeVisible();
+  await expect(panel).toContainText('Le bâtiment');
+  await expect(panel).toContainText('Étiquette D');
+  await expect(panel).toContainText('Diagnostic du 18/04/2023.');
+  await expect(
+    panel.getByRole('link', { name: 'Ouvrir la fiche' }),
+  ).toBeVisible();
+  await expect(panel).not.toContainText('1K3ZEF251TEQ');
   await clickMap(page, OUTSIDE_ANY_BUILDING);
-  await expect(page.getByText('Identifiant RNB')).toBeHidden();
+  await expect(panel).toBeHidden();
 });
 
 test('Filtre', async ({ page }) => {
@@ -75,7 +84,12 @@ test('Filtre', async ({ page }) => {
   await clickMap(page, FLOREAL);
   await clickMap(page, NEIGHBOUR_WITHOUT_DIAGNOSIS);
   const panel = page.getByRole('region', { name: 'Bâtiment sélectionné' });
-  await expect(panel).toContainText('6MP32W9TEHX4');
+  await expect(panel).toContainText(GERMINAL_ADDRESS);
+  await expect(panel).toContainText('La maison');
+  await expect(panel).toContainText('Aucun DPE publié');
+  await expect(
+    panel.getByRole('link', { name: 'Ouvrir la maison' }),
+  ).toBeVisible();
   expect(florealRequests).toEqual([]);
   await d.click();
   await expect(d).toHaveAttribute('aria-pressed', 'true');
@@ -83,7 +97,7 @@ test('Filtre', async ({ page }) => {
   await panel.getByRole('button', { name: 'Fermer' }).click();
   await expect(list.getByRole('button', { name: FLOREAL_ENTRY })).toBeVisible();
   await clickMap(page, FLOREAL);
-  await expect(panel).toContainText('1K3ZEF251TEQ');
+  await expect(panel).toContainText(FLOREAL_ADDRESS);
 });
 
 test('Liste au clavier', async ({ page }) => {
@@ -109,7 +123,7 @@ test('Contour du bâtiment sélectionné', async ({ page }) => {
   await clickMap(page, FLOREAL);
   await expect(
     page.getByRole('region', { name: 'Bâtiment sélectionné' }),
-  ).toContainText('1K3ZEF251TEQ');
+  ).toContainText(FLOREAL_ADDRESS);
   await expect
     .poll(() => pixelsOfColor(page, SELECTED_OUTLINE))
     .toBeGreaterThan(before + 100);
@@ -122,7 +136,7 @@ test('Filtre par période et sans DPE', async ({ page }) => {
   await clickMap(page, FLOREAL);
   await clickMap(page, NEIGHBOUR_WITHOUT_DIAGNOSIS);
   const panel = page.getByRole('region', { name: 'Bâtiment sélectionné' });
-  await expect(panel).toContainText('6MP32W9TEHX4');
+  await expect(panel).toContainText(GERMINAL_ADDRESS);
   expect(florealRequests).toEqual([]);
   await panel.getByRole('button', { name: 'Fermer' }).click();
   await page.getByRole('button', { name: 'Filtres' }).focus();

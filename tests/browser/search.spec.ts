@@ -13,7 +13,7 @@ async function chooseFloreal(page: Page): Promise<void> {
   await waitForMapIdle(page);
   await expect(
     page.getByRole('region', { name: 'Bâtiment sélectionné' }),
-  ).toContainText('1K3ZEF251TEQ');
+  ).toContainText('14 Rue Floréal (+3 adresses)');
   await expect(page).toHaveURL(/^[^?]*\/carte#18\/43\.614\d*\/1\.495\d*$/);
 }
 

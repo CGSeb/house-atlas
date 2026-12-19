@@ -73,7 +73,9 @@ function clickCentreAncien(): void {
 const RENTS = 'Loyers de la commune : Balma';
 
 const rentFigure = (): string | undefined =>
-  screen.queryByText('Loyer appartement')?.parentElement?.textContent;
+  screen
+    .queryByText('Loyer appartement (commune)')
+    ?.nextElementSibling?.textContent?.replace(/\s/g, ' ');
 
 describe('FranceMap neighbourhood rents', () => {
   afterEach(() => {
@@ -89,9 +91,7 @@ describe('FranceMap neighbourhood rents', () => {
     clickCentreAncien();
 
     await waitFor(() => {
-      expect(rentFigure()).toBe(
-        'Loyer appartement–Indisponible pour le moment',
-      );
+      expect(rentFigure()).toBe('Indisponible pour le moment');
     });
     expect(screen.getByText('953')).toBeDefined();
   });
@@ -105,9 +105,7 @@ describe('FranceMap neighbourhood rents', () => {
     clickCentreAncien();
 
     await waitFor(() => {
-      expect(rentFigure()).toBe(
-        'Loyer appartement13,5€/m²charges comprises, commune',
-      );
+      expect(rentFigure()).toBe('13,5 € le m²charges comprises');
     });
     expect(screen.queryByRole('region', { name: RENTS })).toBeNull();
   });
@@ -121,7 +119,7 @@ describe('FranceMap neighbourhood rents', () => {
     clickCentreAncien();
 
     await waitFor(() => {
-      expect(rentFigure()).toBe('Loyer appartement–Aucune estimation');
+      expect(rentFigure()).toBe('Aucune estimation');
     });
   });
 

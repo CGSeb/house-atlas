@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type CSSProperties, Fragment, type ReactNode } from 'react';
 import { Button } from '@/components/button';
 import { useSheetHeight } from '@/lib/use-sheet-height';
 
@@ -10,14 +10,21 @@ interface MapPanelProps {
 interface PanelHeaderProps {
   title: string;
   eyebrow?: string;
+  eyebrowTone?: 'muted' | 'accent';
   children?: ReactNode;
   onClose?: () => void;
   closeLabel?: string;
 }
 
+const EYEBROW_TONES = {
+  muted: 'text-muted',
+  accent: 'font-semibold text-accent',
+} as const;
+
 export function PanelHeader({
   title,
   eyebrow,
+  eyebrowTone = 'muted',
   children,
   onClose,
   closeLabel = 'Fermer',
@@ -26,7 +33,7 @@ export function PanelHeader({
     <div className="flex items-start justify-between gap-3 border-b border-border px-5 pt-2 pb-3 panel:pt-5">
       <div className="min-w-0">
         {eyebrow === undefined ? null : (
-          <p className="text-sm text-muted">{eyebrow}</p>
+          <p className={`text-sm ${EYEBROW_TONES[eyebrowTone]}`}>{eyebrow}</p>
         )}
         <h2 className="text-section-title leading-tight font-extrabold">
           {title}
@@ -48,6 +55,53 @@ export function PanelBody({ children }: { children: ReactNode }) {
       {children}
     </div>
   );
+}
+
+export function PanelHeadline({
+  children,
+  className = '',
+  style,
+}: {
+  children: string;
+  className?: string;
+  style?: CSSProperties;
+}) {
+  return (
+    <p
+      className={`text-key-figure leading-tight font-extrabold tabular-nums ${className}`}
+      style={style}
+    >
+      {children}
+    </p>
+  );
+}
+
+export function PanelFacts({
+  facts,
+}: {
+  facts: readonly (readonly [string, string, string?])[];
+}) {
+  return (
+    <dl className="grid grid-cols-[1fr_auto] gap-x-3 text-base">
+      {facts.map(([term, value, note]) => (
+        <Fragment key={term}>
+          <dt className="border-t border-border py-2">{term}</dt>
+          <dd className="border-t border-border py-2 text-right font-semibold">
+            {value}
+            {note === undefined ? null : (
+              <small className="block text-xs font-normal text-muted">
+                {note}
+              </small>
+            )}
+          </dd>
+        </Fragment>
+      ))}
+    </dl>
+  );
+}
+
+export function PanelSource({ children }: { children: string }) {
+  return <p className="text-xs text-muted">{children}</p>;
 }
 
 export function MapPanel({ selectionKey, children }: MapPanelProps) {

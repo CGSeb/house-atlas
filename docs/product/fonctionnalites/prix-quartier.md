@@ -4,7 +4,7 @@ Je connais l'ordre de grandeur des prix d'un quartier, sans voir les ventes de m
 
 ## Le bloc « Prix de vente »
 
-- Le bloc « Prix de vente » est le premier bloc de la [page du quartier](page-quartier.md). L'en-tête de la page, le panneau de la carte et le bloc Quartier de la [fiche habitation](fiche-habitation.md) reprennent en chiffres le prix médian au m² des maisons et celui des appartements sur la période, avec leur nombre de ventes (« 3 610 €/m², sur 90 ventes »), ou « Données insuffisantes ».
+- Le bloc « Prix de vente » est le premier bloc de la [page du quartier](page-quartier.md). L'en-tête de la page, le panneau « Vous regardez » de la carte et le bloc Quartier de la [fiche habitation](fiche-habitation.md) reprennent en chiffres le prix médian au m² des maisons et celui des appartements sur la période, avec leur nombre de ventes (« 3 610 €/m², sur 90 ventes »), ou « Données insuffisantes ». Le panneau d'un quartier sur la [carte](quartiers.md) met en avant le prix d'une maison (« 3 960 € le m² ») et son nombre de ventes, puis celui d'un appartement ; la liste « Quartiers visibles » donne le prix d'une maison.
 - Sous le titre : « Prix médian : la moitié des ventes s'est faite au-dessus, l'autre en dessous. »
 - Un graphique trace le prix médian au m² par année, une courbe pour les maisons et une pour les appartements. Une année sous 5 ventes n'a pas de point et coupe la courbe ; une ligne sous le graphique le rappelle : « Une année sans point compte moins de 5 ventes. »
 - Au survol, au toucher ou au clavier (une zone par année, parcourue avec Tab), une ligne verticale marque l'année et une infobulle donne, pour chaque type de bien, le prix et le nombre de ventes, ou « moins de 5 ventes ».

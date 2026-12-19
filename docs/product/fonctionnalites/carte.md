@@ -39,13 +39,18 @@ La carte sert à situer une adresse, parcourir les bâtiments et comparer les qu
 
 - À partir du zoom 14, la carte dessine chaque bâtiment du territoire couvert, coloré selon l'étiquette énergie de son dernier DPE publié, de A (vert) à G (rouge). Un bâtiment sans DPE publié est blanc cassé. À plat, chaque bâtiment est cerné d'un fin contour encre.
 - Seuls comptent ici les DPE rattachés à un bâtiment : un DPE qui n'est connu que par son adresse apparaît sur la fiche de l'adresse, pas sur la carte.
-- Cliquer un bâtiment le met en évidence et remplace le contenu du panneau par « Bâtiment sélectionné » :
-  - en titre, sa première adresse et le nombre de ses autres adresses (« +3 adresses »), ou « Aucune adresse » ;
-  - son étiquette énergie en grand (ou « Aucun DPE publié »), son année de construction (ou « Année inconnue »), sa hauteur et son identifiant national de bâtiment ;
-  - la hauteur est celle que la carte dessine en 3D : « environ 12 m », arrondie au mètre, quand elle est connue ; sinon estimée à 3 m par niveau, « environ 9 m, estimée d’après ses 3 niveaux » (« environ 3 m, estimée d’après son niveau » pour un seul) ; sinon « Hauteur non renseignée » ;
-  - un lien « Ouvrir la fiche » vers la [fiche](fiche-habitation.md) de son adresse choisie, sinon de sa première adresse. Un bâtiment sans adresse n'a pas de lien.
+- Cliquer un bâtiment le met en évidence et remplace le contenu du panneau par « Bâtiment sélectionné », dans l'ordre :
+  - « La maison » pour un bâtiment à une seule adresse dont l'usage est l'habitat individuel, « Le bâtiment » sinon, usage inconnu compris ;
+  - en titre, son adresse choisie, sinon sa première, sans code postal ni commune (« 14 Rue Floréal »), suivie du nombre de ses autres adresses (« (+3 adresses) ») ; une adresse qui ne finit pas par un code postal et une commune s'écrit en entier ; « Aucune adresse » sans adresse ;
+  - son étiquette énergie en grand, sur la couleur de l'étiquette (« Étiquette D »), puis « Pour l'énergie, sur une échelle de A à G. Diagnostic du 18/04/2023. », ou « Diagnostic non daté. » quand le DPE n'a pas de date ;
+  - sans DPE publié, « Aucun DPE publié » en grand sur blanc cassé, puis « Le bâtiment est blanc cassé sur la carte. » ;
+  - son année de construction (ou « Année inconnue ») et sa hauteur ; la hauteur est celle que la carte dessine en 3D : « environ 12 m », arrondie au mètre, quand elle est connue ; sinon estimée à 3 m par niveau, « environ 9 m, estimée d’après ses 3 niveaux » (« environ 3 m, estimée d’après son niveau » pour un seul) ; sinon « Hauteur non renseignée » ;
+  - « Source : DPE (ADEME), BDNB (CSTB) » ;
+  - un bouton « Ouvrir la maison », ou « Ouvrir la fiche » pour « Le bâtiment », vers la [fiche](fiche-habitation.md) de son adresse choisie, sinon de sa première adresse.
+- Un bâtiment sans adresse n'a ni fiche ni bouton : le panneau donne à la place son identifiant national de bâtiment, qu'il ne montre pas pour les autres.
+- Pendant le chargement, ou si le service ne répond pas, le panneau dit « Le bâtiment », avec « Bâtiment » en titre.
 - « Fermer », ou un clic hors de tout bâtiment, rend au panneau son contenu sans sélection.
-- Une seule sélection à la fois : choisir un bâtiment ou une adresse ferme la fiche d'un quartier, et inversement. Une adresse sans bâtiment s'ouvre de la même façon, dans « Adresse sélectionnée ».
+- Une seule sélection à la fois : choisir un bâtiment ou une adresse ferme la fiche d'un quartier, et inversement. Une adresse sans bâtiment s'ouvre de la même façon, dans « Adresse sélectionnée », avec le bouton « Ouvrir la fiche ».
 - Si le service ne répond pas, le panneau dit que le bâtiment est indisponible et la carte reste utilisable.
 
 ## Légende et filtres

@@ -36,7 +36,6 @@ describe('the La coupe colors', () => {
       <>
         <PageNotFound />
         <SheetUnavailable subject="la fiche" />
-        <DwellingLink addressId="31044_1490_00014" />
         <SheetHeader
           title="14 Rue Floréal"
           summary=""
@@ -58,9 +57,14 @@ describe('the La coupe colors', () => {
     ]) {
       expect(screen.getByRole('link', { name }).className).toBe(LINK);
     }
+  });
+
+  it('draws the way from the map to a sheet as a primary button', () => {
+    render(<DwellingLink addressId="31044_1490_00014" />);
+
     expect(
       screen.getByRole('link', { name: 'Ouvrir la fiche' }).className,
-    ).toContain(LINK);
+    ).toContain('border-foreground bg-foreground text-surface-raised');
   });
 
   it('writes the chosen commune in the accent color on the sunken surface', () => {

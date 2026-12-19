@@ -30,13 +30,13 @@ const centreAncien = {
   heatIsland: null,
 };
 
-const pricesOf = (
-  apartment: { medianPricePerSqm: number; sales: number } | null,
-) => ({
+type Price = { medianPricePerSqm: number; sales: number } | null;
+
+const pricesOf = (house: Price, apartment: Price) => ({
   code: '310440103',
   period: { from: 2021, to: 2025 },
   propertyTypes: [
-    { propertyType: 'house' as const, price: null, years: [] },
+    { propertyType: 'house' as const, price: house, years: [] },
     { propertyType: 'apartment' as const, price: apartment, years: [] },
   ],
 });
@@ -67,7 +67,7 @@ describe('VisibleNeighbourhoods', () => {
     expect(screen.queryByText(/zoomez/)).toBeNull();
   });
 
-  it('gives each neighbourhood its buildings, a bar of its labels and the median price of its apartments', () => {
+  it('gives each neighbourhood its buildings, a bar of its labels and the median price of its houses', () => {
     render(
       <VisibleNeighbourhoods
         neighbourhoods={balma}
@@ -79,21 +79,27 @@ describe('VisibleNeighbourhoods', () => {
                 status: 'ready',
                 data: {
                   neighbourhood: centreAncien,
-                  prices: pricesOf({ medianPricePerSqm: 3250, sales: 63 }),
+                  prices: pricesOf(
+                    { medianPricePerSqm: 3960, sales: 65 },
+                    { medianPricePerSqm: 3250, sales: 63 },
+                  ),
                 },
               }
             : {
                 status: 'ready',
                 data: {
                   neighbourhood: { ...centreAncien, buildings: 1 },
-                  prices: pricesOf(null),
+                  prices: pricesOf(null, {
+                    medianPricePerSqm: 3250,
+                    sales: 63,
+                  }),
                 },
               }
         }
       />,
     );
     expect(button('Centre Ancien').textContent?.replace(/\s/g, ' ')).toBe(
-      'Centre Ancien, Balma · 953 bâtiments, 3 250 €/m²appartements',
+      'Centre Ancien, Balma · 953 bâtiments, Maison, 3 960 € le m²',
     );
     expect(button('Pechbusque').textContent).toBe(
       'Pechbusque, Pechbusque · 1 bâtiment',

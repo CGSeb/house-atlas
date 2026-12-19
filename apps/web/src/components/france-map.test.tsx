@@ -91,10 +91,12 @@ describe('FranceMap', () => {
     search('12 rue');
     fireEvent.click(await screen.findByRole('button', { name: /Rue Floréal/ }));
     expect(fake.jumps).toEqual([{ center: [1.5, 43.6], zoom: 18 }]);
-    expect(await screen.findByText('1K3ZEF251TEQ')).toBeDefined();
     expect(
-      screen.getByText('12 Rue Floréal, 31130 Balma (+1 adresse)'),
+      await screen.findByRole('heading', {
+        name: '12 Rue Floréal (+1 adresse)',
+      }),
     ).toBeDefined();
+    expect(screen.queryByText('1K3ZEF251TEQ')).toBeNull();
     expect(field()).toHaveProperty('value', floreal.label);
   });
 
@@ -103,7 +105,7 @@ describe('FranceMap', () => {
     fake.features.push({ properties: { rnb_id: '1K3ZEF251TEQ' } });
     render(<FranceMap />);
     emit('click');
-    await screen.findByText('1K3ZEF251TEQ');
+    await screen.findByRole('heading', { name: '12 Rue Floréal (+1 adresse)' });
     search('12 rue');
     fireEvent.click(await screen.findByRole('button', { name: /Rue Floréal/ }));
     expect(panelRegion()).toBeNull();

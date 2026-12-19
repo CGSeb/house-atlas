@@ -76,11 +76,11 @@ function clickCentreAncien(): void {
 const sheet = () =>
   within(screen.getByRole('region', { name: 'Quartier sélectionné' }));
 
-const figure = (label: string): string =>
-  (sheet().getByText(label).parentElement?.textContent ?? '').replace(
-    /\s/g,
-    ' ',
-  );
+const sheetText = (): string =>
+  (
+    screen.getByRole('region', { name: 'Quartier sélectionné' }).textContent ??
+    ''
+  ).replace(/\s/g, ' ');
 
 describe('FranceMap neighbourhood prices', () => {
   afterEach(() => {
@@ -90,7 +90,7 @@ describe('FranceMap neighbourhood prices', () => {
     window.history.replaceState(null, '', '/');
   });
 
-  it('shows the median prices of houses and apartments as figures of the panel', async () => {
+  it('shows the median price of a house in large, then its sales and the apartments', async () => {
     stubApi(
       () => Response.json(centreAncien),
       () => Response.json(prices),
@@ -99,12 +99,10 @@ describe('FranceMap neighbourhood prices', () => {
     clickCentreAncien();
 
     await screen.findByRole('link', { name: 'Ouvrir la fiche du quartier' });
-    expect(figure('Maisons, prix médian')).toBe(
-      'Maisons, prix médian3 610€/m²sur 90 ventes',
+    expect(sheetText()).toContain(
+      '3 610 € le m²Prix médian de 90 ventes de maisons. Données insuffisantes pour les appartements.',
     );
-    expect(figure('Appartements, prix médian')).toBe(
-      'Appartements, prix médian–Données insuffisantes',
-    );
+    expect(sheetText()).toContain('Source : DVF (DGFiP), 2021-2025');
   });
 
   it('leads to the page of the neighbourhood for its prices by year', async () => {
@@ -128,11 +126,10 @@ describe('FranceMap neighbourhood prices', () => {
     clickCentreAncien();
 
     await waitFor(() => {
-      expect(figure('Maisons, prix médian')).toBe(
-        'Maisons, prix médian–Indisponible pour le moment',
-      );
+      expect(sheetText()).toContain('Indisponible pour le momentLoyer');
     });
-    expect(figure('Bâtiments')).toBe('Bâtiments953selon le RNB');
+    expect(sheetText()).toContain('Bâtiments953');
+    expect(sheetText()).toContain('Source : DVF (DGFiP)Ouvrir');
   });
 
   it('says that an unknown neighbourhood is not found, without prices', async () => {
@@ -144,7 +141,7 @@ describe('FranceMap neighbourhood prices', () => {
     clickCentreAncien();
 
     expect(await screen.findByText('Quartier introuvable')).toBeDefined();
-    expect(screen.queryByText('Maisons, prix médian')).toBeNull();
+    expect(screen.queryByText(/ventes de maisons/)).toBeNull();
     expect(
       screen.queryByRole('link', { name: 'Ouvrir la fiche du quartier' }),
     ).toBeNull();

@@ -1,7 +1,8 @@
 import { EnergyMiniBar } from '@/components/energy-label-bar';
 import { PanelBody, PanelHeader } from '@/components/map-panel';
-import { formatWholeNumber, plural } from '@/lib/count-format';
+import { plural } from '@/lib/count-format';
 import type { VisibleNeighbourhood } from '@/lib/neighbourhood-map';
+import { perSqm } from '@/lib/neighbourhood-panel-text';
 import {
   type NeighbourhoodSummary,
   priceOf,
@@ -31,14 +32,16 @@ function promptOf(listed: boolean, communesListed: boolean): string {
 const LOADING = { status: 'loading' } as const;
 const noSummary: SummaryOf = () => LOADING;
 
-function ApartmentPrice({ summary }: { summary: NeighbourhoodSummary }) {
-  const price = priceOf(summary.prices, 'apartment');
+function HousePrice({ summary }: { summary: NeighbourhoodSummary }) {
+  const price = priceOf(summary.prices, 'house');
   if (price === null) return null;
   return (
     <span className="text-right text-muted tabular-nums">
       <span className="sr-only">, </span>
-      {formatWholeNumber(price.medianPricePerSqm)} €/m²
-      <small className="block text-xs">appartements</small>
+      <small className="block text-xs">
+        Maison<span className="sr-only">,</span>
+      </small>{' '}
+      {perSqm(price.medianPricePerSqm)}
     </span>
   );
 }
@@ -68,7 +71,7 @@ function Row({
             : ` · ${plural(ready.neighbourhood.buildings, 'bâtiment', 'bâtiments')}`}
         </small>
       </span>
-      {ready === null ? null : <ApartmentPrice summary={ready} />}
+      {ready === null ? null : <HousePrice summary={ready} />}
     </>
   );
 }

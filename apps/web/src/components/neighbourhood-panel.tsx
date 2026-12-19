@@ -7,13 +7,20 @@ import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { buttonStyle } from '@/components/button';
 import { EnergyLabelBar } from '@/components/energy-label-bar';
-import { PanelBody, PanelHeader } from '@/components/map-panel';
-import { neighbourhoodLabelsMessage } from '@/components/neighbourhood-energy';
 import {
-  BuildingsFigure,
-  PriceFigures,
-  RentFigure,
-} from '@/components/neighbourhood-figures';
+  PanelBody,
+  PanelFacts,
+  PanelHeader,
+  PanelHeadline,
+  PanelSource,
+} from '@/components/map-panel';
+import { neighbourhoodLabelsMessage } from '@/components/neighbourhood-energy';
+import { formatWholeNumber } from '@/lib/count-format';
+import {
+  apartmentRentFact,
+  housePriceText,
+  pricesSource,
+} from '@/lib/neighbourhood-panel-text';
 import { communeOf } from '@/lib/neighbourhood-summary';
 import type { DataState } from '@/lib/use-neighbourhood-data';
 import type { NeighbourhoodSelection } from '@/lib/use-neighbourhood-selection';
@@ -28,6 +35,16 @@ interface NeighbourhoodPanelProps {
 
 type SheetData = Pick<NeighbourhoodPanelProps, 'prices' | 'rents'>;
 
+function HousePrice({ prices }: { prices: DataState<Prices> }) {
+  const { headline, text } = housePriceText(prices);
+  return (
+    <div className="grid gap-2">
+      <PanelHeadline>{headline}</PanelHeadline>
+      {text === null ? null : <p className="text-base">{text}</p>}
+    </div>
+  );
+}
+
 function NeighbourhoodFacts({
   neighbourhood,
   prices,
@@ -35,23 +52,24 @@ function NeighbourhoodFacts({
 }: SheetData & { neighbourhood: Neighbourhood }) {
   return (
     <>
-      <div className="grid grid-cols-2 gap-2">
-        <PriceFigures prices={prices} />
-        <RentFigure rents={rents} />
-        <BuildingsFigure buildings={neighbourhood.buildings} />
-      </div>
+      <HousePrice prices={prices} />
+      <PanelFacts
+        facts={[
+          apartmentRentFact(rents),
+          ['Bâtiments', formatWholeNumber(neighbourhood.buildings)],
+        ]}
+      />
       <EnergyLabelBar
         energyLabels={neighbourhood.energyLabels}
         emptyMessage={neighbourhoodLabelsMessage(neighbourhood)}
       />
-      <div>
-        <Link
-          href={`/quartiers/${encodeURIComponent(neighbourhood.code)}`}
-          className={buttonStyle('primary')}
-        >
-          Ouvrir la fiche du quartier
-        </Link>
-      </div>
+      <PanelSource>{pricesSource(prices)}</PanelSource>
+      <Link
+        href={`/quartiers/${encodeURIComponent(neighbourhood.code)}`}
+        className={`${buttonStyle('primary')} w-full justify-center`}
+      >
+        Ouvrir la fiche du quartier
+      </Link>
     </>
   );
 }
@@ -100,7 +118,12 @@ export function NeighbourhoodPanel({
     selection.status === 'ready' ? selection.neighbourhood : null;
   return (
     <section ref={panel} tabIndex={-1} aria-label="Quartier sélectionné">
-      <PanelHeader title={neighbourhood?.name ?? 'Quartier'} onClose={onClose}>
+      <PanelHeader
+        eyebrow="Le quartier"
+        eyebrowTone="accent"
+        title={neighbourhood?.name ?? 'Quartier'}
+        onClose={onClose}
+      >
         {neighbourhood === null ? null : (
           <p className="text-sm text-muted">
             {communeOf(neighbourhood)} · IRIS {neighbourhood.code}

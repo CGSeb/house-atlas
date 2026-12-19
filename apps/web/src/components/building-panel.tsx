@@ -1,8 +1,16 @@
 import type { Building } from '@house-atlas/shared';
 import { type RefObject, useEffect, useRef } from 'react';
 import { DwellingLink } from '@/components/dwelling-link';
-import { PanelBody, PanelHeader } from '@/components/map-panel';
+import {
+  PanelBody,
+  PanelFacts,
+  PanelHeader,
+  PanelHeadline,
+  PanelSource,
+} from '@/components/map-panel';
+import { streetOf } from '@/lib/address-label';
 import { drawnHeightLabel } from '@/lib/building-height';
+import { dayLabel } from '@/lib/day-label';
 import { labelColors } from '@/lib/energy-labels';
 import { NO_DPE_BUILDING_COLOR } from '@/lib/map-colors';
 import { MISSING } from '@/lib/missing-data';
@@ -17,57 +25,83 @@ interface BuildingPanelProps {
   focusRequest?: number | null;
 }
 
-function addressSummary({ addresses }: Building): string {
-  const [first] = addresses;
-  if (first === undefined) return 'Aucune adresse';
-  const others = otherAddresses(addresses);
-  return others === null ? first.label : `${first.label} (${others})`;
+const KINDS = {
+  house: { eyebrow: 'La maison', open: 'Ouvrir la maison' },
+  building: { eyebrow: 'Le bâtiment', open: 'Ouvrir la fiche' },
+} as const;
+
+function kindOf({ addresses, usage }: Building) {
+  return addresses.length === 1 && usage === 'individualHousing'
+    ? KINDS.house
+    : KINDS.building;
 }
 
-function LargeLabel({ label }: { label: string | null }) {
+function addressTitle({ addresses }: Building): string {
+  const [first] = addresses;
+  if (first === undefined) return 'Aucune adresse';
+  const street = streetOf(first.label);
+  const others = otherAddresses(addresses);
+  return others === null ? street : `${street} (${others})`;
+}
+
+function diagnosisSentence(diagnosisDate: string | null): string {
+  return diagnosisDate === null
+    ? 'Diagnostic non daté.'
+    : `Diagnostic du ${dayLabel(diagnosisDate)}.`;
+}
+
+function EnergyLabel({ building }: { building: Building }) {
+  const label = building.energyLabel;
   const colors = label === null ? undefined : labelColors(label, 'energy');
-  return (
-    <div className="flex items-center gap-4">
-      <span
-        aria-hidden="true"
-        className={`grid size-14 shrink-0 place-items-center rounded-lg text-3xl font-extrabold ${colors === undefined ? 'border border-border' : ''}`}
-        style={{
-          backgroundColor: colors?.background ?? NO_DPE_BUILDING_COLOR,
-          color: colors?.text ?? '#000000',
-        }}
-      >
-        {colors === undefined ? '–' : label}
-      </span>
-      <div>
-        <p className="font-semibold">
-          {colors === undefined
-            ? MISSING.diagnosis
-            : `Étiquette énergie ${label}`}
-        </p>
-        <p className="text-muted">
-          {colors === undefined
-            ? 'Le bâtiment est blanc cassé sur la carte.'
-            : 'Dernier DPE publié du bâtiment.'}
-        </p>
+  if (colors === undefined) {
+    return (
+      <div className="grid gap-2">
+        <PanelHeadline
+          className="rounded-lg border border-border px-4 py-3 text-foreground"
+          style={{ backgroundColor: NO_DPE_BUILDING_COLOR }}
+        >
+          {MISSING.diagnosis}
+        </PanelHeadline>
+        <p className="text-base">Le bâtiment est blanc cassé sur la carte.</p>
       </div>
+    );
+  }
+  return (
+    <div className="grid gap-2">
+      <PanelHeadline
+        className="rounded-lg px-4 py-3"
+        style={{ backgroundColor: colors.background, color: colors.text }}
+      >
+        {`Étiquette ${label}`}
+      </PanelHeadline>
+      <p className="text-base">
+        {`Pour l'énergie, sur une échelle de A à G. ${diagnosisSentence(building.diagnosisDate)}`}
+      </p>
     </div>
   );
+}
+
+function factsOf(building: Building): [string, string][] {
+  const facts: [string, string][] = [
+    ['Construction', String(building.constructionYear ?? MISSING.year)],
+    ['Hauteur', drawnHeightLabel(building)],
+  ];
+  if (building.addresses.length === 0) {
+    facts.push(['Identifiant RNB', building.rnbId]);
+  }
+  return facts;
 }
 
 function BuildingFacts({ building }: { building: Building }) {
   const [first] = building.addresses;
   return (
     <>
-      <LargeLabel label={building.energyLabel} />
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-        <dt className="text-muted">Construction</dt>
-        <dd>{building.constructionYear ?? MISSING.year}</dd>
-        <dt className="text-muted">Hauteur</dt>
-        <dd>{drawnHeightLabel(building)}</dd>
-        <dt className="text-muted">Identifiant RNB</dt>
-        <dd>{building.rnbId}</dd>
-      </dl>
-      {first === undefined ? null : <DwellingLink addressId={first.id} />}
+      <EnergyLabel building={building} />
+      <PanelFacts facts={factsOf(building)} />
+      <PanelSource>Source : DPE (ADEME), BDNB (CSTB)</PanelSource>
+      {first === undefined ? null : (
+        <DwellingLink addressId={first.id} label={kindOf(building).open} />
+      )}
     </>
   );
 }
@@ -115,15 +149,15 @@ export function BuildingPanel({
     if (focusRequest !== null) panel.current?.focus();
   }, [focusRequest]);
 
+  const building = selection.status === 'ready' ? selection.building : null;
   return (
     <section ref={panel} tabIndex={-1} aria-label="Bâtiment sélectionné">
       <PanelHeader
-        eyebrow="Bâtiment"
-        title={
-          selection.status === 'ready'
-            ? addressSummary(selection.building)
-            : 'Bâtiment'
+        eyebrow={
+          building === null ? KINDS.building.eyebrow : kindOf(building).eyebrow
         }
+        eyebrowTone="accent"
+        title={building === null ? 'Bâtiment' : addressTitle(building)}
         onClose={onClose}
       />
       <PanelBody>

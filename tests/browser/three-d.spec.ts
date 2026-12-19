@@ -69,7 +69,7 @@ test('Vue 3D', async ({ page }) => {
   const whiteBefore = await pixelsOfColor(page, GROUND_OUTLINE);
   await clickAt(page, 0.5, 0.5);
   const panel = page.getByRole('region', { name: 'Bâtiment sélectionné' });
-  await expect(panel).toContainText('1K3ZEF251TEQ');
+  await expect(panel).toContainText('14 Rue Floréal');
   await expect(panel).toContainText('Hauteurenviron 3 m');
   await expect.poll(() => pixelsNear(page, SELECTED)).toBeGreaterThan(1000);
   await expect
@@ -82,7 +82,7 @@ test('Vue 3D', async ({ page }) => {
     .poll(() => pixelsOfColor(page, GROUND_OUTLINE))
     .toBe(whiteBefore);
   await clickAt(page, 0.5, 0.5);
-  await expect(panel).toContainText('1K3ZEF251TEQ');
+  await expect(panel).toContainText('14 Rue Floréal');
   await panel.getByRole('button', { name: 'Fermer' }).click();
   const list = await openVisibleBuildings(page);
   await expect(list.getByRole('button', { name: FLOREAL_ENTRY })).toBeVisible();
@@ -101,8 +101,8 @@ test('Filtre en 3D', async ({ page }) => {
   await clickAt(page, 0.5, 0.5);
   await clickAt(page, 0.49, 0.76);
   const panel = page.getByRole('region', { name: 'Bâtiment sélectionné' });
-  await expect(panel).toContainText('Identifiant RNB');
-  await expect(panel).not.toContainText('1K3ZEF251TEQ');
+  await expect(panel).toContainText('Construction');
+  await expect(panel).not.toContainText('14 Rue Floréal');
   expect(florealRequests).toEqual([]);
 });
 
