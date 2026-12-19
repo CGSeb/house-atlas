@@ -96,11 +96,11 @@ Le haut de l'onglet est fait de trois colonnes, l'une sous l'autre sur un écran
   - **Autres DPE à cette adresse**, leur nombre, quand l'adresse en a d'autres.
 - **Ce que la maison consomme** (« Ce que cet appartement consomme » pour le dernier DPE d'appartement, « Ce que l'immeuble consomme » pour le DPE de l'immeuble ou le DPE d'un immeuble, « Ce que le logement consomme » sinon), en lignes :
   - **Consommation estimée** : « 187 kWh/m²/an » ;
-  - **Coût annuel estimé** : « Environ 1 520 € par an » ; pour le DPE de l'immeuble : « Non estimé pour un immeuble entier » ;
+  - **Coût annuel estimé** : « Environ 1 520 € par an » ; pour le DPE de l'immeuble, ou un DPE affiché de type immeuble : « Non estimé pour un immeuble entier » ;
   - **Confort d'été** : « Insuffisant », « Moyen » ou « Bon », avec en précision « Selon l'isolation, l'inertie et les protections solaires » ;
   - **Climatisation** : « Oui » ou « Non » ;
   - **Isolation de l'ensemble** : « Insuffisante », « Moyenne », « Bonne » ou « Très bonne » ;
-  - dessous, en petit : « Consommation en énergie primaire et coût pour un usage standard : chauffage, eau chaude, climatisation, éclairage et ventilation. » ; pour le DPE de l'immeuble, la phrase ne parle que de la consommation : « Consommation en énergie primaire pour un usage standard : … ».
+  - dessous, en petit : « Consommation en énergie primaire et coût pour un usage standard : chauffage, eau chaude, climatisation, éclairage et ventilation. » ; pour le DPE de l'immeuble, ou un DPE affiché de type immeuble, la phrase ne parle que de la consommation : « Consommation en énergie primaire pour un usage standard : … ».
 - Pour un immeuble qui a un DPE de l'immeuble ou des appartements diagnostiqués :
   - au-dessus des colonnes, une note dit d'où viennent les informations : « **Isolation, chauffage et consommation viennent du dernier DPE d'appartement**, du 17/02/2023. Les autres logements peuvent être différents. » ou « **Isolation, chauffage et consommation viennent du DPE de l'immeuble**, du 08/01/2026. » ; sans date, « …, non daté. ». Pas de note quand c'est le DPE affiché ;
   - chaque barre des deux échelles porte à sa droite le nombre d'appartements diagnostiqués de cette lettre (« 3 appartements », « 1 appartement ») ; une barre sans appartement n'a pas de nombre. Un lecteur d'écran entend « Étiquette énergie D : 3 appartements diagnostiqués » ;

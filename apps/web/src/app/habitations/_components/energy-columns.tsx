@@ -55,7 +55,7 @@ function DiagnosisAndConsumption({ top, described }: EnergyColumnsProps) {
         <RowsGroup
           title={consumptionTitle(described)}
           rows={consumptionRows(described)}
-          footnote={consumptionFootnote(described.origin)}
+          footnote={consumptionFootnote(described)}
         />
       )}
     </div>

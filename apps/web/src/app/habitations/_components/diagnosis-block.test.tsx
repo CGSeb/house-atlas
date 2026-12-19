@@ -35,6 +35,9 @@ const pyrenees: DwellingDiagnosis = {
 const WITH_COST =
   'Consommation en énergie primaire et coût pour un usage standard : chauffage, eau chaude, climatisation, éclairage et ventilation.';
 
+const PER_SQUARE_METER_ONLY =
+  'Consommation en énergie primaire pour un usage standard : chauffage, eau chaude, climatisation, éclairage et ventilation.';
+
 const ABOUT_THE_DPE =
   'Le DPE estime la consommation d’énergie d’un logement (étiquette énergie) et ses émissions de gaz à effet de serre (étiquette climat), de A, la meilleure, à G.';
 
@@ -194,12 +197,18 @@ describe('DiagnosisBlock', () => {
     expect(energyRows('Le diagnostic')[0]).toBe('DateDPE non daté');
   });
 
-  it('marks « cet immeuble » for a DPE shown of a whole building', () => {
+  it('marks « cet immeuble » for a DPE shown of a whole building, without its cost', () => {
     showEnergy({ ...florealDiagnosis, buildingType: 'immeuble' });
 
     expect(marked(scale(/^Étiquette énergie : D/))).toBe('◀ cet immeuble');
     expect(energyGroups()[1]).toBe('Ce que l’immeuble consomme');
     expect(originNote()).toBeUndefined();
+    expect(energyRows('Ce que l’immeuble consomme')[1]).toBe(
+      'Coût annuel estiméNon estimé pour un immeuble entier',
+    );
+    const consumption = energyGroup('Ce que l’immeuble consomme');
+    expect(within(consumption).getByText(PER_SQUARE_METER_ONLY)).toBeDefined();
+    expect(within(consumption).queryByText(WITH_COST)).toBeNull();
   });
 
   it('says « Aucun DPE publié » then the electricity without a DPE', () => {

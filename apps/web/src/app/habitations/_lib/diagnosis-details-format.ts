@@ -122,10 +122,14 @@ export const consumptionLabel = (
     ? null
     : `${formatWholeNumber(perSquareMeter)} kWh/m²/an`;
 
-export function annualCostLabel(
-  cost: number | null,
-  origin: DescribedOrigin,
-): string | null {
-  if (origin === 'building') return BUILDING_COST;
+export const describesWholeBuilding = ({
+  origin,
+  buildingType,
+}: Pick<DescribedDiagnosis, 'origin' | 'buildingType'>): boolean =>
+  origin === 'building' || buildingType === 'immeuble';
+
+export function annualCostLabel(described: DescribedDiagnosis): string | null {
+  if (describesWholeBuilding(described)) return BUILDING_COST;
+  const cost = described.details.annualCost;
   return cost === null ? null : `Environ ${formatWholeNumber(cost)} € par an`;
 }

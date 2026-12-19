@@ -5,6 +5,7 @@ import {
   NOT_FILLED,
   airConditioningLabel,
   annualCostLabel,
+  describesWholeBuilding,
   consumptionLabel,
   insulationLabel,
   summerComfortLabel,
@@ -60,8 +61,8 @@ function consumingSubject({
 export const consumptionTitle = (described: DescribedDiagnosis): string =>
   `Ce que ${consumingSubject(described)} consomme`;
 
-export const consumptionFootnote = (origin: DescribedOrigin): string =>
-  origin === 'building'
+export const consumptionFootnote = (described: DescribedDiagnosis): string =>
+  describesWholeBuilding(described)
     ? `Consommation en énergie primaire pour un usage standard : ${USES}`
     : `Consommation en énergie primaire et coût pour un usage standard : ${USES}`;
 
@@ -79,10 +80,8 @@ export function originNote({
   return { lead: NOTE_LEADS[origin], rest: `${date}${others}` };
 }
 
-export function consumptionRows({
-  details,
-  origin,
-}: DescribedDiagnosis): EnergyRow[] {
+export function consumptionRows(described: DescribedDiagnosis): EnergyRow[] {
+  const { details } = described;
   const comfort = summerComfortLabel(details.summerComfort);
   return [
     {
@@ -93,8 +92,7 @@ export function consumptionRows({
     },
     {
       label: 'Coût annuel estimé',
-      value:
-        annualCostLabel(details.annualCost, origin) ?? NOT_FILLED.masculine,
+      value: annualCostLabel(described) ?? NOT_FILLED.masculine,
     },
     comfort === null
       ? { label: 'Confort d’été', value: NOT_FILLED.masculine }
