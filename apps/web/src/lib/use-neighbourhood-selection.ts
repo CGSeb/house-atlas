@@ -161,7 +161,7 @@ export function useNeighbourhoodSelection(onPick: () => void) {
       });
       const code = neighbourhoodCodeInUrl();
       layer.current.highlight(code);
-      if (code !== null) show(code);
+      show(code);
     },
     [select, show, onVisible, onCentre],
   );

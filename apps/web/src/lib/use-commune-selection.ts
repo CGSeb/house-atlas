@@ -104,13 +104,16 @@ function useCommunesInView() {
   return { visible, onVisible };
 }
 
-function openCommuneOfUrl(show: (commune: Pending) => void): void {
+function openCommuneOfUrl(
+  show: (commune: Pending | null) => void,
+): string | null {
   const code = communeCodeInUrl();
   if (neighbourhoodCodeInUrl() !== null) {
     writeZoneInUrl(COMMUNE_URL_PARAM, null);
-  } else if (code !== null) {
-    show({ code, name: null });
+    return null;
   }
+  show(code === null ? null : { code, name: null });
+  return code;
 }
 
 export function useCommuneSelection(onPick: () => void) {
@@ -148,7 +151,7 @@ export function useCommuneSelection(onPick: () => void) {
   const connect = useCallback(
     (map: MapLibreMap): void => {
       layer.current = connectCommunes(map, { onSelect: select, onVisible });
-      openCommuneOfUrl(show);
+      layer.current.highlight(openCommuneOfUrl(show));
     },
     [select, show, onVisible],
   );

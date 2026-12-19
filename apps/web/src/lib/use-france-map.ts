@@ -17,9 +17,11 @@ export function useFranceMap(
 
   useEffect(() => {
     if (!container.current) return;
-    // Removing a map erases the URL position, and Strict Mode mounts it twice.
     initialPosition.current ??= window.location.hash;
-    if (window.location.hash === '' && initialPosition.current !== '') {
+    const forget = window.setTimeout(() => {
+      initialPosition.current = null;
+    });
+    if (window.location.hash === '' && initialPosition.current) {
       window.history.replaceState(null, '', initialPosition.current);
     }
     const map = new MapLibreMap({
@@ -37,6 +39,7 @@ export function useFranceMap(
     connect(map);
     mapRef.current = map;
     return () => {
+      window.clearTimeout(forget);
       mapRef.current = null;
       map.remove();
     };
