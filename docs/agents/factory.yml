@@ -47,6 +47,9 @@ agents:
     shipper:
       codex: gpt-6-luna
       claude-code: haiku
+  reasoning_effort:
+    shipper:
+      codex: low
   model_aliases:
     light:
       codex: gpt-6-luna
