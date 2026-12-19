@@ -29,7 +29,7 @@ const GROUPS: FilterGroup[] = ['labels', 'periods'];
 const LEGEND_GAP_PX = 8;
 
 const toggleStyle =
-  'grid h-7 min-w-7 cursor-pointer place-items-center rounded-md px-1.5 max-panel:min-w-6 max-panel:px-1 font-bold text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[pressed=false]:line-through aria-[pressed=false]:opacity-30';
+  'grid h-7 min-w-7 cursor-pointer place-items-center rounded-md px-1.5 max-panel:min-w-6 max-panel:px-1 text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[pressed=false]:line-through aria-[pressed=false]:opacity-30';
 
 function LabelToggle({
   option,
@@ -42,7 +42,7 @@ function LabelToggle({
       type="button"
       aria-pressed={filters.labels.includes(option.value)}
       onClick={() => onChange(toggleFilter(filters, 'labels', option.value))}
-      className={`${toggleStyle} ${short ? '' : 'text-xs font-semibold'}`}
+      className={`${toggleStyle} ${short ? 'font-extrabold' : 'text-xs font-semibold'}`}
       style={{ backgroundColor: option.color }}
     >
       {short ? (
@@ -190,7 +190,7 @@ export function MapFilters({
           aria-expanded={open}
           aria-controls={open ? detailsId : undefined}
           onClick={() => setOpen(!open)}
-          className="h-7 cursor-pointer rounded-md px-2 max-panel:px-1 font-medium hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-accent"
+          className="h-7 cursor-pointer rounded-md px-2 max-panel:px-1 font-semibold hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-accent"
         >
           Filtres
         </button>

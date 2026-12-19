@@ -4,9 +4,8 @@ const VARIANTS = {
   primary:
     'border-foreground bg-foreground text-surface-raised hover:opacity-90',
   secondary:
-    'border-border bg-surface-raised text-foreground hover:bg-surface-sunken',
-  quiet:
-    'border-transparent bg-transparent text-foreground hover:bg-surface-sunken',
+    'border-foreground bg-surface-raised text-foreground hover:bg-surface-sunken',
+  quiet: 'border-transparent bg-transparent text-foreground hover:opacity-70',
 } as const;
 
 interface ButtonProps extends Omit<
@@ -18,7 +17,7 @@ interface ButtonProps extends Omit<
 }
 
 export function buttonStyle(variant: keyof typeof VARIANTS): string {
-  return `inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${VARIANTS[variant]}`;
+  return `inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md border-2 px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${VARIANTS[variant]}`;
 }
 
 export function Button({

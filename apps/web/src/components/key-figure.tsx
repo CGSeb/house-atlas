@@ -6,8 +6,8 @@ interface KeyFigureProps {
   missing?: boolean | undefined;
 }
 
-const VALUE_STYLE = 'text-key-figure leading-tight font-semibold tabular-nums';
-const MISSING_VALUE_STYLE = 'text-sm font-medium';
+const VALUE_STYLE = 'text-key-figure leading-tight font-extrabold tabular-nums';
+const MISSING_VALUE_STYLE = 'text-sm';
 
 export function KeyFigure({
   label,
@@ -24,7 +24,7 @@ export function KeyFigure({
       >
         {value}
         {unit === undefined ? null : (
-          <span className="ml-1 text-base font-medium">{unit}</span>
+          <span className="ml-1 text-base font-normal">{unit}</span>
         )}
       </p>
       {context === undefined ? null : (

@@ -42,14 +42,14 @@ export function DistributionChart({
   if (total === 0) {
     return (
       <div className="mt-3">
-        <h3 className="font-medium">{title}</h3>
+        <h3 className="font-semibold">{title}</h3>
         <p className="mt-1 text-muted">{emptyMessage}</p>
       </div>
     );
   }
   return (
     <table className="mt-3 w-full border-collapse text-left">
-      <caption className="text-left font-medium">
+      <caption className="text-left font-semibold">
         {title}{' '}
         <span className="font-normal text-muted">
           (sur {total} {unit})

@@ -26,7 +26,7 @@ function Brand({ asHeading }: { asHeading: boolean }) {
   const link = (
     <Link
       href="/"
-      className="text-lg font-bold whitespace-nowrap text-foreground no-underline"
+      className="text-lg font-extrabold whitespace-nowrap text-foreground no-underline"
     >
       House Atlas
     </Link>
@@ -97,7 +97,7 @@ function SiteNav({ onMap, children }: SiteNavProps) {
       <Link
         href={MAP_PATH}
         aria-current={onMap ? 'page' : undefined}
-        className="rounded-full px-3 py-2 font-medium text-foreground hover:bg-surface-raised aria-[current=page]:bg-surface-raised"
+        className="rounded-full px-3 py-2 font-semibold text-foreground hover:bg-surface-raised aria-[current=page]:bg-surface-raised"
       >
         Carte
       </Link>
@@ -148,7 +148,7 @@ function HeaderSearch({ onSelectAddress, prefill, onMap }: HeaderSearchProps) {
           aria-label="Rechercher une adresse"
           aria-expanded={open}
           onClick={show}
-          className="px-2.5 hover:bg-surface-raised! min-[720px]:hidden"
+          className="px-2.5 min-[720px]:hidden"
         >
           <Search aria-hidden className="size-5" />
         </Button>

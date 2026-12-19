@@ -63,7 +63,7 @@ describe('SiteHeader', () => {
     ).toBe('page');
   });
 
-  it('lays the header on the sky, with the current page and the hover on white', () => {
+  it('lays the header on the sky, with the current page and the hover of Carte on white', () => {
     render(<SiteHeader onMap onSelectAddress={selectSpy()} />);
 
     expect(screen.getByRole('banner').className).toContain('bg-sky');
@@ -73,7 +73,7 @@ describe('SiteHeader', () => {
     );
     expect(
       screen.getByRole('button', { name: 'Rechercher une adresse' }).className,
-    ).toContain('hover:bg-surface-raised!');
+    ).not.toMatch(/hover:bg-/);
   });
 
   it.each([

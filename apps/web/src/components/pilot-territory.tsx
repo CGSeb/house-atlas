@@ -70,7 +70,7 @@ export function PilotTerritory({ territory, baseMap }: PilotTerritoryProps) {
     >
       <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-border bg-surface-raised min-[720px]:grid-cols-[1.1fr_1fr]">
         <div className="p-5 min-[720px]:p-8">
-          <h2 id={titleId} className="mb-2 text-2xl font-semibold">
+          <h2 id={titleId} className="mb-2 text-2xl font-extrabold">
             Explorer le territoire pilote
           </h2>
           <TerritorySummary territory={territory} />

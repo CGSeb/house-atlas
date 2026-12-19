@@ -125,8 +125,7 @@ function MainEnergyContent({
         constructionYear={constructionYear}
       />
     );
-  if (diagnosis === null)
-    return <p className="font-medium">{MISSING.diagnosis}</p>;
+  if (diagnosis === null) return <p>{MISSING.diagnosis}</p>;
   return (
     <div className="space-y-5">
       <Scales diagnosis={diagnosis} />

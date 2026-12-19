@@ -47,7 +47,7 @@ export function pillImageExpression(
 
 function fontOf(ratio: number, selected: boolean): string {
   const family = getComputedStyle(document.body).fontFamily || 'sans-serif';
-  return `${selected ? 700 : 600} ${FONT_SIZE * ratio}px ${family}`;
+  return `${selected ? 800 : 600} ${FONT_SIZE * ratio}px ${family}`;
 }
 
 function outline(

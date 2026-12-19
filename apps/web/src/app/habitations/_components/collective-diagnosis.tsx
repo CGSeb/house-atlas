@@ -18,8 +18,9 @@ type LatestApartmentDiagnosis = NonNullable<
 export function BuildingScopeNote() {
   return (
     <span>
-      <strong>DPE du bâtiment</strong> : aucun DPE n’est publié pour cette
-      adresse, celui-ci a été établi pour une autre adresse du même bâtiment.
+      <strong className="font-semibold">DPE du bâtiment</strong> : aucun DPE
+      n’est publié pour cette adresse, celui-ci a été établi pour une autre
+      adresse du même bâtiment.
     </span>
   );
 }

@@ -55,7 +55,7 @@ function LabelPills({
           <span
             key={letter}
             aria-hidden="true"
-            className="inline-block rounded-md px-2 py-0.5 text-base font-semibold whitespace-nowrap tabular-nums"
+            className="inline-block rounded-md px-2 py-0.5 text-base font-extrabold whitespace-nowrap tabular-nums"
             style={{ backgroundColor: colors?.background, color: colors?.text }}
           >
             {count} {letter}

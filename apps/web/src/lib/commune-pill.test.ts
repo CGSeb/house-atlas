@@ -49,14 +49,14 @@ describe('the pill of a commune label', () => {
     ]);
   });
 
-  it('fills the pill of the selected commune with a ring and bold text', () => {
+  it('fills the pill of the selected commune with a ring and extra-bold text', () => {
     const drawn = stubCanvas();
     pillImage({ name: 'Balma', selected: true });
     expect(drawn).toEqual([
       { fill: '#1e3a8a' },
       { stroke: '#1e3a8a', width: 1.5 },
       { stroke: '#dbeafe', width: 2 },
-      { text: 'Balma', color: '#dbeafe', font: `700 13px ${FAMILY}` },
+      { text: 'Balma', color: '#dbeafe', font: `800 13px ${FAMILY}` },
     ]);
   });
 

@@ -29,7 +29,7 @@ export function TransitLines({ lines }: { lines: readonly TransitLine[] }) {
         return (
           <li
             key={`${mode}-${name}`}
-            className={`inline-flex h-6 items-center gap-1 rounded px-1.5 text-xs font-bold text-line-text ${color}`}
+            className={`inline-flex h-6 items-center gap-1 rounded px-1.5 text-xs font-semibold text-line-text ${color}`}
           >
             <Icon aria-hidden className="size-3.5" />
             <span className="sr-only">{modeName} </span>

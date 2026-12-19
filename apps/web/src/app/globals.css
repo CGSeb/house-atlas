@@ -59,8 +59,7 @@
   --color-line-tram: var(--line-tram);
   --color-line-cable-car: var(--line-cable-car);
   --color-line-bus: var(--line-bus);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-bricolage-grotesque);
   --text-page-title: 2rem;
   --text-section-title: 1.25rem;
   --text-key-figure: 1.75rem;
@@ -70,7 +69,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-bricolage-grotesque), system-ui, sans-serif;
 }
 
 @media (width < 45rem) {

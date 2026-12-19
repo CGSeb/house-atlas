@@ -33,7 +33,7 @@ export function FactCard({
       </span>
       <span className={`text-sm ${classes.label}`}>{label}</span>
       <span
-        className={`text-lg leading-tight font-semibold tabular-nums ${secondary ? 'text-muted' : ''}`}
+        className={`text-lg leading-tight font-extrabold tabular-nums ${secondary ? 'text-muted' : ''}`}
       >
         {value}
       </span>

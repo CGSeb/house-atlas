@@ -30,9 +30,20 @@ L'état du service n'est pas affiché quand tout va bien. Quand le service ne r�
 Le site est toujours clair, aux couleurs de « La coupe » : texte bleu nuit sur fond très pâle, en-tête couleur ciel, rouge de toit pour le choix en cours, le focus et le triangle des alertes, qui gardent leur fond et leur texte d’avertissement. Un navigateur réglé en sombre affiche la même chose, pages et carte. Il n'y a pas de sélecteur de thème.
 
 - Les liens sont de la couleur du texte, et toujours soulignés dans un texte.
-- Dans l'en-tête, couleur ciel, la page actuelle et l'élément survolé ont un fond blanc.
+- Dans l'en-tête, couleur ciel, le lien « Carte » a un fond blanc quand il est survolé ou que la carte est la page actuelle.
 - Dans une liste, la ligne choisie est écrite en rouge sur fond grisé.
-- Le bouton principal est plein, de la couleur du texte, à texte blanc.
+- Les boutons sont des rectangles aux coins arrondis. Le bouton principal est plein, de la couleur du texte, à texte blanc ; le bouton secondaire est blanc, au contour épais de la couleur du texte ; un bouton discret, comme « Fermer » ou la loupe, n’a ni fond ni contour et pâlit au survol. Au clavier, un contour rouge entoure le bouton qui a le focus.
+- Le champ « Rechercher une adresse » est un rectangle blanc aux coins arrondis, au contour épais de la couleur du texte.
+
+## Typographie
+
+Tout le site est écrit en Bricolage Grotesque, servie par le site lui-même, en trois graisses :
+
+- très grasse pour la marque, les titres de page et de section, les valeurs en grand et les lettres des étiquettes énergie ;
+- grasse pour les boutons, les liens d’action, l’onglet choisi et les titres de groupe ;
+- normale pour le reste.
+
+Les chiffres clés sont en chiffres tabulaires, alignés d’une ligne à l’autre.
 
 ## Accessibilité
 
