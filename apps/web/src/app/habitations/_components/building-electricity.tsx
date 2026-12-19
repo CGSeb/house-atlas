@@ -107,12 +107,9 @@ export function BuildingElectricity(props: BuildingElectricityProps) {
   return (
     <section
       aria-labelledby={titleId}
-      className="grid grid-cols-1 gap-x-12 gap-y-4 min-[960px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+      className="grid grid-cols-1 gap-x-12 gap-y-4 min-[960px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[960px]:grid-rows-[auto_1fr]"
     >
-      <h3
-        id={titleId}
-        className="text-section-title font-extrabold min-[960px]:col-span-2"
-      >
+      <h3 id={titleId} className="text-section-title font-extrabold">
         Électricité réellement consommée
       </h3>
       <ElectricityContent {...props} />
