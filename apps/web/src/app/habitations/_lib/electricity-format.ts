@@ -1,5 +1,5 @@
 import type { BuildingElectricity } from '@house-atlas/shared';
-import { formatWholeNumber } from '@/lib/count-format';
+import { formatWholeNumber, plural } from '@/lib/count-format';
 
 type ElectricityYear = BuildingElectricity['years'][number];
 
@@ -16,11 +16,11 @@ export const ELECTRICITY_NOTES = {
 export const kilowattHoursLabel = (value: number): string =>
   `${formatWholeNumber(value)} kWh`;
 
-export const perDwellingLabel = (value: number): string =>
-  `${kilowattHoursLabel(value)} par logement et par an`;
-
 export const meteredDetail = ({ meterCount, year }: ElectricityYear): string =>
-  `Moyenne de ${formatWholeNumber(meterCount)} compteurs résidentiels en ${year}, appareils compris`;
+  `par logement en ${year}, en moyenne sur ${plural(meterCount, 'compteur', 'compteurs')}.`;
+
+export const estimateLabel = (value: number): string =>
+  `Estimation des DPE : ${kilowattHoursLabel(value)}`;
 
 export const estimateDetail = (diagnosisCount: number): string =>
   `Moyenne de ${formatWholeNumber(diagnosisCount)} DPE d’appartement, chauffage et eau chaude électriques`;
@@ -28,3 +28,6 @@ export const estimateDetail = (diagnosisCount: number): string =>
 export const latestFirst = (
   years: BuildingElectricity['years'],
 ): ElectricityYear[] => years.toSorted((a, b) => b.year - a.year);
+
+export const barShare = (value: number, maximum: number): number =>
+  maximum > 0 ? Math.max(0, (value / maximum) * 100) : 0;

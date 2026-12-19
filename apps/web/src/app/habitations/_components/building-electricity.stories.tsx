@@ -43,39 +43,77 @@ export default meta;
 
 type Story = StoryObj<typeof BuildingElectricity>;
 
+const WIDE = { viewport: { value: 'wide', isRotated: false } };
+const PHONE = { viewport: { value: 'phone', isRotated: false } };
+
+const WITH_ESTIMATE = { details: details({}) };
+const WITHOUT_ESTIMATE = {
+  details: details({ diagnosisEstimate: null }),
+};
+const ONE_YEAR = {
+  details: details({
+    years: [{ year: 2019, meterCount: 1, perDwelling: 980 }],
+  }),
+};
+const GROUP = { details: details({}, 3) };
+
 export const WithEstimateAndYears: Story = {
-  args: { details: details({}) },
+  args: WITH_ESTIMATE,
+  globals: WIDE,
+};
+
+export const WithEstimateAndYearsOnAPhone: Story = {
+  args: WITH_ESTIMATE,
+  globals: PHONE,
 };
 
 export const WithoutEstimate: Story = {
-  args: { details: details({ diagnosisEstimate: null }) },
+  args: WITHOUT_ESTIMATE,
+  globals: WIDE,
 };
 
-export const OneYear: Story = {
-  args: {
-    details: details({
-      years: [{ year: 2019, meterCount: 12, perDwelling: 980 }],
-    }),
-  },
+export const WithoutEstimateOnAPhone: Story = {
+  args: WITHOUT_ESTIMATE,
+  globals: PHONE,
 };
 
-export const GroupOfBuildings: Story = {
-  args: { details: details({}, 3) },
-};
+export const OneYear: Story = { args: ONE_YEAR, globals: WIDE };
 
-export const OnAPhone: Story = {
-  ...WithEstimateAndYears,
-  globals: { viewport: { value: 'mobile1', isRotated: false } },
+export const OneYearOnAPhone: Story = { args: ONE_YEAR, globals: PHONE };
+
+export const GroupOfBuildings: Story = { args: GROUP, globals: WIDE };
+
+export const GroupOfBuildingsOnAPhone: Story = {
+  args: GROUP,
+  globals: PHONE,
 };
 
 export const WithoutBuilding: Story = {
   args: { rnbId: null, details: null },
+  globals: WIDE,
+};
+
+export const WithoutBuildingOnAPhone: Story = {
+  args: { rnbId: null, details: null },
+  globals: PHONE,
 };
 
 export const UnknownToBdnb: Story = {
   args: { details: null },
+  globals: WIDE,
+};
+
+export const UnknownToBdnbOnAPhone: Story = {
+  args: { details: null },
+  globals: PHONE,
 };
 
 export const WithoutConsumption: Story = {
   args: { details: details(null) },
+  globals: WIDE,
+};
+
+export const WithoutConsumptionOnAPhone: Story = {
+  args: { details: details(null) },
+  globals: PHONE,
 };
