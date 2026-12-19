@@ -6,7 +6,7 @@ Un quartier est une zone IRIS de l'Insee : le découpage statistique des commune
 
 ## Vue quartier sur la carte
 
-- Du zoom 10 jusqu'au zoom 14, la carte dessine les contours des quartiers du territoire couvert à la place des bâtiments.
+- Du zoom 10 jusqu'au zoom 14, la carte dessine les contours des quartiers du territoire couvert, tracés à l'encre du site avec un léger remplissage, à la place des bâtiments.
 - Le panneau de la carte donne alors les « Quartiers visibles » : chaque quartier à l'écran, sans limite de nombre, avec sa commune, son nombre de bâtiments, une petite barre de ses étiquettes DPE (grise s'il n'a aucun DPE publié) et le prix médian au m² de ses appartements quand il repose sur au moins 5 ventes ; sinon, aucun prix.
 - Tant que ses chiffres se chargent, ou si le service ne répond pas, un quartier garde son nom et sa commune, sans chiffre et sans message.
 - Sans quartier à l'écran, le panneau invite à zoomer sur le territoire pilote ; quand des communes sont listées au-dessus (voir [Communes](communes.md)), il dit « Zoomez pour voir les quartiers de ces communes. ».

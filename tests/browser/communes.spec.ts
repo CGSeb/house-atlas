@@ -15,9 +15,9 @@ import {
 const COMMUNES_VIEW = '#11/43.57/1.48';
 const BALMA_LABEL = { lon: 1.50316, lat: 43.61056 };
 const BALMA_CLOSE_VIEW = '#15/43.61056/1.50316';
-const OUTLINE = '#1d4ed8';
-const PILL_LIGHT = '#dbeafe';
-const PILL_NAVY = '#1e3a8a';
+const OUTLINE = '#1c2b30';
+const PILL_LIGHT = '#ffffff';
+const PILL_INK = '#1c2b30';
 const PILL_RADIUS_PX = 40;
 const MIN_PILL_CHANGE = 100;
 const MIN_EDGE_PIXELS = 60;
@@ -77,13 +77,16 @@ test('Lien direct vers une commune', async ({ page }) => {
 });
 
 test('Contour de la commune absent au zoom 15', async ({ page }) => {
+  await page.goto(`/carte${BALMA_CLOSE_VIEW}`);
+  await waitForMapIdle(page);
+  const withoutSelection = await pixelsOfColor(page, OUTLINE);
   await page.goto(`/carte?commune=31044${BALMA_CLOSE_VIEW}`);
   await waitForMapIdle(page);
   await expect(
     communePanel(page).getByRole('heading', { name: 'Balma', exact: true }),
   ).toBeVisible();
   await expect(page).toHaveURL(`/carte?commune=31044${BALMA_CLOSE_VIEW}`);
-  expect(await pixelsOfColor(page, OUTLINE)).toBe(0);
+  expect(await pixelsOfColor(page, OUTLINE)).toBe(withoutSelection);
 });
 
 test('Voir sur la carte depuis la page de la commune', async ({ page }) => {
@@ -113,19 +116,19 @@ test('Voir sur la carte depuis la page de la commune', async ({ page }) => {
   }
 });
 
-test('La pastille choisie passe au bleu marine', async ({ page }) => {
+test('La pastille choisie passe à l’encre', async ({ page }) => {
   await page.goto(`/carte${COMMUNES_VIEW}`);
   await waitForMapIdle(page);
   await expect(communeList(page)).toBeVisible();
   const around = (hex: string) =>
     pixelsOfColorAround(page, hex, BALMA_LABEL, PILL_RADIUS_PX);
   const lightBefore = await around(PILL_LIGHT);
-  const navyBefore = await around(PILL_NAVY);
+  const inkBefore = await around(PILL_INK);
   expect(lightBefore).toBeGreaterThan(MIN_PILL_CHANGE);
   await clickMap(page, BALMA_LABEL);
   await expect(communePanel(page)).toBeVisible();
   await expect
-    .poll(() => around(PILL_NAVY))
-    .toBeGreaterThan(navyBefore + MIN_PILL_CHANGE);
+    .poll(() => around(PILL_INK))
+    .toBeGreaterThan(inkBefore + MIN_PILL_CHANGE);
   expect(await around(PILL_LIGHT)).toBeLessThan(lightBefore);
 });

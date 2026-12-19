@@ -16,8 +16,8 @@ La carte sert à situer une adresse, parcourir les bâtiments et comparer les qu
 - Appuyer sur « Vue 3D » incline la carte à 60° sans changer son centre, son zoom ni son orientation (sans animation quand le navigateur demande de réduire les animations), et le bouton devient enfoncé. Appuyer de nouveau remet la carte à plat, le nord en haut.
 - La carte est en 3D dès qu'elle est inclinée d'au moins 1°, quelle que soit la façon de l'incliner (le bouton, un clic droit glissé, deux doigts), et le bouton l'indique.
 - La boussole remet le nord en haut sans remettre la carte à plat.
-- En 3D, à partir du zoom 14, chaque bâtiment monte à sa hauteur, toujours de la couleur de son étiquette énergie (gris sans DPE publié), légèrement transparent. Un bâtiment dont la hauteur n'est pas connue et ne peut pas être estimée reste à plat, à sa couleur. À plat, la carte ne change pas.
-- En 3D, les filtres masquent les bâtiments comme à plat, un clic sur un bâtiment (façade ou toit) le sélectionne, et la liste « Bâtiments visibles » suit la même règle. Le bâtiment sélectionné est un volume gris très foncé, entouré au sol d'un contour blanc épais.
+- En 3D, à partir du zoom 14, chaque bâtiment monte à sa hauteur, toujours de la couleur de son étiquette énergie (blanc cassé sans DPE publié), légèrement transparent. Un bâtiment dont la hauteur n'est pas connue et ne peut pas être estimée reste à plat, à sa couleur. À plat, la carte ne change pas.
+- En 3D, les filtres masquent les bâtiments comme à plat, un clic sur un bâtiment (façade ou toit) le sélectionne, et la liste « Bâtiments visibles » suit la même règle. Le bâtiment sélectionné est un volume très foncé, de la couleur de l'encre du site, entouré au sol d'un contour blanc épais.
 - Au clavier, « Vue 3D » se trouve dans la carte, après les boutons de zoom et de boussole, et s'active avec Entrée ou Espace.
 
 ## Mise en page
@@ -37,7 +37,7 @@ La carte sert à situer une adresse, parcourir les bâtiments et comparer les qu
 
 ## Bâtiments
 
-- À partir du zoom 14, la carte dessine chaque bâtiment du territoire couvert, coloré selon l'étiquette énergie de son dernier DPE publié, de A (vert) à G (rouge). Un bâtiment sans DPE publié est gris.
+- À partir du zoom 14, la carte dessine chaque bâtiment du territoire couvert, coloré selon l'étiquette énergie de son dernier DPE publié, de A (vert) à G (rouge). Un bâtiment sans DPE publié est blanc cassé. À plat, chaque bâtiment est cerné d'un fin contour encre.
 - Seuls comptent ici les DPE rattachés à un bâtiment : un DPE qui n'est connu que par son adresse apparaît sur la fiche de l'adresse, pas sur la carte.
 - Cliquer un bâtiment le met en évidence et remplace le contenu du panneau par « Bâtiment sélectionné » :
   - en titre, sa première adresse et le nombre de ses autres adresses (« +3 adresses »), ou « Aucune adresse » ;
@@ -50,7 +50,7 @@ La carte sert à situer une adresse, parcourir les bâtiments et comparer les qu
 
 ## Légende et filtres
 
-- La légende est une barre posée en bas de la carte, centrée sur sa largeur. Elle donne les étiquettes A à G, chacune sur sa couleur, et « Sans DPE publié » sur le gris.
+- La légende est une barre posée en bas de la carte, centrée sur sa largeur. Elle donne les étiquettes A à G, chacune sur sa couleur, et « Sans DPE publié » sur le blanc cassé, avec un fin contour.
 - Chaque étiquette est un bouton qui masque ou rend ses bâtiments ; une étiquette masquée est barrée et pâlie.
 - En vue quartier, la barre ajoute « Zoomez pour voir les bâtiments ».
 - Le bouton « Filtres » de la barre ouvre les périodes de construction : « Avant 1949 », « 1949 à 1974 », « 1975 à 2000 », « 2001 à 2012 », « 2013 et après », « Année inconnue ». Ce sont les mêmes périodes que sur la fiche d'un quartier. La période vient de l'année indiquée dans le DPE. On y trouve aussi l'explication des couleurs, « Tout afficher », qui retire tous les filtres, la source des DPE et l'origine des hauteurs de la vue 3D : la Base de données nationale des bâtiments (BDNB), une estimation à 3 m par niveau sans hauteur connue, et un bâtiment à plat sans l'un ni l'autre.

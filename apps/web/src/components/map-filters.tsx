@@ -1,5 +1,6 @@
 'use client';
 
+import { NO_DPE_BUILDING_COLOR } from '@/lib/map-colors';
 import { type RefObject, useId, useEffect, useRef, useState } from 'react';
 import {
   ENERGY_OPTIONS,
@@ -42,7 +43,7 @@ function LabelToggle({
       type="button"
       aria-pressed={filters.labels.includes(option.value)}
       onClick={() => onChange(toggleFilter(filters, 'labels', option.value))}
-      className={`${toggleStyle} ${short ? 'font-extrabold' : 'text-xs font-semibold'}`}
+      className={`${toggleStyle} ${short ? 'font-extrabold' : 'text-xs font-semibold'} ${option.color === NO_DPE_BUILDING_COLOR ? 'border border-border' : ''}`}
       style={{ backgroundColor: option.color }}
     >
       {short ? (
@@ -91,7 +92,8 @@ function FilterDetails({ id, filters, onChange }: GroupProps & { id: string }) {
     >
       <p className="text-muted">
         Étiquette énergie du DPE (diagnostic de performance énergétique), de A
-        (économe) à G (énergivore). Les bâtiments sans DPE publié sont en gris.
+        (économe) à G (énergivore). Les bâtiments sans DPE publié sont en blanc
+        cassé.
       </p>
       <PeriodGroup filters={filters} onChange={onChange} />
       {filtered ? (

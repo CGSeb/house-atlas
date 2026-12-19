@@ -154,3 +154,33 @@ export async function pixelsOfColorAround(
   });
   return pixelsOfColorIn(page, png, hex);
 }
+
+export async function colorAt(
+  page: Page,
+  place: Place,
+): Promise<readonly [number, number, number]> {
+  const box = await mapRegion(page).boundingBox();
+  if (box === null) {
+    throw new Error('the map is not on the page');
+  }
+  const point = pagePoint(parseMapView(page.url()), box, place);
+  const png = await page.screenshot({
+    clip: {
+      x: Math.floor(point.x),
+      y: Math.floor(point.y),
+      width: 1,
+      height: 1,
+    },
+  });
+  return page.evaluate(async (base64) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${base64}`;
+    await image.decode();
+    const canvas = new OffscreenCanvas(image.width, image.height);
+    const context = canvas.getContext('2d');
+    context?.drawImage(image, 0, 0);
+    const [red = 0, green = 0, blue = 0] =
+      context?.getImageData(0, 0, 1, 1).data ?? [];
+    return [red, green, blue] as const;
+  }, png.toString('base64'));
+}

@@ -1,6 +1,8 @@
 import type { ExpressionSpecification } from 'maplibre-gl';
 
-export const COMMUNE_COLOR = '#1d4ed8';
+import { INK_COLOR } from '@/lib/map-colors';
+
+export const COMMUNE_COLOR = INK_COLOR;
 
 const PILL_PREFIX = 'commune-pill';
 const PILL_ID = /^commune-pill:([01]):(.+)$/;
@@ -9,8 +11,8 @@ const PADDING_X = 8;
 const HEIGHT = 24;
 const BORDER = 1.5;
 const RING = 2;
-const PILL_LIGHT = '#dbeafe';
-const PILL_NAVY = '#1e3a8a';
+const PILL_LIGHT = '#ffffff';
+const PILL_NAVY = INK_COLOR;
 
 export interface PillImage {
   data: ImageData;

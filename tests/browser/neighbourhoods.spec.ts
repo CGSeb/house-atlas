@@ -8,7 +8,7 @@ import {
 
 const PECHBUSQUE_VIEW = '/carte#13/43.5265/1.458';
 const PECHBUSQUE_AWAY_FROM_ITS_LABEL = { lon: 1.458, lat: 43.5225 };
-const NEIGHBOURHOOD_OUTLINE = '#1d4ed8';
+const NEIGHBOURHOOD_OUTLINE = '#1c2b30';
 const OFFLINE_PLAN_OVER_BALMA = '#c3a5be';
 
 test('Clic sur un quartier', async ({ page }) => {

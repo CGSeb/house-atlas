@@ -4,7 +4,8 @@ import type {
   MapMouseEvent,
 } from 'maplibre-gl';
 import { z } from 'zod';
-import { ENERGY_COLORS, NO_LABEL_COLOR } from '@/lib/energy-labels';
+import { ENERGY_COLORS } from '@/lib/energy-labels';
+import { INK_COLOR, NO_DPE_BUILDING_COLOR } from '@/lib/map-colors';
 import { type MapFilters, NO_FILTER, layerFilter } from '@/lib/map-filters';
 
 const SOURCE_ID = 'buildings';
@@ -17,7 +18,7 @@ export const BUILDING_LAYER_IDS = [
 ] as const;
 /** Buildings are drawn from this zoom; below it, the map shows neighbourhoods. */
 export const BUILDINGS_MIN_ZOOM = 14;
-const SELECTED_COLOR = '#111827';
+const SELECTED_COLOR = INK_COLOR;
 const HIGHLIGHT_LAYERS = [
   { id: 'buildings-selected-casing', color: '#ffffff', width: 7 },
   { id: 'buildings-selected', color: SELECTED_COLOR, width: 3.5 },
@@ -49,7 +50,7 @@ const LABEL_COLOR: ExpressionSpecification = [
   ENERGY_COLORS.F,
   'G',
   ENERGY_COLORS.G,
-  NO_LABEL_COLOR,
+  NO_DPE_BUILDING_COLOR,
 ];
 
 const RENDER_HEIGHT: ExpressionSpecification = [
@@ -139,7 +140,7 @@ function addBuildings(
     filter,
     paint: {
       'fill-opacity': 0.8,
-      'fill-outline-color': '#4b5563',
+      'fill-outline-color': INK_COLOR,
       'fill-color': LABEL_COLOR,
     },
   });

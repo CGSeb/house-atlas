@@ -178,7 +178,7 @@ describe('FranceMap 3D view', () => {
       value: [
         'case',
         ['==', ['get', 'rnb_id'], ''],
-        '#111827',
+        '#1c2b30',
         expect.arrayContaining(['match']),
       ],
     });
@@ -197,7 +197,7 @@ describe('FranceMap 3D view', () => {
       value: [
         'case',
         ['==', ['get', 'rnb_id'], '1K3ZEF251TEQ'],
-        '#111827',
+        '#1c2b30',
         expect.arrayContaining(['match']),
       ],
     });

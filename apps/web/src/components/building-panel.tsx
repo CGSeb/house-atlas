@@ -3,7 +3,8 @@ import { type RefObject, useEffect, useRef } from 'react';
 import { DwellingLink } from '@/components/dwelling-link';
 import { PanelBody, PanelHeader } from '@/components/map-panel';
 import { drawnHeightLabel } from '@/lib/building-height';
-import { NO_LABEL_COLOR, labelColors } from '@/lib/energy-labels';
+import { labelColors } from '@/lib/energy-labels';
+import { NO_DPE_BUILDING_COLOR } from '@/lib/map-colors';
 import { MISSING } from '@/lib/missing-data';
 import {
   type BuildingSelection,
@@ -29,9 +30,9 @@ function LargeLabel({ label }: { label: string | null }) {
     <div className="flex items-center gap-4">
       <span
         aria-hidden="true"
-        className="grid size-14 shrink-0 place-items-center rounded-lg text-3xl font-extrabold"
+        className={`grid size-14 shrink-0 place-items-center rounded-lg text-3xl font-extrabold ${colors === undefined ? 'border border-border' : ''}`}
         style={{
-          backgroundColor: colors?.background ?? NO_LABEL_COLOR,
+          backgroundColor: colors?.background ?? NO_DPE_BUILDING_COLOR,
           color: colors?.text ?? '#000000',
         }}
       >
@@ -45,7 +46,7 @@ function LargeLabel({ label }: { label: string | null }) {
         </p>
         <p className="text-muted">
           {colors === undefined
-            ? 'Le bâtiment est gris sur la carte.'
+            ? 'Le bâtiment est blanc cassé sur la carte.'
             : 'Dernier DPE publié du bâtiment.'}
         </p>
       </div>
