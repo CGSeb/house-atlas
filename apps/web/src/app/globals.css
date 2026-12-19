@@ -45,6 +45,7 @@
   --facade-pink: #e9a88f;
   --facade-sage: #9db7a0;
   --roof-slate: #5c6e76;
+  --lawn: #bfd4a4;
 }
 
 @theme inline {
@@ -91,6 +92,7 @@
   --color-facade-pink: var(--facade-pink);
   --color-facade-sage: var(--facade-sage);
   --color-roof-slate: var(--roof-slate);
+  --color-lawn: var(--lawn);
   --font-sans: var(--font-bricolage-grotesque);
   --text-page-title: 2rem;
   --text-section-title: 1.25rem;

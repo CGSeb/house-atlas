@@ -1,17 +1,12 @@
 import type { Neighbourhood } from '@house-atlas/shared';
 import { formatWholeNumber } from '@/lib/count-format';
-import { NO_LABEL_COLOR, energyColor } from '@/lib/energy-labels';
+import { NO_LABEL_COLOR, energyColor, labelShare } from '@/lib/energy-labels';
 
 type EnergyLabels = Neighbourhood['energyLabels'];
 
 interface EnergyLabelBarProps {
   energyLabels: EnergyLabels;
   emptyMessage: string;
-}
-
-function shareOf(count: number, total: number): string {
-  const percent = Math.round((count / total) * 100);
-  return count > 0 && percent === 0 ? '< 1 %' : `${percent} %`;
 }
 
 function Segments({ energyLabels }: { energyLabels: EnergyLabels }) {
@@ -56,7 +51,7 @@ export function EnergyLabelBar({
         {counts.map(({ label, count }) => (
           <li key={label}>
             <span className="font-semibold">{label}</span>{' '}
-            {formatWholeNumber(count)} ({shareOf(count, diagnoses)})
+            {formatWholeNumber(count)} ({labelShare(count, diagnoses)})
           </li>
         ))}
       </ul>
