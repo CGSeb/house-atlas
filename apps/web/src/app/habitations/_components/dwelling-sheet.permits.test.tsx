@@ -6,15 +6,11 @@ import {
   florealDwelling,
   stubSheetApi,
 } from '../../../../test/dwelling-fixtures';
-import { resetFake } from '../../../../test/maplibre-fake';
 import { alertTexts } from '../../../../test/sheet-reading';
 import { DwellingSheet } from './dwelling-sheet';
 
-vi.mock('maplibre-gl', () => import('../../../../test/maplibre-fake'));
-
 const afterEachTest = () => {
   cleanup();
-  resetFake();
   vi.unstubAllGlobals();
 };
 

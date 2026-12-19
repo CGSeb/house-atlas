@@ -11,7 +11,6 @@ import {
   florealDwelling,
   stubSheetApi,
 } from '../../../../test/dwelling-fixtures';
-import { resetFake } from '../../../../test/maplibre-fake';
 import {
   alertTexts,
   dimmedLetters,
@@ -25,8 +24,6 @@ import {
   tileText,
 } from '../../../../test/sheet-reading';
 import { DwellingSheet } from './dwelling-sheet';
-
-vi.mock('maplibre-gl', () => import('../../../../test/maplibre-fake'));
 
 const ENERGY_C = 'Étiquette énergie : C, sur une échelle de A à G';
 const CLIMATE_B = 'Étiquette climat : B, sur une échelle de A à G';
@@ -53,7 +50,6 @@ function show(dwelling: Dwelling) {
 describe('DwellingSheet of a building with its own DPE', () => {
   afterEach(() => {
     cleanup();
-    resetFake();
     vi.unstubAllGlobals();
   });
 
@@ -193,7 +189,6 @@ describe('DwellingSheet of a building with its own DPE', () => {
 describe('DwellingSheet of a building whose DPE lacks a label', () => {
   afterEach(() => {
     cleanup();
-    resetFake();
     vi.unstubAllGlobals();
   });
 
@@ -307,7 +302,6 @@ describe('DwellingSheet of a building whose DPE lacks a label', () => {
 describe('DwellingSheet of a house', () => {
   afterEach(() => {
     cleanup();
-    resetFake();
     vi.unstubAllGlobals();
   });
 

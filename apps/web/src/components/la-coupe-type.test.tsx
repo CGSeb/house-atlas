@@ -85,7 +85,6 @@ describe('the La coupe type and buttons', () => {
             { id: 'energie', label: 'Énergie' },
           ]}
           selected="maison"
-          vertical={false}
           onChoose={() => undefined}
         />
       </>,

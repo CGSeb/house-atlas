@@ -13,7 +13,6 @@ import {
   stubSheetApi,
   withoutDiagnosis,
 } from '../../../../test/dwelling-fixtures';
-import { resetFake } from '../../../../test/maplibre-fake';
 import {
   CLOSING_GROUPS,
   ELECTRICITY_GROUP,
@@ -21,8 +20,6 @@ import {
   energyGroups,
 } from '../../../../test/sheet-reading';
 import { DwellingSheet } from './dwelling-sheet';
-
-vi.mock('maplibre-gl', () => import('../../../../test/maplibre-fake'));
 
 function show(dwelling: Dwelling) {
   stubSheetApi({ risks: quietRisks });
@@ -91,7 +88,6 @@ const buildingDiagnosis = {
 describe('DwellingSheet heating, insulation and consumption', () => {
   afterEach(() => {
     cleanup();
-    resetFake();
     vi.unstubAllGlobals();
   });
 

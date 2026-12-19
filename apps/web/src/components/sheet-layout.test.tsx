@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
 import {
   type MockInstance,
   afterEach,
@@ -8,6 +14,7 @@ import {
   it,
   vi,
 } from 'vitest';
+import { Section } from './section';
 import { SheetLayout } from './sheet-layout';
 
 const TABS = [
@@ -15,22 +22,14 @@ const TABS = [
   { id: 'risques', label: 'Risques', panel: <p>Bloc risques</p> },
 ];
 
+const COLUMN = 'mx-auto w-full max-w-[1200px] px-4 min-[720px]:px-6';
+
 interface Boxes {
   bar: number;
-  column: number;
   panels: number;
 }
 
-function stubMatchMedia(desktop: boolean): void {
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: desktop,
-    media: query,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-  }));
-}
-
-function renderAt({ bar, column, panels }: Boxes) {
+function renderLayout(tabs: Parameters<typeof SheetLayout>[0]['tabs'] = TABS) {
   render(
     <SheetLayout
       header={<h1>Fiche</h1>}
@@ -40,16 +39,18 @@ function renderAt({ bar, column, panels }: Boxes) {
           <a href="#ailleurs">Ailleurs</a>
         </p>
       }
-      map={<figure aria-label="Petite carte" />}
-      tabs={TABS}
+      tabs={tabs}
     />,
   );
+}
+
+function renderAt({ bar, panels }: Boxes) {
+  renderLayout();
   const tabBar = screen.getByRole('tablist').parentElement;
   const panelList = screen.getByRole('tabpanel').parentElement;
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
     function box(this: Element) {
-      if (this === tabBar) return new DOMRect(0, bar - 40, 300, 40);
-      if (this === tabBar?.parentElement) return new DOMRect(0, column, 0, 0);
+      if (this === tabBar) return new DOMRect(0, bar - 56, 300, 56);
       if (this === panelList) return new DOMRect(0, panels, 300, 900);
       return new DOMRect();
     },
@@ -68,50 +69,39 @@ describe('SheetLayout', () => {
 
   afterEach(() => {
     cleanup();
-    vi.unstubAllGlobals();
     vi.restoreAllMocks();
     window.history.replaceState(null, '', '/');
   });
 
-  it('brings the new panel just under the tabs stuck at the top of a phone', () => {
-    stubMatchMedia(false);
-    renderAt({ bar: 40, column: 0, panels: -600 });
+  it('brings the top of the new panel against the stuck tab row', () => {
+    renderAt({ bar: 56, panels: -600 });
 
     fireEvent.click(screen.getByRole('tab', { name: 'Risques' }));
 
-    expect(scrollBy).toHaveBeenCalledWith({ top: -648 });
+    expect(scrollBy).toHaveBeenCalledWith({ top: -656 });
   });
 
-  it('brings the new panel to the top of the column stuck on desktop', () => {
-    stubMatchMedia(true);
-    renderAt({ bar: 500, column: 16, panels: -800 });
+  it('brings the new panel against the row on a keyboard move too', () => {
+    renderAt({ bar: 56, panels: -800 });
 
     fireEvent.keyDown(screen.getByRole('tab', { name: 'Énergie' }), {
-      key: 'ArrowDown',
+      key: 'ArrowRight',
     });
 
-    expect(scrollBy).toHaveBeenCalledWith({ top: -816 });
+    expect(scrollBy).toHaveBeenCalledWith({ top: -856 });
   });
 
-  it.each([
-    ['a phone', false, { bar: 400, column: 0, panels: 424 }],
-    ['desktop', true, { bar: 700, column: 380, panels: 380 }],
-  ])(
-    'leaves the page still on %s when the tabs are not stuck',
-    (_, desktop, boxes) => {
-      stubMatchMedia(desktop);
-      renderAt(boxes);
+  it('leaves the page still when the tab row is not stuck', () => {
+    renderAt({ bar: 400, panels: 400 });
 
-      fireEvent.click(screen.getByRole('tab', { name: 'Risques' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Risques' }));
 
-      expect(screen.getByRole('tabpanel').textContent).toBe('Bloc risques');
-      expect(scrollBy).not.toHaveBeenCalled();
-    },
-  );
+    expect(screen.getByRole('tabpanel').textContent).toBe('Bloc risques');
+    expect(scrollBy).not.toHaveBeenCalled();
+  });
 
   it('leaves the page still when the open tab is chosen again', () => {
-    stubMatchMedia(false);
-    renderAt({ bar: 40, column: 0, panels: -600 });
+    renderAt({ bar: 56, panels: -600 });
 
     fireEvent.click(screen.getByRole('tab', { name: 'Énergie' }));
 
@@ -120,8 +110,7 @@ describe('SheetLayout', () => {
   });
 
   it('leaves a link opened in a new tab, or to another anchor, to the browser', () => {
-    stubMatchMedia(true);
-    renderAt({ bar: 500, column: 16, panels: 16 });
+    renderAt({ bar: 500, panels: 500 });
 
     const modified = fireEvent.click(
       screen.getByRole('link', { name: 'Voir les risques' }),
@@ -136,12 +125,104 @@ describe('SheetLayout', () => {
     expect(screen.getByRole('tabpanel').textContent).toBe('Bloc énergie');
   });
 
-  it('marks the tabs vertical on desktop', () => {
-    stubMatchMedia(true);
-    renderAt({ bar: 0, column: 0, panels: 0 });
+  it('lays the tabs in one horizontal row, stuck at the top on a white band with a rule under it', () => {
+    renderLayout();
 
-    expect(screen.getByRole('tablist').getAttribute('aria-orientation')).toBe(
-      'vertical',
+    const list = screen.getByRole('tablist', { name: 'Rubriques de la fiche' });
+    const band = list.parentElement;
+    expect(list.getAttribute('aria-orientation')).toBe('horizontal');
+    expect(list.className).toContain('flex');
+    expect(list.className).toContain('overflow-x-auto');
+    expect(list.className).not.toContain('flex-col');
+    expect(list.className).toContain(COLUMN);
+    expect(band?.className.split(' ')).toEqual(
+      expect.arrayContaining([
+        'sticky',
+        'top-0',
+        'border-b',
+        'border-border',
+        'bg-surface-raised',
+      ]),
     );
+    expect(band?.className).not.toMatch(/min-\[\d+px\]:static|max-w-|mx-/);
+    expect(band?.parentElement).toBe(screen.getByRole('main'));
+  });
+
+  it('keeps the header and the summary in the 1 200 px column, scrolling with the page', () => {
+    renderLayout();
+
+    const header = screen.getByRole('heading', { level: 1, name: 'Fiche' });
+    const column = header.parentElement;
+    expect(column?.className).toContain(COLUMN);
+    expect(column?.className).not.toContain('sticky');
+    expect(screen.getByRole('main').className).not.toContain('max-w-');
+  });
+
+  it('gives the panel the whole width and aligns the current blocks on 1 200 px, with their top margin', () => {
+    renderLayout();
+
+    const panel = screen.getByRole('tabpanel');
+    expect(panel.className).not.toContain('max-w-');
+    expect(panel.parentElement?.className).not.toContain('max-w-');
+    const column = within(panel).getByText('Bloc énergie').parentElement;
+    expect(column?.className).toContain(COLUMN);
+    expect(column?.className).toContain('pt-6');
+  });
+
+  it('lets an edge-to-edge block run from one edge of the window to the other', () => {
+    renderLayout([
+      {
+        id: 'energie',
+        label: 'Énergie',
+        edgeToEdge: true,
+        panel: (
+          <Section
+            title="Énergie"
+            edgeToEdge
+            source={{ name: 'BDNB', date: '18/12/2026', details: 'BDNB.' }}
+          >
+            <figure aria-label="Dessin" />
+          </Section>
+        ),
+      },
+    ]);
+
+    const panel = screen.getByRole('tabpanel');
+    const block = within(panel).getByRole('region', { name: 'Énergie' });
+    expect(block.parentElement).toBe(panel);
+    expect(block.className).not.toMatch(/\bborder\b|\bp-|rounded/);
+    expect(
+      within(block).getByRole('heading', { name: 'Énergie' }).className,
+    ).toBe('sr-only');
+    expect(
+      within(block).getByRole('figure', { name: 'Dessin' }).parentElement,
+    ).toBe(block);
+    const source = within(block)
+      .getByText(/Source : BDNB/)
+      .closest('div');
+    expect(source?.className).toBe(COLUMN);
+  });
+
+  it('shows the lede of an edge-to-edge block, aligned on the 1 200 px column', () => {
+    renderLayout([
+      {
+        id: 'energie',
+        label: 'Énergie',
+        edgeToEdge: true,
+        panel: (
+          <Section title="Énergie" lede="Le logement en coupe." edgeToEdge>
+            <figure aria-label="Dessin" />
+          </Section>
+        ),
+      },
+    ]);
+
+    const block = within(screen.getByRole('tabpanel')).getByRole('region', {
+      name: 'Énergie',
+    });
+    const lede = within(block).getByText('Le logement en coupe.');
+    expect(lede.className).toContain(COLUMN);
+    expect(lede.className).not.toContain('sr-only');
+    expect(lede.parentElement).toBe(block);
   });
 });

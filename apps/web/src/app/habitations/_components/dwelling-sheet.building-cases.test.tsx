@@ -9,7 +9,6 @@ import {
   withCollective,
 } from '../../../../test/collective-fixtures';
 import { emptyDetails, stubSheetApi } from '../../../../test/dwelling-fixtures';
-import { resetFake } from '../../../../test/maplibre-fake';
 import {
   alertTexts,
   energyBlock,
@@ -21,8 +20,6 @@ import {
 } from '../../../../test/sheet-reading';
 import { DwellingSheet } from './dwelling-sheet';
 
-vi.mock('maplibre-gl', () => import('../../../../test/maplibre-fake'));
-
 function show(dwelling: Dwelling) {
   stubSheetApi({ risks: quietRisks });
   render(<DwellingSheet dwelling={dwelling} />);
@@ -30,7 +27,6 @@ function show(dwelling: Dwelling) {
 
 const afterEachTest = () => {
   cleanup();
-  resetFake();
   vi.unstubAllGlobals();
 };
 

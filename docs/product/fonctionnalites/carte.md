@@ -74,7 +74,7 @@ La carte sert à situer une adresse, parcourir les bâtiments et comparer les qu
 ## Limites
 
 - Aucune couche de ventes individuelles, ni de risques, ni de loyers sur la carte.
-- La vue 3D dessine des volumes à toit plat, sans relief du terrain ni ombres, et seulement sur cette carte : la carte de situation de la fiche, la page quartier et la page commune restent à plat.
+- La vue 3D dessine des volumes à toit plat, sans relief du terrain ni ombres, et seulement sur cette carte : la page quartier et la page commune restent à plat.
 - Le fond de carte lui-même ne se parcourt pas au clavier : la liste des bâtiments visibles et celle des quartiers visibles en tiennent lieu.
 - Pas de liste des bâtiments visibles à la souris, ni de recherche par critères dans le panneau, ni de largeur de panneau réglable.
 - Sur téléphone, la carte ne se recentre pas quand la feuille cache le bâtiment choisi.

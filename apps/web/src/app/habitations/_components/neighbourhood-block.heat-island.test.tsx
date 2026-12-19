@@ -12,11 +12,8 @@ import {
   florealDwelling,
   stubSheetApi,
 } from '../../../../test/dwelling-fixtures';
-import { resetFake } from '../../../../test/maplibre-fake';
 import { leChateau } from '../../../../test/neighbourhood-fixtures';
 import { DwellingSheet } from './dwelling-sheet';
-
-vi.mock('maplibre-gl', () => import('../../../../test/maplibre-fake'));
 
 const block = () =>
   screen.getByRole('region', { name: 'Quartier : Le Château' });
@@ -48,7 +45,6 @@ async function pricesLoaded(): Promise<void> {
 describe('DwellingSheet neighbourhood heat island', () => {
   afterEach(() => {
     cleanup();
-    resetFake();
     vi.unstubAllGlobals();
     window.history.replaceState(null, '', '/');
   });
