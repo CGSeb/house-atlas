@@ -69,7 +69,7 @@ describe('MapFilters', () => {
       document.getElementById(button.getAttribute('aria-controls') ?? ''),
     ).not.toBeNull();
     expect(
-      screen.getByText(/Les bâtiments sans DPE publié sont en gris/),
+      screen.getByText(/Les bâtiments sans DPE publié sont en blanc cassé/),
     ).toBeDefined();
     fireEvent.click(screen.getByRole('checkbox', { name: 'Avant 1949' }));
     expect(onChange.mock.lastCall?.[0].periods).not.toContain('avant-1949');

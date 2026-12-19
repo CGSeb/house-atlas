@@ -46,3 +46,27 @@ describe('BuildingPanel height', () => {
     },
   );
 });
+
+describe('BuildingPanel building without a diagnosis', () => {
+  afterEach(cleanup);
+
+  it('says the building is off-white on the map', () => {
+    render(
+      <BuildingPanel
+        selection={{
+          status: 'ready',
+          building: {
+            ...building,
+            energyLabel: null,
+            height: null,
+            levelCount: null,
+          },
+        }}
+        onClose={() => undefined}
+      />,
+    );
+    expect(
+      screen.getByText('Le bâtiment est blanc cassé sur la carte.'),
+    ).toBeTruthy();
+  });
+});

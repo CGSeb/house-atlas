@@ -2,10 +2,12 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import {
   clickMap,
+  colorAt,
   mapColors,
   mapOverlays,
   openVisibleBuildings,
   pixelsOfColor,
+  pixelsOfColorAround,
   waitForMapIdle,
 } from './map.ts';
 
@@ -16,7 +18,7 @@ const NEIGHBOUR_WITHOUT_DIAGNOSIS = { lon: 1.495747, lat: 43.6142 };
 const OUTSIDE_ANY_BUILDING = { lon: 1.495782, lat: 43.614103 };
 const FLOREAL_ENTRY = '14 Rue Floréal, 31130 Balma, étiquette énergie D';
 const FLOREAL_ADDRESS = '14 Rue Floréal, 31130 Balma (+3 adresses)';
-const SELECTED_OUTLINE = '#111827';
+const SELECTED_OUTLINE = '#1c2b30';
 
 function watchBuildingRequests(page: Page, rnbId: string): string[] {
   const requests: string[] = [];
@@ -158,4 +160,46 @@ test('DPE neufs sur la carte', async ({ page }) => {
       name: '11 Rue de la Bouscare, 31130 Balma, aucun DPE publié',
     }),
   ).toBeVisible();
+});
+
+const BASE_MAP_UNDER_FLOREAL = [195, 165, 190] as const;
+const COLOR_GAP = 12;
+
+function expectBlend(
+  actual: readonly number[],
+  building: readonly [number, number, number],
+): void {
+  building.forEach((value, channel) => {
+    const base = BASE_MAP_UNDER_FLOREAL[channel] ?? 0;
+    expect(
+      Math.abs((actual[channel] ?? 0) - (value * 0.8 + base * 0.2)),
+    ).toBeLessThanOrEqual(COLOR_GAP);
+  });
+}
+
+test('Couleur des bâtiments', async ({ page }) => {
+  await page.goto(FLOREAL_VIEW);
+  await waitForMapIdle(page);
+  expectBlend(await colorAt(page, FLOREAL), [0xf1, 0xe2, 0x83]);
+  expectBlend(
+    await colorAt(page, NEIGHBOUR_WITHOUT_DIAGNOSIS),
+    [0xfb, 0xf7, 0xef],
+  );
+});
+
+const OUTLINE_BLEND = '#3d434c';
+const OUTLINE_SEARCH_RADIUS_PX = 80;
+const MIN_OUTLINE_PIXELS = 20;
+
+test('Contour encre des bâtiments à plat', async ({ page }) => {
+  await page.goto(FLOREAL_VIEW);
+  await waitForMapIdle(page);
+  expect(
+    await pixelsOfColorAround(
+      page,
+      OUTLINE_BLEND,
+      FLOREAL,
+      OUTLINE_SEARCH_RADIUS_PX,
+    ),
+  ).toBeGreaterThan(MIN_OUTLINE_PIXELS);
 });

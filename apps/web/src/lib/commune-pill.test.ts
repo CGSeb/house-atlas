@@ -43,9 +43,9 @@ describe('the pill of a commune label', () => {
       pixelRatio: 1,
     });
     expect(drawn).toEqual([
-      { fill: '#dbeafe' },
-      { stroke: '#1e3a8a', width: 1.5 },
-      { text: 'Balma', color: '#1e3a8a', font: `600 13px ${FAMILY}` },
+      { fill: '#ffffff' },
+      { stroke: '#1c2b30', width: 1.5 },
+      { text: 'Balma', color: '#1c2b30', font: `600 13px ${FAMILY}` },
     ]);
   });
 
@@ -53,10 +53,10 @@ describe('the pill of a commune label', () => {
     const drawn = stubCanvas();
     pillImage({ name: 'Balma', selected: true });
     expect(drawn).toEqual([
-      { fill: '#1e3a8a' },
-      { stroke: '#1e3a8a', width: 1.5 },
-      { stroke: '#dbeafe', width: 2 },
-      { text: 'Balma', color: '#dbeafe', font: `800 13px ${FAMILY}` },
+      { fill: '#1c2b30' },
+      { stroke: '#1c2b30', width: 1.5 },
+      { stroke: '#ffffff', width: 2 },
+      { text: 'Balma', color: '#ffffff', font: `800 13px ${FAMILY}` },
     ]);
   });
 

@@ -1,6 +1,7 @@
 import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl';
 import { z } from 'zod';
 import { communeLabelAt } from '@/lib/commune-map';
+import { INK_COLOR } from '@/lib/map-colors';
 
 const SOURCE_ID = 'neighbourhoods';
 const SOURCE_LAYER = 'iris_map';
@@ -11,7 +12,7 @@ const CENTRE_LAYER_ID = 'neighbourhoods-centre';
 const MIN_ZOOM = 10;
 /** Buildings take over from this zoom. */
 const MAX_ZOOM = 14;
-const OUTLINE_COLOR = '#1d4ed8';
+const OUTLINE_COLOR = INK_COLOR;
 
 const NeighbourhoodFeatureSchema = z.object({
   code: z.string(),

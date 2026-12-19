@@ -42,7 +42,7 @@ function LabelToggle({
       type="button"
       aria-pressed={filters.labels.includes(option.value)}
       onClick={() => onChange(toggleFilter(filters, 'labels', option.value))}
-      className={`${toggleStyle} ${short ? 'font-extrabold' : 'text-xs font-semibold'}`}
+      className={`${toggleStyle} ${short ? 'font-extrabold' : 'text-xs font-semibold'} ${option.outlined === true ? 'border border-border' : ''}`}
       style={{ backgroundColor: option.color }}
     >
       {short ? (
@@ -91,7 +91,8 @@ function FilterDetails({ id, filters, onChange }: GroupProps & { id: string }) {
     >
       <p className="text-muted">
         Étiquette énergie du DPE (diagnostic de performance énergétique), de A
-        (économe) à G (énergivore). Les bâtiments sans DPE publié sont en gris.
+        (économe) à G (énergivore). Les bâtiments sans DPE publié sont en blanc
+        cassé.
       </p>
       <PeriodGroup filters={filters} onChange={onChange} />
       {filtered ? (
