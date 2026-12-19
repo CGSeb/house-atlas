@@ -4,7 +4,11 @@ import type {
   DwellingBuildingDetails,
   RenewablePotential,
 } from '@house-atlas/shared';
-import { ESTIMATE_NOTE, distanceValue } from './heat-network-format';
+import {
+  ESTIMATE_NOTE,
+  PRIORITY_NOTE,
+  distanceValue,
+} from './heat-network-format';
 import {
   hasHeritageCards,
   heritageNotes,
@@ -52,9 +56,6 @@ const AQUIFER_REASONS: Record<AquiferReasonKind, string> = {
 
 const PRIORITY_SENTENCE =
   'Le bâtiment est dans la zone de développement prioritaire du réseau.';
-
-const PRIORITY_OBLIGATION =
-  'Dans ce périmètre, se raccorder peut être obligatoire au remplacement d’un chauffage collectif : vérifiez en mairie avant de commencer.';
 
 const NO_PROTECTION =
   'Cette source n’identifie ni les sites patrimoniaux remarquables ni les sites classés ou inscrits : vérifiez en mairie avant des travaux extérieurs.';
@@ -139,7 +140,7 @@ function heatNetworkLegend(
     explanation: sentences([
       networkState(heatNetwork),
       priorityArea ? PRIORITY_SENTENCE : null,
-      priorityArea ? PRIORITY_OBLIGATION : null,
+      priorityArea ? PRIORITY_NOTE : null,
       ESTIMATE_NOTE,
     ]),
   };
