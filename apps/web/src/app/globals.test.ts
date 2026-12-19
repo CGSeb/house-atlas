@@ -40,6 +40,20 @@ const LA_COUPE = {
   sky: '#c5e2ea',
 };
 
+const DRAWINGS = {
+  grass: '#4e7f45',
+  'soil-top': '#b9804a',
+  'soil-middle': '#8e5a33',
+  'soil-deep': '#6e4426',
+  water: '#5fa3bf',
+  'wall-section': '#8c9aa0',
+  facade: '#f4e7cf',
+  insulation: '#e5c583',
+  roof: '#c8402a',
+};
+
+const MOCKUP_TINTS = ['facade-pale', 'roof-pale', 'furniture'];
+
 const TEXT_ON_SURFACE: [string, string][] = [
   ['foreground', 'background'],
   ['foreground', 'surface-raised'],
@@ -100,6 +114,8 @@ describe('design tokens', () => {
         'warning-surface',
         ...TONE_TOKENS,
         ...LINE_TOKENS,
+        ...Object.keys(DRAWINGS),
+        ...MOCKUP_TINTS,
       ].sort(),
     );
   });
@@ -109,6 +125,19 @@ describe('design tokens', () => {
       LA_COUPE,
     );
   });
+
+  it('takes the drawing colors of La coupe', () => {
+    expect(Object.fromEntries(Object.keys(DRAWINGS).map(tokenEntry))).toEqual(
+      DRAWINGS,
+    );
+  });
+
+  it.each([...Object.keys(DRAWINGS), ...MOCKUP_TINTS])(
+    'gives the drawing token %s a Tailwind color',
+    (token) => {
+      expect(css).toContain(`--color-${token}: var(--${token});`);
+    },
+  );
 
   it('has a single light theme', () => {
     expect(css).toMatch(/color-scheme:\s*light;/);
