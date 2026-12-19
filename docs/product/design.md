@@ -1,87 +1,105 @@
-# Direction de design
+# Direction de design : « La coupe »
 
-Ce document est à l'interface ce que `vision.md` est au produit : il fixe l'organisation des écrans et le langage visuel que chaque spec d'interface suit. Il part de l'audit du 20 novembre 2026 (`audit-ux/README.md`) et des maquettes de `maquettes/`, qui en sont la référence visuelle : elles s'ouvrent directement dans un navigateur.
+Ce document est à l'interface ce que `vision.md` est au produit : il fixe l'organisation des écrans et le langage visuel que chaque spec d'interface suit. Ses maquettes sont les images de `maquettes/la-coupe/`.
 
-Statut : validée le 20/11/2026 ; l'en-tête commun et les composants sont livrés (voir [Interface commune](fonctionnalites/interface-commune.md)), les specs des issues #73 à #77 mettent en œuvre le reste.
+Statut : direction validée le 19/12/2026, en cours de construction. Tant qu'une spec n'est pas livrée, l'écran garde son ancienne apparence ; `fonctionnalites/` dit ce que le site fait aujourd'hui.
 
 ## Intention
 
-House Atlas doit donner l'impression d'un **dossier clair sur une adresse**, pas d'un outil de SIG. On arrive par une adresse, on lit d'abord ce qui compte, et on va dans le détail seulement si on le veut. La carte sert à situer et à comparer, elle ne remplace pas la lecture.
+On regarde dans la maison avant d'y entrer. Chaque rubrique d'une adresse est un **dessin en coupe** : la maison ouverte, son toit, son sol, sa rue. Les informations sont des légendes posées sur ce dessin, et on lit le détail en choisissant une légende. Le dessin aide à comprendre ; il n'est jamais une donnée.
 
-## Les quatre écrans
+## Les écrans
 
-| Écran            | Rôle                                                       | Maquette                    |
-| ---------------- | ---------------------------------------------------------- | --------------------------- |
-| Accueil          | Dire ce que fait le site, chercher une adresse             | `maquettes/accueil.html`    |
-| Carte            | Situer, parcourir, comparer les quartiers et les bâtiments | `maquettes/carte.html`      |
-| Fiche habitation | Tout ce qu'on sait d'une adresse, résumé d'abord           | `maquettes/habitation.html` |
-| Fiche quartier   | Le quartier en un coup d'œil, puis prix, loyers, parc      | `maquettes/quartier.html`   |
+| Écran                 | Rôle                                                               | Maquettes                                                                                                               |
+| --------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Accueil               | Dire en une phrase ce que fait le site, chercher une adresse       | `accueil`                                                                                                               |
+| Carte                 | Situer, parcourir, comparer les quartiers et les bâtiments         | `carte`, `carte-quartiers`, `essai-carte` (essai des couleurs sur le vrai plan)                                         |
+| Fiche, premier onglet | L'essentiel d'une adresse, et ce qu'il faut savoir d'abord         | `la-maison`, `immeuble`                                                                                                 |
+| Fiche, rubriques      | Tout ce qu'on sait, rubrique par rubrique                          | `energie`, `batiment`, `renovation`, `copropriete`, `copropriete-vide`, `services`, `risques`, `quartier`, `references` |
+| Fiche d'un immeuble   | Les mêmes rubriques, avec un immeuble                              | `immeuble-energie`, `immeuble-batiment`                                                                                 |
+| Quartier, commune     | Prix, loyers, parc : mise en page actuelle, aux nouvelles couleurs | aucune                                                                                                                  |
 
-L'accueil devient une vraie page (`/`) ; la carte passe sur `/carte`. Le quartier a sa page (`/quartiers/<code>`), comme l'habitation.
+Chaque nom est une image de 1 280 px de large ; la même avec `-telephone` fait 390 px.
 
-## Organisation
+**Maquettes et specs** : pour l'aspect (formes, places, proportions), la maquette fait foi ; pour les textes, les chiffres et le comportement, la spec fait foi. Les maquettes montrent des cas réels, pas tous les cas.
 
-### En-tête commun
+## Les dessins et leurs légendes
 
-Le nom du site à gauche, la recherche au centre dès qu'on a quitté l'accueil, puis « Carte ». L'état de l'API sort de l'en-tête. Il ne s'affiche que quand quelque chose ne répond pas, sous forme d'un bandeau.
+Ces règles valent pour tous les dessins de la fiche. Une spec ne les répète pas ; elle dit seulement ses exceptions.
 
-### Carte
+### Grand écran (960 px et plus)
 
-- **Un seul panneau latéral** (400 px, à gauche), qui affiche selon le contexte :
-  - à l'échelle des quartiers, la liste des quartiers visibles, quand rien n'est sélectionné ;
-  - à l'échelle des bâtiments, quand rien n'est sélectionné, le quartier au centre de la carte (« Vous regardez : Le Château », ses prix et ses étiquettes) et l'invitation à cliquer un bâtiment. Il n'y a plus de liste « Bâtiments visibles » à l'écran : un lien d'évitement, visible seulement au clavier, « Parcourir les bâtiments visibles au clavier », l'ouvre pour qui n'utilise pas la souris (voir la [sélection au clavier](fonctionnalites/carte.md#sélection-au-clavier)) ;
-  - le résumé de la sélection, avec le bouton « Ouvrir la fiche », quand un quartier ou un bâtiment est sélectionné.
-- La liste au clavier nomme les bâtiments par leur adresse ; l'identifiant RNB passe en détail.
-- **La légende est une barre compacte** en bas de la carte : l'échelle A à G, cliquable pour filtrer. Les filtres complets s'ouvrent depuis un bouton « Filtres » dans le panneau.
-- **Sur téléphone**, le panneau devient une feuille en bas de l'écran, à trois hauteurs : réduite (une ligne de titre), moitié, plein écran. Elle s'ouvre réduite et monte à moitié quand on sélectionne quelque chose. La carte reste visible au-dessus.
+- Le dessin va d'un bord à l'autre de la fenêtre ; ses légendes, la bande et les textes tiennent dans 1 200 px, centrés.
+- Une **légende** est un bouton blanc au contour encre, qui porte un nom et une valeur, relié par un trait à un point du dessin. La légende choisie devient encre à texte blanc, son trait et son point deviennent rouges. Les traits et les points ont un liseré blanc pour rester lisibles sur le sol.
+- Sous le dessin, une **bande encre** montre le nom de la légende choisie, sa valeur en grand et son explication.
+- Sous la bande, les **colonnes** blanches, avec un titre chacune, puis la ligne de source repliée.
 
-### Fiches
+### Téléphone (moins de 960 px)
 
-- **Un en-tête de fiche** : le titre (adresse ou nom du quartier), la commune et le quartier, les actions (voir sur la carte, copier le lien).
-- **Un résumé en tête** : 4 à 6 faits clés en tuiles (étiquette énergie, année, type et surface, prix du quartier…), et les **alertes** au-dessus (exposition forte aux argiles, étiquette F ou G).
-- **Sur desktop, deux colonnes** : à gauche, une colonne collante avec une petite carte de situation et le sommaire de la fiche ; à droite, les sections.
-- **Les sections dans l'ordre de lecture** : Logement et énergie, Bâtiment, Copropriété, Services, Risques, Quartier, Références (adresse, parcelle, identifiants). Les services passent avant les risques : c'est la vie de tous les jours, et une alerte de risque reste visible dans le résumé. Les identifiants techniques ne sont jamais en tête.
-- **Sur téléphone**, une colonne : le résumé, puis le sommaire en onglets qui défilent horizontalement, puis les sections.
+- Les légendes deviennent des pastilles numérotées sur le dessin, et une **liste numérotée** sous lui : chaque ligne est un bouton avec le nom et la valeur. La ligne choisie a un fond grisé et montre son explication. Toucher une pastille choisit la ligne du même numéro. Il n'y a pas de bande.
+- Les colonnes s'empilent sous la liste, dans le même ordre, puis la source.
+
+### Les cadrages
+
+- Un dessin a deux cadrages, grand écran et téléphone, chacun avec sa hauteur fixe et ses points. Il ne se déforme jamais. Sur grand écran, il est centré dans 1 200 px au plus ; seuls le ciel, l'herbe et le sol s'étirent jusqu'aux bords de la fenêtre.
+- Un point du dessin est donné en part de la largeur du cadre, de 0 à 1, et en pixels depuis le haut. Au téléphone, la pastille d'un point hors du cadre se pose au bord.
+
+### Le choix
+
+- Une seule légende est choisie. À l'ouverture, c'est la première, sauf si la spec en nomme une autre ; c'est la même à toutes les largeurs.
+- Appuyer sur la légende déjà choisie ne change rien.
+- Le choix est gardé quand on change d'onglet ou de largeur, et quand des données arrivent, tant que sa légende existe. Il n'est ni dans l'adresse de la page, ni gardé au rechargement.
+- Toute légende a une explication, même quand la valeur manque.
+
+### Accessibilité
+
+- Les légendes disent si elles sont enfoncées, suivent l'ordre de lecture et s'activent au clavier. Un changement de choix fait par la personne est annoncé ; l'arrivée de données ne l'est pas.
+- Le dessin est masqué aux lecteurs d'écran : tout ce qu'il dit est dans les légendes et les textes. Les pastilles ne sont pas des arrêts de tabulation, la liste en tient lieu.
+- Le titre de la rubrique reste, pour les lecteurs d'écran seulement.
+- Aucun dessin ne bouge ni ne s'anime.
+- Aucune légende n'en recouvre une autre à 960, 1 280 et 1 600 px de large, avec les textes les plus longs ; rien ne déborde à 360 px.
+
+### Maison ou immeuble
+
+Le bâtiment dessiné est un **immeuble** à toit plat pour une adresse d'immeuble (voir [« Quel DPE est affiché »](fonctionnalites/fiche-habitation.md#quel-dpe-est-affiché)), et une **maison** dans tous les autres cas. La phrase de l'en-tête, le nom du premier onglet et tous les dessins suivent cette même règle. Le dessin n'imite ni la forme ni la taille du vrai bâtiment, sauf mention contraire, et le texte le dit quand on pourrait s'y tromper.
+
+Dans un immeuble ouvert, une case est un logement. Il y en a autant que la phrase de l'en-tête en annonce ; quand elle n'en annonce pas, quatre par niveau, ou le nombre d'appartements diagnostiqués s'il est plus grand ; 80 au plus. Les niveaux sont ceux du bâtiment ; inconnus, le dessin les choisit d'après les cases, ou en prend quatre si le nombre de logements est inconnu aussi.
 
 ## Langage visuel
 
-### Tokens
+### Couleurs
 
-Les couleurs restent des tokens de `apps/web/src/app/globals.css` ; la refonte en ajoute :
+Le site n'a qu'un thème, clair. Les couleurs sont des tokens de `apps/web/src/app/globals.css` :
 
-| Token               | Clair     | Sombre    | Usage                                 |
-| ------------------- | --------- | --------- | ------------------------------------- |
-| `--background`      | `#f6f6f4` | `#0f1011` | fond de page (légèrement teinté)      |
-| `--surface-raised`  | `#ffffff` | `#18191b` | sections, panneau, tuiles             |
-| `--surface-sunken`  | `#efefec` | `#222326` | tuiles de chiffres, zones secondaires |
-| `--foreground`      | `#1b1c1e` | `#ededed` | texte                                 |
-| `--muted`           | `#5b5e66` | `#a1a4ab` | texte secondaire, sources             |
-| `--border`          | `#e3e3df` | `#33353a` | séparateurs                           |
-| `--accent`          | `#1f4fd1` | `#8fb2ff` | liens, sélection, focus               |
-| `--warning-surface` | `#fff4e0` | `#3a2a12` | fond d'alerte                         |
-| `--warning`         | `#8a4b00` | `#ffc46b` | texte et icône d'alerte               |
+| Token              | Valeur    | Usage                                                   |
+| ------------------ | --------- | ------------------------------------------------------- |
+| `--background`     | `#f3f7f8` | fond de page                                            |
+| `--surface-raised` | `#ffffff` | sections, panneau, légendes                             |
+| `--surface-sunken` | `#e6eef1` | zones secondaires, ligne choisie                        |
+| `--foreground`     | `#1c2b30` | texte, liens, boutons pleins, traits des dessins        |
+| `--muted`          | `#55666c` | texte secondaire, sources ; jamais posé sur le ciel     |
+| `--border`         | `#c9d2d5` | séparateurs                                             |
+| `--accent`         | `#a8321f` | choix en cours, focus, petits titres, triangle d'alerte |
+| `--sky`            | `#c5e2ea` | en-tête commun, ciel des dessins                        |
 
-Les couleurs des étiquettes DPE restent celles de `src/lib/energy-labels.ts`.
+Les dessins ont leurs propres tokens : herbe `#4e7f45`, sols `#b9804a`, `#8e5a33` et `#6e4426`, eau `#5fa3bf`, mur en coupe `#8c9aa0`, façade `#f4e7cf`, isolant `#e5c583`, toit `#c8402a`.
+
+Les étiquettes énergie et climat gardent leurs couleurs officielles (`src/lib/energy-labels.ts`), sauf le jaune du D, adouci en `#f1e283`. La lettre est toujours écrite.
 
 ### Typographie
 
-Geist, comme aujourd'hui, sur une échelle de cinq tailles : 32 (titre de page), 20 (titre de section), 16 (texte), 14 (texte secondaire), 12 (sources). Les chiffres clés sont en 28, chiffres tabulaires.
+Bricolage Grotesque, en trois graisses : 800 pour la marque, les titres, les valeurs en grand et les lettres d'étiquette ; 600 pour les boutons, les liens d'action, l'onglet choisi et les titres de groupe ; 400 pour le reste. Les chiffres clés sont en chiffres tabulaires.
+
+### Formes
+
+- Les onglets, les deux boutons « Les maisons » et « Les quartiers » et les légendes courtes du premier onglet sont des pilules ; les autres boutons et les légendes sont des rectangles arrondis.
+- Un bouton principal est plein, encre à texte blanc ; un bouton secondaire est blanc au contour encre ; un bouton discret n'a ni fond ni contour.
+- Un lien est en encre, souligné dans un texte. Une action est un bouton, une navigation est un lien, même présenté en bouton.
 
 ### Composants
 
-Chaque composant existe une fois dans `src/components`, avec sa story, et sert à la fois sur la carte et dans les fiches :
-
-- **Fait** : un libellé et une valeur, sur une ligne en desktop, empilés en mobile.
-- **Chiffre clé** : grande valeur, unité, une ligne de contexte (« sur 41 ventes »).
-- **Alerte** : fond `--warning-surface`, une icône, une phrase, un lien vers la section.
-- **Section** : titre, contenu, puis une ligne « Source » repliée en une ligne (« Source : DPE – ADEME · 20/11/2026 »), qui se déplie en entier.
-- **Lieu proche** : une carte par type de service, avec une icône, le type, la distance en grand et une ligne de détail (nom, nombre à moins de 1 km). Une couleur par catégorie (transports, éducation, santé, commerces), toujours doublée par l'icône et le titre de la catégorie. Les lieux à plus de 1 km ont leur distance en gris.
-- **Échelle DPE** : les sept barres A à G, de plus en plus longues, dans les couleurs officielles ; celle du logement est pleine, encadrée et marquée « ce logement », les autres sont estompées. Une pour l'énergie, une pour le climat, côte à côte en desktop.
-- **Carte de fait** : le même gabarit que le lieu proche (icône, libellé, valeur en grand, détail) pour les faits du DPE et du bâtiment, regroupés sous des titres de catégorie (« Le diagnostic », « Construction », « Dimensions »). Une couleur par section : énergie en vert, bâtiment en sarcelle.
-- **Graphique** : au survol, au toucher ou au clavier (une zone focalisable par année), une ligne verticale marque l'année et une infobulle donne la valeur de chaque série et son nombre de ventes, ou « moins de 5 ventes ». Le tableau par année reste disponible sous le graphique.
-- **Barre d'étiquettes** : la répartition A à G d'un quartier en une barre horizontale empilée, avec les effectifs en texte.
-- **Boutons** : une action est un bouton, une navigation est un lien. « Fermer », « Ouvrir la fiche » et « Voir sur la carte » deviennent des boutons.
+Chaque composant existe une fois dans `src/components`, avec ses stories, avant qu'une page s'en serve. Les composants sont à plat dans ce dossier : le test des stories ne lit pas les sous-dossiers. Ce test refuse aussi une story sans texte : celle d'un dessin seul l'accompagne d'une courte phrase visible qui dit ce qu'il montre.
 
 ## Règles qui ne changent pas
 
-Les principes de `vision.md` restent prioritaires sur ce document : chaque donnée garde sa source et sa date, une absence est dite, les sigles sont expliqués, tout se fait au clavier et rien ne repose sur la seule couleur (une étiquette affiche toujours sa lettre).
+Les principes de `vision.md` restent prioritaires sur ce document : chaque donnée garde sa source et sa date, une absence est dite, les sigles sont expliqués, tout se fait au clavier et rien ne repose sur la seule couleur.
