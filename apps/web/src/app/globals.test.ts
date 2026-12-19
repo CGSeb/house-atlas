@@ -60,6 +60,7 @@ const MOCKUP_TINTS = [
   'facade-pink',
   'facade-sage',
   'roof-slate',
+  'lawn',
 ];
 
 const TEXT_ON_SURFACE: [string, string][] = [

@@ -59,3 +59,8 @@ export function labelColors(
     text: onDark.includes(label) ? LIGHT_TEXT : DARK_TEXT,
   };
 }
+
+export function labelShare(count: number, total: number): string {
+  const percent = total > 0 ? Math.round((count / total) * 100) : 0;
+  return count > 0 && percent === 0 ? '< 1 %' : `${percent} %`;
+}
