@@ -98,7 +98,7 @@ function FilterDetails({ id, filters, onChange }: GroupProps & { id: string }) {
         <button
           type="button"
           onClick={() => onChange(NO_FILTER)}
-          className="mt-3 cursor-pointer underline"
+          className="mt-3 cursor-pointer font-semibold underline"
         >
           Tout afficher
         </button>

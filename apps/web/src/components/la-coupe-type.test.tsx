@@ -1,13 +1,15 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AddressSuggestion } from '@house-atlas/shared';
+import { NO_FILTER } from '@/lib/map-filters';
 import { AddressSearch } from './address-search';
 import { Button } from './button';
 import { EnergyLabelBadge } from './energy-label-badge';
 import { HomeHero } from './home-hero';
 import { KeyFigure } from './key-figure';
+import { MapFilters } from './map-filters';
 import { PanelHeader } from './map-panel';
 import { Section } from './section';
 import { SheetHeader } from './sheet-header';
@@ -98,6 +100,22 @@ describe('the La coupe type and buttons', () => {
     const chosen = screen.getByRole('tab', { name: 'La maison' });
     expect(chosen.getAttribute('aria-selected')).toBe('true');
     expect(chosen.className).toContain('aria-selected:font-semibold');
+  });
+
+  it('writes both buttons of the map filters at 600', () => {
+    render(
+      <MapFilters
+        filters={{ ...NO_FILTER, periods: ['inconnue'] }}
+        onChange={vi.fn<() => void>()}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Filtres' }));
+
+    for (const name of ['Filtres', 'Tout afficher']) {
+      expect(screen.getByRole('button', { name }).className).toContain(
+        'font-semibold',
+      );
+    }
   });
 
   it.each([
