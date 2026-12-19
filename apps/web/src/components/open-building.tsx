@@ -30,7 +30,11 @@ interface OpenBuildingProps extends OpenBuildingShape, Placement {
 
 const LEDGE = { width: 8, height: 14 };
 
-function shapeOf({ dwellings, levels, parking }: OpenBuildingShape) {
+export function openBuildingShape({
+  dwellings,
+  levels,
+  parking,
+}: OpenBuildingShape) {
   const shared = buildingLevels(dwellings, levels);
   const levelCount =
     shared.length === 0 ? closedFacadeLevels(levels) : shared.length;
@@ -48,7 +52,7 @@ export function openBuildingPoints(
   placement: Placement,
   frameWidth: number,
 ): Record<BuildingPoint, DrawingPoint> {
-  const { height, cells, basement } = shapeOf(shape);
+  const { height, cells, basement } = openBuildingShape(shape);
   return placeBuildingPoints(
     buildingPoints({
       height,
@@ -102,7 +106,10 @@ export function OpenBuilding({
   labels = [],
   ...placement
 }: OpenBuildingProps) {
-  const { levelCount, height, cells } = shapeOf({ dwellings, levels });
+  const { levelCount, height, cells } = openBuildingShape({
+    dwellings,
+    levels,
+  });
   return (
     <g data-drawing="open-building" transform={placeTransform(placement)}>
       {parking !== undefined && <BuildingBasement parking={parking} />}

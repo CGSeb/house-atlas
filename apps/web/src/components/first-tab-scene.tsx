@@ -1,12 +1,4 @@
-import {
-  BUILDING,
-  type CellBox,
-  bodyHeight,
-  buildingLevels,
-  buildingPoints,
-  cellBoxes,
-  closedFacadeLevels,
-} from '@/lib/building-layout';
+import { BUILDING, type CellBox, buildingPoints } from '@/lib/building-layout';
 import {
   type DrawingPoint,
   FRAME_WIDTH,
@@ -14,7 +6,7 @@ import {
   placePoint,
 } from '@/lib/cross-section';
 import { CrossSectionScenery, sceneryPoints } from './cross-section-scenery';
-import { OpenBuilding } from './open-building';
+import { OpenBuilding, openBuildingShape } from './open-building';
 import { OpenHouse, openHousePoints } from './open-house';
 import { StopSign, stopSignPoints } from './stop-sign';
 
@@ -53,7 +45,7 @@ export const FIRST_TAB_FRAMES = {
     buildingX: 160,
     houseScale: 0.5,
     buildingScale: 0.6,
-    stop: { x: 355, scale: 0.6 },
+    stop: { x: 345, scale: 0.6 },
     soilX: 0.35,
   },
 } as const;
@@ -62,17 +54,10 @@ const GRASS_MIDDLE = 7;
 
 type Frame = (typeof FIRST_TAB_FRAMES)[SceneFraming];
 
-function buildingShape(dwellings: number, levels: number | undefined) {
-  const shared = buildingLevels(dwellings, levels);
-  const levelCount =
-    shared.length === 0 ? closedFacadeLevels(levels) : shared.length;
-  return { shared, height: bodyHeight(levelCount) };
-}
-
 function placement(building: SceneBuilding, frame: Frame): Placement {
   const at = { x: frame.buildingX, y: frame.ground + GRASS_MIDDLE };
   if (building.kind === 'house') return { ...at, scale: frame.houseScale };
-  const { height } = buildingShape(building.dwellings, building.levels);
+  const { height } = openBuildingShape(building);
   const room = frame.ground - frame.sky;
   return {
     ...at,
@@ -100,11 +85,11 @@ function buildingLocalPoints(
   dwellings: number,
   levels: number | undefined,
 ): Record<'roof' | 'wall' | 'room', DrawingPoint> {
-  const { shared, height } = buildingShape(dwellings, levels);
+  const { cells, height } = openBuildingShape({ dwellings, levels });
   const points = buildingPoints({
     height,
     halfWidth: BUILDING.halfWidth,
-    cell: middleCell(cellBoxes(shared), height),
+    cell: middleCell(cells, height),
     basement: false,
   });
   return {

@@ -178,6 +178,25 @@ describe('the first tab scene', () => {
       );
     },
   );
+
+  it('keeps the stop sign of a five character line inside a 360 px phone', () => {
+    const frame = FIRST_TAB_FRAMES.phone;
+    const { container } = render(
+      <FirstTabScene
+        building={{ kind: 'house' }}
+        framing="phone"
+        line="12345"
+      />,
+    );
+
+    const plate = container.querySelector('[data-part=stop]');
+    const plateWidth = Number(plate?.getAttribute('width'));
+    const hidden = (frame.width - 360) / 2;
+    const half = (plateWidth / 2) * frame.stop.scale;
+    expect(plateWidth).toBeGreaterThan(0);
+    expect(frame.stop.x + half).toBeLessThanOrEqual(frame.width - hidden);
+    expect(frame.stop.x - half).toBeGreaterThanOrEqual(hidden);
+  });
 });
 
 describe('the points of the first tab scene', () => {
