@@ -29,6 +29,18 @@
   --line-tram: #047857;
   --line-cable-car: #7c3aed;
   --line-bus: #455a64;
+  --grass: #4e7f45;
+  --soil-top: #b9804a;
+  --soil-middle: #8e5a33;
+  --soil-deep: #6e4426;
+  --water: #5fa3bf;
+  --wall-section: #8c9aa0;
+  --facade: #f4e7cf;
+  --facade-pale: #ede0ca;
+  --insulation: #e5c583;
+  --roof: #c8402a;
+  --roof-pale: #d98b78;
+  --furniture: #e8a690;
 }
 
 @theme inline {
@@ -59,6 +71,18 @@
   --color-line-tram: var(--line-tram);
   --color-line-cable-car: var(--line-cable-car);
   --color-line-bus: var(--line-bus);
+  --color-grass: var(--grass);
+  --color-soil-top: var(--soil-top);
+  --color-soil-middle: var(--soil-middle);
+  --color-soil-deep: var(--soil-deep);
+  --color-water: var(--water);
+  --color-wall-section: var(--wall-section);
+  --color-facade: var(--facade);
+  --color-facade-pale: var(--facade-pale);
+  --color-insulation: var(--insulation);
+  --color-roof: var(--roof);
+  --color-roof-pale: var(--roof-pale);
+  --color-furniture: var(--furniture);
   --font-sans: var(--font-bricolage-grotesque);
   --text-page-title: 2rem;
   --text-section-title: 1.25rem;
