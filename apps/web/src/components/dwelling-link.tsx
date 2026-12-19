@@ -9,7 +9,7 @@ export function DwellingLink({ addressId }: DwellingLinkProps) {
   return (
     <Link
       href={`/habitations/${encodeURIComponent(addressId)}`}
-      className="mt-3 inline-block font-medium text-accent underline"
+      className="mt-3 inline-block font-medium text-foreground underline"
     >
       Ouvrir la fiche
     </Link>

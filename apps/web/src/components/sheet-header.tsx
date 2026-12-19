@@ -25,7 +25,7 @@ function communeCrumb({ name, code }: SheetCrumbs['commune']): BreadcrumbItem {
     content: (
       <Link
         href={`/communes/${encodeURIComponent(code)}`}
-        className="text-accent underline"
+        className="text-foreground underline"
       >
         {name}
       </Link>
@@ -43,7 +43,7 @@ function crumbItems({ commune, neighbourhood }: SheetCrumbs): BreadcrumbItem[] {
       content: (
         <Link
           href={`/quartiers/${encodeURIComponent(neighbourhood.code)}`}
-          className="text-accent underline"
+          className="text-foreground underline"
         >
           {neighbourhood.name}
         </Link>

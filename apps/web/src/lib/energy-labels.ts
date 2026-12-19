@@ -3,7 +3,7 @@ export const ENERGY_COLORS = {
   A: '#319834',
   B: '#33cc31',
   C: '#cbfc34',
-  D: '#fbfe06',
+  D: '#f1e283',
   E: '#fbcc05',
   F: '#fc9935',
   G: '#fc0205',

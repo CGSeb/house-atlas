@@ -30,7 +30,7 @@ describe('CommuneOutline', () => {
     expect(commune?.getAttribute('d')).toBe(
       `${square(0, -2000)} ${square(1000, -2000)}`,
     );
-    expect(commune?.getAttribute('class')).toContain('stroke-accent');
+    expect(commune?.getAttribute('class')).toContain('stroke-foreground');
     expect(commune?.getAttribute('mask')).toBe('url(#commune-outside-31044)');
     expect(
       [...map().querySelectorAll('[data-zone]')].map((zone) =>
@@ -38,7 +38,7 @@ describe('CommuneOutline', () => {
       ),
     ).toEqual(['310440101', '310440102']);
     expect(
-      map().querySelector('path.fill-accent\\/15')?.getAttribute('d'),
+      map().querySelector('path.fill-foreground\\/15')?.getAttribute('d'),
     ).toBe(commune?.getAttribute('d'));
   });
 
@@ -54,7 +54,7 @@ describe('CommuneOutline', () => {
     ).toBe(`${square(0, -1000)} ${square(1000, -1000)}`);
     expect(
       map().querySelector('[data-commune="31003"]')?.getAttribute('class'),
-    ).toContain('stroke-accent/40');
+    ).toContain('stroke-foreground/40');
   });
 
   it('draws only the commune when the territory holds no other', () => {

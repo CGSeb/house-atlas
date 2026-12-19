@@ -22,7 +22,7 @@ function BuildingsSkipLink({ onOpen }: { onOpen: () => void }) {
         event.preventDefault();
         onOpen();
       }}
-      className="sr-only rounded-lg border-2 border-accent px-3 py-2 font-medium text-accent focus:not-sr-only"
+      className="sr-only rounded-lg border-2 border-accent px-3 py-2 font-medium text-foreground focus:not-sr-only"
     >
       Parcourir les bâtiments visibles au clavier
     </a>
@@ -31,7 +31,7 @@ function BuildingsSkipLink({ onOpen }: { onOpen: () => void }) {
 
 function Hint() {
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-surface-sunken px-3.5 py-3 text-accent">
+    <div className="flex items-center gap-3 rounded-xl bg-surface-sunken px-3.5 py-3 text-foreground">
       <MousePointer2 aria-hidden className="size-5 shrink-0" />
       <p>
         Cliquez un bâtiment pour voir son étiquette énergie et ouvrir sa fiche.

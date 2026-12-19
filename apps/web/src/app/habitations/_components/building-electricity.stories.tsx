@@ -63,11 +63,6 @@ export const GroupOfBuildings: Story = {
   args: { details: details({}, 3) },
 };
 
-export const InDark: Story = {
-  ...WithEstimateAndYears,
-  globals: { theme: 'dark' },
-};
-
 export const OnAPhone: Story = {
   ...WithEstimateAndYears,
   globals: { viewport: { value: 'mobile1', isRotated: false } },

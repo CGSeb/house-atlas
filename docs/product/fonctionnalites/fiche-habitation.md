@@ -53,7 +53,7 @@ Pour un immeuble, trois tuiles changent :
 - **Étiquette énergie** et **Étiquette climat** :
   - avec un DPE de l'immeuble, ses lettres ; la tuile énergie porte « DPE de l'immeuble du 08/01/2026 » (« DPE de l'immeuble, non daté » sans date). Il passe avant les appartements, même diagnostiqués après lui ;
   - quand le DPE de l'immeuble n'a pas l'une de ses étiquettes, la tuile de cette étiquette montre la répartition des appartements, avec « DPE de l'immeuble sans étiquette » ;
-  - sans DPE de l'immeuble, la répartition des lettres des appartements diagnostiqués, de la meilleure à la pire, seules les lettres présentes, chacune dans sa couleur officielle avec son nombre (« 2 C · 3 D · 1 E ») ; les pastilles passent à la ligne quand la tuile est étroite. La tuile énergie porte « 6 appartements diagnostiqués », suivi de « · 1 sans étiquette » quand des appartements n'ont pas d'étiquette énergie. Un lecteur d'écran entend « Étiquettes énergie des appartements diagnostiqués : 2 C, 3 D, 1 E » ;
+  - sans DPE de l'immeuble, la répartition des lettres des appartements diagnostiqués, de la meilleure à la pire, seules les lettres présentes, chacune dans sa couleur officielle, le jaune du D adouci, avec son nombre (« 2 C · 3 D · 1 E ») ; les pastilles passent à la ligne quand la tuile est étroite. La tuile énergie porte « 6 appartements diagnostiqués », suivi de « · 1 sans étiquette » quand des appartements n'ont pas d'étiquette énergie. Un lecteur d'écran entend « Étiquettes énergie des appartements diagnostiqués : 2 C, 3 D, 1 E » ;
   - sans aucun appartement étiqueté : « Étiquette non renseignée » ;
   - sans DPE de l'immeuble ni appartement diagnostiqué, les tuiles sont celles d'une autre adresse : le DPE affiché, sinon « Aucun DPE publié ».
 
@@ -75,13 +75,13 @@ Pour un immeuble, trois tuiles changent :
 
 Énergie, Bâtiment, Rénovation, Copropriété, Services, Risques, Quartier, Références : l'ordre des onglets. Sans quartier connu, le bloc Quartier et son onglet n'apparaissent pas.
 
-Dans chaque bloc, chaque information est une carte : une icône, son libellé, la valeur en grand et, au besoin, une ligne de détail. Les cartes sont regroupées sous des titres de catégorie. Chaque bloc a sa couleur, en clair comme en sombre : énergie et rénovation en vert, bâtiment et copropriété en sarcelle, transports en bleu, éducation en violet, santé en rose, commerces en ambre, accès à internet en gris neutre. La couleur ne porte jamais seule une information : l'icône, le titre et le texte la doublent. Sur téléphone, les cartes passent sur une colonne, l'icône à gauche.
+Dans chaque bloc, chaque information est une carte : une icône, son libellé, la valeur en grand et, au besoin, une ligne de détail. Les cartes sont regroupées sous des titres de catégorie. Chaque bloc a sa couleur : énergie et rénovation en vert, bâtiment et copropriété en sarcelle, transports en bleu, éducation en violet, santé en rose, commerces en ambre, accès à internet en gris neutre. La couleur ne porte jamais seule une information : l'icône, le titre et le texte la doublent. Sur téléphone, les cartes passent sur une colonne, l'icône à gauche.
 
 Chaque bloc se termine par sa source, repliée sur une ligne avec sa date (« Source : Géorisques · 20/11/2026 ») ; un clic la déplie en entier (« Géorisques (BRGM, ministère de la Transition écologique), données récupérées le 20/11/2026 »).
 
 ### Énergie
 
-- Deux échelles de A à G côte à côte (l'une sous l'autre sur téléphone) : « Étiquette énergie » et « Étiquette climat ». Chaque barre est plus longue que la précédente, aux couleurs officielles ; l'étiquette climat suit l'échelle officielle des gaz à effet de serre. La barre du logement est pleine, plus haute, encadrée et marquée « ce logement » ; les autres sont estompées. Un lecteur d'écran entend « Étiquette énergie : D, sur une échelle de A à G ».
+- Deux échelles de A à G côte à côte (l'une sous l'autre sur téléphone) : « Étiquette énergie » et « Étiquette climat ». Chaque barre est plus longue que la précédente, aux couleurs officielles, le jaune du D adouci ; l'étiquette climat suit l'échelle officielle des gaz à effet de serre. La barre du logement est pleine, plus haute, encadrée et marquée « ce logement » ; les autres sont estompées. Un lecteur d'écran entend « Étiquette énergie : D, sur une échelle de A à G ».
 - Une étiquette absente du DPE garde son échelle, sans barre mise en avant, avec « Étiquette non renseignée ». Sans DPE, les échelles laissent la place à « Aucun DPE publié », sans les cartes du DPE ; le groupe « Électricité réellement consommée » reste.
 - Sous les échelles, les cartes « Le diagnostic » :
   - **Date du DPE** : « DPE du 12/03/2024 », ou « DPE de logement neuf du 06/12/2023 ». Quand le DPE vient du bâtiment et non de l'adresse, la carte l'écrit : « DPE du bâtiment ». Quand l'adresse a plusieurs DPE : « N autres DPE publiés à cette adresse ».

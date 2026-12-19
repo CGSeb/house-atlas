@@ -26,6 +26,7 @@ describe('the site footer', () => {
     render(<SiteFooter />);
 
     expect(sourcesLink().hasAttribute('aria-current')).toBe(false);
+    expect(sourcesLink().className).toMatch(/^text-foreground underline /);
   });
 
   it('marks the sources link as the current page on the sources page', () => {

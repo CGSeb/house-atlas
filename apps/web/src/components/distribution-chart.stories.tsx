@@ -41,7 +41,7 @@ export const ColoredBars: Story = {
     total: 20,
     rows: [
       { label: 'A', count: 5, color: '#319834' },
-      { label: 'D', count: 15, color: '#fbfe06' },
+      { label: 'D', count: 15, color: '#f1e283' },
     ],
   },
 };

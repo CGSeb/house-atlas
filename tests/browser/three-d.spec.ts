@@ -13,19 +13,28 @@ const FLOREAL_POSITION = '#18/43.614343/1.495622';
 const FLOREAL_VIEW = `/carte${FLOREAL_POSITION}`;
 const FLOREAL_3D_VIEW = `${FLOREAL_VIEW}/0/60`;
 const FLOREAL_ENTRY = '14 Rue Floréal, 31130 Balma, étiquette énergie D';
-const LABEL_D = '#fbfe06';
+const LABEL_D_ON_A_LIT_ROOF = '#f3e290';
 const SELECTED = '#111827';
 const GROUND_OUTLINE = '#ffffff';
 const OUTSIDE_ANY_BUILDING = { x: 0.8, y: 0.7 };
 const SHADED = 30;
+const LIT_ROOF_NOT_FLAT = 6;
 
 function threeDButton(page: Page) {
   return mapRegion(page).getByRole('button', { name: 'Vue 3D' });
 }
 
-async function pixelsNear(page: Page, hex: string): Promise<number> {
+async function pixelsNear(
+  page: Page,
+  hex: string,
+  tolerance = SHADED,
+): Promise<number> {
   const png = await mapRegion(page).screenshot({ mask: mapOverlays(page) });
-  return pixelsOfColorIn(page, png, hex, SHADED);
+  return pixelsOfColorIn(page, png, hex, tolerance);
+}
+
+function labelDPixels(page: Page): Promise<number> {
+  return pixelsNear(page, LABEL_D_ON_A_LIT_ROOF, LIT_ROOF_NOT_FLAT);
 }
 
 async function clickAt(page: Page, x: number, y: number): Promise<void> {
@@ -51,12 +60,12 @@ test('Vue 3D', async ({ page }) => {
   await waitForMapIdle(page);
   const button = threeDButton(page);
   await expect(button).toHaveAttribute('aria-pressed', 'false');
-  expect(await pixelsNear(page, LABEL_D)).toBe(0);
+  expect(await labelDPixels(page)).toBe(0);
   await button.click();
   await expect(page).toHaveURL(FLOREAL_3D_VIEW);
   await expect(button).toHaveAttribute('aria-pressed', 'true');
   await waitForMapIdle(page);
-  await expect.poll(() => pixelsNear(page, LABEL_D)).toBeGreaterThan(2000);
+  await expect.poll(() => labelDPixels(page)).toBeGreaterThan(2000);
   const whiteBefore = await pixelsOfColor(page, GROUND_OUTLINE);
   await clickAt(page, 0.5, 0.5);
   const panel = page.getByRole('region', { name: 'Bâtiment sélectionné' });
@@ -81,14 +90,14 @@ test('Vue 3D', async ({ page }) => {
   await expect(page).toHaveURL(FLOREAL_VIEW);
   await expect(button).toHaveAttribute('aria-pressed', 'false');
   await waitForMapIdle(page);
-  await expect.poll(() => pixelsNear(page, LABEL_D)).toBe(0);
+  await expect.poll(() => labelDPixels(page)).toBe(0);
 });
 
 test('Filtre en 3D', async ({ page }) => {
   const florealRequests = watchBuildingRequests(page, '1K3ZEF251TEQ');
   await page.goto(`/carte?dpe=A,B,C,E,F,G,aucun${FLOREAL_3D_VIEW}`);
   await waitForMapIdle(page);
-  expect(await pixelsNear(page, LABEL_D)).toBe(0);
+  expect(await labelDPixels(page)).toBe(0);
   await clickAt(page, 0.5, 0.5);
   await clickAt(page, 0.49, 0.76);
   const panel = page.getByRole('region', { name: 'Bâtiment sélectionné' });

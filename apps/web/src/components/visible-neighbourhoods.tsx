@@ -103,7 +103,7 @@ export function VisibleNeighbourhoods({
                   neighbourhood.code === selectedCode ? 'true' : undefined
                 }
                 onClick={() => onSelect(neighbourhood.code)}
-                className="grid w-full cursor-pointer grid-cols-[auto_1fr_auto] items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-surface-sunken focus-visible:bg-surface-sunken aria-[current=true]:text-accent"
+                className="grid w-full cursor-pointer grid-cols-[auto_1fr_auto] items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-surface-sunken focus-visible:bg-surface-sunken aria-[current=true]:bg-surface-sunken aria-[current=true]:text-accent"
               >
                 <Row
                   neighbourhood={neighbourhood}

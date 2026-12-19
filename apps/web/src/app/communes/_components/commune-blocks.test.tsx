@@ -109,6 +109,9 @@ describe('the blocks of the commune page', () => {
       ],
       ['Zone d’Activités Sud', '/quartiers/310440107', 'Données insuffisantes'],
     ]);
+    expect(screen.getByRole('link', { name: 'La Plaine' }).className).toBe(
+      'text-foreground underline',
+    );
   });
 
   it('keeps the names and links of the neighbourhoods when the prices fail', async () => {

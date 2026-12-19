@@ -7,12 +7,12 @@ export function PageNotFound() {
       <p>{"Cette page n'existe pas ou a été déplacée."}</p>
       <ul className="flex flex-wrap gap-x-6 gap-y-2">
         <li>
-          <Link href="/" className="text-accent underline">
+          <Link href="/" className="text-foreground underline">
             {"Revenir à l'accueil"}
           </Link>
         </li>
         <li>
-          <Link href="/carte" className="text-accent underline">
+          <Link href="/carte" className="text-foreground underline">
             Ouvrir la carte
           </Link>
         </li>

@@ -1,7 +1,6 @@
 interface DistributionRow {
   label: string;
   count: number;
-  /** Bar color; the accent color when absent. */
   color?: string | undefined;
 }
 
@@ -67,7 +66,7 @@ export function DistributionChart({
             </th>
             <td className="w-full py-0.5" aria-hidden="true">
               <div
-                className={`h-3 rounded-sm ${color === undefined ? 'bg-accent' : ''}`}
+                className={`h-3 rounded-sm ${color === undefined ? 'bg-foreground' : ''}`}
                 style={{
                   width: barWidth(count, total),
                   backgroundColor: color,

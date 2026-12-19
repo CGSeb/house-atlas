@@ -83,8 +83,3 @@ export const WithoutAccess: Story = {
 };
 
 export const UnknownAddress: Story = { args: { internet: null } };
-
-export const WithoutFibreInDark: Story = {
-  ...WithoutFibre,
-  globals: { theme: 'dark' },
-};

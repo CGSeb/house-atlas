@@ -63,6 +63,19 @@ describe('SiteHeader', () => {
     ).toBe('page');
   });
 
+  it('lays the header on the sky, with the current page and the hover on white', () => {
+    render(<SiteHeader onMap onSelectAddress={selectSpy()} />);
+
+    expect(screen.getByRole('banner').className).toContain('bg-sky');
+    expect(screen.getByRole('banner').className).not.toContain('text-muted');
+    expect(screen.getByRole('link', { name: 'Carte' }).className).toContain(
+      'hover:bg-surface-raised aria-[current=page]:bg-surface-raised',
+    );
+    expect(
+      screen.getByRole('button', { name: 'Rechercher une adresse' }).className,
+    ).toContain('hover:bg-surface-raised!');
+  });
+
   it.each([
     ['with the search', selectSpy()],
     ['without the search', undefined],

@@ -18,13 +18,13 @@ interface ToneClasses {
 export const CARD_TONES: Record<CardTone, ToneClasses> = {
   neutral: {
     card: 'bg-surface-sunken',
-    icon: 'bg-surface-raised text-accent',
+    icon: 'bg-surface-raised text-foreground',
     label: 'text-muted',
     title: 'text-muted',
   },
   warning: {
     card: 'bg-warning-surface text-warning',
-    icon: 'bg-surface-raised text-warning',
+    icon: 'bg-surface-raised text-accent',
     label: 'text-warning',
     title: 'text-warning',
   },

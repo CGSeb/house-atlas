@@ -115,11 +115,6 @@ export const PermitsMissingFromTheBdnb: Story = {
   args: { details: null, permits: kinds },
 };
 
-export const PermitsInDark: Story = {
-  args: { permits: kinds },
-  globals: { theme: 'dark' },
-};
-
 export const PermitsOnAPhone: Story = {
   args: { permits: kinds },
   globals: { viewport: { value: 'mobile1', isRotated: false } },

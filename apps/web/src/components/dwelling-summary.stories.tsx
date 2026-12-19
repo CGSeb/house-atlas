@@ -102,7 +102,3 @@ export const OfAnApartmentBuilding: Story = {
     ],
   },
 };
-export const OfAnApartmentBuildingInDark: Story = {
-  ...OfAnApartmentBuilding,
-  globals: { theme: 'dark' },
-};

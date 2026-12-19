@@ -3,7 +3,7 @@ import { pixelsOfColorIn } from './map.ts';
 
 const OFFLINE_PLAN_OVER_BALMA = '#c3a5be';
 
-const ACCENT = '#1f4fd1';
+const ACCENT = '#a8321f';
 
 test("Plan sous le territoire pilote de l'accueil", async ({ page }) => {
   await page.goto('/');

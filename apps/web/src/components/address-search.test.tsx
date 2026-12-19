@@ -94,6 +94,9 @@ describe('AddressSearch', () => {
     await renderWithSuggestions();
     press('ArrowDown');
     expect(document.activeElement).toBe(suggestion(floreal));
+    expect(suggestion(floreal).className).toContain(
+      'focus:bg-surface-sunken focus:text-accent',
+    );
     press('ArrowDown');
     expect(document.activeElement).toBe(suggestion(aufrery));
     press('ArrowDown');

@@ -55,8 +55,6 @@ export const WithoutBuilding: Story = {
   args: { rnbId: null, condominium: null },
 };
 
-export const InDark: Story = { ...Registered, globals: { theme: 'dark' } };
-
 export const OnAPhone: Story = {
   ...Registered,
   globals: { viewport: { value: 'mobile1', isRotated: false } },

@@ -115,7 +115,7 @@ function PricesBody({
         <>
           <PriceChart prices={state.data} />
           <details className="mt-3">
-            <summary className="cursor-pointer font-medium text-accent">
+            <summary className="cursor-pointer font-medium text-foreground">
               Voir le détail par année
             </summary>
             {state.data.propertyTypes.map((prices) => (

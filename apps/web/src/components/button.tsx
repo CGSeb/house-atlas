@@ -1,7 +1,8 @@
 import type { ButtonHTMLAttributes, Ref } from 'react';
 
 const VARIANTS = {
-  primary: 'border-accent bg-accent text-background hover:opacity-90',
+  primary:
+    'border-foreground bg-foreground text-surface-raised hover:opacity-90',
   secondary:
     'border-border bg-surface-raised text-foreground hover:bg-surface-sunken',
   quiet:

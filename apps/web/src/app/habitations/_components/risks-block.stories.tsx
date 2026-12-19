@@ -101,11 +101,6 @@ export const Loading: Story = { args: { state: { status: 'loading' } } };
 
 export const Failed: Story = { args: { state: { status: 'error' } } };
 
-export const InDark: Story = {
-  ...HighClayExposure,
-  globals: { theme: 'dark' },
-};
-
 export const OnAPhone: Story = {
   ...HighClayExposure,
   globals: { viewport: { value: 'mobile1', isRotated: false } },

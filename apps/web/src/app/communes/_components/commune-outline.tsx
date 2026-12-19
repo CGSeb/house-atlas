@@ -109,22 +109,22 @@ export function CommuneOutline({
           <OuterLine
             key={shape.code}
             shape={shape}
-            className="stroke-accent/40"
+            className="stroke-foreground/40"
             width={1}
           />
         ))}
-        <path d={commune.path} className="fill-accent/15" />
+        <path d={commune.path} className="fill-foreground/15" />
         {zones.map((zone) => (
           <path
             key={zone.code}
             data-zone={zone.code}
             d={zone.path}
-            className="fill-none stroke-accent/60"
+            className="fill-none stroke-foreground/60"
             strokeWidth={1}
             vectorEffect="non-scaling-stroke"
           />
         ))}
-        <OuterLine shape={commune} className="stroke-accent" width={3} />
+        <OuterLine shape={commune} className="stroke-foreground" width={3} />
       </svg>
     </div>
   );

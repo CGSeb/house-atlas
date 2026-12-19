@@ -35,6 +35,21 @@ describe('VisibleBuildingsList', () => {
     ).toBeDefined();
   });
 
+  it('writes the selected building in the accent color on the sunken surface', () => {
+    render(
+      <VisibleBuildingsList
+        buildings={buildings}
+        selectedRnbId="FAR"
+        onChoose={vi.fn<(rnbId: string) => void>()}
+        onClose={vi.fn<() => void>()}
+      />,
+    );
+    expect(button(/FAR/).getAttribute('aria-current')).toBe('true');
+    expect(button(/FAR/).className).toContain(
+      'aria-[current=true]:bg-surface-sunken aria-[current=true]:text-accent',
+    );
+  });
+
   it('names each building by its first full address when it is known', () => {
     render(
       <VisibleBuildingsList

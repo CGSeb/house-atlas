@@ -98,7 +98,7 @@ function GroundCards({ risks }: { risks: AddressRisks }) {
 function PlansAndDisasters({ risks }: { risks: AddressRisks }) {
   return (
     <details>
-      <summary className="cursor-pointer font-medium text-accent">
+      <summary className="cursor-pointer font-medium text-foreground">
         {plansAndDisastersLabel(risks)}
       </summary>
       <div className="mt-3 space-y-4">
@@ -162,7 +162,7 @@ function RiskParts({
           href={georisquesReportUrl(address, risks.communeCode)}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-accent underline"
+          className="text-foreground underline"
         >
           Voir le rapport Géorisques de cette adresse (nouvel onglet)
         </a>

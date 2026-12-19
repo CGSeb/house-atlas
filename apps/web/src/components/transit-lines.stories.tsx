@@ -18,4 +18,3 @@ export default meta;
 type Story = StoryObj<typeof TransitLines>;
 
 export const EveryMode: Story = {};
-export const InDark: Story = { globals: { theme: 'dark' } };

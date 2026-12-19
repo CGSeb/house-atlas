@@ -33,8 +33,6 @@ export const Climate: Story = {
   },
 };
 export const MissingLabel: Story = { args: { label: null } };
-export const InDark: Story = { globals: { theme: 'dark' } };
-export const ClimateInDark: Story = { ...Climate, globals: { theme: 'dark' } };
 export const OnAPhone: Story = {
   globals: { viewport: { value: 'mobile1', isRotated: false } },
 };
