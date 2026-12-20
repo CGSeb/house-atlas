@@ -4,7 +4,8 @@ import { BuildingBlock } from './building-block';
 
 const meta: Meta<typeof BuildingBlock> = {
   component: BuildingBlock,
-  parameters: { layout: 'padded' },
+  globals: { viewport: { value: 'wide', isRotated: false } },
+  parameters: { layout: 'fullscreen' },
   args: {
     rnbId: '1K3ZEF251TEQ',
     permits: [],
@@ -98,10 +99,13 @@ const socialBuilding: DwellingBuildingDetails = {
   heatNetwork: null,
 };
 
-export const SocialHousing: Story = { args: { details: socialBuilding } };
+export const SocialHousing: Story = {
+  args: { kind: 'building', details: socialBuilding },
+};
 
 export const AllDwellingsSocial: Story = {
   args: {
+    kind: 'building',
     details: {
       ...socialBuilding,
       socialHousing: { dwellingCount: 24, hasAccessibleDwelling: false },
@@ -111,6 +115,7 @@ export const AllDwellingsSocial: Story = {
 
 export const SocialHousingWithoutTotal: Story = {
   args: {
+    kind: 'building',
     details: {
       ...socialBuilding,
       dwellingCount: null,
@@ -123,7 +128,27 @@ export const MissingFromTheBdnb: Story = { args: { details: null } };
 
 export const WithoutBuilding: Story = { args: { rnbId: null, details: null } };
 
-export const OnAPhone: Story = {
+const phone = { viewport: { value: 'phone', isRotated: false } };
+export const AttachedBuildingsPhone: Story = {
   ...AttachedBuildings,
-  globals: { viewport: { value: 'mobile1', isRotated: false } },
+  globals: phone,
+};
+export const SingleBuildingPhone: Story = { ...SingleBuilding, globals: phone };
+export const UnknownFactsPhone: Story = { ...UnknownFacts, globals: phone };
+export const SocialHousingPhone: Story = { ...SocialHousing, globals: phone };
+export const AllDwellingsSocialPhone: Story = {
+  ...AllDwellingsSocial,
+  globals: phone,
+};
+export const SocialHousingWithoutTotalPhone: Story = {
+  ...SocialHousingWithoutTotal,
+  globals: phone,
+};
+export const MissingFromTheBdnbPhone: Story = {
+  ...MissingFromTheBdnb,
+  globals: phone,
+};
+export const WithoutBuildingPhone: Story = {
+  ...WithoutBuilding,
+  globals: phone,
 };

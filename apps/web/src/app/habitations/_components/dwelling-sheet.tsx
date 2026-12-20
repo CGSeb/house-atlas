@@ -81,6 +81,7 @@ function buildingBlocks(
     ),
     batiment: (
       <BuildingBlock
+        kind={dwelling.collective === null ? 'house' : 'building'}
         rnbId={address.rnbId}
         details={dwelling.buildingDetails}
         permits={dwelling.permits}
@@ -169,7 +170,10 @@ export function DwellingSheet({
       summary={<Summary {...states} />}
       tabs={sheetEntries(dwelling).map((entry) => ({
         ...entry,
-        edgeToEdge: entry.id === 'references' || entry.id === 'copropriete',
+        edgeToEdge:
+          entry.id === 'references' ||
+          entry.id === 'batiment' ||
+          entry.id === 'copropriete',
         panel: panels[entry.id],
       }))}
     />

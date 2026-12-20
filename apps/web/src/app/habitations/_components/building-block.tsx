@@ -3,32 +3,27 @@ import type {
   DwellingPermit,
 } from '@house-atlas/shared';
 import {
-  BrickWall,
-  Building2,
-  Clock,
-  DoorOpen,
-  House,
-  Layers,
-  Ruler,
-  Warehouse,
-} from 'lucide-react';
-import { Callout } from '@/components/callout';
-import { CardGroup } from '@/components/card-group';
-import { FactCard } from '@/components/fact-card';
-import { heightLabel } from '@/lib/building-height';
+  DrawingColumns,
+  type DrawingColumn,
+} from '@/components/drawing-columns';
+import { DrawingRows } from '@/components/drawing-rows';
 import { MISSING } from '@/lib/missing-data';
+import { SHEET_COLUMN } from '@/lib/sheet-column';
 import {
   MISSING_BUILDING,
   attachedBuildingsLabel,
-  dwellingsLabel,
-  levelsLabel,
-  roofMaterialsLabel,
   usageLabel,
-  wallMaterialsLabel,
 } from '../_lib/building-format';
+import { capitalized, type FacadeData } from '../_lib/building-legends';
 import type { BlockSource } from '../_lib/sheet-sources';
+import {
+  SOCIAL_HOUSING,
+  accessibilityLabel,
+  socialDwellingsDetail,
+  socialDwellingsLabel,
+} from '../_lib/social-housing-format';
+import { BuildingDrawing } from './building-drawing';
 import { PermitsGroup } from './building-permits';
-import { SocialHousingGroup } from './building-social-housing';
 import { SheetBlock } from './sheet-block';
 
 interface BuildingBlockProps {
@@ -37,105 +32,79 @@ interface BuildingBlockProps {
   permits: DwellingPermit[];
   parcelCount: number;
   source: BlockSource;
+  kind?: FacadeData['kind'];
 }
 
-function BuildingIdentity({
-  rnbId,
-  groupBuildingCount,
-}: {
-  rnbId: string;
-  groupBuildingCount: number;
-}) {
-  const identifier = (
-    <span className="text-muted">Identifiant RNB {rnbId}</span>
-  );
-  if (groupBuildingCount <= 1) return <p>{identifier}</p>;
-  return (
-    <Callout icon={Building2} tone="building">
-      <p>{attachedBuildingsLabel(groupBuildingCount)}</p>
-      <p className="text-sm">{identifier}</p>
-    </Callout>
-  );
-}
-
-function BuildingCards({ details }: { details: DwellingBuildingDetails }) {
+function socialHousingBody({
+  socialHousing,
+  dwellingCount,
+}: DwellingBuildingDetails) {
+  if (!socialHousing) return SOCIAL_HOUSING.missing;
+  const count = socialHousing.dwellingCount;
   return (
     <>
-      <CardGroup title="Construction" tone="building">
-        <FactCard
-          icon={House}
-          tone="building"
-          label="Usage"
-          value={usageLabel(details.usage)}
-        />
-        <FactCard
-          icon={Clock}
-          tone="building"
-          label="Année de construction"
-          value={details.constructionYear ?? MISSING.year}
-          detail="Selon les fichiers fonciers"
-        />
-        <FactCard
-          icon={BrickWall}
-          tone="building"
-          label="Murs"
-          value={wallMaterialsLabel(details.wallMaterials)}
-        />
-        <FactCard
-          icon={Warehouse}
-          tone="building"
-          label="Toit"
-          value={roofMaterialsLabel(details.roofMaterials)}
-        />
-      </CardGroup>
-      <CardGroup title="Dimensions" tone="building">
-        <FactCard
-          icon={Layers}
-          tone="building"
-          label="Niveaux"
-          value={levelsLabel(details.levelCount)}
-        />
-        <FactCard
-          icon={Ruler}
-          tone="building"
-          label="Hauteur"
-          value={heightLabel(details.height)}
-        />
-        <FactCard
-          icon={DoorOpen}
-          tone="building"
-          label="Logements"
-          value={dwellingsLabel(details.dwellingCount)}
-        />
-      </CardGroup>
-    </>
-  );
-}
-
-function BuildingContent({
-  rnbId,
-  details,
-}: Pick<BuildingBlockProps, 'rnbId' | 'details'>) {
-  if (rnbId === null) return <p>{MISSING.building}</p>;
-  if (details === null) {
-    return (
-      <>
-        <BuildingIdentity rnbId={rnbId} groupBuildingCount={1} />
-        <p className="mt-2">{MISSING_BUILDING.bdnb}</p>
-      </>
-    );
-  }
-  return (
-    <>
-      <BuildingIdentity
-        rnbId={rnbId}
-        groupBuildingCount={details.groupBuildingCount}
+      <DrawingRows
+        rows={[
+          {
+            label: 'Nombre',
+            value: socialDwellingsLabel(count),
+            detail: socialDwellingsDetail(count, dwellingCount) ?? undefined,
+          },
+          {
+            label: 'Accessibilité',
+            value: accessibilityLabel(socialHousing.hasAccessibleDwelling),
+            detail: SOCIAL_HOUSING.accessibilityDetail,
+          },
+        ]}
       />
-      <div className="mt-4 space-y-5">
-        <BuildingCards details={details} />
-        <SocialHousingGroup details={details} />
-      </div>
+      <p className="text-sm text-muted">{SOCIAL_HOUSING.note}</p>
     </>
+  );
+}
+
+function columns(
+  details: DwellingBuildingDetails | null,
+  rnbId: string,
+): DrawingColumn[] {
+  const identifier = {
+    key: 'identifier',
+    title: 'Identifiant',
+    body: {
+      rows: [{ label: 'Référentiel national des bâtiments', value: rnbId }],
+    },
+  };
+  if (!details) return [identifier];
+  return [
+    {
+      key: 'construction',
+      title: 'Construction',
+      body: {
+        rows: [
+          { label: 'Usage', value: capitalized(usageLabel(details.usage)) },
+          {
+            label: 'Année, selon les fichiers fonciers',
+            value: details.constructionYear ?? MISSING.year,
+          },
+        ],
+      },
+    },
+    {
+      key: 'social',
+      title: SOCIAL_HOUSING.title,
+      body: { text: socialHousingBody(details) },
+    },
+    identifier,
+  ];
+}
+
+function note(details: DwellingBuildingDetails | null) {
+  if (!details) return <p>{MISSING_BUILDING.bdnb}</p>;
+  if (details.groupBuildingCount <= 1) return undefined;
+  return (
+    <p>
+      <strong>{attachedBuildingsLabel(details.groupBuildingCount)}</strong> La
+      hauteur est celle du bâtiment de l’adresse.
+    </p>
   );
 }
 
@@ -145,13 +114,28 @@ export function BuildingBlock({
   permits,
   parcelCount,
   source,
+  kind = 'house',
 }: BuildingBlockProps) {
   return (
-    <SheetBlock title="Bâtiment" source={source}>
-      <BuildingContent rnbId={rnbId} details={details} />
-      <div className="mt-5">
-        <PermitsGroup permits={permits} parcelCount={parcelCount} />
-      </div>
-    </SheetBlock>
+    <div className="bg-surface-raised pb-4">
+      <SheetBlock title="Bâtiment" source={source} edgeToEdge>
+        {rnbId && details ? (
+          <BuildingDrawing {...{ details, kind, permits, parcelCount }} />
+        ) : null}
+        <div className="text-base">
+          {rnbId === null ? (
+            <p className={`${SHEET_COLUMN} py-6`}>{MISSING.building}</p>
+          ) : (
+            <DrawingColumns
+              columns={columns(details, rnbId)}
+              note={note(details)}
+            />
+          )}
+        </div>
+        <div className={SHEET_COLUMN}>
+          <PermitsGroup permits={permits} parcelCount={parcelCount} />
+        </div>
+      </SheetBlock>
+    </div>
   );
 }
