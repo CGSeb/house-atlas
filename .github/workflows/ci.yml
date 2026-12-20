@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
-    name: Check
+  static:
+    name: Static checks and tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -90,6 +90,22 @@ jobs:
           path: tests/browser/test-results
           if-no-files-found: ignore
           retention-days: 14
+
+  check:
+    name: Check
+    if: always()
+    needs: [static, browser-tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do
+            test "$result" = success
+          done
 
   audit:
     name: Audit

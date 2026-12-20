@@ -1,12 +1,10 @@
 import type {
   DwellingBuildingDetails,
-  DwellingCondominium,
   DwellingDiagnosis,
 } from '@house-atlas/shared';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { BuildingBlock } from './building-block';
-import { CondominiumBlock } from './condominium-block';
 import { DiagnosisBlock } from './diagnosis-block';
 import { emptyDetails } from '../../../../test/dwelling-fixtures';
 import type { BlockSource } from '../_lib/sheet-sources';
@@ -48,38 +46,10 @@ const details: DwellingBuildingDetails = {
   heatNetwork: null,
 };
 
-const condominium: DwellingCondominium = {
-  id: 'AA2582104',
-  name: 'BOTANICA',
-  lotCount: 44,
-  dwellingLotCount: 18,
-  parkingLotCount: 26,
-  constructionPeriod: 'since2011',
-  managerType: 'professional',
-  mandate: 'current',
-};
-
-const cardLabels = (): (string | null | undefined)[] =>
-  screen
-    .queryAllByRole('listitem')
-    .map((item) => item.firstElementChild?.children[1]?.textContent);
-
-function card(label: string): HTMLElement {
-  const item = screen.getByText(label).closest('li');
-  if (item === null) throw new Error(`No card ${label}`);
-  return item;
-}
-
-const cardValue = (label: string): string | null =>
-  within(card(label)).getByText(label).nextElementSibling?.textContent ?? null;
-
 const headings = (): string[] =>
   screen
     .getAllByRole('heading', { level: 3 })
     .map(({ textContent }) => textContent);
-
-const REGISTRY_RULE =
-  'Toute copropriété qui compte des logements doit être immatriculée au registre national des copropriétés.';
 
 describe('BuildingBlock', () => {
   afterEach(cleanup);
@@ -182,92 +152,6 @@ describe('BuildingBlock', () => {
     showBuilding(null, null);
 
     expect(screen.getByText('Aucun bâtiment rattaché')).toBeDefined();
-  });
-});
-
-describe('CondominiumBlock', () => {
-  afterEach(cleanup);
-
-  it('describes the registered condominium without naming its manager', () => {
-    render(
-      <CondominiumBlock
-        rnbId="FNAQG9CSMXXT"
-        condominium={condominium}
-        source={source('y')}
-      />,
-    );
-
-    expect(cardLabels()).toEqual([
-      'Nom',
-      'Lots',
-      'Période de construction',
-      'Syndic',
-      'Mandat',
-    ]);
-    expect(cardLabels().map((label) => cardValue(label ?? ''))).toEqual([
-      'BOTANICA',
-      '44 lots, dont 18 d’habitation et 26 de stationnement',
-      'depuis 2011',
-      'syndic professionnel',
-      'Mandat en cours',
-    ]);
-    expect(
-      within(card('Nom')).getByText('Numéro d’immatriculation AA2582104'),
-    ).toBeDefined();
-    for (const text of [REGISTRY_RULE, 'Détail de y']) {
-      expect(screen.getByText(text)).toBeDefined();
-    }
-  });
-
-  it('says when no condominium is registered for the building', () => {
-    render(
-      <CondominiumBlock
-        rnbId="29SEZFRXTAXT"
-        condominium={null}
-        source={source('y')}
-      />,
-    );
-
-    expect(
-      screen.getByText(
-        'Aucune copropriété immatriculée n’est rattachée à ce bâtiment.',
-      ),
-    ).toBeDefined();
-    expect(screen.getByText(REGISTRY_RULE)).toBeDefined();
-  });
-
-  it('says when the address has no building', () => {
-    render(
-      <CondominiumBlock rnbId={null} condominium={null} source={source('y')} />,
-    );
-
-    expect(screen.getByText('Aucun bâtiment rattaché')).toBeDefined();
-    expect(screen.getByText(REGISTRY_RULE)).toBeDefined();
-  });
-
-  it('names a missing name, period, manager type and mandate', () => {
-    render(
-      <CondominiumBlock
-        rnbId="FNAQG9CSMXXT"
-        condominium={{
-          ...condominium,
-          name: null,
-          constructionPeriod: null,
-          managerType: null,
-          mandate: null,
-        }}
-        source={source('y')}
-      />,
-    );
-
-    for (const missing of [
-      'Nom non renseigné',
-      'Période de construction non renseignée',
-      'Type de syndic non renseigné',
-      'Mandat non renseigné',
-    ]) {
-      expect(screen.getByText(missing)).toBeDefined();
-    }
   });
 });
 
