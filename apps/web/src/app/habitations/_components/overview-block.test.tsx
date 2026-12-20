@@ -168,7 +168,9 @@ it('draws the known apartments and switches to apartment prices', async () => {
   expect(
     screen.getByRole('tab', { name: 'L’immeuble', selected: true }),
   ).toBeDefined();
-  expect(document.querySelectorAll('[data-part=cell]')).toHaveLength(24);
+  expect(
+    screen.getByRole('tabpanel').querySelectorAll('[data-part=cell]'),
+  ).toHaveLength(24);
   expect(panel.getByText(/^Sources : DPE – ADEME, BDNB/)).toBeDefined();
   choose('Le toit');
   expect(
@@ -190,6 +192,8 @@ it.each([
   'draws %s homes over %s levels',
   (dwellingCount, levelCount, cells) => {
     show(details({ dwellingCount, levelCount }, alsaceLorraine));
-    expect(document.querySelectorAll('[data-part=cell]')).toHaveLength(cells);
+    expect(
+      screen.getByRole('tabpanel').querySelectorAll('[data-part=cell]'),
+    ).toHaveLength(cells);
   },
 );
