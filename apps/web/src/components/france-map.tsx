@@ -26,6 +26,7 @@ import {
 } from '@/lib/use-map-layers';
 import { selectedCode } from '@/lib/use-neighbourhood-selection';
 import { useBuildingsList, usePanelData } from '@/lib/use-panel-data';
+import { useNeighbourhoodLabels } from '@/lib/use-neighbourhood-labels';
 
 setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
 
@@ -95,6 +96,7 @@ function DefaultView({ map, canvas }: ViewProps) {
     listOpen: list.open,
   });
   const code = selectedCode(neighbourhoods.selection);
+  useNeighbourhoodLabels(map.mapRef, neighbourhoods, code, data.summaryOf);
   if (!filters.buildingsShown) {
     const { communes } = map;
     return (

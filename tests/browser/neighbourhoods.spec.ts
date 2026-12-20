@@ -1,6 +1,7 @@
 import { expect, test } from './fixtures.ts';
 import {
   clickMap,
+  mapRegion,
   pixelsOfColor,
   pixelsOfColorIn,
   flattenLinkedMap,
@@ -12,10 +13,75 @@ const PECHBUSQUE_AWAY_FROM_ITS_LABEL = { lon: 1.458, lat: 43.5225 };
 const NEIGHBOURHOOD_OUTLINE = '#1c2b30';
 const OFFLINE_PLAN_OVER_BALMA = '#c3a5be';
 
+test('Relief des quartiers et sélection en vue inclinée', async ({ page }) => {
+  await page.goto('/carte#13/43.5225/1.458/0/50');
+  await waitForMapIdle(page);
+  const map = mapRegion(page);
+  await expect(map.getByRole('button', { name: /Pechbusque/ })).toHaveCount(1);
+  expect(
+    await pixelsOfColorIn(page, await map.screenshot(), '#bcd3a6', 25),
+  ).toBeGreaterThan(5000);
+  const box = await map.boundingBox();
+  if (!box) throw new Error('missing map');
+  const before = await pixelsOfColorIn(
+    page,
+    await map.screenshot(),
+    '#ffffff',
+    20,
+  );
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page).toHaveURL(/quartier=314110000#/);
+  await expect
+    .poll(async () =>
+      pixelsOfColorIn(page, await map.screenshot(), '#ffffff', 20),
+    )
+    .toBeGreaterThan(before + 5000);
+});
+
+test('Étiquettes des quartiers entre les zooms 10 et 14', async ({ page }) => {
+  for (const zoom of [9, 10, 13, 14]) {
+    await page.goto(`/carte#${zoom}/43.5265/1.458/0/50`);
+    await waitForMapIdle(page);
+    const png = await mapRegion(page).screenshot();
+    const litRoofs = await pixelsOfColorIn(page, png, '#c3daad', 3);
+    const label = mapRegion(page).getByRole('button', { name: /Pechbusque/ });
+    if (zoom === 9 || zoom === 14) {
+      expect(litRoofs).toBeLessThan(50);
+      await expect(label).toHaveCount(0);
+    } else {
+      expect(litRoofs).toBeGreaterThan(500);
+      await expect(label).toBeVisible();
+      await label.click();
+      await expect(page).toHaveURL(/quartier=314110000#/);
+    }
+  }
+});
+
+test('Le quartier choisi garde son nom quand les textes se recouvrent', async ({
+  page,
+}) => {
+  const view = '#10/43.61/1.5/0/50';
+  const map = mapRegion(page);
+  const centreAncien = map.getByRole('button', { name: /Centre Ancien/ });
+  await page.goto(`/carte${view}`);
+  await waitForMapIdle(page);
+  await expect(map.getByRole('button', { name: /^Centre\s+4/ })).toBeVisible();
+  await expect(centreAncien).toHaveCount(0);
+  await page.goto(`/carte?quartier=310440103${view}`);
+  await waitForMapIdle(page);
+  await expect(centreAncien).toBeVisible();
+  await expect(map.getByRole('button', { name: /^Centre\s+4/ })).toHaveCount(0);
+});
+
 test('Clic sur un quartier', async ({ page }) => {
   await page.goto(PECHBUSQUE_VIEW);
   await waitForMapIdle(page);
+  expect(await pixelsOfColor(page, '#bcd3a6')).toBeGreaterThan(5000);
+  const white = await pixelsOfColor(page, '#ffffff');
   await clickMap(page, PECHBUSQUE_AWAY_FROM_ITS_LABEL);
+  await expect
+    .poll(() => pixelsOfColor(page, '#ffffff'))
+    .toBeGreaterThan(white + 5000);
   await expect(
     page.getByRole('heading', { name: 'Pechbusque', exact: true }),
   ).toBeVisible();

@@ -13,7 +13,7 @@ const OUTLINE_SOURCE_LAYER = 'commune_map';
 const LABEL_SOURCE_ID = 'commune-labels';
 const LABEL_SOURCE_LAYER = 'commune_label_map';
 const SELECTED_LAYER_ID = 'communes-selected';
-const COMMUNE_LABELS_LAYER_ID = 'communes-labels';
+export const COMMUNE_LABELS_LAYER_ID = 'communes-labels';
 const MIN_ZOOM = 8;
 const MAX_ZOOM = 14;
 

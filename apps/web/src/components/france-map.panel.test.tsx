@@ -57,12 +57,20 @@ const feature = (code: string, name: string, commune = 'Balma') => ({
   properties: { code, name, commune },
 });
 
-function stubApi(failing = false): ReturnType<typeof vi.fn<typeof fetch>> {
+function stubApi(
+  failing = false,
+  withHousePrice = true,
+): ReturnType<typeof vi.fn<typeof fetch>> {
   const fetchMock = vi.fn<typeof fetch>().mockImplementation((url) => {
     const path = typeof url === 'string' ? url : '';
     if (failing) return Promise.resolve(new Response(null, { status: 502 }));
     if (path.endsWith('/prices')) {
-      return Promise.resolve(Response.json(prices));
+      const propertyTypes = prices.propertyTypes.map((type) =>
+        type.propertyType === 'house' && !withHousePrice
+          ? { ...type, price: null }
+          : type,
+      );
+      return Promise.resolve(Response.json({ ...prices, propertyTypes }));
     }
     return Promise.resolve(Response.json(centreAncien));
   });
@@ -83,6 +91,7 @@ describe('FranceMap panel', () => {
     cleanup();
     resetFake();
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
     window.history.replaceState(null, '', '/');
   });
 
@@ -105,13 +114,36 @@ describe('FranceMap panel', () => {
     );
   });
 
+  it('moves a neighbourhood below both overlapping commune labels', async () => {
+    stubApi();
+    fake.zoom = 12;
+    fake.communeRows.push(40, 80);
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(32);
+    render(<FranceMap />);
+    emit('load');
+    fake.features.push({
+      ...feature('310440103', 'Centre Ancien'),
+      geometry: { type: 'Point', coordinates: [0, 40] },
+    });
+    emit('idle');
+    const map = within(screen.getByRole('region', { name: 'Carte de France' }));
+    await map.findByText(/4\s230 €/);
+    expect(map.getByText('Centre Ancien').style.top).toBe('97px');
+  });
+
   it('lists the neighbourhoods in view with their figures, read once per neighbourhood', async () => {
     const fetchMock = stubApi();
     fake.zoom = 12;
     render(<FranceMap />);
     emit('load');
-    fake.features.push(feature('310440103', 'Centre Ancien'));
+    const point = {
+      ...feature('310440103', 'Centre Ancien'),
+      geometry: { type: 'Point', coordinates: [1.5, 43.6] },
+    };
+    fake.features.push(point, point);
     emit('idle');
+    const map = within(screen.getByRole('region', { name: 'Carte de France' }));
+    expect(map.getByText('Centre Ancien').textContent).toBe('Centre Ancien');
     const list = within(panel()).getByRole('navigation', {
       name: 'Quartiers visibles',
     });
@@ -121,9 +153,34 @@ describe('FranceMap panel', () => {
       ).toBe('Centre Ancien, Balma · 953 bâtiments, Maison, 4 230 € le m²');
     });
     emit('idle');
+    expect(map.getByText(/4\s230 €/)).toBeDefined();
     expect(calls(fetchMock, '/neighbourhoods/310440103')).toBe(1);
     expect(calls(fetchMock, '/neighbourhoods/310440103/prices')).toBe(1);
   });
+
+  it.each([true, false])(
+    'keeps only the name on the map without a house price (request failed: %s)',
+    async (failed) => {
+      const fetchMock = stubApi(failed, false);
+      fake.zoom = 12;
+      render(<FranceMap />);
+      emit('load');
+      fake.features.push({
+        ...feature('310440103', 'Centre Ancien'),
+        geometry: { type: 'Point', coordinates: [1.5, 43.6] },
+      });
+      emit('idle');
+      await waitFor(() =>
+        expect(calls(fetchMock, '/neighbourhoods/310440103/prices')).toBe(1),
+      );
+      if (!failed) await within(panel()).findByText(/953 bâtiments/);
+      const map = within(
+        screen.getByRole('region', { name: 'Carte de France' }),
+      );
+      expect(map.getByText('Centre Ancien')).toBeDefined();
+      expect(map.queryByText(/€/)).toBeNull();
+    },
+  );
 
   it('tells which neighbourhood is at the centre once zoomed on the buildings', async () => {
     stubApi();
