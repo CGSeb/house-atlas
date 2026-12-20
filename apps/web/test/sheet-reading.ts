@@ -1,17 +1,7 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 
 export const headLine = (): string | null | undefined =>
   screen.getByRole('heading', { level: 1 }).nextElementSibling?.textContent;
-
-export function tile(title: string): HTMLElement {
-  const summary = screen.getByRole('region', { name: 'En bref' });
-  const element = within(summary).getByText(title).parentElement;
-  if (element === null) throw new Error(`no tile ${title}`);
-  return element;
-}
-
-export const tileText = (title: string): string | null =>
-  tile(title).textContent;
 
 export async function alertTexts(): Promise<(string | null)[]> {
   await within(
@@ -24,8 +14,11 @@ export async function alertTexts(): Promise<(string | null)[]> {
     .map(({ textContent }) => textContent);
 }
 
-export const energyBlock = (): HTMLElement =>
-  screen.getByRole('region', { name: 'Énergie' });
+export function energyBlock() {
+  const tab = screen.queryByRole('tab', { name: 'Énergie' });
+  if (tab && tab.getAttribute('aria-selected') !== 'true') fireEvent.click(tab);
+  return screen.getByRole('region', { name: 'Énergie' });
+}
 
 export const energyCards = (): (string | null)[] =>
   within(energyBlock())

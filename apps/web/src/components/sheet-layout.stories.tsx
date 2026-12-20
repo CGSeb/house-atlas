@@ -8,6 +8,7 @@ import { SheetLayout } from './sheet-layout';
 type Summary = ComponentProps<typeof DwellingSummary>;
 
 const ENTRIES = [
+  { id: 'maison', label: 'La maison' },
   { id: 'energie', label: 'Énergie' },
   { id: 'batiment', label: 'Bâtiment' },
   { id: 'copropriete', label: 'Copropriété' },
@@ -22,58 +23,7 @@ const CLAY_ALERT = {
   linkLabel: 'Voir les risques',
 } as const;
 
-const NO_DIAGNOSIS = {
-  energy: { label: null, missing: 'Aucun DPE publié' },
-  climate: { label: null, missing: 'Aucun DPE publié' },
-} as const;
-
-const FLOREAL: Summary = {
-  alerts: [CLAY_ALERT],
-  energy: {
-    label: 'D',
-    missing: 'Étiquette non renseignée',
-    detail: 'DPE du 18/04/2023',
-  },
-  climate: { label: 'D', missing: 'Étiquette non renseignée' },
-  figures: [
-    { title: 'Logement', value: '79 m²', context: 'Maison' },
-    { title: 'Construction', value: '2000', context: '2 niveaux' },
-    {
-      title: 'Transport le plus proche',
-      value: '230 m',
-      context: 'Bus · Mapad',
-    },
-  ],
-};
-
-const FIFTEEN_FLOREAL: Summary = {
-  alerts: [CLAY_ALERT],
-  ...NO_DIAGNOSIS,
-  figures: [
-    { title: 'Logement', value: 'Surface non renseignée', missing: true },
-    { title: 'Construction', value: '2000', context: '1 niveau' },
-    {
-      title: 'Transport le plus proche',
-      value: '210 m',
-      context: 'Bus · Mapad',
-    },
-  ],
-};
-
-const PECHBUSQUE: Summary = {
-  alerts: [CLAY_ALERT],
-  ...NO_DIAGNOSIS,
-  figures: [
-    { title: 'Logement', value: 'Surface non renseignée', missing: true },
-    { title: 'Construction', value: 'Année inconnue', missing: true },
-    {
-      title: 'Transport le plus proche',
-      value: '2,0 km',
-      context: 'Bus · Mairie Auzeville',
-    },
-  ],
-};
-
+const FLOREAL: Summary = { alerts: [CLAY_ALERT] };
 interface SheetState {
   title: string;
   summaryLine: SummaryPiece[];
@@ -158,7 +108,7 @@ const withoutBuilding = sheet({
   title: '49 Route des Pyrénées',
   summaryLine: [{ text: 'Pechbusque', href: '/communes/31411' }],
   position: { latitude: 43.516535, longitude: 1.462488 },
-  summary: PECHBUSQUE,
+  summary: FLOREAL,
   building: 'Aucun bâtiment rattaché',
 });
 
@@ -177,7 +127,7 @@ export const WithoutDiagnosis: Story = {
     title: '15 Rue Floréal',
     summaryLine: [{ text: 'Construit en 2000' }, ...LE_CHATEAU],
     position: { latitude: 43.61458, longitude: 1.49571 },
-    summary: FIFTEEN_FLOREAL,
+    summary: FLOREAL,
     building: 'Identifiant RNB 3JN41SNF92X2',
   }),
   globals: WIDE,

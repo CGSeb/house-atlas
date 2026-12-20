@@ -3,29 +3,15 @@ import type {
   Dwelling,
   DwellingDiagnosis,
 } from '@house-atlas/shared';
-import type {
-  SummaryAlert,
-  SummaryFigure,
-  SummaryLabel,
-} from '@/components/dwelling-summary';
+import type { SummaryAlert } from '@/components/dwelling-summary';
 import type { SheetEntry } from '@/components/sheet-tabs';
 import type { SummaryPiece } from '@/components/address-header';
-import { plural } from '@/lib/count-format';
-import { MISSING } from '@/lib/missing-data';
+
 import {
-  apartmentsFigure,
   collectiveHeadParts,
-  collectiveLabelTile,
   collectivePassoireText,
 } from './collective-format';
-import {
-  UNKNOWN_LABEL,
-  areaLabel,
-  diagnosisTitle,
-  dwellingTypeLabel,
-} from './format';
-import { modesLabel, nearestStopLabel } from './nearby-services-format';
-import type { NearbyServicesState } from './use-nearby-services';
+import { areaLabel, dwellingTypeLabel } from './format';
 
 const SHEET_ENTRIES = [
   { id: 'energie', label: 'Énergie' },
@@ -38,7 +24,7 @@ const SHEET_ENTRIES = [
   { id: 'references', label: 'Références' },
 ] as const;
 
-export type SheetBlockId = (typeof SHEET_ENTRIES)[number]['id'];
+export type SheetBlockId = (typeof SHEET_ENTRIES)[number]['id'] | 'maison';
 
 interface SheetBlockEntry extends SheetEntry {
   id: SheetBlockId;
@@ -46,8 +32,13 @@ interface SheetBlockEntry extends SheetEntry {
 
 export const sheetEntries = ({
   iris,
-}: Pick<Dwelling, 'iris'>): SheetBlockEntry[] =>
-  SHEET_ENTRIES.filter(({ id }) => iris !== null || id !== 'quartier');
+  collective,
+}: Pick<Dwelling, 'iris' | 'collective'>): SheetBlockEntry[] => [
+  { id: 'maison', label: overviewTitle(collective) },
+  ...SHEET_ENTRIES.filter(({ id }) => iris !== null || id !== 'quartier'),
+];
+export const overviewTitle = (collective: Dwelling['collective']) =>
+  collective === null ? 'La maison' : 'L’immeuble';
 
 const SEE_RISKS = { href: '#risques', linkLabel: 'Voir les risques' } as const;
 const SEE_ENERGY = { href: '#energie', linkLabel: 'Voir l’énergie' } as const;
@@ -186,102 +177,4 @@ export function sheetAlerts(
     ...radonAlert(risks),
     ...seismicAlert(risks),
   ];
-}
-
-export function energyTile({ diagnosis, collective }: Dwelling): SummaryLabel {
-  return (
-    (collective === null ? null : collectiveLabelTile(collective, 'energy')) ??
-    dwellingEnergyTile(diagnosis)
-  );
-}
-
-export function climateTile({ diagnosis, collective }: Dwelling): SummaryLabel {
-  return (
-    (collective === null ? null : collectiveLabelTile(collective, 'climate')) ??
-    dwellingClimateTile(diagnosis)
-  );
-}
-
-function dwellingEnergyTile(diagnosis: DwellingDiagnosis | null): SummaryLabel {
-  if (diagnosis === null) return { label: null, missing: MISSING.diagnosis };
-  if (diagnosis.energyLabel === null)
-    return { label: null, missing: UNKNOWN_LABEL };
-  return {
-    label: diagnosis.energyLabel,
-    missing: UNKNOWN_LABEL,
-    detail: diagnosisTitle(diagnosis),
-  };
-}
-
-function dwellingClimateTile(
-  diagnosis: DwellingDiagnosis | null,
-): SummaryLabel {
-  return diagnosis === null
-    ? { label: null, missing: MISSING.diagnosis }
-    : { label: diagnosis.climateLabel, missing: UNKNOWN_LABEL };
-}
-
-function figure(
-  title: string,
-  value: string | null,
-  missing: string,
-  context: string | null,
-): SummaryFigure {
-  if (value === null) return { title, value: missing, missing: true };
-  return context === null ? { title, value } : { title, value, context };
-}
-
-export function dwellingFigure({
-  diagnosis,
-  collective,
-}: Dwelling): SummaryFigure {
-  if (collective !== null) return apartmentsFigure(collective);
-  const area = diagnosis?.livingArea ?? null;
-  const type = diagnosis?.buildingType ?? null;
-  return figure(
-    'Logement',
-    area === null ? null : areaLabel(area),
-    MISSING.area,
-    type === null ? null : dwellingTypeLabel(type),
-  );
-}
-
-export function constructionFigure(dwelling: Dwelling): SummaryFigure {
-  const year = sheetConstructionYear(dwelling);
-  const levels = dwelling.buildingDetails?.levelCount ?? null;
-  return figure(
-    'Construction',
-    year === null ? null : String(year),
-    MISSING.year,
-    levels === null ? null : plural(levels, 'niveau', 'niveaux'),
-  );
-}
-
-const TRANSPORT = 'Transport le plus proche';
-
-export function transportFigure(state: NearbyServicesState): SummaryFigure {
-  switch (state.status) {
-    case 'loading':
-      return { title: TRANSPORT, value: 'Chargement…', missing: true };
-    case 'error':
-      return {
-        title: TRANSPORT,
-        value: 'Indisponible pour le moment',
-        missing: true,
-      };
-    case 'ready': {
-      const { stop } = state.services;
-      if (stop === null) {
-        return {
-          title: TRANSPORT,
-          value: nearestStopLabel(stop),
-          missing: true,
-        };
-      }
-      const context = [modesLabel(stop.lines), stop.name]
-        .filter((part) => part !== null)
-        .join(' · ');
-      return { title: TRANSPORT, value: nearestStopLabel(stop), context };
-    }
-  }
 }

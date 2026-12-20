@@ -15,14 +15,14 @@ Depuis une adresse, je lis en quelques secondes l'essentiel et ce qui doit m'ale
 - Le titre garde seulement la rue et le numéro (« 18 Rue Floréal »). Si le libellé ne se termine pas par une virgule suivie du code postal et de la commune, il reste entier. L'onglet du navigateur garde toujours l'adresse complète.
 - Une phrase résume ce qui est connu, sans point final. Par exemple, « Maison de 79 m², construite en 2000, quartier Le Château, Balma ». S'il ne reste que la commune, on lit « Pechbusque ». Sans information, la ligne disparaît.
 - Les noms du [quartier](page-quartier.md) et de la [commune](page-commune.md) ouvrent leurs pages. Pour une commune que l'Insee ne découpe pas en quartiers, seule la commune est proposée. Sans quartier connu, le nom de la commune apparaît sans lien.
-- Le bandeau d'indisponibilité du service se place sous cet en-tête, avant les alertes et les tuiles. Pendant le chargement et en cas d'erreur, la fiche garde l'en-tête commun et le bandeau éventuel juste dessous.
+- Le bandeau d'indisponibilité du service se place sous cet en-tête, avant les alertes et les onglets. Pendant le chargement et en cas d'erreur, la fiche garde l'en-tête commun et le bandeau éventuel juste dessous.
 - Pour une adresse d'immeuble (voir « Quel DPE est affiché »), la ligne commence par l'immeuble et ses logements : « Immeuble de 24 logements, logements de 62 à 223 m², construit en 1750, quartier Saint-Rome, Toulouse ». Le nombre de logements est celui du bloc Bâtiment, affiché seulement s'il vaut au moins 2, s'il décrit le bâtiment seul (pas un groupe de bâtiments accolés) et s'il n'est pas plus petit que le nombre d'appartements diagnostiqués ; sinon la ligne commence par « Immeuble ». Les surfaces sont celles des appartements diagnostiqués : « logements de 62 à 223 m² », « logement de 105 m² » quand elles sont toutes égales, rien sans surface. L'année s'écrit toujours au masculin (« construit en »).
 - L'année de construction est celle des fichiers fonciers (bloc Bâtiment), sinon celle des DPE.
 - Deux boutons : « Voir sur la carte » rouvre la carte inclinée à 50°, centrée sur l'adresse ; « Copier le lien » copie l'adresse de la fiche et annonce « Lien copié ». Si le navigateur refuse la copie, la fiche le dit et invite à copier l'adresse de la page depuis le navigateur.
 
 ## Résumé
 
-Sous le titre, le résumé commence par les alertes, puis cinq tuiles.
+Sous le titre, les alertes précèdent les onglets. Le premier onglet présente l’essentiel de l’adresse.
 
 ### Alertes
 
@@ -38,48 +38,41 @@ Une alerte s'affiche, dans cet ordre, pour :
 
 Chaque alerte renvoie à son bloc (« Voir les risques », « Voir l'énergie »). Sans alerte, rien ne s'affiche. Les alertes de risques apparaissent dès que les risques de l'adresse sont lus.
 
-### Tuiles
+### La maison ou L’immeuble
 
-| Tuile                    | Ce qu'elle montre                                     | Sans donnée                                        |
-| ------------------------ | ----------------------------------------------------- | -------------------------------------------------- |
-| Étiquette énergie        | la lettre en grand, avec la date du DPE               | « Aucun DPE publié », « Étiquette non renseignée » |
-| Étiquette climat         | la lettre                                             | « Aucun DPE publié », « Étiquette non renseignée » |
-| Logement                 | la surface, puis le type (« Maison »)                 | « Surface non renseignée »                         |
-| Construction             | l'année (la même que la ligne de résumé), les niveaux | « Année inconnue »                                 |
-| Transport le plus proche | la distance, le mode et le nom de l'arrêt             | « Aucun arrêt Tisséo à moins de 5 km »             |
+Le premier onglet montre une coupe de la maison ou de l’immeuble. Le dessin est schématique. Chaque case de l’immeuble représente un logement, dans la limite de 80. Sans nombre dans l’en-tête, il y a quatre cases par niveau, ou davantage si plus d’appartements ont été diagnostiqués. Quand les niveaux sont inconnus, le dessin les répartit selon le nombre de logements, ou en prend quatre si ce nombre manque aussi.
 
-Une tuile sans donnée n'affiche pas son détail (date du DPE, type, niveaux). Tant que les transports sont lus, la dernière tuile affiche « Chargement… » ; s'ils ne peuvent pas l'être, « Indisponible pour le moment ».
+Cinq pastilles ouvrent chacune un texte à droite du dessin, en dessous sur téléphone. La troisième est choisie à l’ouverture. Chaque texte donne sa source avec la date de récupération et un lien vers l’onglet correspondant.
 
-Pour un immeuble, trois tuiles changent :
+- **Le toit** indique les matériaux et décrit les niveaux, rez-de-chaussée compris. **Les murs** donnent les matériaux, l’année de l’en-tête, la hauteur approximative et le nombre de bâtiments accolés. Ces deux pastilles renvoient à Bâtiment. Elles signalent l’absence de bâtiment rattaché ou de données de la BDNB.
+- **Dedans** donne la surface, les étiquettes énergie et climat et la date du diagnostic. Pour un immeuble, **Les logements** donne d’abord l’étiquette énergie de l’immeuble, sinon les effectifs par lettre des appartements. Le texte précise la date du diagnostic de l’immeuble, le nombre d’appartements diagnostiqués, leurs surfaces et le nombre sans étiquette. Si les surfaces ne sont connues que pour une partie des appartements diagnostiqués, la phrase indique combien et ne décrit que ceux-là. Sans diagnostic de l’immeuble ni d’appartement, la pastille reprend le diagnostic affiché. Sans aucun diagnostic, elle indique « Aucun DPE publié ». Le lien ouvre Énergie.
+- **La rue** décrit l’arrêt Tisséo le plus proche, ses modes, sa distance et jusqu’à trois lignes, puis le nombre de lignes supplémentaires. Le panneau porte la première ligne et reste vide sans arrêt. Le texte donne aussi les distances à vol d’oiseau du médecin et de la boulangerie les plus proches quand elles sont connues. Le lien ouvre Services.
+- **Le sol** précise l’exposition aux argiles et explique leurs mouvements en zone cartographiée. Des fissures apparaissent sur le dessin pour une exposition moyenne ou forte. Le lien ouvre Risques.
 
-- **Logements** remplace « Logement » : la fourchette des surfaces des appartements diagnostiqués (« 62 à 223 m² », ou « 105 m² » quand elles sont égales), avec le nombre d'appartements dont la surface est connue (« 6 appartements diagnostiqués », « 1 appartement diagnostiqué »). Sans surface : « Surface non renseignée ».
-- **Étiquette énergie** et **Étiquette climat** :
-  - avec un DPE de l'immeuble, ses lettres ; la tuile énergie porte « DPE de l'immeuble du 08/01/2026 » (« DPE de l'immeuble, non daté » sans date). Il passe avant les appartements, même diagnostiqués après lui ;
-  - quand le DPE de l'immeuble n'a pas l'une de ses étiquettes, la tuile de cette étiquette montre la répartition des appartements, avec « DPE de l'immeuble sans étiquette » ;
-  - sans DPE de l'immeuble, la répartition des lettres des appartements diagnostiqués, de la meilleure à la pire, seules les lettres présentes, chacune dans sa couleur officielle, le jaune du D adouci, avec son nombre (« 2 C · 3 D · 1 E ») ; les pastilles passent à la ligne quand la tuile est étroite. La tuile énergie porte « 6 appartements diagnostiqués », suivi de « · 1 sans étiquette » quand des appartements n'ont pas d'étiquette énergie. Un lecteur d'écran entend « Étiquettes énergie des appartements diagnostiqués : 2 C, 3 D, 1 E » ;
-  - sans aucun appartement étiqueté : « Étiquette non renseignée » ;
-  - sans DPE de l'immeuble ni appartement diagnostiqué, les tuiles sont celles d'une autre adresse : le DPE affiché, sinon « Aucun DPE publié ».
+La rue et Le sol indiquent « Chargement… » pendant la lecture et « Indisponible pour le moment » en cas de panne.
+
+En bas du texte, une phrase donne le prix médian au m² des maisons ou des appartements dans le quartier, ou dans la commune non découpée, avec le nombre de ventes et la période de DVF. Elle reste absente sous cinq ventes, sans quartier, pendant le chargement ou en cas de panne.
 
 ## Mise en page
 
-- L'en-tête, les alertes et les tuiles restent en haut de la fiche et défilent avec la page. En dessous, les blocs sont rangés dans des onglets, « Rubriques de la fiche » : un seul bloc est visible à la fois, celui de l'onglet choisi.
+- L'en-tête et les alertes restent en haut de la fiche et défilent avec la page. En dessous, les blocs sont rangés dans des onglets, « Rubriques de la fiche » : un seul bloc est visible à la fois, celui de l'onglet choisi.
 - Les onglets forment une seule rangée horizontale, sur téléphone comme sur desktop, dans l'ordre des blocs. L'onglet choisi est une pilule pleine, couleur encre, au texte blanc. Quand la rangée ne tient pas dans la largeur, elle défile horizontalement et amène l'onglet choisi dans la vue.
 - La rangée a un fond blanc et un filet dessous sur toute la largeur de la fenêtre, et reste collée en haut de l'écran pendant la lecture.
-- Le bloc de l'onglet choisi prend toute la largeur de la fenêtre : un contenu peut aller d'un bord à l'autre. L'en-tête, les alertes, les tuiles et les blocs actuels, chacun dans son cadre, s'alignent sur une colonne de 1 200 px au plus, marges comprises, centrée dans la fenêtre.
-- Un bloc peut aussi aller d'un bord à l'autre, sans cadre : son titre n'est alors lu que par les lecteurs d'écran, et sa source reste alignée sur la colonne. Aucun bloc ne s'en sert encore.
+- Le bloc de l'onglet choisi prend toute la largeur de la fenêtre : un contenu peut aller d'un bord à l'autre. L'en-tête, les alertes et les blocs encadrés, chacun dans son cadre, s'alignent sur une colonne de 1 200 px au plus, marges comprises, centrée dans la fenêtre.
+- Un bloc peut aussi aller d'un bord à l'autre, sans cadre : son titre n'est alors lu que par les lecteurs d'écran, et sa source reste alignée sur la colonne.
 - La fiche n'a pas de petite carte : « Voir sur la carte », dans l'en-tête, ouvre la carte sur l'adresse.
-- Chaque onglet a son lien partageable : l'adresse de la page se termine par l'ancre de l'onglet (« #energie », « #batiment », « #renovation », « #copropriete », « #services », « #risques », « #quartier », « #references »). La fiche s'ouvre sur l'onglet que nomme l'ancre, et sur Énergie sans ancre ou avec une ancre qu'elle ne connaît pas. Elle s'ouvre toujours en haut, sur l'en-tête. Une ancre modifiée à la main dans la barre d'adresse change l'onglet de la même façon.
+- Chaque onglet a son lien partageable : l'adresse de la page se termine par l'ancre de l'onglet (« #maison », « #energie », « #batiment », « #renovation », « #copropriete », « #services », « #risques », « #quartier », « #references »). La fiche s'ouvre sur l'onglet que nomme l'ancre, et sur le premier onglet sans ancre ou avec une ancre qu'elle ne connaît pas. Elle s'ouvre toujours en haut, sur l'en-tête. Une ancre modifiée à la main dans la barre d'adresse change l'onglet de la même façon.
 - Choisir un onglet met son ancre dans l'adresse de la page sans ajouter d'étape à l'historique : le bouton retour quitte la fiche. « Copier le lien » copie donc le lien de l'onglet choisi. Tant qu'aucun onglet n'a été choisi, l'adresse de la page reste celle par laquelle on est arrivé.
 - Quand on change d'onglet alors que la rangée des onglets est collée en haut de l'écran, le haut du nouveau bloc vient contre elle ; les blocs gardent leur marge au-dessus de leur cadre. Sinon la page ne bouge pas.
 - Les liens « Voir les risques » et « Voir l'énergie » des alertes ouvrent leur onglet, comme un clic dessus, ramènent les onglets à l'écran et placent le clavier sur l'onglet ouvert.
 - Au clavier, les flèches gauche et droite passent à l'onglet voisin et l'ouvrent, en boucle d'un bout à l'autre ; haut et bas laissent la page défiler. Début et Fin vont au premier et au dernier ; Tab passe de l'onglet au bloc ouvert.
-- Tous les blocs se chargent dès l'ouverture de la fiche, même cachés : les alertes de risques et la tuile du transport s'affichent quel que soit l'onglet, et revenir sur un onglet ne recharge rien.
+- Tous les blocs se chargent dès l'ouverture de la fiche, même cachés : les alertes de risques et les informations de transport s'affichent quel que soit l'onglet, et revenir sur un onglet ne recharge rien.
 
 ## Blocs, dans l'ordre
 
-Énergie, Bâtiment, Rénovation, Copropriété, Services, Risques, Quartier, Références : l'ordre des onglets. Sans quartier connu, le bloc Quartier et son onglet n'apparaissent pas.
+La maison ou L’immeuble, Énergie, Bâtiment, Rénovation, Copropriété, Services, Risques, Quartier, Références : l'ordre des onglets. Sans quartier connu, le bloc Quartier et son onglet n'apparaissent pas.
 
-Dans chaque bloc, chaque information est une carte, sauf les onglets Énergie et Copropriété, en dessins légendés et en colonnes : une icône, son libellé, la valeur en grand et, au besoin, une ligne de détail. Les cartes sont regroupées sous des titres de catégorie. Chaque bloc a sa couleur : énergie et rénovation en vert, bâtiment et copropriété en sarcelle, transports en bleu, éducation en violet, santé en rose, commerces en ambre, accès à internet en gris neutre. La couleur ne porte jamais seule une information : l'icône, le titre et le texte la doublent. Sur téléphone, les cartes passent sur une colonne, l'icône à gauche.
+Dans chaque bloc, chaque information est une carte, sauf le premier onglet en coupe et les onglets Énergie et Copropriété, en dessins légendés et en colonnes : une icône, son libellé, la valeur en grand et, au besoin, une ligne de détail. Les cartes sont regroupées sous des titres de catégorie. Chaque bloc a sa couleur : énergie et rénovation en vert, bâtiment et copropriété en sarcelle, transports en bleu, éducation en violet, santé en rose, commerces en ambre, accès à internet en gris neutre. La couleur ne porte jamais seule une information : l'icône, le titre et le texte la doublent. Sur téléphone, les cartes passent sur une colonne, l'icône à gauche.
 
 Chaque bloc se termine par sa source, repliée sur une ligne avec sa date (« Source : Géorisques · 20/11/2026 ») ; un clic la déplie en entier (« Géorisques (BRGM, ministère de la Transition écologique), données récupérées le 20/11/2026 »).
 
@@ -151,7 +144,7 @@ Trois colonnes suivent, l'une sous l'autre sur téléphone.
   - **Accessibilité** : « Au moins un logement accessible », « Aucun logement accessible signalé » ou « Non renseignée », avec « Aux personnes à mobilité réduite ».
   - Sous ces lignes, en petit : « Logements du parc locatif des bailleurs sociaux, selon leur déclaration au 1er janvier 2025. »
 - Sans immeuble ni groupe de logements sociaux recensé, un message remplace ces lignes et leur précision sous le titre « Logements sociaux » (voir « Messages ») : la fiche ne dit jamais qu'un bâtiment n'a pas de logement social, car un logement social isolé n'est pas signalé.
-- Les logements sociaux ne donnent ni alerte ni tuile dans le résumé.
+- Les logements sociaux ne donnent pas d’alerte dans le résumé.
 - **Identifiant** donne la référence du bâtiment dans le Référentiel national des bâtiments.
 
 Les autorisations d'urbanisme occupent toute la largeur après les colonnes. La source vient toujours en dernier.
@@ -169,7 +162,7 @@ Les autorisations d'urbanisme occupent toute la largeur après les colonnes. La 
   - « Une autorisation porte sur la parcelle, pas forcément sur ce bâtiment. L'avancement vient des déclarations du demandeur : un projet autorisé a pu être construit ou abandonné. » ;
   - « Les extensions de maison sans nouveau logement, les piscines et les ravalements ne sont en principe pas recensés ici. Une autorisation que la source ne relie pas à une parcelle précise n'apparaît pas. Le dossier d'une autorisation se consulte en mairie. »
 - Sans autorisation repérée, un message remplace les cartes et les phrases sous le titre « Autorisations d'urbanisme » (voir « Messages ») ; sans parcelle connue, un autre message dit que les autorisations ne peuvent pas être recherchées. La fiche ne dit jamais qu'aucune autorisation n'a été accordée.
-- Les autorisations d'urbanisme ne donnent ni alerte ni tuile dans le résumé.
+- Les autorisations d'urbanisme ne donnent pas d’alerte dans le résumé.
 - Sans bâtiment rattaché ou sans données de la BDNB, le message du bloc remplace les cartes du bâtiment et le groupe « Logements sociaux », titre compris ; le groupe « Autorisations d'urbanisme » suit quand même, puisqu'il vient de la parcelle.
 - Sources : « RNB, BDNB (CSTB) », en entier « Référentiel national des bâtiments ; BDNB (CSTB), à partir des fichiers fonciers (DGFiP), de la BD TOPO (IGN), du répertoire des logements locatifs des bailleurs sociaux (SDES) et des autorisations d'urbanisme Sitadel (SDES) ».
 
@@ -190,7 +183,7 @@ Les autorisations d'urbanisme occupent toute la largeur après les colonnes. La 
   - dans un périmètre prioritaire : « Dans ce périmètre, se raccorder peut être obligatoire au remplacement d'un chauffage collectif : vérifiez en mairie avant de commencer. » ;
   - puis, toujours : « Estimation à partir des réseaux et des projets connus : un bâtiment déjà raccordé peut ne pas être repéré ici. »
 - Sans réseau de chaleur repéré près du bâtiment, un message remplace les cartes sous le titre « Réseau de chaleur » (voir « Messages »), suivi de la phrase « Estimation à partir des réseaux et des projets connus… ». La fiche ne dit jamais qu'aucun réseau n'existe.
-- Le réseau de chaleur ne donne ni alerte ni tuile dans le résumé. L'onglet Énergie peut indiquer un chauffage par réseau de chaleur alors que ce groupe ne dit pas le bâtiment raccordé : chaque onglet garde sa source.
+- Le réseau de chaleur ne donne pas d’alerte dans le résumé. L'onglet Énergie peut indiquer un chauffage par réseau de chaleur alors que ce groupe ne dit pas le bâtiment raccordé : chaque onglet garde sa source.
 - Puis le groupe « Patrimoine », une ou deux cartes dans cet ordre :
   - **Monuments historiques**, quand le bâtiment est repéré comme monument historique ou aux abords d'un monument : « Repéré comme monument historique » ou « Aux abords d'un monument historique ». La ligne de détail donne le nom du monument tel que la source l'écrit, sa première lettre en capitale (« Château de Thégra », « Eglise saint-roch »), suivi, aux abords, de sa distance quand elle est connue : « Château de Thégra, à 90 m », « à 1,5 km », « à moins de 10 m » sous 10 m. La distance s'arrondit comme celle des services à proximité. Sans nom connu, pas de ligne de détail.
   - **Plan local d'urbanisme**, quand le PLU repère le bâtiment comme patrimoine bâti : « Patrimoine bâti repéré », « Bâtiment situé dans un périmètre patrimonial du PLU ».
@@ -199,7 +192,7 @@ Les autorisations d'urbanisme occupent toute la largeur après les colonnes. La 
   - abords d'un monument : « Aux abords d'un monument, les travaux peuvent demander une autorisation, avec l'accord de l'architecte des Bâtiments de France : vérifiez en mairie avant de commencer. » ;
   - patrimoine du PLU : « Ce périmètre du PLU peut être propre à la commune ou reprendre un site patrimonial remarquable : les règles à respecter se vérifient en mairie. »
 - Sans aucune protection repérée, un message remplace les cartes et les phrases sous le titre « Patrimoine » (voir « Messages ») : la fiche ne dit jamais qu'un bâtiment n'est pas protégé, car la source ne repère ni les sites patrimoniaux remarquables ni les sites classés ou inscrits.
-- Le patrimoine ne donne ni alerte ni tuile dans le résumé.
+- Le patrimoine ne donne pas d’alerte dans le résumé.
 - Sans bâtiment rattaché ou sans données de la BDNB, un seul message remplace tout le bloc, titres des groupes compris (voir « Messages »).
 - Source : « BDNB (CSTB) », en entier « BDNB (CSTB), à partir des études BatEnR du Cerema (cadastre solaire, données géothermiques du BRGM), de France Chaleur Urbaine, des données locales de l'énergie (SDES), de la base Mérimée (ministère de la Culture) et du Géoportail de l'urbanisme ».
 
@@ -233,7 +226,7 @@ Les autorisations d'urbanisme occupent toute la largeur après les colonnes. La 
 - Icônes : un câble pour la fibre, le câble et le cuivre ; une antenne pour les radios et la 4G fixe ; un satellite pour le satellite.
 - Sous les cartes, en gris, même sans aucun accès : « Un débit est un maximum en réception : il dépend aussi de l'offre choisie et de l'installation. Seul un opérateur peut confirmer le raccordement d'un logement. »
 - Pour une adresse que l'ARCEP ne connaît pas, un message remplace les cartes et cette phrase, sous le titre du groupe (voir « Messages »).
-- Le groupe ne donne ni alerte ni tuile dans le résumé.
+- Le groupe ne donne pas d’alerte dans le résumé.
 
 ### Quartier
 

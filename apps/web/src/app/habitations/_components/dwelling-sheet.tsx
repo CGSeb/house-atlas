@@ -11,13 +11,8 @@ import { type SheetBlockKey, blockSource } from '../_lib/sheet-sources';
 import {
   type SheetBlockId,
   sheetEntries,
-  climateTile,
-  constructionFigure,
-  dwellingFigure,
-  energyTile,
   sheetAlerts,
   summaryLine,
-  transportFigure,
 } from '../_lib/sheet-summary';
 import { type RisksState, useAddressRisks } from '../_lib/use-address-risks';
 import {
@@ -33,26 +28,25 @@ import { ReferencesBlock } from './references-block';
 import { RenovationBlock } from './renovation-block';
 import { RisksBlock } from './risks-block';
 
+import { OverviewBlock } from './overview-block';
+import {
+  useNeighbourhoodBlock,
+  type NeighbourhoodBlockState,
+} from '../_lib/use-neighbourhood-block';
 interface SheetStates {
+  neighbourhood: NeighbourhoodBlockState;
   dwelling: Dwelling;
   risks: RisksState;
   services: NearbyServicesState;
 }
 
-function Summary({ dwelling, risks, services }: SheetStates) {
+function Summary({ dwelling, risks }: SheetStates) {
   return (
     <DwellingSummary
       alerts={sheetAlerts(
         dwelling,
         risks.status === 'ready' ? risks.risks : null,
       )}
-      energy={energyTile(dwelling)}
-      climate={climateTile(dwelling)}
-      figures={[
-        dwellingFigure(dwelling),
-        constructionFigure(dwelling),
-        transportFigure(services),
-      ]}
     />
   );
 }
@@ -112,10 +106,19 @@ function blocks({
   dwelling,
   risks,
   services,
+  neighbourhood,
 }: SheetStates): Record<SheetBlockId, ReactNode> {
   const { address } = dwelling;
   const source = sourceOf(dwelling);
   return {
+    maison: (
+      <OverviewBlock
+        dwelling={dwelling}
+        risks={risks}
+        services={services}
+        prices={neighbourhood.prices}
+      />
+    ),
     ...buildingBlocks(dwelling),
     services: (
       <NearbyServicesBlock
@@ -131,6 +134,7 @@ function blocks({
       dwelling.iris === null ? null : (
         <NeighbourhoodBlock
           iris={dwelling.iris}
+          state={neighbourhood}
           source={source('neighbourhood')}
         />
       ),
@@ -150,6 +154,7 @@ export function DwellingSheet({
   const { address } = dwelling;
   const states: SheetStates = {
     dwelling,
+    neighbourhood: useNeighbourhoodBlock(dwelling.iris?.code ?? null),
     risks: useAddressRisks(address.id),
     services: useNearbyServices(address.id),
   };
@@ -172,6 +177,7 @@ export function DwellingSheet({
         ...entry,
         edgeToEdge:
           entry.id === 'energie' ||
+          entry.id === 'maison' ||
           entry.id === 'references' ||
           entry.id === 'batiment' ||
           entry.id === 'copropriete',

@@ -39,6 +39,7 @@ describe('DwellingSheet blocks', () => {
       .getAllByRole('heading', { level: 2, hidden: true })
       .map(({ textContent }) => textContent);
     expect(titles).toEqual([
+      'La maison',
       'Énergie',
       'Bâtiment',
       'Rénovation',
@@ -67,6 +68,7 @@ describe('DwellingSheet blocks', () => {
           ?.querySelector('h2')?.textContent,
       ]),
     ).toEqual([
+      ['La maison', 'La maison'],
       ['Énergie', 'Énergie'],
       ['Bâtiment', 'Bâtiment'],
       ['Rénovation', 'Rénovation'],
@@ -277,6 +279,7 @@ describe('DwellingSheet blocks', () => {
       />,
     );
 
+    fireEvent.click(screen.getByRole('tab', { name: 'Énergie' }));
     expect(within(block('Énergie')).getByText('DPE du bâtiment')).toBeDefined();
     expect(
       within(block('Énergie')).getByRole('definition', {

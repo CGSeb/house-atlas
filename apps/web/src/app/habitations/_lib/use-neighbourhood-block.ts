@@ -18,13 +18,16 @@ export interface NeighbourhoodBlockState {
   rents: DataState<NeighbourhoodRents>;
 }
 
-function useNeighbourhood(code: string): DataState<Neighbourhood | null> {
+function useNeighbourhood(
+  code: string | null,
+): DataState<Neighbourhood | null> {
   const [loaded, setLoaded] = useState<{
     code: string;
     state: DataState<Neighbourhood | null>;
   } | null>(null);
 
   useEffect(() => {
+    if (code === null) return undefined;
     const controller = new AbortController();
     fetchNeighbourhood(code, controller.signal).then(
       (data) => setLoaded({ code, state: { status: 'ready', data } }),
@@ -42,7 +45,9 @@ function useNeighbourhood(code: string): DataState<Neighbourhood | null> {
     : { status: 'loading' };
 }
 
-export function useNeighbourhoodBlock(code: string): NeighbourhoodBlockState {
+export function useNeighbourhoodBlock(
+  code: string | null,
+): NeighbourhoodBlockState {
   return {
     neighbourhood: useNeighbourhood(code),
     prices: useNeighbourhoodData(code, 'prices', NeighbourhoodPricesSchema),
