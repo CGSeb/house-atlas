@@ -32,7 +32,6 @@ const columns = {
   ].join(' '),
 };
 const tone = (category: Category) => 'var(--tone-' + category + ')';
-
 function Building({ service }: { service: Service }) {
   switch (service.kind) {
     case 'stop':
@@ -204,7 +203,7 @@ function Street({
 
 function Underground({ cable, choice }: { cable: Cable; choice: Choice }) {
   return (
-    <div className="relative border-t-[14px] border-grass bg-soil-top px-8 py-4">
+    <div className="relative border-t-[14px] border-grass bg-soil-top py-4">
       <div
         aria-hidden
         className="absolute inset-x-0 top-1/2 -translate-y-1/2 bg-foreground py-1"
@@ -216,12 +215,14 @@ function Underground({ cable, choice }: { cable: Cable; choice: Choice }) {
           }
         />
       </div>
-      <LegendButton
-        {...cable}
-        className="relative"
-        pressed={choice.selected === cable.id}
-        onPress={() => choice.choose(cable.id)}
-      />
+      <div className="mx-auto max-w-[1200px] px-8">
+        <LegendButton
+          {...cable}
+          className="relative"
+          pressed={choice.selected === cable.id}
+          onPress={() => choice.choose(cable.id)}
+        />
+      </div>
     </div>
   );
 }
@@ -238,7 +239,7 @@ function Streets({
   if (!services.length && !order.some((category) => notes[category]?.length))
     return null;
   return (
-    <>
+    <div className="mx-auto max-w-[1200px]">
       <div
         aria-hidden
         className="grid text-center font-semibold"
@@ -260,7 +261,7 @@ function Streets({
           choice={choice}
         />
       ))}
-    </>
+    </div>
   );
 }
 

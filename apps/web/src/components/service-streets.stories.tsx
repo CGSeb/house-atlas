@@ -113,7 +113,7 @@ const services: Service[] = [
 const crowded = {
   services: services.map((service) =>
     service.category === 'education'
-      ? { ...service, metres: 600, value: '600 m' }
+      ? { ...service, ...caption(service.name, service.longName, 600) }
       : service,
   ),
   cable,
