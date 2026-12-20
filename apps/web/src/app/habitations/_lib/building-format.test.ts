@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   dwellingsLabel,
   levelsLabel,
-  lotsLabel,
+  totalLotsLabel,
   managerTypeLabel,
   mandateLabel,
   periodLabel,
@@ -10,17 +10,6 @@ import {
   usageLabel,
   wallMaterialsLabel,
 } from './building-format';
-
-const condominium = {
-  id: 'AA2582104',
-  name: 'BOTANICA',
-  lotCount: 44,
-  dwellingLotCount: 18,
-  parkingLotCount: 26,
-  constructionPeriod: null,
-  managerType: null,
-  mandate: null,
-};
 
 describe('building labels', () => {
   it.each([
@@ -70,45 +59,39 @@ describe('building labels', () => {
 });
 
 describe('condominium labels', () => {
-  it('details the lots', () => {
-    expect(lotsLabel(condominium)).toBe(
-      '44 lots, dont 18 d’habitation et 26 de stationnement',
-    );
-    expect(lotsLabel({ ...condominium, parkingLotCount: null })).toBe(
-      '44 lots',
-    );
-    expect(lotsLabel({ ...condominium, lotCount: null })).toBe(
-      'Nombre de lots non renseigné',
-    );
+  it('shows the total independently of the breakdown', () => {
+    expect(totalLotsLabel(44)).toBe('44');
+    expect(totalLotsLabel(0)).toBe('0');
+    expect(totalLotsLabel(null)).toBe('Nombre de lots non renseigné');
   });
 
   it.each([
-    ['before1949', 'avant 1949'],
-    ['from1949To1960', 'de 1949 à 1960'],
-    ['from1961To1974', 'de 1961 à 1974'],
-    ['from1975To1993', 'de 1975 à 1993'],
-    ['from1994To2000', 'de 1994 à 2000'],
-    ['from2001To2010', 'de 2001 à 2010'],
-    ['since2011', 'depuis 2011'],
+    ['before1949', 'Avant 1949'],
+    ['from1949To1960', 'De 1949 à 1960'],
+    ['from1961To1974', 'De 1961 à 1974'],
+    ['from1975To1993', 'De 1975 à 1993'],
+    ['from1994To2000', 'De 1994 à 2000'],
+    ['from2001To2010', 'De 2001 à 2010'],
+    ['since2011', 'Depuis 2011'],
     [null, 'Période de construction non renseignée'],
   ] as const)('says the period %s', (period, expected) => {
     expect(periodLabel(period)).toBe(expected);
   });
 
   it.each([
-    ['professional', 'syndic professionnel'],
-    ['volunteer', 'syndic bénévole'],
-    [null, 'Type de syndic non renseigné'],
+    ['professional', 'Professionnel'],
+    ['volunteer', 'Bénévole'],
+    [null, 'Non renseigné'],
   ] as const)('says the manager type %s', (managerType, expected) => {
     expect(managerTypeLabel(managerType)).toBe(expected);
   });
 
   it.each([
-    ['current', 'Mandat en cours'],
+    ['current', 'En cours'],
     ['none', 'Pas de mandat en cours'],
-    ['expiredWithoutSuccessor', 'Mandat expiré sans successeur déclaré'],
-    ['expiredWithSuccessor', 'Mandat expiré avec successeur déclaré'],
-    [null, 'Mandat non renseigné'],
+    ['expiredWithoutSuccessor', 'Expiré, sans successeur déclaré'],
+    ['expiredWithSuccessor', 'Expiré, avec successeur déclaré'],
+    [null, 'Non renseigné'],
   ] as const)('says the mandate %s', (mandate, expected) => {
     expect(mandateLabel(mandate)).toBe(expected);
   });
