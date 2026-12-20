@@ -9,6 +9,12 @@ import {
 } from './energy-drawings';
 
 const position = { x: 195, y: 400, scale: 0.7 };
+function phonePoint(x: number, y: number) {
+  return {
+    x: (195 + 0.7 * x) / 390,
+    y: 400 + 0.7 * y,
+  };
+}
 const unknown = { roof: null, walls: null, floor: null };
 
 it('keeps the radiator and diagnosis in a single dwelling with no level count', () => {
@@ -79,14 +85,14 @@ it('keeps the plain roof and locates the equipment in the phone frame', () => {
     container.querySelector('polygon')?.classList.contains('fill-roof'),
   ).toBe(true);
   expect(container.textContent).toBe('');
-  expect(Object.keys(energyHousePoints(position, 390)).sort()).toEqual([
-    'floor',
-    'heating',
-    'roof',
-    'ventilation',
-    'wall',
-    'window',
-  ]);
+  expect(energyHousePoints(position, 390)).toEqual({
+    floor: phonePoint(-34, -12),
+    heating: phonePoint(39, -60),
+    roof: phonePoint(74, -258),
+    ventilation: phonePoint(0, -320),
+    wall: phonePoint(-160, -126),
+    window: phonePoint(-170, -160),
+  });
 });
 it('anchors furniture or a coloured diagnosis and leaves unknown cells empty', () => {
   const shape = {
@@ -106,14 +112,24 @@ it('anchors furniture or a coloured diagnosis and leaves unknown cells empty', (
   expect(container.querySelectorAll('[data-part="furniture"]')).toHaveLength(1);
   expect(container.textContent).toBe('F');
   const points = energyBuildingPoints(shape, position, 390);
-  expect(points.cell?.x).toBeLessThan(0.25);
-  expect(
-    energyBuildingPoints(
-      { ...shape, diagnoses: shape.diagnoses.slice(1) },
-      position,
-      390,
-    ).cell?.x,
-  ).toBeGreaterThan(points.cell?.x ?? 1);
+  expect(points).toMatchObject({
+    floor: phonePoint(-84, -6),
+    roof: phonePoint(132, -461),
+    ventilation: phonePoint(-156, -490),
+    wall: phonePoint(-216, -58),
+    window: phonePoint(-224, -37),
+  });
+  expect(points.heating.x).toBeCloseTo(phonePoint(191.7, -26).x, 6);
+  expect(points.heating.y).toBe(phonePoint(191.7, -26).y);
+  expect(points.cell?.x).toBeCloseTo(phonePoint(-191.7, -429).x, 6);
+  expect(points.cell?.y).toBe(phonePoint(-191.7, -429).y);
+  const coloured = energyBuildingPoints(
+    { ...shape, diagnoses: shape.diagnoses.slice(1) },
+    position,
+    390,
+  ).cell;
+  expect(coloured?.x).toBeCloseTo(phonePoint(-149.1, -429).x, 6);
+  expect(coloured?.y).toBe(phonePoint(-149.1, -429).y);
   expect(
     energyBuildingPoints({ ...shape, diagnoses: [] }, position, 390).cell,
   ).toBeUndefined();
