@@ -5,7 +5,7 @@
   "description": "Atlas des maisons : fiches d'habitation, carte et statistiques de quartier à partir des données publiques françaises.",
   "scripts": {
     "build": "turbo run build",
-    "check": "pnpm format:check && turbo run lint typecheck test test:e2e deps lint:root typecheck:root test:root structure product comments knip build-storybook coverage:changed",
+    "check": "pnpm format:check && turbo run lint typecheck test test:e2e deps lint:root typecheck:root test:root structure product comments real-time knip build-storybook coverage:changed",
     "fix": "pnpm format && turbo run lint:fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -36,6 +36,8 @@
     "structure": "node scripts/check-structure.ts",
     "product": "node scripts/check-product.ts",
     "comments": "node scripts/check-comments.ts",
+    "real-time": "node scripts/check-real-time.ts",
+    "stress": "node scripts/stress.ts",
     "storybook": "pnpm --filter @house-atlas/web storybook",
     "coverage:changed": "node scripts/check-changed-coverage.ts"
   },

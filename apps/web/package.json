@@ -16,6 +16,7 @@
     "lint:fix": "oxlint --type-aware --fix",
     "deps": "depcruise src --config .dependency-cruiser.mjs",
     "test": "vitest run",
+    "test:stress": "vitest run --config vitest.stress.config.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build --quiet -o storybook-static"
   },

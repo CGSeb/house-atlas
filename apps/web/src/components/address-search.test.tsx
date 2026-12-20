@@ -1,5 +1,6 @@
 import type { AddressSuggestion } from '@house-atlas/shared';
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -68,14 +69,16 @@ async function renderWithSuggestions() {
 describe('AddressSearch', () => {
   afterEach(() => {
     cleanup();
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
   it('waits for 3 characters before searching', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const fetchMock = stubSuggestions();
     render(<AddressSearch onSelect={ignore} />);
     type('12');
-    await new Promise((resolve) => setTimeout(resolve, 250));
+    await act(() => vi.advanceTimersByTimeAsync(1000));
     expect(fetchMock).not.toHaveBeenCalled();
     expect(list()).toBeNull();
   });
