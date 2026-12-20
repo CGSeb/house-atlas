@@ -14,6 +14,15 @@ export function mapRegion(page: Page): Locator {
   return page.getByRole('region', { name: 'Carte de France' });
 }
 
+export async function flattenLinkedMap(page: Page): Promise<void> {
+  await expect(page).toHaveURL(/\/0\/50$/);
+  const button = mapRegion(page).getByRole('button', { name: 'Vue 3D' });
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await waitForMapIdle(page);
+}
+
 export function mapPanel(page: Page): Locator {
   return page.getByRole('complementary', { name: 'Panneau de la carte' });
 }

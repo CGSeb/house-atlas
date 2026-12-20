@@ -11,7 +11,7 @@ import {
 
 const FLOREAL_POSITION = '#18/43.614343/1.495622';
 const FLOREAL_VIEW = `/carte${FLOREAL_POSITION}`;
-const FLOREAL_3D_VIEW = `${FLOREAL_VIEW}/0/60`;
+const FLOREAL_3D_VIEW = `${FLOREAL_VIEW}/0/50`;
 const FLOREAL_ENTRY = '14 Rue Floréal, 31130 Balma, étiquette énergie D';
 const LABEL_D_ON_A_LIT_ROOF = '#f3e290';
 const SELECTED = '#1c2b30';
@@ -66,18 +66,21 @@ test('Vue 3D', async ({ page }) => {
   await expect(button).toHaveAttribute('aria-pressed', 'true');
   await waitForMapIdle(page);
   await expect.poll(() => labelDPixels(page)).toBeGreaterThan(2000);
+  const inkBefore = await pixelsNear(page, SELECTED);
   const whiteBefore = await pixelsOfColor(page, GROUND_OUTLINE);
   await clickAt(page, 0.5, 0.5);
   const panel = page.getByRole('region', { name: 'Bâtiment sélectionné' });
   await expect(panel).toContainText('14 Rue Floréal');
   await expect(panel).toContainText('Hauteurenviron 3 m');
-  await expect.poll(() => pixelsNear(page, SELECTED)).toBeGreaterThan(1000);
+  await expect
+    .poll(() => pixelsNear(page, SELECTED))
+    .toBeGreaterThan(inkBefore + 1000);
   await expect
     .poll(() => pixelsOfColor(page, GROUND_OUTLINE))
     .toBeGreaterThan(whiteBefore + 40);
   await clickAt(page, OUTSIDE_ANY_BUILDING.x, OUTSIDE_ANY_BUILDING.y);
   await expect(panel).toBeHidden();
-  await expect.poll(() => pixelsNear(page, SELECTED)).toBe(0);
+  await expect.poll(() => pixelsNear(page, SELECTED)).toBe(inkBefore);
   await expect
     .poll(() => pixelsOfColor(page, GROUND_OUTLINE))
     .toBe(whiteBefore);
@@ -112,7 +115,7 @@ test('Lien en 3D, boussole et clavier', async ({ page }) => {
   const button = threeDButton(page);
   await expect(button).toHaveAttribute('aria-pressed', 'true');
   await page.locator('.maplibregl-ctrl-compass').click();
-  await expect(page).toHaveURL(FLOREAL_3D_VIEW);
+  await expect(page).toHaveURL(`${FLOREAL_VIEW}/0/60`);
   await expect(button).toHaveAttribute('aria-pressed', 'true');
   await page.locator('.maplibregl-ctrl-compass').focus();
   await page.keyboard.press('Tab');
@@ -125,9 +128,29 @@ test('Lien en 3D, boussole et clavier', async ({ page }) => {
   await expect(button).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('La carte sans position s’ouvre inclinée et peut être remise à plat', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/carte');
+  await waitForMapIdle(page);
+  await expect(page).toHaveURL('/carte#5/46.6/2.35/0/50');
+  await expect(threeDButton(page)).toHaveAttribute('aria-pressed', 'true');
+  const pressedAfterClick = await threeDButton(page).evaluate(
+    async (button) => {
+      if (button instanceof HTMLElement) button.click();
+      await new Promise(requestAnimationFrame);
+      return button.getAttribute('aria-pressed');
+    },
+  );
+  expect(pressedAfterClick).toBe('false');
+  await expect(page).toHaveURL('/carte#5/46.6/2.35');
+  await expect(threeDButton(page)).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('Lien hors limites', async ({ page }) => {
   await page.goto(`${FLOREAL_VIEW}/0/75`);
   await waitForMapIdle(page);
-  await expect(threeDButton(page)).toHaveAttribute('aria-pressed', 'false');
-  await expect(page).toHaveURL('/carte#5/46.6/2.35');
+  await expect(threeDButton(page)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL('/carte#5/46.6/2.35/0/50');
 });

@@ -14,20 +14,23 @@ async function chooseFloreal(page: Page): Promise<void> {
   await expect(
     page.getByRole('region', { name: 'Bâtiment sélectionné' }),
   ).toContainText('14 Rue Floréal (+3 adresses)');
-  await expect(page).toHaveURL(/^[^?]*\/carte#18\/43\.614\d*\/1\.495\d*$/);
 }
 
 test('Recherche sur la carte', async ({ page }) => {
   await page.goto('/carte#13/43.5265/1.458');
   await waitForMapIdle(page);
   await chooseFloreal(page);
+  await expect(page).toHaveURL(/^[^?]*\/carte#18\/43\.614\d*\/1\.495\d*$/);
 });
 
 test('Recherche depuis un quartier sélectionné', async ({ page }) => {
-  await page.goto('/carte?quartier=314110000#13/43.5265/1.458');
+  await page.goto('/carte?quartier=314110000#13/43.5265/1.458/0/35');
   await waitForMapIdle(page);
   await expect(
     page.getByRole('region', { name: 'Quartier sélectionné' }),
   ).toBeVisible();
   await chooseFloreal(page);
+  await expect(page).toHaveURL(
+    /^[^?]*\/carte#18\/43\.614\d*\/1\.495\d*\/0\/35$/,
+  );
 });

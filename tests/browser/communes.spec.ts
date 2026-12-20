@@ -9,6 +9,7 @@ import {
   pixelsOfColor,
   pixelsOfColorAlong,
   pixelsOfColorAround,
+  flattenLinkedMap,
   waitForMapIdle,
 } from './map.ts';
 
@@ -95,6 +96,7 @@ test('Voir sur la carte depuis la page de la commune', async ({ page }) => {
   await page.goto('/communes/31044');
   await page.getByRole('link', { name: 'Voir sur la carte' }).click();
   await waitForMapIdle(page);
+  await flattenLinkedMap(page);
   await expect(page).toHaveURL(
     /\/carte\?commune=31044#(8|9|1[0-3])(\.\d+)?\/43\.6\d*\/1\.50\d*$/,
   );

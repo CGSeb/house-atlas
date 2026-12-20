@@ -48,6 +48,7 @@ describe('the small map of the commune page', () => {
     expect(fake.options).toEqual([
       expect.objectContaining({ style: IGN_PLAN, interactive: false }),
     ]);
+    expect(fake.options[0]).not.toHaveProperty('pitch');
     expect(fake.options[0]).toMatchObject({ bounds: BALMA_BOUNDS });
     expect(smallMap('Balma').getAttribute('viewBox')).toBe(
       '-450 -3450 3900 3900',
