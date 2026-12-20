@@ -63,7 +63,7 @@ const NAME_TEXT: TextStyle = { charWidth: 8.5, lineHeight: 20 };
 const VALUE_TEXT: TextStyle = { charWidth: 11, lineHeight: 24 };
 const GROUP_TEXT: TextStyle = { charWidth: 10, lineHeight: 24 };
 const BREAKING_SPACES = /[^\S\u00a0\u202f]+/;
-const SCROLLBAR_WIDTH = 17;
+export const SCROLLBAR_WIDTH = 17;
 
 export const EDGE_SHIFT: Record<LegendEdge, readonly [number, number]> = {
   top: [-0.5, 0],
@@ -192,10 +192,18 @@ export function legendsFit(
   const boxes = items.map((item) =>
     isLegendGroup(item) ? groupBox(item) : legendBox(item),
   );
+  return boxesFit(boxes, hidden, FRAME_WIDTH.wide - hidden);
+}
+
+export function boxesFit(
+  boxes: readonly Box[],
+  left: number,
+  right: number,
+): boolean {
   return boxes.every(
     (box, index) =>
-      box.left >= hidden &&
-      box.right <= FRAME_WIDTH.wide - hidden &&
+      box.left >= left &&
+      box.right <= right &&
       !boxes.slice(index + 1).some((other) => boxesMeet(box, other)),
   );
 }
