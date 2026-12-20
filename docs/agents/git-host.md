@@ -32,9 +32,9 @@ If the CLI named above is a Windows `gh.exe` and the machine running the command
 
 ## Wiki
 
-- **Read a wiki page**: the repository has no wiki (`has_wiki` is false, and the repository is private): there is no page to read.
+- **Read a wiki page**: the repository has no wiki (`has_wiki` is false): there is no page to read.
 
 ## Main branch protection
 
 - **Protect the main branch**: `gh.exe api -X PUT repos/CGSeb/house-atlas/branches/<main>/protection --input <file>` with `{"required_status_checks": {"strict": true, "contexts": [<check names>]}, "enforce_admins": false, "required_pull_request_reviews": null, "restrictions": null}`. Needs admin rights; private repositories need a paid plan.
-- **Allow auto-merge**: `gh.exe api -X PATCH repos/CGSeb/house-atlas -F allow_auto_merge=true`. Needs admin rights; like protection, a private repository on GitHub Free does not offer it.
+- **Allow auto-merge**: `gh.exe api -X PATCH repos/CGSeb/house-atlas -F allow_auto_merge=true`. Needs admin rights.

@@ -36,7 +36,7 @@ None. Every source of `specs.product_context` is a file of the repository: the v
 
 ## Main branch protection
 
-Not available: the repository is private on GitHub Free, and the API answers « Upgrade to GitHub Pro or make this repository public ». The merge gate is the orchestrator's prose and the Claude Code guard (`scripts/command-guard.ts`), which denies pushes to `main`. Turn protection on (required check `Check`, branch up to date) if the repository goes public or the plan changes, then set `build.main_branch_protection` to true.
+On, through the `main` ruleset on GitHub. `main` cannot be deleted or force-pushed, and changes reach it only through a pull request whose `Check` and `Audit` jobs of `.github/workflows/ci.yml` passed. `Check` passes only when the `Static checks and tests` and `Browser tests` jobs succeeded. No approving review is required, so the shipper can merge a pull request that the person's own account opened. A pull request whose required checks failed or have not finished cannot be merged: fix the cause, never work around the ruleset.
 
 ## Reviewer rules
 
