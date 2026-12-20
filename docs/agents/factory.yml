@@ -45,20 +45,20 @@ agents:
     worker: session-default
     reviewer: session-default
     shipper:
-      codex: gpt-6-luna
+      codex: qwen/qwen4-35b-a3b
       claude-code: haiku
   reasoning_effort:
     shipper:
       codex: low
   model_aliases:
     light:
-      codex: gpt-6-luna
+      codex: qwen/qwen4-35b-a3b
       claude-code: haiku
     standard:
-      codex: gpt-6.2-sol
+      codex: qwen/qwen4-35b-a3b
       claude-code: sonnet
     advanced:
-      codex: gpt-6.3-astra
+      codex: qwen/qwen4-35b-a3b
       claude-code: opus
 
 people:
