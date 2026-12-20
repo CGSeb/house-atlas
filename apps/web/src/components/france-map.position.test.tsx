@@ -9,12 +9,14 @@ vi.mock('maplibre-gl', () => import('../../test/maplibre-fake'));
 afterEach(() => {
   cleanup();
   resetFake();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   window.history.replaceState(null, '', '/');
 });
 
 describe('FranceMap position', () => {
-  it('does not bring back a stale position when the map is shown again', async () => {
+  it('does not bring back a stale position when the map is shown again', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     vi.stubGlobal(
       'fetch',
       vi.fn(() => Promise.resolve(Response.json({}))),
@@ -26,7 +28,7 @@ describe('FranceMap position', () => {
       </Activity>
     );
     const { rerender } = render(view('visible'));
-    await new Promise((resolve) => setTimeout(resolve));
+    vi.runOnlyPendingTimers();
     rerender(view('hidden'));
     rerender(view('visible'));
     expect(fake.hashes.at(-1)).toBe('');

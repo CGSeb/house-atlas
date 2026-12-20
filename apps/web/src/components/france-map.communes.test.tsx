@@ -103,7 +103,9 @@ describe('FranceMap communes', () => {
     render(<FranceMap />);
     await clickBalma();
 
-    expect(sheet().getByText('Commune · code Insee 31044')).toBeDefined();
+    expect(
+      await sheet().findByText('Commune · code Insee 31044'),
+    ).toBeDefined();
     expect(neighbourhoodPanel()).toBeNull();
     expect(fetchMock).toHaveBeenCalledWith(
       '/communes/31044/figures',

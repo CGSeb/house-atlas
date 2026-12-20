@@ -1,5 +1,6 @@
 import type { AddressSuggestion } from '@house-atlas/shared';
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -71,6 +72,7 @@ function pressOpenFromTheButton(): void {
 describe('AddressSearch with its open button', () => {
   afterEach(() => {
     cleanup();
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
@@ -175,13 +177,14 @@ describe('AddressSearch with its open button', () => {
   ])(
     'puts the cursor in the field when it is %s, and searches nothing',
     async (_, text) => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
       const fetchMock = withSuggestions();
       const onSelect = renderSearch();
       type(text);
       fireEvent.keyDown(field(), { key: 'Escape' });
 
       pressOpenFromTheButton();
-      await new Promise((resolve) => setTimeout(resolve, 250));
+      await act(() => vi.advanceTimersByTimeAsync(1000));
 
       expect(document.activeElement).toBe(field());
       expect(onSelect).not.toHaveBeenCalled();
