@@ -42,9 +42,14 @@ test('Étiquettes des quartiers entre les zooms 10 et 14', async ({ page }) => {
   for (const zoom of [9, 10, 13, 14]) {
     await page.goto(`/carte#${zoom}/43.5265/1.458/0/50`);
     await waitForMapIdle(page);
+    const png = await mapRegion(page).screenshot();
+    const litRoofs = await pixelsOfColorIn(page, png, '#c3daad', 3);
     const label = mapRegion(page).getByRole('button', { name: /Pechbusque/ });
-    if (zoom === 9 || zoom === 14) await expect(label).toHaveCount(0);
-    else {
+    if (zoom === 9 || zoom === 14) {
+      expect(litRoofs).toBeLessThan(50);
+      await expect(label).toHaveCount(0);
+    } else {
+      expect(litRoofs).toBeGreaterThan(500);
       await expect(label).toBeVisible();
       await label.click();
       await expect(page).toHaveURL(/quartier=314110000#/);

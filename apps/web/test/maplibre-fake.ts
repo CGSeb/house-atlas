@@ -16,6 +16,7 @@ export const fake = {
   filters: [] as unknown[],
   options: [] as unknown[],
   features: [] as unknown[],
+  communeRows: [] as number[],
   sources: [] as unknown[],
   hashes: [] as string[],
   jumps: [] as unknown[],
@@ -67,6 +68,7 @@ export function resetFake(): void {
     fake.filters,
     fake.options,
     fake.features,
+    fake.communeRows,
     fake.sources,
     fake.hashes,
     fake.jumps,
@@ -198,7 +200,9 @@ class FakeMap {
   getCenter(): { lng: number; lat: number } {
     return { lng: 1.5, lat: 43.6 };
   }
-  project(): { x: number; y: number } {
+  project(point: unknown): { x: number; y: number } {
+    if (Array.isArray(point) && typeof point[1] === 'number')
+      return { x: 0, y: point[1] };
     return { x: 0, y: 0 };
   }
   getCanvas(): HTMLCanvasElement {
@@ -219,7 +223,16 @@ class FakeMap {
   fitBounds(bounds: unknown, options: unknown): void {
     fake.fits.push({ bounds, options });
   }
-  queryRenderedFeatures(): unknown[] {
+  queryRenderedFeatures(
+    bounds: [[number, number], [number, number]] | { x: number; y: number },
+    options?: { layers: string[] },
+  ): unknown[] {
+    if (options?.layers.includes('communes-labels') && Array.isArray(bounds)) {
+      const [[, top], [, bottom]] = bounds;
+      return fake.communeRows
+        .filter((y) => y >= top && y <= bottom)
+        .map((y) => ({ geometry: { type: 'Point', coordinates: [0, y] } }));
+    }
     return fake.features;
   }
   /** Like MapLibre, removing the map erases the position from the URL. */

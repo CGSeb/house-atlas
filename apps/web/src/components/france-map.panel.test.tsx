@@ -91,6 +91,7 @@ describe('FranceMap panel', () => {
     cleanup();
     resetFake();
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
     window.history.replaceState(null, '', '/');
   });
 
@@ -111,6 +112,23 @@ describe('FranceMap panel', () => {
     expect(screen.queryByRole('region', { name: 'Légende et filtres' })).toBe(
       null,
     );
+  });
+
+  it('moves a neighbourhood below both overlapping commune labels', async () => {
+    stubApi();
+    fake.zoom = 12;
+    fake.communeRows.push(40, 80);
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(32);
+    render(<FranceMap />);
+    emit('load');
+    fake.features.push({
+      ...feature('310440103', 'Centre Ancien'),
+      geometry: { type: 'Point', coordinates: [0, 40] },
+    });
+    emit('idle');
+    const map = within(screen.getByRole('region', { name: 'Carte de France' }));
+    await map.findByText(/4\s230 €/);
+    expect(map.getByText('Centre Ancien').style.top).toBe('97px');
   });
 
   it('lists the neighbourhoods in view with their figures, read once per neighbourhood', async () => {

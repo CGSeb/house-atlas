@@ -83,17 +83,21 @@ function boxAt(
   const left = point.x - width / 2;
   const right = left + width;
   let top = point.y - height / 2;
-  const communes = map.queryRenderedFeatures(
-    [
-      [left, top],
-      [right, top + height],
-    ],
-    { layers: [COMMUNE_LABELS_LAYER_ID] },
-  );
-  for (const { geometry } of communes) {
-    const centre = project(map, geometry);
-    if (centre) top = Math.max(top, centre.y + 17);
-  }
+  let previousTop: number;
+  do {
+    previousTop = top;
+    const communes = map.queryRenderedFeatures(
+      [
+        [left, top],
+        [right, top + height],
+      ],
+      { layers: [COMMUNE_LABELS_LAYER_ID] },
+    );
+    for (const { geometry } of communes) {
+      const centre = project(map, geometry);
+      if (centre) top = Math.max(top, centre.y + 17);
+    }
+  } while (top > previousTop);
   return { left, top, right, bottom: top + height };
 }
 
