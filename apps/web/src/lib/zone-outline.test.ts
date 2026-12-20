@@ -25,7 +25,7 @@ describe('the map position of a zone', () => {
 
   it('centres the view on the zone', () => {
     expect(zoneMapPosition(square(2_000))).toMatch(
-      /^[\d.]+\/0\.00898\/0\.00898$/,
+      /^[\d.]+\/0\.00898\/0\.00898\/0\/50$/,
     );
   });
 

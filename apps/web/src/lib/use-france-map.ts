@@ -1,3 +1,4 @@
+import { THREE_D_PITCH } from '@/lib/map-url';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { Map as MapLibreMap, NavigationControl } from 'maplibre-gl';
 import { onGreenPlan } from '@/lib/green-plan';
@@ -30,6 +31,7 @@ export function useFranceMap(
       transformStyle: onGreenPlan,
       center: [2.35, 46.6],
       zoom: 5,
+      pitch: THREE_D_PITCH,
       hash: true,
       attributionControl: { compact: true },
     });

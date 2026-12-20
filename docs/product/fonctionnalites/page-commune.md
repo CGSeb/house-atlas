@@ -26,7 +26,7 @@ Une commune du territoire chargé est la réunion de ses quartiers : son contour
 | Loyer maison              | le loyer estimé au m² d'une maison, charges comprises          | « Aucune estimation »                   |
 | Bâtiments                 | le nombre de bâtiments de la commune                           |                                         |
 
-- « Voir sur la carte » ouvre la carte cadrée sur la commune : tout son contour est visible, la commune est sélectionnée et son contour tracé (voir [Communes](communes.md)). Le lien porte la sélection et la position de la carte. Si les contours des quartiers ne répondent pas, la carte s'ouvre sur la France avec la commune sélectionnée.
+- « Voir sur la carte » ouvre la carte inclinée à 50°, cadrée sur la commune : tout son contour est visible, la commune est sélectionnée et son contour tracé (voir [Communes](communes.md)). Le lien porte la sélection et la position de la carte. Si les contours des quartiers ne répondent pas, la carte s'ouvre sur la France avec la commune sélectionnée.
 - « Copier le lien » copie l'adresse de la page et annonce « Lien copié ».
 - À côté de l'en-tête sur desktop, dessous sur téléphone : une petite carte fixe sur le plan IGN, cadrée sur la commune. Son contour est mis en évidence, les contours de ses quartiers sont tracés finement à l'intérieur, et ceux des autres communes du territoire, plus discrètement. Le plan y a les mêmes couleurs que sur la [carte](carte.md) : sol vert, rues blanches, et un morceau du plan qui ne se charge pas montre le vert du sol.
 
@@ -57,7 +57,6 @@ Une commune du territoire chargé est la réunion de ses quartiers : son contour
 
 ## Limites
 
-- La commune n'est pas encore sélectionnable sur la carte, et la page n'a pas de bouton « Voir sur la carte ».
 - Pas de comparaison entre deux communes.
 - Pas d'évolution des loyers : l'ANIL dit ses millésimes non comparables.
 - Les arrondissements de Paris, Lyon et Marseille ne sont pas traités.

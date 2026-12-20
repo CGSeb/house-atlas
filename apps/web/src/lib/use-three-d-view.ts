@@ -1,8 +1,7 @@
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { useCallback, useState } from 'react';
 import { isThreeD } from '@/lib/building-map';
-
-const THREE_D_PITCH = 60;
+import { THREE_D_PITCH } from '@/lib/map-url';
 
 const CONTROL_CLASS = 'maplibregl-ctrl maplibregl-ctrl-group';
 

@@ -37,6 +37,7 @@ describe('the small map of the neighbourhood page', () => {
     expect(fake.options).toEqual([
       expect.objectContaining({ style: IGN_PLAN, interactive: false }),
     ]);
+    expect(fake.options[0]).not.toHaveProperty('pitch');
     expect(fake.options[0]).toMatchObject({ bounds: LA_PLAINE_BOUNDS });
     expect(
       screen.getByRole('img', { name: 'Contour du quartier La Plaine' }),

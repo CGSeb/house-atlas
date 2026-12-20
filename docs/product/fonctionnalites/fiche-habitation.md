@@ -18,7 +18,7 @@ Depuis une adresse, je lis en quelques secondes l'essentiel et ce qui doit m'ale
 - Le bandeau d'indisponibilité du service se place sous cet en-tête, avant les alertes et les tuiles. Pendant le chargement et en cas d'erreur, la fiche garde l'en-tête commun et le bandeau éventuel juste dessous.
 - Pour une adresse d'immeuble (voir « Quel DPE est affiché »), la ligne commence par l'immeuble et ses logements : « Immeuble de 24 logements, logements de 62 à 223 m², construit en 1750, quartier Saint-Rome, Toulouse ». Le nombre de logements est celui du bloc Bâtiment, affiché seulement s'il vaut au moins 2, s'il décrit le bâtiment seul (pas un groupe de bâtiments accolés) et s'il n'est pas plus petit que le nombre d'appartements diagnostiqués ; sinon la ligne commence par « Immeuble ». Les surfaces sont celles des appartements diagnostiqués : « logements de 62 à 223 m² », « logement de 105 m² » quand elles sont toutes égales, rien sans surface. L'année s'écrit toujours au masculin (« construit en »).
 - L'année de construction est celle des fichiers fonciers (bloc Bâtiment), sinon celle des DPE.
-- Deux boutons : « Voir sur la carte » rouvre la carte centrée sur l'adresse ; « Copier le lien » copie l'adresse de la fiche et annonce « Lien copié ». Si le navigateur refuse la copie, la fiche le dit et invite à copier l'adresse de la page depuis le navigateur.
+- Deux boutons : « Voir sur la carte » rouvre la carte inclinée à 50°, centrée sur l'adresse ; « Copier le lien » copie l'adresse de la fiche et annonce « Lien copié ». Si le navigateur refuse la copie, la fiche le dit et invite à copier l'adresse de la page depuis le navigateur.
 
 ## Résumé
 

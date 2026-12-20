@@ -3,6 +3,7 @@ import {
   clickMap,
   pixelsOfColor,
   pixelsOfColorIn,
+  flattenLinkedMap,
   waitForMapIdle,
 } from './map.ts';
 
@@ -57,6 +58,7 @@ test('Voir sur la carte depuis la fiche du quartier', async ({ page }) => {
   await page.goto('/quartiers/310440102');
   await page.getByRole('link', { name: 'Voir sur la carte' }).click();
   await waitForMapIdle(page);
+  await flattenLinkedMap(page);
   await expect(page).toHaveURL(
     /\/carte\?quartier=310440102#1[0-3](\.\d+)?\/43\.6\d*\/1\.\d+$/,
   );

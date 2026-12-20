@@ -48,6 +48,8 @@ export function writeZoneInUrl(param: ZoneUrlParam, code: string | null): void {
   window.history.replaceState(null, '', url);
 }
 
+export const THREE_D_PITCH = 50;
+
 const SHEET_MAP_ZOOM = 18;
 
 export function mapHrefAt({
@@ -57,5 +59,5 @@ export function mapHrefAt({
   latitude: number;
   longitude: number;
 }): `${typeof MAP_PATH}#${string}` {
-  return `${MAP_PATH}#${SHEET_MAP_ZOOM}/${latitude}/${longitude}`;
+  return `${MAP_PATH}#${SHEET_MAP_ZOOM}/${latitude}/${longitude}/0/${THREE_D_PITCH}`;
 }

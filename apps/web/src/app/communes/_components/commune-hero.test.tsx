@@ -29,7 +29,7 @@ describe('the « Voir sur la carte » button of a commune page', () => {
     render(await CommuneContent(pageProps('31044')));
     expect(mapLink()).toHaveProperty(
       'href',
-      'http://localhost:3000/carte?commune=31044#12.83/0.01347/0.01347',
+      'http://localhost:3000/carte?commune=31044#12.83/0.01347/0.01347/0/50',
     );
     expect(mapLink().nextElementSibling?.textContent).toContain(
       'Copier le lien',

@@ -41,7 +41,34 @@ describe('FranceMap 3D view', () => {
     window.history.replaceState(null, '', '/');
   });
 
-  it('opens flat, with the 3D button in the map, not pressed', () => {
+  it.each(['', '#18/43.6/1.49/0/75'])(
+    'opens on France at 50° for %s',
+    (hash) => {
+      window.history.replaceState(null, '', '/carte' + hash);
+      render(<FranceMap />);
+      expect(fake.options.at(-1)).toMatchObject({
+        center: [2.35, 46.6],
+        zoom: 5,
+        pitch: 50,
+        hash: true,
+      });
+      expect(threeDButton().getAttribute('aria-pressed')).toBe('true');
+    },
+  );
+
+  it('returns tilted after leaving a flat map for another page', () => {
+    window.history.replaceState(null, '', '/carte#17/43.6/1.49');
+    const view = render(<FranceMap />);
+    expect(threeDButton().getAttribute('aria-pressed')).toBe('false');
+    view.unmount();
+    window.history.replaceState(null, '', '/carte');
+    render(<FranceMap />);
+    expect(fake.hashes.at(-1)).toBe('');
+    expect(threeDButton().getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('opens flat for a position without pitch', () => {
+    window.history.replaceState(null, '', '/carte#17/43.6/1.49');
     render(<FranceMap />);
     emit('load');
     expect(threeDButton().getAttribute('aria-pressed')).toBe('false');
@@ -54,14 +81,15 @@ describe('FranceMap 3D view', () => {
     );
   });
 
-  it('tilts the map to 60° and lays it flat again, north up', () => {
+  it('tilts the map to 50° and lays it flat again, north up', () => {
+    window.history.replaceState(null, '', '/carte#17/43.6/1.49');
     render(<FranceMap />);
     emit('load');
     fireEvent.click(threeDButton());
-    expect(fake.eases).toEqual([{ pitch: 60 }]);
+    expect(fake.eases).toEqual([{ pitch: 50 }]);
     expect(threeDButton().getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(threeDButton());
-    expect(fake.eases).toEqual([{ pitch: 60 }, { pitch: 0, bearing: 0 }]);
+    expect(fake.eases).toEqual([{ pitch: 50 }, { pitch: 0, bearing: 0 }]);
     expect(threeDButton().getAttribute('aria-pressed')).toBe('false');
   });
 
@@ -78,7 +106,7 @@ describe('FranceMap 3D view', () => {
   });
 
   it('opens in 3D when the map opens tilted', () => {
-    fake.pitch = 60;
+    window.history.replaceState(null, '', '/carte#17/43.6/1.49/0/60');
     render(<FranceMap />);
     emit('load');
     expect(threeDButton().getAttribute('aria-pressed')).toBe('true');
@@ -120,7 +148,6 @@ describe('FranceMap 3D view', () => {
   });
 
   it('applies a filter changed in 3D to the volumes', () => {
-    fake.pitch = 60;
     render(<FranceMap />);
     emit('load');
     fireEvent.click(
@@ -149,7 +176,6 @@ describe('FranceMap 3D view', () => {
 
   it('keeps the thick white ground outline of the selected building in 3D, and clears it on a click outside any building', () => {
     vi.stubGlobal('fetch', () => new Promise(() => undefined));
-    fake.pitch = 60;
     fake.features.push({ properties: { rnb_id: '1K3ZEF251TEQ' } });
     render(<FranceMap />);
     emit('load');

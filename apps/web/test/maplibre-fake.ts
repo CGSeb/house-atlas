@@ -123,6 +123,14 @@ class FakeMap {
   readonly container: HTMLElement | null;
   constructor(options: MapOptions) {
     if (fake.creationError !== null) throw fake.creationError;
+    if (options.hash) {
+      const parts = window.location.hash.split('/');
+      const pitch = Number(parts[4] ?? 0);
+      fake.pitch =
+        parts.length >= 3 && pitch >= 0 && pitch <= 60
+          ? pitch
+          : (options.pitch ?? 0);
+    }
     fake.options.push(options);
     fake.drawnStyles.push(drawnStyle(options));
     fake.hashes.push(window.location.hash);
