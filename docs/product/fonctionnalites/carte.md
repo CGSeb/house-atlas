@@ -6,6 +6,8 @@ La carte sert à situer une adresse, parcourir les bâtiments et comparer les qu
 
 - Le fond de carte est le plan de l'IGN, recoloré pour ressembler à une vue d'en haut : le sol est vert, les rues blanches bordées de vert-gris, les chemins sable, la végétation et les parcs d'un vert plus soutenu, l'eau bleue, les zones bâties d'un vert pâle et les bâtiments du plan beige clair. Les cimetières, terrains de sport, pistes, ouvrages d'eau, voies ferrées, limites administratives, sable, rochers, lignes électriques et textes gardent les couleurs de l'IGN, comme tout élément du plan que le site ne connaît pas. Les courbes de niveau et leurs altitudes, le relief, les limites de parcelles et les numéros de section et de parcelle ne sont pas dessinés ; les noms des rues, les numéros de rue et les noms de sommets restent.
 - Un morceau du plan qui ne se charge pas montre le vert du sol, et les bâtiments y gardent leurs couleurs ; si aucun ne se charge, bâtiments, quartiers et communes s'affichent sur ce vert. Les crédits du plan ne changent pas.
+- En haut à gauche, « Les maisons » passe au zoom 16 et « Les quartiers » au zoom 12,5. La carte garde son centre, son inclinaison, la sélection et les filtres. Si le centre est hors des quartiers couverts ou si le zoom est inférieur à 10, elle se recentre sur Balma. Les transitions respectent la préférence de réduction des animations.
+- Le bouton de la vue en cours est plein, encre à texte blanc. Il reste sans effet si on appuie dessus. Il suit aussi le zoom manuel, « Les quartiers » dès le zoom 10 puis « Les maisons » à partir de 14. Sous le zoom 10, aucun des deux n’est enfoncé.
 - Des boutons permettent de zoomer, de dézoomer et de remettre le nord en haut.
 - Le zoom, le centre, l'orientation et l'inclinaison de la carte sont gardés dans l'adresse de la page : recharger ou partager le lien rouvre la même vue, en 3D si elle l'était. Une adresse dont l'inclinaison dépasse 60° ou est négative, ou dont l'orientation sort de −180° à 180°, ouvre la vue par défaut, la France inclinée à 50°. Un lien avec une position sans inclinaison ouvre la carte à plat. Choisir une adresse dans la recherche conserve l'inclinaison en cours.
 - Selon le zoom, la carte montre les quartiers (voir [Quartiers](quartiers.md)) ou les bâtiments. Du zoom 8 au zoom 14, elle écrit aussi le nom des communes couvertes dans des étiquettes cliquables (voir [Communes](communes.md)).
@@ -26,9 +28,9 @@ La carte sert à situer une adresse, parcourir les bâtiments et comparer les qu
 
 - Sur un écran d'au moins 720 pixels de large, un seul panneau de 400 pixels se tient à droite de la carte, sans la recouvrir : la carte prend le reste de la largeur. Il dit ce que je regarde, ou ce que j'ai choisi.
 - Le [pied de page](interface-commune.md#pied-de-page) reste toujours visible sous la carte et sous le panneau, sans faire défiler la page : la carte prend la hauteur restante entre l'en-tête et lui.
-- Au clavier, on passe dans l'ordre de l'écran : l'en-tête, la carte, la barre de légende, le panneau, puis le pied de page.
+- Au clavier, on passe dans l'ordre de l'écran : l'en-tête, les boutons « Les maisons » et « Les quartiers », la carte, la barre de légende, le panneau, puis le pied de page.
 - Sur un écran plus étroit (téléphone), le panneau devient une feuille posée juste au-dessus du pied de page, à trois hauteurs comptées dans l'espace au-dessus de lui : réduite, à moitié et en entier (il reste une petite bande en haut de l'écran). Le pied de page reste visible dans les trois cas. Sa poignée, « Agrandir ou réduire le panneau », passe d'une hauteur à la suivante. La feuille s'ouvre réduite et monte à moitié quand on choisit un bâtiment, une adresse, un quartier ou une commune ; la carte, elle, ne bouge pas.
-- Sur téléphone, la barre de légende passe en haut de la carte, les boutons de zoom sous elle, et les crédits des fonds de carte en haut à gauche, sous elle aussi, pour que la feuille ne les cache pas.
+- Sur téléphone, la barre de légende passe sous les deux boutons de vue, les boutons de zoom sous elle, et les crédits des fonds de carte en haut à gauche, sous elle aussi, pour que la feuille ne les cache pas.
 
 ## Le panneau sans sélection
 
@@ -57,13 +59,14 @@ La carte sert à situer une adresse, parcourir les bâtiments et comparer les qu
 
 ## Légende et filtres
 
-- La légende est une barre posée en bas de la carte, centrée sur sa largeur. Elle donne les étiquettes A à G, chacune sur sa couleur, et « Sans DPE publié » sur le blanc cassé, avec un fin contour.
+- La légende est une barre posée en bas de la carte, centrée sur sa largeur. En vue maisons, elle commence par « La couleur est l'étiquette énergie. » et donne les étiquettes A à G, chacune sur sa couleur, et « Sans DPE » sur le blanc cassé, avec un fin contour.
 - Chaque étiquette est un bouton qui masque ou rend ses bâtiments ; une étiquette masquée est barrée et pâlie.
-- En vue quartier, la barre ajoute « Zoomez pour voir les bâtiments ».
+- En vue quartiers, « Sur chaque morceau, le prix médian d'une maison au m². » remplace les étiquettes. Le volet « Filtres » indique combien d’étiquettes énergie sont masquées quand il y en a. « Tout afficher » rétablit les étiquettes et les périodes.
+- Sous le zoom 10, la barre montre les étiquettes avec « Zoomez pour voir les bâtiments ».
 - Le bouton « Filtres » de la barre ouvre les périodes de construction : « Avant 1949 », « 1949 à 1974 », « 1975 à 2000 », « 2001 à 2012 », « 2013 et après », « Année inconnue ». Ce sont les mêmes périodes que sur la fiche d'un quartier. La période vient de l'année indiquée dans le DPE. On y trouve aussi l'explication des couleurs, « Tout afficher », qui retire tous les filtres, la source des DPE et l'origine des hauteurs de la vue 3D : la Base de données nationale des bâtiments (BDNB), une estimation à 3 m par niveau sans hauteur connue, et un bâtiment à plat sans l'un ni l'autre.
 - Un bâtiment masqué par un filtre n'est plus dessiné et ne peut plus être sélectionné d'un clic. Un bâtiment trouvé par la recherche s'affiche quand même.
 - Les filtres actifs sont gardés dans l'adresse de la page et survivent au rechargement.
-- Quand plus aucune étiquette ou plus aucune période n'est choisie, la carte dit « Aucun bâtiment affiché : choisissez au moins une étiquette et une période. ».
+- Sauf en vue quartiers, quand plus aucune étiquette ou plus aucune période n'est choisie, la carte dit « Aucun bâtiment affiché : choisissez au moins une étiquette et une période. ».
 
 ## Sélection au clavier
 

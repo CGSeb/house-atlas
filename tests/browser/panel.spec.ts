@@ -56,3 +56,62 @@ test.describe('Sur téléphone', () => {
       .toBeLessThanOrEqual(2);
   });
 });
+
+for (const viewport of [PHONE, { width: 1280, height: 800 }]) {
+  test('Barre de légende à ' + viewport.width + ' px', async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.route('https://data.geopf.fr/**/*.json', (route) =>
+      route.fulfill({
+        json: {
+          version: 8,
+          sources: {
+            plan: {
+              type: 'geojson',
+              data: { type: 'FeatureCollection', features: [] },
+              attribution: 'Fond de carte de test',
+            },
+          },
+          layers: [{ id: 'plan', type: 'fill', source: 'plan' }],
+        },
+      }),
+    );
+    await page.goto(FLOREAL_VIEW);
+    await waitForMapIdle(page);
+    const map = await boxOf(mapRegion(page));
+    const houses = await boxOf(
+      page.getByRole('button', { name: 'Les maisons' }),
+    );
+    const neighbourhoods = await boxOf(
+      page.getByRole('button', { name: 'Les quartiers' }),
+    );
+    expect(houses.x).toBeLessThan(neighbourhoods.x);
+    expect(houses.y).toBe(neighbourhoods.y);
+    expect(neighbourhoods.x + neighbourhoods.width).toBeLessThan(
+      map.x + map.width,
+    );
+    for (const view of ['Les maisons', 'Les quartiers']) {
+      await page.getByRole('button', { name: view }).click();
+      await expect(page.getByRole('button', { name: view })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      await waitForMapIdle(page);
+      const bar = await boxOf(
+        page.getByRole('button', { name: 'Filtres' }).locator('..'),
+      );
+      expect(bar.y).toBeGreaterThan(houses.y + houses.height);
+      if (viewport.width === PHONE.width) {
+        for (const control of [
+          '.maplibregl-ctrl-zoom-in',
+          '.maplibregl-ctrl-attrib',
+        ]) {
+          await expect
+            .poll(async () => (await boxOf(page.locator(control))).y)
+            .toBeGreaterThanOrEqual(bar.y + bar.height);
+        }
+      } else {
+        expect(bar.y + bar.height).toBeGreaterThan(map.y + map.height - 30);
+      }
+    }
+  });
+}

@@ -9,6 +9,8 @@ import { BuildingPanel } from '@/components/building-panel';
 import { CentreNeighbourhood } from '@/components/centre-neighbourhood';
 import { CommunePanel } from '@/components/commune-panel';
 import { MapFilters } from '@/components/map-filters';
+import { MapViews } from '@/components/map-views';
+import { changeView } from '@/lib/map-view';
 import { MapPanel } from '@/components/map-panel';
 import { NeighbourhoodPanel } from '@/components/neighbourhood-panel';
 import { SiteHeader } from '@/components/site-header';
@@ -169,6 +171,10 @@ export function FranceMap({ banner }: FranceMapProps) {
       {banner}
       <main className="flex min-h-0 flex-1 panel:relative">
         <div ref={area} className="map-area relative min-w-0 flex-1">
+          <MapViews
+            view={map.filters.view}
+            onChange={(target) => changeView(mapRef.current, target)}
+          />
           <div className="absolute inset-0">
             <section
               ref={container}
@@ -189,7 +195,7 @@ export function FranceMap({ banner }: FranceMapProps) {
           <MapFilters
             filters={map.filters.filters}
             onChange={map.filters.setFilters}
-            buildingsShown={map.filters.buildingsShown}
+            view={map.filters.view}
             area={area}
           />
         </div>

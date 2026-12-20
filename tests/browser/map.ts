@@ -29,7 +29,8 @@ export function mapPanel(page: Page): Locator {
 
 export function mapOverlays(page: Page): Locator[] {
   return [
-    page.getByRole('group', { name: 'Étiquette énergie' }).locator('..'),
+    page.getByRole('button', { name: 'Filtres' }).locator('..'),
+    page.getByRole('button', { name: 'Les maisons' }).locator('..'),
     page.getByRole('banner'),
     page.locator('.maplibregl-ctrl-group'),
     page.locator('.maplibregl-ctrl-attrib'),

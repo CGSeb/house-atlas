@@ -125,7 +125,7 @@ describe('MapFilters', () => {
     expect(screen.getByRole('status').textContent).toBe(message);
   });
 
-  it('says to zoom in while the map shows neighbourhoods', () => {
+  it('says to zoom in below neighbourhood zoom', () => {
     const { rerender } = render(
       <MapFilters filters={NO_FILTER} onChange={vi.fn<() => void>()} />,
     );
@@ -134,7 +134,7 @@ describe('MapFilters', () => {
       <MapFilters
         filters={NO_FILTER}
         onChange={vi.fn<() => void>()}
-        buildingsShown={false}
+        view="overview"
       />,
     );
     expect(screen.getByText('Zoomez pour voir les bâtiments')).toBeDefined();

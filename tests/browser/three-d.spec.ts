@@ -154,3 +154,37 @@ test('Lien hors limites', async ({ page }) => {
   await expect(threeDButton(page)).toHaveAttribute('aria-pressed', 'true');
   await expect(page).toHaveURL('/carte#5/46.6/2.35/0/50');
 });
+
+test('Aller-retour maisons et quartiers avec sélection et filtre', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(FLOREAL_3D_VIEW);
+  await waitForMapIdle(page);
+  await page.getByRole('button', { name: 'A', exact: true }).click();
+  await clickAt(page, 0.5, 0.5);
+  const panel = page.getByRole('region', { name: 'Bâtiment sélectionné' });
+  await expect(panel).toContainText('14 Rue Floréal');
+  const pressedAfterClick = await page
+    .getByRole('button', { name: 'Les quartiers' })
+    .evaluate(async (button) => {
+      if (button instanceof HTMLElement) button.click();
+      await new Promise(requestAnimationFrame);
+      return button.getAttribute('aria-pressed');
+    });
+  expect(pressedAfterClick).toBe('true');
+  await expect(page).toHaveURL(
+    /dpe=B,C,D,E,F,G,aucun#12\.5\/43\.6143\d*\/1\.4956\d*\/0\/50$/,
+  );
+  await waitForMapIdle(page);
+  await expect(panel).toContainText('14 Rue Floréal');
+  await page.getByRole('button', { name: 'Les maisons' }).click();
+  await expect(page).toHaveURL(
+    /dpe=B,C,D,E,F,G,aucun#16\/43\.61434\d*\/1\.49562\d*\/0\/50$/,
+  );
+  await waitForMapIdle(page);
+  await expect(panel).toContainText('14 Rue Floréal');
+  await expect(
+    page.getByRole('button', { name: 'A', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'false');
+});
