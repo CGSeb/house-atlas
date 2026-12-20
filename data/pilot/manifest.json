@@ -115,6 +115,14 @@
       "retrievedOn": "2026-12-18"
     },
     {
+      "table": "housing_census",
+      "source": "census",
+      "origin": "https://api.insee.fr/melodi/file/DS_RP_LOGEMENT_PRINC_IRIS/DS_RP_LOGEMENT_PRINC_IRIS_2023_CSV_FR",
+      "rows": 9,
+      "sha256": "ab86e38e91f60b82b71c2590f762184295a35c40242574913a6143dcee65c31a",
+      "retrievedOn": "2026-12-20"
+    },
+    {
       "table": "internet_access",
       "source": "arcep",
       "origin": "https://data.arcep.fr/fixe/maconnexioninternet/",

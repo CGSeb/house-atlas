@@ -27,6 +27,7 @@ const centreAncien = {
     ],
   },
   constructionPeriods: { diagnoses: 0, counts: [] },
+  housing: { status: 'missing' as const },
   heatIsland: null,
 };
 

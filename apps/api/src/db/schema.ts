@@ -16,6 +16,7 @@ export {
   buildingElectricity,
 } from './building-schema.js';
 export { heatIsland } from './heat-island-schema.js';
+export { housingCensus } from './housing-schema.js';
 export { internetAccess, internetAddress } from './internet-schema.js';
 export { parcelPermit } from './permit-schema.js';
 

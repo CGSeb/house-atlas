@@ -16,6 +16,7 @@ import { arcep } from './sources/arcep.ts';
 import { ban } from './sources/ban.ts';
 import { bdnb } from './sources/bdnb.ts';
 import { bpe } from './sources/bpe.ts';
+import { census } from './sources/census.ts';
 import { dpe } from './sources/dpe.ts';
 import { dvf } from './sources/dvf.ts';
 import { clay } from './sources/clay.ts';
@@ -47,6 +48,7 @@ const SOURCES: readonly Source[] = [
   tisseo,
   rentMap,
   arcep,
+  census,
 ];
 
 const WarningSchema = z.object({ message: z.string() });

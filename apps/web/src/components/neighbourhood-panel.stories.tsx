@@ -97,6 +97,7 @@ const centreAncien: Neighbourhood = {
       { from: 2013, to: null, count: 40 },
     ],
   },
+  housing: { status: 'missing' },
   heatIsland: null,
 };
 

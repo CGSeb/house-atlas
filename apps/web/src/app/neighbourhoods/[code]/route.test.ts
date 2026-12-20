@@ -18,6 +18,7 @@ const neighbourhood = {
     diagnoses: 1,
     counts: [{ from: 1949, to: 1974, count: 1 }],
   },
+  housing: { status: 'missing' },
   heatIsland: null,
 };
 

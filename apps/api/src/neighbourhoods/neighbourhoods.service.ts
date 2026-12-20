@@ -16,6 +16,7 @@ import {
   irisZone,
 } from '../db/schema.js';
 import { IRIS_KINDS } from '../dwellings/dwellings.service.js';
+import { housingIn } from './housing.js';
 
 interface DiagnosisGroup {
   energyLabel: string | null;
@@ -117,7 +118,12 @@ export class NeighbourhoodsService {
       kind: IRIS_KINDS[zone.kind] ?? null,
       ...(await this.diagnosesIn(neighbourhoodArea(code))),
       heatIsland: heatIslandOf(heatIntensity),
+      housing: await housingIn(this.db, [code], 'neighbourhood'),
     };
+  }
+
+  communeHousing(codes: string[]): Promise<Neighbourhood['housing']> {
+    return housingIn(this.db, codes, 'commune');
   }
 
   async diagnosesIn(

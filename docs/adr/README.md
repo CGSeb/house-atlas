@@ -43,3 +43,4 @@ Un détail d'implémentation qu'un relecteur comprend en lisant le code n'en mé
 | [0020](0020-numero-des-autorisations-d-urbanisme.md) | Le numéro d'une autorisation d'urbanisme peut être affiché          | Acceptée           |
 | [0021](0021-ilot-de-chaleur-au-grand-quartier.md)    | L'îlot de chaleur se lit au grand quartier, pour toute la France    | Acceptée           |
 | [0022](0022-acces-internet-arcep.md)                 | L'accès à internet vient de l'ARCEP, rattaché par l'identifiant BAN | Acceptée           |
+| [0023](0023-logements-recensement.md)                | Le profil des logements vient du recensement                        | Acceptée           |

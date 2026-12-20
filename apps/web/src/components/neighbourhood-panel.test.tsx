@@ -23,6 +23,7 @@ const chateau: Neighbourhood = {
     ],
   },
   constructionPeriods: { diagnoses: 0, counts: [] },
+  housing: { status: 'missing' },
   heatIsland: null,
 };
 

@@ -57,6 +57,11 @@ const liesNearAnAddress = (table: string): Check => ({
 
 export const CHECKS: readonly Check[] = [
   everyCommune('iris_zone'),
+  {
+    id: 'iris-has-census-housing',
+    minimum: 1,
+    sql: share('iris_zone z', exists('housing_census h', 'h.iris_code=z.code')),
+  },
   everyCommune('address'),
   everyCommune('parcel'),
   validGeometry('iris_zone', 'geom'),
