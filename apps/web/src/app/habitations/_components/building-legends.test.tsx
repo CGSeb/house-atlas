@@ -160,3 +160,19 @@ it.each(['Toit', 'Murs', 'Niveaux', 'Hauteur', 'Logements'])(
     );
   },
 );
+
+it('reports a social count above the known total separately', () => {
+  show([], {
+    building: {
+      ...details,
+      dwellingCount: 10,
+      socialHousing: { dwellingCount: 12, hasAccessibleDwelling: true },
+    },
+  });
+  select(
+    /Logements/,
+    '10 logements',
+    'Le nombre de logements recensés par les fichiers fonciers. 12 logements sociaux recensés.',
+  );
+  expect(screen.queryByText(/Dont 12 logements sociaux/)).toBeNull();
+});
