@@ -1,4 +1,5 @@
 import type {
+  DwellingBuildingDetails,
   DwellingCollective,
   DwellingDiagnosis,
 } from '@house-atlas/shared';
@@ -6,13 +7,18 @@ import { render, screen, within } from '@testing-library/react';
 import { DiagnosisBlock } from '../src/app/habitations/_components/diagnosis-block';
 
 interface ShowOptions {
+  buildingDetails?: DwellingBuildingDetails | null;
   constructionYear?: number | null;
   collective?: DwellingCollective | null;
 }
 
 export function showEnergy(
   diagnosis: DwellingDiagnosis | null,
-  { constructionYear = 2000, collective = null }: ShowOptions = {},
+  {
+    constructionYear = 2000,
+    collective = null,
+    buildingDetails = null,
+  }: ShowOptions = {},
 ): HTMLElement {
   render(
     <DiagnosisBlock
@@ -20,7 +26,7 @@ export function showEnergy(
       collective={collective}
       constructionYear={constructionYear}
       rnbId={null}
-      buildingDetails={null}
+      buildingDetails={buildingDetails}
       source={{
         title: 'Source',
         name: 'DPE – ADEME',

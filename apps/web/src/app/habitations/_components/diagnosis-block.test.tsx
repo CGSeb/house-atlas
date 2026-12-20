@@ -10,6 +10,7 @@ import {
   ELECTRICITY_GROUP,
   energyGroup,
   energyGroups,
+  energyLegends,
   energyRows,
 } from '../../../../test/sheet-reading';
 import {
@@ -43,11 +44,6 @@ const ABOUT_THE_DPE =
 
 const markedLetter = (figure: HTMLElement): string | null | undefined =>
   within(figure).queryByText(/^◀/)?.parentElement?.firstChild?.textContent;
-
-const cards = (title: string): (string | null)[] =>
-  within(energyGroup(title))
-    .queryAllByRole('listitem')
-    .map(({ textContent }) => textContent);
 
 describe('DiagnosisBlock', () => {
   afterEach(cleanup);
@@ -98,7 +94,7 @@ describe('DiagnosisBlock', () => {
     ).toBe('79 m²');
   });
 
-  it('says what the DPE estimates in small under the columns, before the cards', () => {
+  it('says what the DPE estimates in small under the columns, before electricity', () => {
     showEnergy(florealDiagnosis);
 
     const sentence = screen.getByText(ABOUT_THE_DPE);
@@ -106,22 +102,27 @@ describe('DiagnosisBlock', () => {
     expect(follows(sentence, energyGroup('Ce que la maison consomme'))).toBe(
       true,
     );
-    expect(follows(energyGroup('Isolation'), sentence)).toBe(true);
+    expect(follows(energyGroup(ELECTRICITY_GROUP), sentence)).toBe(true);
   });
 
-  it('keeps the wall, heating, hot water and ventilation cards under the rows', () => {
+  it('shows the legends before the columns', () => {
     showEnergy(florealDiagnosis);
+    expect(
+      follows(
+        scale(/^Étiquette énergie/),
+        screen.getByRole('button', { name: /Toit Très bonne isolation/ }),
+      ),
+    ).toBe(true);
 
-    expect(cards('Isolation')).toEqual([
-      'MursInsuffisante',
-      'ToitTrès bonne',
-      'Plancher basMoyenne',
-      'FenêtresBonne',
+    expect(energyLegends().slice(-6, -2)).toEqual([
+      'Toit Très bonne isolation',
+      'Murs Isolation insuffisante',
+      'Fenêtres Bonne isolation',
+      'Plancher bas Isolation moyenne',
     ]);
-    expect(cards('Chauffage et ventilation')).toEqual([
-      'ChauffageGaz',
-      'Eau chaudeGaz',
-      'VentilationVMC simple flux',
+    expect(energyLegends().slice(-2)).toEqual([
+      'Ventilation VMC simple flux',
+      'Chauffage et eau chaude Au gaz',
     ]);
   });
 
@@ -155,16 +156,15 @@ describe('DiagnosisBlock', () => {
       'ClimatisationNon renseignée',
       'Isolation de l’ensembleNon renseignée',
     ]);
-    expect(cards('Isolation')).toEqual([
-      'MursNon renseignée',
-      'ToitNon renseignée',
-      'Plancher basNon renseignée',
-      'FenêtresNon renseignée',
+    expect(energyLegends().slice(-6, -2)).toEqual([
+      'Toit Isolation non renseignée',
+      'Murs Isolation non renseignée',
+      'Fenêtres Isolation non renseignée',
+      'Plancher bas Isolation non renseignée',
     ]);
-    expect(cards('Chauffage et ventilation')).toEqual([
-      'ChauffageNon renseigné',
-      'Eau chaudeNon renseigné',
-      'VentilationNon renseignée',
+    expect(energyLegends().slice(-2)).toEqual([
+      'Ventilation Non renseignée',
+      'Chauffage et eau chaude Non renseigné',
     ]);
     expect(block.textContent).not.toContain('par ce DPE');
   });
@@ -213,6 +213,7 @@ describe('DiagnosisBlock', () => {
 
   it('says « Aucun DPE publié » then the electricity without a DPE', () => {
     const block = showEnergy(null);
+    expect(block.querySelector('[data-drawing]')).toBeNull();
 
     expect(within(block).getByText('Aucun DPE publié')).toBeDefined();
     expect(within(block).queryAllByRole('figure')).toEqual([]);

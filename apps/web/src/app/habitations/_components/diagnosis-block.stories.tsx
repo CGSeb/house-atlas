@@ -1,4 +1,7 @@
-import type { DiagnosisDetails } from '@house-atlas/shared';
+import type {
+  DiagnosisDetails,
+  DwellingBuildingDetails,
+} from '@house-atlas/shared';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { DiagnosisBlock } from './diagnosis-block';
 
@@ -21,7 +24,7 @@ const details: DiagnosisDetails = {
 
 const meta: Meta<typeof DiagnosisBlock> = {
   component: DiagnosisBlock,
-  parameters: { layout: 'padded' },
+  parameters: { layout: 'fullscreen' },
   args: {
     constructionYear: 2000,
     rnbId: null,
@@ -233,3 +236,74 @@ export const BuildingDpeAndApartmentsPhone: Story = {
   ...BuildingDpeAndApartmentsWide,
   globals: PHONE,
 };
+
+const buildingDetails: DwellingBuildingDetails = {
+  groupBuildingCount: 1,
+  usage: 'collectiveHousing',
+  constructionYear: 1970,
+  wallMaterials: [],
+  roofMaterials: [],
+  levelCount: 5,
+  height: null,
+  dwellingCount: 30,
+  renewablePotential: null,
+  electricity: null,
+  heritage: null,
+  socialHousing: null,
+  heatNetwork: null,
+};
+
+function apartmentsStory(
+  dwellingCount: number,
+  total: number,
+  energy: typeof apartmentLabels.energy,
+): Story {
+  return {
+    globals: WIDE,
+    args: {
+      ...apartmentBuilding,
+      buildingDetails: { ...buildingDetails, dwellingCount },
+      collective: {
+        buildingDiagnosis: null,
+        latestApartmentDiagnosis,
+        apartmentAreas: null,
+        apartmentLabels: {
+          total,
+          energy,
+          climate: { A: 0, B: 0, C: total, D: 0, E: 0, F: 0, G: 0 },
+        },
+      },
+    },
+  };
+}
+
+export const ThirtyWide = apartmentsStory(30, 3, {
+  A: 0,
+  B: 0,
+  C: 0,
+  D: 1,
+  E: 0,
+  F: 2,
+  G: 0,
+});
+export const ThirtyPhone: Story = { ...ThirtyWide, globals: PHONE };
+export const LargeWide = apartmentsStory(120, 90, {
+  A: 1,
+  B: 0,
+  C: 0,
+  D: 59,
+  E: 0,
+  F: 30,
+  G: 0,
+});
+export const LargePhone: Story = { ...LargeWide, globals: PHONE };
+export const UnlabelledWide = apartmentsStory(1, 1, {
+  A: 0,
+  B: 0,
+  C: 0,
+  D: 0,
+  E: 0,
+  F: 0,
+  G: 0,
+});
+export const UnlabelledPhone: Story = { ...UnlabelledWide, globals: PHONE };

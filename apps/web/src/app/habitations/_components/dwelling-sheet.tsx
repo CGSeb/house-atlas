@@ -171,6 +171,7 @@ export function DwellingSheet({
       tabs={sheetEntries(dwelling).map((entry) => ({
         ...entry,
         edgeToEdge:
+          entry.id === 'energie' ||
           entry.id === 'references' ||
           entry.id === 'batiment' ||
           entry.id === 'copropriete',

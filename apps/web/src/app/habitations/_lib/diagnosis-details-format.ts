@@ -1,9 +1,7 @@
 import type {
-  DIAGNOSIS_ENERGIES,
   DiagnosisDetails,
   DwellingCollective,
   DwellingDiagnosis,
-  HEATING_SYSTEMS,
   INSULATION_QUALITIES,
   SUMMER_COMFORTS,
   VENTILATIONS,
@@ -32,23 +30,6 @@ const INSULATION: Record<(typeof INSULATION_QUALITIES)[number], string> = {
   good: 'Bonne',
   veryGood: 'Très bonne',
 };
-
-const ENERGIES: Record<(typeof DIAGNOSIS_ENERGIES)[number], string> = {
-  electricity: 'Électricité',
-  gas: 'Gaz',
-  heatNetwork: 'Réseau de chaleur',
-  wood: 'Bois',
-  fuelOil: 'Fioul',
-  lpg: 'Gaz en citerne ou en bouteille',
-  other: 'Autre énergie',
-};
-
-const HEATING_SYSTEM_DETAILS: Record<(typeof HEATING_SYSTEMS)[number], string> =
-  {
-    individual: 'Chauffage individuel',
-    collective: 'Chauffage collectif',
-    mixed: 'Chauffage individuel et collectif',
-  };
 
 const VENTILATION: Record<(typeof VENTILATIONS)[number], string> = {
   mechanicalSingleFlow: 'VMC simple flux',
@@ -94,15 +75,6 @@ export function describedDiagnosis(
 export const insulationLabel = (
   quality: (typeof INSULATION_QUALITIES)[number] | null,
 ): string | null => (quality === null ? null : INSULATION[quality]);
-
-export const energyLabel = (
-  energy: (typeof DIAGNOSIS_ENERGIES)[number] | null,
-): string | null => (energy === null ? null : ENERGIES[energy]);
-
-export const heatingSystemLabel = (
-  system: (typeof HEATING_SYSTEMS)[number] | null,
-): string | undefined =>
-  system === null ? undefined : HEATING_SYSTEM_DETAILS[system];
 
 export const ventilationLabel = (
   ventilation: (typeof VENTILATIONS)[number] | null,

@@ -17,8 +17,8 @@ import {
   CLOSING_GROUPS,
   ELECTRICITY_GROUP,
   energyBlock,
-  energyGroup,
   energyGroups,
+  energyLegends,
   energyRows,
 } from '../../../../test/sheet-reading';
 import { DwellingSheet } from './dwelling-sheet';
@@ -27,11 +27,6 @@ function show(dwelling: Dwelling) {
   stubSheetApi({ risks: quietRisks });
   render(<DwellingSheet dwelling={dwelling} />);
 }
-
-const groupCards = (title: string): (string | null)[] =>
-  within(energyGroup(title))
-    .queryAllByRole('listitem')
-    .map(({ textContent }) => textContent);
 
 const note = (): string | null | undefined =>
   within(energyBlock()).queryByText(/viennent du/)?.parentElement?.textContent;
@@ -81,7 +76,7 @@ describe('DwellingSheet heating, insulation and consumption', () => {
     vi.unstubAllGlobals();
   });
 
-  it('describes the consumption rows and the cards of a house with a complete DPE', () => {
+  it('describes the consumption rows and the legends of a house with a complete DPE', () => {
     show(florealDwelling);
 
     expect(energyGroups()).toEqual([
@@ -90,16 +85,15 @@ describe('DwellingSheet heating, insulation and consumption', () => {
       ...CLOSING_GROUPS,
     ]);
     expect(note()).toBeUndefined();
-    expect(groupCards('Isolation')).toEqual([
-      'MursInsuffisante',
-      'ToitTrès bonne',
-      'Plancher basMoyenne',
-      'FenêtresBonne',
+    expect(energyLegends().slice(-6, -2)).toEqual([
+      'Toit Très bonne isolation',
+      'Murs Isolation insuffisante',
+      'Fenêtres Bonne isolation',
+      'Plancher bas Isolation moyenne',
     ]);
-    expect(groupCards('Chauffage et ventilation')).toEqual([
-      'ChauffageGaz',
-      'Eau chaudeGaz',
-      'VentilationVMC simple flux',
+    expect(energyLegends().slice(-2)).toEqual([
+      'Ventilation VMC simple flux',
+      'Chauffage et eau chaude Au gaz',
     ]);
   });
 
@@ -113,10 +107,9 @@ describe('DwellingSheet heating, insulation and consumption', () => {
       }),
     );
 
-    expect(groupCards('Chauffage et ventilation')).toEqual([
-      'ChauffageGaz',
-      'Eau chaudeNon renseigné',
-      'VentilationNon renseignée',
+    expect(energyLegends().slice(-2)).toEqual([
+      'Ventilation Non renseignée',
+      'Chauffage et eau chaude Au gaz',
     ]);
     expect(energyRows('Ce que la maison consomme').slice(2, 4)).toEqual([
       'Confort d’étéNon renseigné',
@@ -124,7 +117,7 @@ describe('DwellingSheet heating, insulation and consumption', () => {
     ]);
   });
 
-  it('keeps every card of an empty group with « Non renseignée », without the empty group sentence', () => {
+  it('keeps every legend of an empty group with « Non renseignée », without the empty group sentence', () => {
     show(
       withDetails({
         insulation: emptyDetails.insulation,
@@ -133,11 +126,11 @@ describe('DwellingSheet heating, insulation and consumption', () => {
       }),
     );
 
-    expect(groupCards('Isolation')).toEqual([
-      'MursNon renseignée',
-      'ToitNon renseignée',
-      'Plancher basNon renseignée',
-      'FenêtresNon renseignée',
+    expect(energyLegends().slice(-6, -2)).toEqual([
+      'Toit Isolation non renseignée',
+      'Murs Isolation non renseignée',
+      'Fenêtres Isolation non renseignée',
+      'Plancher bas Isolation non renseignée',
     ]);
     expect(energyRows('Ce que la maison consomme').slice(0, 2)).toEqual([
       'Consommation estiméeNon renseignée',
@@ -152,16 +145,15 @@ describe('DwellingSheet heating, insulation and consumption', () => {
     expect(note()).toBe(
       'Isolation, chauffage et consommation viennent du dernier DPE d’appartement, du 25/06/2026. Les autres logements peuvent être différents.',
     );
-    expect(groupCards('Isolation')).toEqual([
-      'MursBonne',
-      'ToitNon renseignée',
-      'Plancher basTrès bonne',
-      'FenêtresInsuffisante',
+    expect(energyLegends().slice(-6, -2)).toEqual([
+      'Toit Isolation non renseignée',
+      'Murs Bonne isolation',
+      'Fenêtres Isolation insuffisante',
+      'Plancher bas Très bonne isolation',
     ]);
-    expect(groupCards('Chauffage et ventilation')).toEqual([
-      'ChauffageRéseau de chaleurChauffage collectif',
-      'Eau chaudeÉlectricité',
-      'VentilationVentilation naturelle par conduit',
+    expect(energyLegends().slice(-2)).toEqual([
+      'Ventilation Ventilation naturelle par conduit',
+      'Chauffage et eau chaude Par un réseau de chaleur, collectif',
     ]);
     expect(energyRows('Ce que cet appartement consomme')).toEqual([
       'Consommation estimée1 240 kWh/m²/an',
@@ -178,8 +170,8 @@ describe('DwellingSheet heating, insulation and consumption', () => {
     expect(note()).toBe(
       'Isolation, chauffage et consommation viennent du DPE de l’immeuble, du 08/01/2026.',
     );
-    expect(groupCards('Chauffage et ventilation')[0]).toBe(
-      'ChauffageGazChauffage individuel et collectif',
+    expect(energyLegends().at(-1)).toBe(
+      'Chauffage et eau chaude Au gaz, individuel et collectif',
     );
     expect(energyRows('Ce que l’immeuble consomme').slice(0, 2)).toEqual([
       'Consommation estimée98 kWh/m²/an',
@@ -202,8 +194,8 @@ describe('DwellingSheet heating, insulation and consumption', () => {
       'Consommation estiméeNon renseignée',
       'Coût annuel estiméNon renseigné',
     ]);
-    expect(groupCards('Chauffage et ventilation')[0]).toBe(
-      'ChauffageNon renseigné',
+    expect(energyLegends().at(-1)).toBe(
+      'Chauffage et eau chaude Non renseigné',
     );
   });
 
@@ -226,14 +218,14 @@ describe('DwellingSheet heating, insulation and consumption', () => {
 
     expect(note()).toBeUndefined();
     expect(energyGroups()[1]).toBe('Ce que la maison consomme');
-    expect(groupCards('Isolation')[0]).toBe('MursInsuffisante');
+    expect(energyLegends().at(-5)).toBe('Murs Isolation insuffisante');
   });
 
   it('gives a collective heating of unknown energy its mode', () => {
     show(withDetails({ heating: { energy: null, system: 'collective' } }));
 
-    expect(groupCards('Chauffage et ventilation')[0]).toBe(
-      'ChauffageNon renseignéChauffage collectif',
+    expect(energyLegends().at(-1)).toBe(
+      'Chauffage et eau chaude Énergie non renseignée, collectif',
     );
   });
 

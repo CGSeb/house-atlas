@@ -70,8 +70,13 @@ export const dimmedLetters = (name: string): (string | null)[] =>
     .filter((bar) => bar?.classList.contains('opacity-35') === true)
     .map((bar) => bar?.textContent ?? null);
 
-const DETAIL_GROUPS = ['Isolation', 'Chauffage et ventilation'] as const;
-
 export const ELECTRICITY_GROUP = 'Électricité réellement consommée';
 
-export const CLOSING_GROUPS = [...DETAIL_GROUPS, ELECTRICITY_GROUP] as const;
+export const CLOSING_GROUPS = [ELECTRICITY_GROUP] as const;
+
+export function energyLegends() {
+  return within(energyBlock())
+    .getAllByRole('button')
+    .filter((button) => button.hasAttribute('aria-pressed'))
+    .map((button) => button.textContent?.replace(/^\d+ /, ''));
+}
