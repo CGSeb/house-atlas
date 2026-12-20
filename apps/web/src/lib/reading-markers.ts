@@ -1,8 +1,9 @@
-import type { DrawingPoint } from './cross-section';
+import { FRAME_WIDTH, type DrawingPoint } from './cross-section';
 import { boxesFit, SCROLLBAR_WIDTH } from './drawing-legends';
 
 export interface ReadingMarker {
   id: string;
+  centered?: boolean;
   name: string;
   value: string;
   sentence?: string;
@@ -16,7 +17,12 @@ const HEIGHT = 44;
 
 export function markerStyle(marker: ReadingMarker, wide: boolean) {
   const { x, y } = wide ? marker.wide : marker.phone;
-  return { left: `${x * 100}%`, top: y - HEIGHT / 2, minHeight: HEIGHT };
+  const offset = (x - 0.5) * (wide ? FRAME_WIDTH.wide : FRAME_WIDTH.phone);
+  const inset = marker.name.length * 5 + 12;
+  const left = marker.centered
+    ? `clamp(${inset}px, calc(50% + ${offset}px), calc(100% - ${inset}px))`
+    : `${x * 100}%`;
+  return { left, top: y - HEIGHT / 2, minHeight: HEIGHT };
 }
 
 export function markersFit(

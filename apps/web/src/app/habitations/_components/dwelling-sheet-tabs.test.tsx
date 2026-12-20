@@ -67,15 +67,15 @@ describe('DwellingSheet tabs', () => {
     window.history.replaceState(null, '', '/');
   });
 
-  it('opens on Énergie, one block at a time, without rewriting the address', () => {
+  it('opens on La maison, one block at a time, without rewriting the address', () => {
     openAt('');
 
     expect(
       screen.getByRole('tablist', { name: 'Rubriques de la fiche' }),
     ).toBeDefined();
-    expect(openTab()).toEqual(['Énergie']);
-    expect(openPanels()).toEqual(['Énergie']);
-    expect(screen.getByRole('tabpanel', { name: 'Énergie' })).toBeDefined();
+    expect(openTab()).toEqual(['La maison']);
+    expect(openPanels()).toEqual(['La maison']);
+    expect(screen.getByRole('tabpanel', { name: 'La maison' })).toBeDefined();
     expect(window.location.hash).toBe('');
     expect(replaceState).toHaveBeenCalledTimes(1);
   });
@@ -99,6 +99,7 @@ describe('DwellingSheet tabs', () => {
       .map((element) => element.id.replace(/-tab$/, ''));
 
     expect(anchors).toEqual([
+      'maison',
       'energie',
       'batiment',
       'renovation',
@@ -122,10 +123,10 @@ describe('DwellingSheet tabs', () => {
       '#quartier',
       { ...florealDwelling, iris: null },
     ],
-  ])('opens on Énergie with %s, leaving it as it is', (_, hash, dwelling) => {
+  ])('opens on La maison with %s, leaving it as it is', (_, hash, dwelling) => {
     openAt(hash, dwelling);
 
-    expect(openTab()).toEqual(['Énergie']);
+    expect(openTab()).toEqual(['La maison']);
     expect(window.location.href).toBe(`http://localhost:3000${SHEET}${hash}`);
   });
 
@@ -135,6 +136,7 @@ describe('DwellingSheet tabs', () => {
     expect(
       screen.getAllByRole('tab').map(({ textContent }) => textContent),
     ).toEqual([
+      'La maison',
       'Énergie',
       'Bâtiment',
       'Rénovation',
@@ -175,10 +177,10 @@ describe('DwellingSheet tabs', () => {
   it.each([
     ['ArrowRight', 'Énergie', 'Bâtiment'],
     ['ArrowLeft', 'Bâtiment', 'Énergie'],
-    ['ArrowLeft', 'Énergie', 'Références'],
-    ['ArrowRight', 'Références', 'Énergie'],
+    ['ArrowLeft', 'La maison', 'Références'],
+    ['ArrowRight', 'Références', 'La maison'],
     ['End', 'Bâtiment', 'Références'],
-    ['Home', 'Risques', 'Énergie'],
+    ['Home', 'Risques', 'La maison'],
   ])('moves with %s from %s to %s', (key, from, to) => {
     openAt('');
     fireEvent.click(tab(from));
@@ -196,6 +198,7 @@ describe('DwellingSheet tabs', () => {
     expect(screen.getByRole('tablist').getAttribute('aria-orientation')).toBe(
       'horizontal',
     );
+    fireEvent.click(tab('Énergie'));
     fireEvent.keyDown(tab('Énergie'), { key: 'ArrowDown' });
     fireEvent.keyDown(tab('Énergie'), { key: 'ArrowUp' });
     expect(openTab()).toEqual(['Énergie']);
@@ -209,7 +212,7 @@ describe('DwellingSheet tabs', () => {
 
     expect(
       screen.getAllByRole('tab').map((element) => element.tabIndex),
-    ).toEqual([-1, -1, -1, -1, 0, -1, -1, -1]);
+    ).toEqual([-1, -1, -1, -1, -1, 0, -1, -1, -1]);
     const panel = screen.getByRole('tabpanel');
     expect(panel.tabIndex).toBe(0);
     expect(tab('Services').getAttribute('aria-controls')).toBe(panel.id);
@@ -228,7 +231,7 @@ describe('DwellingSheet tabs', () => {
       window.history.replaceState(null, '', `${SHEET}#nulle-part`);
       window.dispatchEvent(new HashChangeEvent('hashchange'));
     });
-    expect(openTab()).toEqual(['Énergie']);
+    expect(openTab()).toEqual(['La maison']);
     expect(window.location.hash).toBe('#nulle-part');
   });
 
@@ -257,19 +260,17 @@ describe('DwellingSheet tabs', () => {
     expect(document.activeElement).toBe(tab('Énergie'));
   });
 
-  it('shows the risk alerts and the transport tile from the energy tab, loaded once', async () => {
+  it('shows the risk alerts and the transport marker from the energy tab, loaded once', async () => {
     stubSheetApi({ risks: { ...balmaRisks, clayExposure: 'high' } });
-    openAt('', gerardPhilipe);
+    openAt('#energie', gerardPhilipe);
 
     expect(openTab()).toEqual(['Énergie']);
     expect(await screen.findByRole('list', { name: 'Alertes' })).toBeDefined();
-    const summary = screen.getByRole('region', { name: 'En bref' });
-    await waitFor(() => {
-      expect(
-        within(summary).getByText('Transport le plus proche').parentElement
-          ?.textContent,
-      ).not.toContain('Chargement');
-    });
+    fireEvent.click(tab('La maison'));
+    fireEvent.click(screen.getByRole('button', { name: 'La rue' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Bus à 230 m' }),
+    ).toBeDefined();
     const calls = vi.mocked(fetch).mock.calls.length;
 
     fireEvent.click(tab('Risques'));

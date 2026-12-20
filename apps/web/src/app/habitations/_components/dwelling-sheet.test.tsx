@@ -1,10 +1,9 @@
 import type { Dwelling } from '@house-atlas/shared';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, fireEvent } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   florealDiagnosis,
   florealDwelling,
-  florealServices,
   gerardPhilipe,
   stubSheetApi,
   withoutDiagnosis,
@@ -14,19 +13,11 @@ import { DwellingSheet } from './dwelling-sheet';
 const sentence = () =>
   screen.getByRole('heading', { level: 1 }).nextElementSibling;
 
-const summary = () => screen.getByRole('region', { name: 'En bref' });
-
-const tile = (title: string): HTMLElement => {
-  const label = within(summary()).getByText(title);
-  const element = label.parentElement;
-  if (element === null) throw new Error(`no tile ${title}`);
-  return element;
-};
-
 describe('DwellingSheet header', () => {
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+    window.history.replaceState(null, '', '/');
   });
 
   it('gives the commune and the neighbourhood, each linked to its page', () => {
@@ -131,8 +122,10 @@ describe('DwellingSheet header', () => {
     render(<DwellingSheet dwelling={dwelling} />);
 
     expect(screen.getByText(/, construit en 1998,/)).toBeDefined();
-    expect(within(tile('Construction')).getByText('1998')).toBeDefined();
-    expect(within(tile('Construction')).getByText('1 niveau')).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Les murs' }));
+    expect(screen.getByRole('heading', { name: '1998' })).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Le toit' }));
+    expect(screen.getByText('La maison est de plain-pied.')).toBeDefined();
   });
 
   it('leaves what is missing out of the summary line', () => {
@@ -173,87 +166,6 @@ describe('DwellingSheet header', () => {
     }
     expect(
       screen.getByRole('button', { name: 'Copier le lien' }),
-    ).toBeDefined();
-  });
-});
-
-describe('DwellingSheet summary', () => {
-  afterEach(() => {
-    cleanup();
-    vi.unstubAllGlobals();
-  });
-
-  it('shows five tiles: labels, dwelling, construction and nearest transport', async () => {
-    stubSheetApi();
-    render(<DwellingSheet dwelling={florealDwelling} />);
-
-    expect(
-      within(tile('Transport le plus proche')).getByText('Chargement…'),
-    ).toBeDefined();
-    expect(
-      await within(tile('Transport le plus proche')).findByText('230 m'),
-    ).toBeDefined();
-    expect(tile('Transport le plus proche').textContent).toBe(
-      'Transport le plus proche230 mBus · Mapad',
-    );
-    expect(tile('Étiquette énergie').textContent).toBe(
-      'Étiquette énergieDDPE du 18/04/2023',
-    );
-    expect(tile('Étiquette climat').textContent).toBe('Étiquette climatD');
-    expect(tile('Logement').textContent).toBe('Logement79 m²Maison');
-    expect(tile('Construction').textContent).toBe('Construction20002 niveaux');
-  });
-
-  it('says what each tile misses, without its detail', async () => {
-    stubSheetApi({ services: { ...florealServices, stop: null } });
-    render(<DwellingSheet dwelling={withoutDiagnosis} />);
-
-    expect(
-      await within(summary()).findByText('Aucun arrêt Tisséo à moins de 5 km'),
-    ).toBeDefined();
-    expect(tile('Étiquette énergie').textContent).toBe(
-      'Étiquette énergieAucun DPE publié',
-    );
-    expect(tile('Étiquette climat').textContent).toBe(
-      'Étiquette climatAucun DPE publié',
-    );
-    expect(tile('Logement').textContent).toBe('LogementSurface non renseignée');
-    expect(tile('Construction').textContent).toBe('ConstructionAnnée inconnue');
-  });
-
-  it('says when the labels of a diagnosis are missing', () => {
-    stubSheetApi();
-    render(
-      <DwellingSheet
-        dwelling={{
-          ...florealDwelling,
-          diagnosis: {
-            ...florealDiagnosis,
-            energyLabel: null,
-            climateLabel: null,
-            buildingType: null,
-          },
-        }}
-      />,
-    );
-
-    expect(tile('Étiquette énergie').textContent).toBe(
-      'Étiquette énergieÉtiquette non renseignée',
-    );
-    expect(tile('Étiquette climat').textContent).toBe(
-      'Étiquette climatÉtiquette non renseignée',
-    );
-    expect(tile('Logement').textContent).toBe('Logement79 m²');
-  });
-
-  it('says when the nearest transport cannot be read', async () => {
-    stubSheetApi({ services: new Response(null, { status: 502 }) });
-    render(<DwellingSheet dwelling={florealDwelling} />);
-
-    expect(
-      await within(tile('Transport le plus proche')).findByText(
-        'Indisponible pour le moment',
-      ),
     ).toBeDefined();
   });
 });

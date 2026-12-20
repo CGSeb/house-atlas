@@ -17,7 +17,6 @@ import {
   energyGroups,
   energyRows,
   headLine,
-  tileText,
 } from '../../../../test/sheet-reading';
 import { DwellingSheet } from './dwelling-sheet';
 
@@ -29,6 +28,7 @@ function show(dwelling: Dwelling) {
 const afterEachTest = () => {
   cleanup();
   vi.unstubAllGlobals();
+  window.history.replaceState(null, '', '/');
 };
 
 const details: DwellingBuildingDetails = {
@@ -75,9 +75,11 @@ describe('DwellingSheet of a building whose dwelling count cannot be shown', () 
     expect(headLine()).toBe(
       'Immeuble, logements de 62 à 223 m², construit en 1750, quartier Saint-Rome, Toulouse',
     );
-    expect(tileText('Logements')).toBe(
-      'Logements62 à 223 m²6 appartements diagnostiqués',
-    );
+    expect(
+      screen.getByText(
+        '6 appartements ont un diagnostic publié. Ils font de 62 à 223 m².',
+      ),
+    ).toBeDefined();
   });
 
   it('counts the dwellings when they are as many as the apartments counted', () => {
@@ -120,13 +122,9 @@ describe('DwellingSheet of a collective housing building without any DPE', () =>
     expect(headLine()).toBe(
       'Immeuble de 24 logements, construit en 1750, quartier Saint-Rome, Toulouse',
     );
-    expect(tileText('Étiquette énergie')).toBe(
-      'Étiquette énergieAucun DPE publié',
-    );
-    expect(tileText('Étiquette climat')).toBe(
-      'Étiquette climatAucun DPE publié',
-    );
-    expect(tileText('Logements')).toBe('LogementsSurface non renseignée');
+    expect(
+      screen.getByRole('heading', { name: 'Aucun DPE publié' }),
+    ).toBeDefined();
     expect(await alertTexts()).toEqual([]);
     const block = energyBlock();
     expect(within(block).getByText('Aucun DPE publié')).toBeDefined();
@@ -153,17 +151,16 @@ describe('DwellingSheet of a building with a DPE but no building DPE nor apartme
     },
   });
 
-  it('keeps the label tiles and the energy block of today', async () => {
+  it('uses the displayed diagnosis in the overview and energy block', async () => {
     show(sameDay('E'));
 
     expect(headLine()).toBe(
       'Immeuble de 24 logements, construit en 1750, quartier Saint-Rome, Toulouse',
     );
-    expect(tileText('Étiquette énergie')).toBe(
-      'Étiquette énergieEDPE du 01/03/2025',
-    );
-    expect(tileText('Étiquette climat')).toBe('Étiquette climatD');
-    expect(tileText('Logements')).toBe('LogementsSurface non renseignée');
+    expect(screen.getByRole('heading', { name: 'Étiquette E' })).toBeDefined();
+    expect(
+      screen.getByText('Selon le diagnostic du 01/03/2025.'),
+    ).toBeDefined();
     expect(await alertTexts()).toEqual([]);
     const energy = within(energyBlock()).getByRole('figure', {
       name: 'Étiquette énergie : E, sur une échelle de A à G',
@@ -187,9 +184,7 @@ describe('DwellingSheet of a building with a DPE but no building DPE nor apartme
     show(sameDay('G'));
 
     expect(await alertTexts()).toEqual([]);
-    expect(tileText('Étiquette énergie')).toBe(
-      'Étiquette énergieGDPE du 01/03/2025',
-    );
+    expect(screen.getByRole('heading', { name: 'Étiquette G' })).toBeDefined();
   });
 });
 

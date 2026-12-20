@@ -20,8 +20,6 @@ import {
   energyRows,
   headLine,
   rowTexts,
-  tile,
-  tileText,
 } from '../../../../test/sheet-reading';
 import { DwellingSheet } from './dwelling-sheet';
 
@@ -51,6 +49,7 @@ describe('DwellingSheet of a building with its own DPE', () => {
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+    window.history.replaceState(null, '', '/');
   });
 
   it('sums up the building, its dwellings and its surfaces under the title', () => {
@@ -60,16 +59,17 @@ describe('DwellingSheet of a building with its own DPE', () => {
     );
   });
 
-  it('shows the letters of the building DPE and the range of the apartments', () => {
+  it('shows the building energy rating and apartment areas', () => {
     show(ratedC);
 
-    expect(tileText('Étiquette énergie')).toBe(
-      'Étiquette énergieCDPE de l’immeuble du 08/01/2026',
-    );
-    expect(tileText('Étiquette climat')).toBe('Étiquette climatB');
-    expect(tileText('Logements')).toBe(
-      'Logements62 à 223 m²6 appartements diagnostiqués',
-    );
+    expect(
+      screen.getByRole('heading', { name: 'Étiquette C pour l’immeuble' }),
+    ).toBeDefined();
+    expect(
+      screen.getByText(
+        /^DPE de l’immeuble du 08\/01\/2026.*Ils font de 62 à 223 m²\./,
+      ),
+    ).toBeDefined();
     expect(screen.queryByText('Logement')).toBeNull();
   });
 
@@ -95,9 +95,10 @@ describe('DwellingSheet of a building with its own DPE', () => {
     expect(await alertTexts()).toEqual([
       'Étiquette énergie G : cet immeuble est classé passoire énergétique (étiquette F ou G). Voir l’énergie',
     ]);
-    expect(tileText('Étiquette énergie')).toBe(
-      'Étiquette énergieGDPE de l’immeuble, non daté',
-    );
+    expect(
+      screen.getByRole('heading', { name: 'Étiquette G pour l’immeuble' }),
+    ).toBeDefined();
+    expect(screen.getByText(/^DPE de l’immeuble, non daté\./)).toBeDefined();
   });
 
   it('marks the letter of the building and counts the apartments of each letter', () => {
@@ -189,6 +190,7 @@ describe('DwellingSheet of a building whose DPE lacks a label', () => {
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+    window.history.replaceState(null, '', '/');
   });
 
   const unlabelled = withCollective({
@@ -200,25 +202,18 @@ describe('DwellingSheet of a building whose DPE lacks a label', () => {
     },
   });
 
-  it('shows the apartments of the missing label and the letter it has', () => {
+  it('shows apartment ratings when the building lacks an energy label', () => {
     show(unlabelled);
 
     expect(headLine()).toBe(
       'Immeuble de 24 logements, logements de 62 à 223 m², construit en 1750, quartier Saint-Rome, Toulouse',
     );
-    const energy = tile('Étiquette énergie');
     expect(
-      within(energy).getByText(
-        'Étiquettes énergie des appartements diagnostiqués : 2 C, 3 D, 1 E',
-      ),
+      screen.getByRole('heading', {
+        name: '2 logements C, 3 logements D, 1 logement E',
+      }),
     ).toBeDefined();
-    expect(energy.textContent).toBe(
-      'Étiquette énergieÉtiquettes énergie des appartements diagnostiqués : 2 C, 3 D, 1 E2 C3 D1 EDPE de l’immeuble sans étiquette',
-    );
-    expect(tileText('Étiquette climat')).toBe('Étiquette climatC');
-    expect(tileText('Logements')).toBe(
-      'Logements62 à 223 m²6 appartements diagnostiqués',
-    );
+    expect(screen.getByText(/^DPE de l’immeuble, non daté\./)).toBeDefined();
   });
 
   it('warns of the apartments rated F or G', async () => {
@@ -236,7 +231,7 @@ describe('DwellingSheet of a building whose DPE lacks a label', () => {
     expect(await alertTexts()).toEqual([
       '1 appartement sur 6 diagnostiqués est classé passoire énergétique (étiquette F ou G). Voir l’énergie',
     ]);
-    expect(tileText('Étiquette climat')).toBe('Étiquette climatC');
+    expect(screen.getByText(/^DPE de l’immeuble, non daté\./)).toBeDefined();
   });
 
   it('marks no energy bar, marks the climate letter of the building', () => {
@@ -283,12 +278,9 @@ describe('DwellingSheet of a building whose DPE lacks a label', () => {
       }),
     );
 
-    expect(tileText('Étiquette énergie')).toBe(
-      'Étiquette énergieÉtiquette non renseignée',
-    );
-    expect(tileText('Étiquette climat')).toBe(
-      'Étiquette climatÉtiquette non renseignée',
-    );
+    expect(
+      screen.getByRole('heading', { name: 'Étiquette non renseignée' }),
+    ).toBeDefined();
     expect(await alertTexts()).toEqual([]);
     expect(
       within(energyBlock()).getAllByText('Étiquette non renseignée'),
@@ -308,6 +300,7 @@ describe('DwellingSheet of a house', () => {
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+    window.history.replaceState(null, '', '/');
   });
 
   it('keeps the sheet of today', async () => {
@@ -316,11 +309,9 @@ describe('DwellingSheet of a house', () => {
     expect(headLine()).toBe(
       'Maison de 79 m², construite en 2000, quartier Le Château, Balma',
     );
-    expect(tileText('Étiquette énergie')).toBe(
-      'Étiquette énergieDDPE du 18/04/2023',
-    );
-    expect(tileText('Étiquette climat')).toBe('Étiquette climatD');
-    expect(tileText('Logement')).toBe('Logement79 m²Maison');
+    expect(
+      screen.getByRole('heading', { name: '79 m², étiquette D' }),
+    ).toBeDefined();
     expect(await alertTexts()).toEqual([]);
     expect(rowTexts('Étiquette énergie : D, sur une échelle de A à G')[3]).toBe(
       'D◀ cette maison',

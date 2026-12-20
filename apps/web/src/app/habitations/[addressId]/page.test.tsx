@@ -138,7 +138,7 @@ describe('the dwelling sheet', () => {
     const parts = [
       screen.getByRole('region', { name: 'En bref' }),
       screen.getByRole('tablist', { name: 'Rubriques de la fiche' }),
-      screen.getByRole('tabpanel', { name: 'Énergie' }),
+      screen.getByRole('tabpanel', { name: 'La maison' }),
     ];
     expect(screen.getAllByRole('tabpanel')).toHaveLength(1);
     expect(screen.queryByRole('figure', { name: /carte/i })).toBeNull();
@@ -202,7 +202,7 @@ describe('the dwelling sheet', () => {
     },
   );
 
-  it('announces the outage of the API between the address and the tiles', async () => {
+  it('announces the outage of the API between the address and the alerts', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn<typeof fetch>((input) =>

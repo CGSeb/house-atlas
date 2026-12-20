@@ -8,7 +8,7 @@ import type {
 import { plural } from '@/lib/count-format';
 import { dayLabel } from '@/lib/day-label';
 
-const CLAY_EXPOSURES: Record<
+export const CLAY_EXPOSURES: Record<
   NonNullable<AddressRisks['clayExposure']>,
   string
 > = {

@@ -47,16 +47,21 @@ function levelText(count: number | null, limit: number) {
   return `Un rez-de-chaussée et ${floors}.${extra}`;
 }
 
-function heightLegend({ height, levelCount }: DwellingBuildingDetails) {
+export function roundedHeight({ height, levelCount }: DwellingBuildingDetails) {
   if (
     height === null ||
     Math.round(height) < 1 ||
     (levelCount !== null && height < 1.5 * levelCount)
   ) {
-    return { value: 'Non renseignée', explanation: UNKNOWN };
+    return null;
   }
+  return Math.round(height);
+}
+function heightLegend(details: DwellingBuildingDetails) {
+  const height = roundedHeight(details);
+  if (height === null) return { value: 'Non renseignée', explanation: UNKNOWN };
   return {
-    value: `Environ ${Math.round(height)} m`,
+    value: `Environ ${height} m`,
     explanation: 'La hauteur du bâtiment de l’adresse, arrondie au mètre.',
   };
 }

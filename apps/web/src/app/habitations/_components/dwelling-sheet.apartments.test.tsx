@@ -17,8 +17,6 @@ import {
   energyRows,
   headLine,
   rowTexts,
-  tile,
-  tileText,
 } from '../../../../test/sheet-reading';
 import { DwellingSheet } from './dwelling-sheet';
 
@@ -41,6 +39,7 @@ function show(dwelling: Dwelling) {
 const afterEachTest = () => {
   cleanup();
   vi.unstubAllGlobals();
+  window.history.replaceState(null, '', '/');
 };
 
 describe('DwellingSheet of a building known by its apartments', () => {
@@ -61,46 +60,31 @@ describe('DwellingSheet of a building known by its apartments', () => {
     expect(headLine()).toBe(
       'Immeuble de 24 logements, logements de 62 à 223 m², construit en 1750, quartier Saint-Rome, Toulouse',
     );
-    const energy = tile('Étiquette énergie');
     expect(
-      within(energy).getByText(
-        'Étiquettes énergie des appartements diagnostiqués : 2 C, 2 D, 1 F',
-      ),
+      screen.getByRole('heading', {
+        name: '2 logements C, 2 logements D, 1 logement F',
+      }),
     ).toBeDefined();
     expect(
-      within(energy)
-        .getAllByText(/^\d+ [A-G]$/)
-        .map(({ textContent }) => textContent),
-    ).toEqual(['2 C', '2 D', '1 F']);
-    expect(
-      within(energy).getByText(
-        '6 appartements diagnostiqués · 1 sans étiquette',
+      screen.getByText(
+        '6 appartements ont un diagnostic publié, sur les 24 logements de l’immeuble. Ils font de 62 à 223 m². 1 sans étiquette.',
       ),
     ).toBeDefined();
-    const climate = tile('Étiquette climat');
-    expect(climate.textContent).toBe(
-      'Étiquette climatÉtiquettes climat des appartements diagnostiqués : 3 C, 2 D3 C2 D',
-    );
-    expect(tileText('Logements')).toBe(
-      'Logements62 à 223 m²6 appartements diagnostiqués',
-    );
   });
 
-  it('paints each pill in the official color of its letter', () => {
+  it('marks Les logements as selected', () => {
     show(withF);
-
-    const pill = within(tile('Étiquette énergie')).getByText('1 F');
-    expect(pill.style.backgroundColor).toBe('#fc9935');
-    expect(pill.getAttribute('aria-hidden')).toBe('true');
-    expect(pill.parentElement?.className).toContain('flex-wrap');
+    expect(
+      screen.getByRole('button', { name: 'Les logements', pressed: true }),
+    ).toBeDefined();
   });
 
   it('gives no unlabelled count when every apartment has a label', () => {
     show(alsaceLorraine);
 
     expect(
-      within(tile('Étiquette énergie')).getByText(
-        '6 appartements diagnostiqués',
+      screen.getByText(
+        '6 appartements ont un diagnostic publié, sur les 24 logements de l’immeuble. Ils font de 62 à 223 m².',
       ),
     ).toBeDefined();
   });
@@ -142,12 +126,9 @@ describe('DwellingSheet of a building known by its apartments', () => {
       }),
     );
 
-    expect(tileText('Étiquette énergie')).toBe(
-      'Étiquette énergieÉtiquette non renseignée',
-    );
-    expect(tileText('Étiquette climat')).toBe(
-      'Étiquette climatÉtiquette non renseignée',
-    );
+    expect(
+      screen.getByRole('heading', { name: 'Étiquette non renseignée' }),
+    ).toBeDefined();
   });
 
   it('marks no bar, counts each letter and fades the empty bars', () => {
@@ -242,11 +223,10 @@ describe('DwellingSheet of a building with one surface or none', () => {
     expect(headLine()).toBe(
       'Immeuble de 24 logements, logement de 105 m², construit en 1750, quartier Saint-Rome, Toulouse',
     );
-    expect(tileText('Logements')).toBe(
-      'Logements105 m²1 appartement diagnostiqué',
-    );
     expect(
-      within(tile('Étiquette énergie')).getByText('1 appartement diagnostiqué'),
+      screen.getByText(
+        '1 appartement a un diagnostic publié, sur les 24 logements de l’immeuble. Il fait 105 m².',
+      ),
     ).toBeDefined();
     expect(rowTexts(ENERGY)[3]).toBe('D1 appartement');
     expect(
@@ -265,7 +245,11 @@ describe('DwellingSheet of a building with one surface or none', () => {
     expect(headLine()).toBe(
       'Immeuble de 24 logements, construit en 1750, quartier Saint-Rome, Toulouse',
     );
-    expect(tileText('Logements')).toBe('LogementsSurface non renseignée');
+    expect(
+      screen.getByText(
+        /^6 appartements ont un diagnostic publié, sur les 24 logements de l’immeuble\.$/,
+      ),
+    ).toBeDefined();
     expect(energyRows('Le diagnostic')[0]).toBe(
       'Appartements diagnostiqués6 appartements, surface non renseignée',
     );

@@ -11,11 +11,12 @@ import {
 } from '@/lib/heat-island';
 import type { DataState } from '@/lib/use-neighbourhood-data';
 import type { BlockSource } from '../_lib/sheet-sources';
-import { useNeighbourhoodBlock } from '../_lib/use-neighbourhood-block';
+import type { NeighbourhoodBlockState } from '../_lib/use-neighbourhood-block';
 import { SheetBlock } from './sheet-block';
 
 interface NeighbourhoodBlockProps {
   iris: DwellingIris;
+  state: NeighbourhoodBlockState;
   source: BlockSource;
 }
 
@@ -61,8 +62,12 @@ function HeatIslandFigure({
   );
 }
 
-export function NeighbourhoodBlock({ iris, source }: NeighbourhoodBlockProps) {
-  const { neighbourhood, prices, rents } = useNeighbourhoodBlock(iris.code);
+export function NeighbourhoodBlock({
+  iris,
+  source,
+  state,
+}: NeighbourhoodBlockProps) {
+  const { neighbourhood, prices, rents } = state;
   return (
     <SheetBlock title={`Quartier : ${iris.name}`} source={source}>
       <div className="space-y-4">

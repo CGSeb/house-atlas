@@ -1,20 +1,15 @@
 import type { Dwelling, DwellingCollective } from '@house-atlas/shared';
 import type { ScaleNote } from '@/components/dpe-scale';
-import type {
-  LabelDistribution,
-  SummaryFigure,
-  SummaryLabel,
-} from '@/components/dwelling-summary';
+
 import { formatWholeNumber, plural } from '@/lib/count-format';
 import { dayLabel } from '@/lib/day-label';
-import { DPE_LETTERS, type LabelScale } from '@/lib/energy-labels';
-import { MISSING } from '@/lib/missing-data';
-import { UNKNOWN_LABEL, areaLabel } from './format';
+import { DPE_LETTERS } from '@/lib/energy-labels';
+
+import { areaLabel } from './format';
 
 type Areas = NonNullable<DwellingCollective['apartmentAreas']>;
-type Labels = DwellingCollective['apartmentLabels'];
-type LabelCounts = Labels['energy'];
-type BuildingDiagnosis = NonNullable<DwellingCollective['buildingDiagnosis']>;
+
+type LabelCounts = DwellingCollective['apartmentLabels']['energy'];
 
 const PASSOIRE_LABELS: readonly string[] = ['F', 'G'];
 const MIN_DWELLING_COUNT = 2;
@@ -31,7 +26,7 @@ const apartmentsLabel = (count: number): string =>
 const diagnosedLabel = (count: number): string =>
   plural(count, 'appartement diagnostiqué', 'appartements diagnostiqués');
 
-const areaRangeLabel = ({ min, max }: Areas): string =>
+export const areaRangeLabel = ({ min, max }: Areas): string =>
   min === max
     ? areaLabel(min)
     : `${formatWholeNumber(min)} à ${areaLabel(max)}`;
@@ -79,103 +74,11 @@ export function collectiveHeadParts(
   return [building, `${noun} de ${areaRangeLabel(areas)}`];
 }
 
-export function apartmentsFigure({
-  apartmentAreas,
-}: DwellingCollective): SummaryFigure {
-  if (apartmentAreas === null)
-    return { title: 'Logements', value: MISSING.area, missing: true };
-  return {
-    title: 'Logements',
-    value: areaRangeLabel(apartmentAreas),
-    context: diagnosedLabel(apartmentAreas.count),
-  };
-}
-
-const scaleTitle = (scale: LabelScale): string =>
-  scale === 'energy' ? 'énergie' : 'climat';
-
 export const presentLetters = (counts: LabelCounts) =>
   DPE_LETTERS.filter((letter) => counts[letter] > 0).map((letter) => ({
     letter,
     count: counts[letter],
   }));
-
-function labelDistribution(
-  counts: LabelCounts,
-  scale: LabelScale,
-): LabelDistribution | null {
-  const present = presentLetters(counts);
-  if (present.length === 0) return null;
-  const reading = present
-    .map(({ letter, count }) => `${count} ${letter}`)
-    .join(', ');
-  return {
-    counts: present,
-    name: `Étiquettes ${scaleTitle(scale)} des appartements diagnostiqués : ${reading}`,
-  };
-}
-
-function apartmentsDetail(
-  labels: Labels,
-  scale: LabelScale,
-  withBuilding: boolean,
-): string | undefined {
-  if (withBuilding) return 'DPE de l’immeuble sans étiquette';
-  if (scale === 'climate') return undefined;
-  const labelled = DPE_LETTERS.reduce(
-    (sum, letter) => sum + labels.energy[letter],
-    0,
-  );
-  const diagnosed = diagnosedLabel(labels.total);
-  const unlabelled = labels.total - labelled;
-  return unlabelled > 0
-    ? `${diagnosed} · ${unlabelled} sans étiquette`
-    : diagnosed;
-}
-
-function apartmentsTile(
-  labels: Labels,
-  scale: LabelScale,
-  withBuilding: boolean,
-): SummaryLabel {
-  const distribution = labelDistribution(labels[scale], scale);
-  if (distribution === null) return { label: null, missing: UNKNOWN_LABEL };
-  return {
-    label: null,
-    missing: UNKNOWN_LABEL,
-    distribution,
-    detail: apartmentsDetail(labels, scale, withBuilding),
-  };
-}
-
-function buildingTile(
-  building: BuildingDiagnosis,
-  scale: LabelScale,
-): SummaryLabel | null {
-  const label =
-    scale === 'energy' ? building.energyLabel : building.climateLabel;
-  if (label === null) return null;
-  if (scale === 'climate') return { label, missing: UNKNOWN_LABEL };
-  return {
-    label,
-    missing: UNKNOWN_LABEL,
-    detail: buildingDiagnosisTitle(building.issuedOn),
-  };
-}
-
-export function collectiveLabelTile(
-  { buildingDiagnosis, apartmentLabels }: DwellingCollective,
-  scale: LabelScale,
-): SummaryLabel | null {
-  if (buildingDiagnosis !== null)
-    return (
-      buildingTile(buildingDiagnosis, scale) ??
-      apartmentsTile(apartmentLabels, scale, true)
-    );
-  if (apartmentLabels.total > 0)
-    return apartmentsTile(apartmentLabels, scale, false);
-  return null;
-}
 
 export function collectivePassoireText({
   buildingDiagnosis,
