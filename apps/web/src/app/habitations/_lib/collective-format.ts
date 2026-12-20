@@ -53,8 +53,8 @@ export function apartmentsCardValue({
   return `${apartmentsLabel(apartmentAreas.count)}, ${surface}`;
 }
 
-function displayableDwellingCount(
-  { buildingDetails }: Dwelling,
+export function displayableDwellingCount(
+  { buildingDetails }: Pick<Dwelling, 'buildingDetails'>,
   { apartmentAreas, apartmentLabels }: DwellingCollective,
 ): number | null {
   const count = buildingDetails?.dwellingCount ?? null;
@@ -94,7 +94,7 @@ export function apartmentsFigure({
 const scaleTitle = (scale: LabelScale): string =>
   scale === 'energy' ? 'énergie' : 'climat';
 
-const presentLetters = (counts: LabelCounts) =>
+export const presentLetters = (counts: LabelCounts) =>
   DPE_LETTERS.filter((letter) => counts[letter] > 0).map((letter) => ({
     letter,
     count: counts[letter],

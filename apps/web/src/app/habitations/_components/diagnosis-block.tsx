@@ -9,7 +9,9 @@ import { describedDiagnosis } from '../_lib/diagnosis-details-format';
 import { BUILDING_MARKER, scaleMarker } from '../_lib/energy-format';
 import type { BlockSource } from '../_lib/sheet-sources';
 import { BuildingElectricity } from './building-electricity';
-import { DiagnosisDetailsGroups } from './diagnosis-details';
+import { DrawingLegends } from '@/components/drawing-legends';
+import { SHEET_COLUMN } from '@/lib/sheet-column';
+import { energyScene } from './energy-scene';
 import { EnergyColumns, type EnergyTop } from './energy-columns';
 import { collectiveRows, dwellingRows } from './energy-rows';
 import { SheetBlock } from './sheet-block';
@@ -67,26 +69,35 @@ function EnergyContent(props: EnergyProps) {
   );
   const top = energyTop(props);
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 bg-surface-raised">
+      {top !== null && described !== null && (
+        <DrawingLegends
+          {...energyScene({
+            details: described.details,
+            collective: props.collective ?? null,
+            buildingDetails: props.buildingDetails,
+            letter: top.energy.label,
+          })}
+        />
+      )}
       {top === null ? (
-        <p>{MISSING.diagnosis}</p>
+        <p className={`${SHEET_COLUMN} py-4`}>{MISSING.diagnosis}</p>
       ) : (
         <EnergyColumns top={top} described={described} />
       )}
-      {top === null || described === null ? null : (
-        <DiagnosisDetailsGroups details={described.details} />
-      )}
-      <BuildingElectricity
-        rnbId={props.rnbId}
-        details={props.buildingDetails}
-      />
+      <div className={SHEET_COLUMN}>
+        <BuildingElectricity
+          rnbId={props.rnbId}
+          details={props.buildingDetails}
+        />
+      </div>
     </div>
   );
 }
 
 export function DiagnosisBlock({ source, ...content }: DiagnosisBlockProps) {
   return (
-    <SheetBlock title="Énergie" source={source}>
+    <SheetBlock edgeToEdge title="Énergie" source={source}>
       <EnergyContent {...content} />
     </SheetBlock>
   );
