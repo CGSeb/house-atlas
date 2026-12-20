@@ -26,6 +26,7 @@ export const balma: Commune = {
   name: 'Balma',
   buildings: 6315,
   energyLabels: labels(120, 410, 1730, 640, 210, 70, 25),
+  housing: { status: 'missing' },
   constructionPeriods: periods(60, 180, 1290, 420, 630),
   neighbourhoods: [
     zone('310440101', 'Centre'),
@@ -97,6 +98,7 @@ export const pechbusqueCommune: Commune = {
   name: 'Pechbusque',
   buildings: 634,
   energyLabels: labels(11, 8, 18, 33, 10, 5, 1),
+  housing: { status: 'missing' },
   constructionPeriods: periods(4, 11, 16, 7, 9),
   neighbourhoods: [zone('314110000', 'Pechbusque', 'wholeCommune')],
 };

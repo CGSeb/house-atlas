@@ -34,6 +34,7 @@ describe('selectSources', () => {
       'tisseo',
       'rent-map',
       'arcep',
+      'census',
     ]);
   });
 

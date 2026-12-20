@@ -1,4 +1,5 @@
 import { BDNB_TABLES } from './bdnb-tables.ts';
+import { censusColumns } from './sources/census.ts';
 
 export interface LoadTable {
   table: string;
@@ -23,6 +24,11 @@ const plain = (table: string, source: Record<string, string>): LoadTable => ({
 });
 
 export const TABLES: readonly LoadTable[] = [
+  plain('housing_census', {
+    iris_code: 'text',
+    quality_label: 'text',
+    ...Object.fromEntries(censusColumns.map((name) => [name, 'numeric'])),
+  }),
   {
     table: 'iris_zone',
     source: {

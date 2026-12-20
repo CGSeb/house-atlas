@@ -55,6 +55,7 @@ const laPlaine: Neighbourhood = {
   buildings: 481,
   energyLabels: labels(14, 57, 458, 192, 27, 8, 0),
   constructionPeriods: periods(5, 26, 330, 38, 82),
+  housing: { status: 'missing' },
   heatIsland: { intensity: 7.1, level: 'medium' },
 };
 
@@ -142,6 +143,7 @@ const pechbusque: SheetArgs = {
     communeName: 'Pechbusque',
     buildings: 634,
     energyLabels: labels(11, 8, 18, 33, 10, 5, 1),
+    housing: { status: 'missing' },
     constructionPeriods: periods(4, 11, 16, 7, 9),
     heatIsland: null,
   },

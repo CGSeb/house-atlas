@@ -48,6 +48,7 @@ export const laPlaine: Neighbourhood = {
   communeName: 'Balma',
   buildings: 481,
   energyLabels: labels(14, 57, 458, 192, 27, 8, 0),
+  housing: { status: 'missing' },
   constructionPeriods: periods(5, 26, 330, 38, 82),
   heatIsland: null,
 };
@@ -109,6 +110,7 @@ export const pechbusque: Neighbourhood = {
   communeName: 'Pechbusque',
   buildings: 634,
   energyLabels: labels(11, 8, 18, 33, 10, 5, 1),
+  housing: { status: 'missing' },
   constructionPeriods: periods(4, 11, 16, 7, 9),
   heatIsland: null,
 };
@@ -176,6 +178,7 @@ export const activitiesSouth: Neighbourhood = {
   communeName: 'Balma',
   buildings: 395,
   energyLabels: labels(8, 4, 66, 10, 7, 2, 1),
+  housing: { status: 'missing' },
   constructionPeriods: periods(1, 2, 3, 3, 41),
   heatIsland: null,
 };
@@ -188,6 +191,7 @@ export const leChateau: Neighbourhood = {
   communeName: 'Balma',
   buildings: 1123,
   energyLabels: labels(31, 160, 282, 75, 27, 3, 3),
+  housing: { status: 'missing' },
   constructionPeriods: periods(13, 13, 91, 78, 191),
   heatIsland: null,
 };

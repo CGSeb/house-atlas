@@ -13,6 +13,7 @@ export const CommuneSchema = NeighbourhoodSchema.pick({
   buildings: true,
   energyLabels: true,
   constructionPeriods: true,
+  housing: true,
 }).extend({
   neighbourhoods: z.array(
     z.object({ code: z.string(), name: z.string(), kind: IrisKindSchema }),

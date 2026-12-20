@@ -26,12 +26,15 @@ export class CommunesService {
 
   async findOne(code: string): Promise<Commune> {
     const neighbourhoods = await this.neighbourhoodsOf(code);
-    const [name, buildings, diagnoses] = await Promise.all([
+    const [name, buildings, diagnoses, housing] = await Promise.all([
       this.nameOf(code),
       this.buildingsIn(code),
       this.neighbourhoodsService.diagnosesIn(communeArea(code)),
+      this.neighbourhoodsService.communeHousing(
+        neighbourhoods.map((zone) => zone.code),
+      ),
     ]);
-    return { code, name, buildings, neighbourhoods, ...diagnoses };
+    return { code, name, buildings, neighbourhoods, ...diagnoses, housing };
   }
 
   async neighbourhoodsOf(code: string): Promise<CommuneNeighbourhood[]> {

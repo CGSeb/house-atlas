@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { HousingSchema } from './housing.js';
 
 /** Params of GET /neighbourhoods/:code: an IRIS code, the commune's INSEE code followed by 4 digits. */
 export const NeighbourhoodParamsSchema = z.object({
@@ -61,6 +62,7 @@ export const NeighbourhoodSchema = z.object({
     counts: z.array(ConstructionPeriodSchema),
   }),
   heatIsland: HeatIslandSchema,
+  housing: HousingSchema,
 });
 
 export type Neighbourhood = z.infer<typeof NeighbourhoodSchema>;
