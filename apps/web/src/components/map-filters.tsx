@@ -11,11 +11,12 @@ import {
   isGroupFiltered,
   toggleFilter,
 } from '@/lib/map-filters';
+import type { MapView } from '@/lib/map-view';
 
 interface MapFiltersProps {
   filters: Filters;
   onChange: (filters: Filters) => void;
-  buildingsShown?: boolean;
+  view?: MapView;
   area?: RefObject<HTMLElement | null>;
 }
 
@@ -82,7 +83,13 @@ function PeriodGroup({ filters, onChange }: GroupProps) {
   );
 }
 
-function FilterDetails({ id, filters, onChange }: GroupProps & { id: string }) {
+function FilterDetails({
+  id,
+  filters,
+  onChange,
+  view,
+}: GroupProps & { id: string; view: MapView }) {
+  const hidden = ENERGY_OPTIONS.length - filters.labels.length;
   const filtered = GROUPS.some((group) => isGroupFiltered(filters, group));
   return (
     <div
@@ -94,6 +101,13 @@ function FilterDetails({ id, filters, onChange }: GroupProps & { id: string }) {
         (économe) à G (énergivore). Les bâtiments sans DPE publié sont en blanc
         cassé.
       </p>
+      {view === 'neighbourhoods' && hidden > 0 ? (
+        <p className="mt-2 font-semibold">
+          {hidden === 1
+            ? '1 étiquette énergie masquée.'
+            : hidden + ' étiquettes énergie masquées.'}
+        </p>
+      ) : null}
       <PeriodGroup filters={filters} onChange={onChange} />
       {filtered ? (
         <button
@@ -155,10 +169,42 @@ function EmptyNotice({ filters }: { filters: Filters }) {
   );
 }
 
+function Legend({ view, filters, onChange }: GroupProps & { view: MapView }) {
+  if (view === 'neighbourhoods')
+    return (
+      <span className="px-1 text-center">
+        Sur chaque morceau, le prix médian d&apos;une maison au m².
+      </span>
+    );
+  return (
+    <>
+      {view === 'houses' ? (
+        <span className="px-1">La couleur est l&apos;étiquette énergie.</span>
+      ) : null}
+      <fieldset className="flex min-w-0 items-center gap-1">
+        <legend className="sr-only">Étiquette énergie</legend>
+        {view === 'overview' ? (
+          <span aria-hidden="true" className="px-1 text-muted max-panel:hidden">
+            Étiquette énergie
+          </span>
+        ) : null}
+        {ENERGY_OPTIONS.map((option) => (
+          <LabelToggle
+            key={option.value}
+            option={option}
+            filters={filters}
+            onChange={onChange}
+          />
+        ))}
+      </fieldset>
+    </>
+  );
+}
+
 export function MapFilters({
   filters,
   onChange,
-  buildingsShown = true,
+  view = 'houses',
   area,
 }: MapFiltersProps) {
   const detailsId = useId();
@@ -167,25 +213,12 @@ export function MapFilters({
   useLegendBottom(bar, area);
 
   return (
-    <div className="pointer-events-none absolute inset-x-3 bottom-5 z-10 flex flex-col-reverse items-center gap-2 max-panel:top-3 max-panel:bottom-auto max-panel:flex-col">
+    <div className="pointer-events-none absolute inset-x-3 bottom-5 z-10 flex flex-col-reverse items-center gap-2 max-panel:top-16 max-panel:bottom-auto max-panel:flex-col">
       <div
         ref={bar}
         className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1 rounded-2xl bg-surface-raised px-2 py-1.5 text-sm text-foreground shadow-lg"
       >
-        <fieldset className="flex min-w-0 items-center gap-1">
-          <legend className="sr-only">Étiquette énergie</legend>
-          <span aria-hidden="true" className="px-1 text-muted max-panel:hidden">
-            Étiquette énergie
-          </span>
-          {ENERGY_OPTIONS.map((option) => (
-            <LabelToggle
-              key={option.value}
-              option={option}
-              filters={filters}
-              onChange={onChange}
-            />
-          ))}
-        </fieldset>
+        <Legend view={view} filters={filters} onChange={onChange} />
         <button
           type="button"
           aria-expanded={open}
@@ -195,15 +228,20 @@ export function MapFilters({
         >
           Filtres
         </button>
-        {buildingsShown ? null : (
+        {view !== 'overview' ? null : (
           <span className="px-1 text-muted">
             Zoomez pour voir les bâtiments
           </span>
         )}
       </div>
-      <EmptyNotice filters={filters} />
+      {view === 'neighbourhoods' ? null : <EmptyNotice filters={filters} />}
       {open ? (
-        <FilterDetails id={detailsId} filters={filters} onChange={onChange} />
+        <FilterDetails
+          view={view}
+          id={detailsId}
+          filters={filters}
+          onChange={onChange}
+        />
       ) : null}
     </div>
   );

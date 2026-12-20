@@ -7,7 +7,7 @@ const meta: Meta<typeof MapFilters> = {
   args: { filters: NO_FILTER, onChange: () => undefined },
   decorators: [
     (Story) => (
-      <div className="relative h-[32rem] w-[44rem]">
+      <div className="relative h-[32rem] w-full">
         <Story />
       </div>
     ),
@@ -18,7 +18,9 @@ export default meta;
 
 type Story = StoryObj<typeof MapFilters>;
 
-export const EveryBuilding: Story = {};
+export const EveryBuilding: Story = {
+  globals: { viewport: { value: 'wide', isRotated: false } },
+};
 
 export const Filtered: Story = {
   args: {
@@ -33,4 +35,15 @@ export const NothingShown: Story = {
   args: { filters: { ...NO_FILTER, labels: [] } },
 };
 
-export const ZoomedOut: Story = { args: { buildingsShown: false } };
+export const ZoomedOut: Story = { args: { view: 'overview' } };
+export const HousesPhone: Story = {
+  globals: { viewport: { value: 'phone', isRotated: false } },
+};
+export const NeighbourhoodsPhone: Story = {
+  args: { view: 'neighbourhoods' },
+  globals: { viewport: { value: 'phone', isRotated: false } },
+};
+export const Neighbourhoods: Story = {
+  args: { view: 'neighbourhoods' },
+  globals: { viewport: { value: 'wide', isRotated: false } },
+};

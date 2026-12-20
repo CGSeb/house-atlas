@@ -105,7 +105,13 @@ describe('FranceMap panel', () => {
       (first.compareDocumentPosition(second) &
         Node.DOCUMENT_POSITION_FOLLOWING) !==
       0;
-    expect(following(header, map)).toBe(true);
+    const houses = screen.getByRole('button', { name: 'Les maisons' });
+    const neighbourhoods = screen.getByRole('button', {
+      name: 'Les quartiers',
+    });
+    expect(following(header, houses)).toBe(true);
+    expect(following(houses, neighbourhoods)).toBe(true);
+    expect(following(neighbourhoods, map)).toBe(true);
     expect(following(map, legend)).toBe(true);
     expect(following(legend, panel())).toBe(true);
     expect(map.getAttribute('aria-busy')).toBe('true');

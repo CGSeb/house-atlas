@@ -306,17 +306,4 @@ describe('FranceMap', () => {
       expect.arrayContaining([['literal', ['inconnue']]]),
     );
   });
-
-  it('says that the buildings show again once zoomed in, while the map shows neighbourhoods', () => {
-    const hint = /Zoomez pour voir les bâtiments/;
-    render(<FranceMap />);
-    emit('load');
-    expect(screen.queryByText(hint)).toBeNull();
-    fake.zoom = 12;
-    emit('zoomend');
-    expect(screen.getByText(hint)).toBeDefined();
-    fake.zoom = 14;
-    emit('zoomend');
-    expect(screen.queryByText(hint)).toBeNull();
-  });
 });

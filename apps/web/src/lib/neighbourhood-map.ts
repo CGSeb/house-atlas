@@ -177,7 +177,9 @@ function visibleNeighbourhoods(map: MapLibreMap): VisibleNeighbourhood[] {
   );
 }
 
-function centreNeighbourhood(map: MapLibreMap): VisibleNeighbourhood | null {
+export function centreNeighbourhood(
+  map: MapLibreMap,
+): VisibleNeighbourhood | null {
   for (const feature of map.queryRenderedFeatures(
     map.project(map.getCenter()),
     { layers: [CENTRE_LAYER_ID] },

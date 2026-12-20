@@ -10,6 +10,7 @@ export const fake = {
   layers: [] as string[],
   layerFilters: new Map<string, unknown>(),
   zoom: 16,
+  loaded: true,
   pitch: 0,
   eases: [] as unknown[],
   paints: [] as unknown[],
@@ -60,6 +61,7 @@ export function resetFake(): void {
   fake.images.clear();
   fake.imageResolver = null;
   fake.zoom = 16;
+  fake.loaded = true;
   fake.pitch = 0;
   fake.creationError = null;
   fake.canvas = document.createElement('canvas');
@@ -193,6 +195,16 @@ class FakeMap {
   }
   on(event: string, handler: Handler): void {
     fake.handlers.set(event, [...(fake.handlers.get(event) ?? []), handler]);
+  }
+  loaded(): boolean {
+    return fake.loaded;
+  }
+  once(event: string, handler: Handler): void {
+    const run: Handler = (value) => {
+      this.off(event, run);
+      handler(value);
+    };
+    this.on(event, run);
   }
   getZoom(): number {
     return fake.zoom;

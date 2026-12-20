@@ -1,11 +1,12 @@
 # Quartiers
 
-En dézoomant, je passe des bâtiments aux quartiers. Je clique sur un quartier et le panneau de la carte me permet de le situer : ses prix, ses loyers, son parc de logements, son âge et sa performance énergétique.
+En appuyant sur « Les quartiers » ou en dézoomant, je passe des bâtiments aux quartiers. Je clique sur un quartier et le panneau de la carte me permet de le situer : ses prix, ses loyers, son parc de logements, son âge et sa performance énergétique.
 
 Un quartier est une zone IRIS de l'Insee : le découpage statistique des communes en zones d'environ 2 000 habitants. Une petite commune n'est pas découpée et forme un seul quartier.
 
 ## Vue quartier sur la carte
 
+- « Les quartiers » place la carte au zoom 12,5. La légende explique le prix médian au m² des maisons. « Les maisons » revient au zoom 16 sans fermer le quartier choisi.
 - Du zoom 10 jusqu’au zoom 14, les quartiers forment des surfaces vertes opaques bordées d’un trait encre au sol. En vue inclinée, ils s’élèvent d’environ 8 pixels, quel que soit le zoom. Le quartier choisi devient blanc et monte deux fois plus haut. Les limites entre voisins restent visibles.
 - Chaque quartier porte son nom et, dessous, le prix médian au m² de ses maisons, par exemple « 3 960 € ». Avec moins de cinq ventes, pendant le chargement ou en cas de panne, seul le nom apparaît. Cliquer sur le nom ou le prix choisit le quartier.
 - Quand deux noms de quartier se chevauchent, un seul reste visible, en priorité celui du quartier choisi. Les noms et les prix se décalent sous les étiquettes des communes pour leur laisser la place.
