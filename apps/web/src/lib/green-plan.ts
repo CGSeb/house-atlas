@@ -4,7 +4,7 @@ import type {
   TransformStyleFunction,
 } from 'maplibre-gl';
 
-const PLAN_COLORS = {
+export const PLAN_COLORS = {
   ground: '#bcd3a6',
   builtArea: '#c6d9b2',
   vegetation: '#a3c08b',

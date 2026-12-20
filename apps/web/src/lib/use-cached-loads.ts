@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DataState } from '@/lib/use-neighbourhood-data';
 
 type Load<T> = (key: string, signal: AbortSignal) => Promise<T>;
@@ -45,5 +45,5 @@ export function useCachedLoads<T>(
     };
   }, [wanted, load]);
 
-  return (key) => entries.get(key) ?? LOADING;
+  return useCallback((key: string) => entries.get(key) ?? LOADING, [entries]);
 }

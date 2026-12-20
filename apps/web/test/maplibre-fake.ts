@@ -204,6 +204,15 @@ class FakeMap {
   getCanvas(): HTMLCanvasElement {
     return fake.canvas;
   }
+  getContainer(): HTMLElement | null {
+    return this.container;
+  }
+  off(event: string, handler: Handler): void {
+    fake.handlers.set(
+      event,
+      fake.handlers.get(event)?.filter((item) => item !== handler) ?? [],
+    );
+  }
   jumpTo(options: unknown): void {
     fake.jumps.push(options);
   }
