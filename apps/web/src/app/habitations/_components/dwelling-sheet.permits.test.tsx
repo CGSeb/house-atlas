@@ -1,7 +1,10 @@
 import type { Dwelling } from '@house-atlas/shared';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { quietRisks } from '../../../../test/collective-fixtures';
+import {
+  alsaceLorraine,
+  quietRisks,
+} from '../../../../test/collective-fixtures';
 import {
   florealDwelling,
   stubSheetApi,
@@ -64,4 +67,32 @@ describe('DwellingSheet permits group', () => {
 
     expect(screen.getByText(message)).toBeDefined();
   });
+});
+
+describe('Building facade on the sheet', () => {
+  afterEach(() => {
+    afterEachTest();
+    window.history.replaceState(null, '', '/');
+  });
+  it.each([
+    [florealDwelling, 'polygon'],
+    [alsaceLorraine, 'rect'],
+  ] as const)(
+    'uses the same building kind as the header and retains the legend %#',
+    (dwelling, roof) => {
+      stubSheetApi({ risks: quietRisks });
+      render(<DwellingSheet dwelling={dwelling} />);
+      const building = screen.getByRole('tab', { name: 'Bâtiment' });
+      fireEvent.click(building);
+      const panel = screen.getByRole('tabpanel', { name: 'Bâtiment' });
+      expect(panel.querySelector('[data-part="roof"]')?.localName).toBe(roof);
+      fireEvent.click(screen.getByRole('button', { name: /Murs/ }));
+      fireEvent.click(screen.getByRole('tab', { name: 'Rénovation' }));
+      fireEvent.click(building);
+      expect(
+        screen.getByRole('button', { name: /Murs/, pressed: true }),
+      ).toBeDefined();
+      expect(window.location.hash).toBe('#batiment');
+    },
+  );
 });

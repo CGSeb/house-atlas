@@ -77,7 +77,8 @@ const many: DwellingPermit[] = Array.from({ length: 8 }, (_, index) => ({
 
 const meta: Meta<typeof BuildingBlock> = {
   component: BuildingBlock,
-  parameters: { layout: 'padded' },
+  globals: { viewport: { value: 'wide', isRotated: false } },
+  parameters: { layout: 'fullscreen' },
   args: {
     rnbId: '1K3ZEF251TEQ',
     details: building,
@@ -95,6 +96,11 @@ export default meta;
 
 type Story = StoryObj<typeof BuildingBlock>;
 
+export const SinglePermit: Story = { args: { permits: [buildingPermit] } };
+export const SinglePermitPhone: Story = {
+  ...SinglePermit,
+  globals: { viewport: { value: 'phone', isRotated: false } },
+};
 export const PermitsOfEachKind: Story = { args: { permits: kinds } };
 
 export const MorePermitsThanShown: Story = { args: { permits: many } };
@@ -115,7 +121,29 @@ export const PermitsMissingFromTheBdnb: Story = {
   args: { details: null, permits: kinds },
 };
 
-export const PermitsOnAPhone: Story = {
-  args: { permits: kinds },
-  globals: { viewport: { value: 'mobile1', isRotated: false } },
+const phone = { viewport: { value: 'phone', isRotated: false } };
+export const PermitsOfEachKindPhone: Story = {
+  ...PermitsOfEachKind,
+  globals: phone,
+};
+export const MorePermitsThanShownPhone: Story = {
+  ...MorePermitsThanShown,
+  globals: phone,
+};
+export const NoPermitOnTheParcelPhone: Story = {
+  ...NoPermitOnTheParcel,
+  globals: phone,
+};
+export const NoPermitOnTheParcelsPhone: Story = {
+  ...NoPermitOnTheParcels,
+  globals: phone,
+};
+export const UnknownParcelPhone: Story = { ...UnknownParcel, globals: phone };
+export const PermitsWithoutBuildingPhone: Story = {
+  ...PermitsWithoutBuilding,
+  globals: phone,
+};
+export const PermitsMissingFromTheBdnbPhone: Story = {
+  ...PermitsMissingFromTheBdnb,
+  globals: phone,
 };

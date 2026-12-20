@@ -87,36 +87,41 @@ describe('BuildingBlock', () => {
   it('describes the building in the order of the spec', () => {
     showBuilding('29SEZFRXTAXT', details);
 
-    expect(screen.getByText('Identifiant RNB 29SEZFRXTAXT')).toBeDefined();
     expect(headings()).toEqual([
       'Construction',
-      'Dimensions',
       'Logements sociaux',
+      'Identifiant',
       'Autorisations d’urbanisme',
     ]);
-    expect(cardLabels()).toEqual([
-      'Usage',
-      'Année de construction',
-      'Murs',
-      'Toit',
-      'Niveaux',
-      'Hauteur',
-      'Logements',
-    ]);
-    expect(cardLabels().map((label) => cardValue(label ?? ''))).toEqual([
-      'habitat individuel',
-      '1995',
-      'aggloméré (parpaings) et briques',
-      'tuiles',
-      '2 niveaux (rez-de-chaussée + 1 étage)',
-      'environ 5 m',
-      '1 logement',
+    expect(
+      screen
+        .getAllByRole('button')
+        .filter((b) => b.hasAttribute('aria-pressed'))
+        .map((b) => b.textContent?.replace(/^\d+ /, '')),
+    ).toEqual([
+      'Toit Tuiles',
+      'Murs Aggloméré (parpaings) et briques',
+      'Niveaux 2 niveaux',
+      'Hauteur Environ 5 m',
+      'Logements 1 logement',
+      'Autorisations d’urbanisme Aucune repérée depuis 2013',
     ]);
     expect(
-      within(card('Année de construction')).getByText(
-        'Selon les fichiers fonciers',
-      ),
+      screen.getByText('Le matériau du toit, selon les fichiers fonciers.'),
     ).toBeDefined();
+    for (const [name, value] of [
+      ['Usage', 'Habitat individuel'],
+      ['Année, selon les fichiers fonciers', '1995'],
+      ['Référentiel national des bâtiments', '29SEZFRXTAXT'],
+    ] as const) {
+      expect(screen.getByRole('definition', { name }).textContent).toBe(value);
+    }
+    expect(document.querySelector('[data-part="plaque"]')?.textContent).toBe(
+      '1995',
+    );
+    expect(document.querySelectorAll('[data-part="neighbour"]')).toHaveLength(
+      0,
+    );
     expect(screen.queryByText(/bâtiments accolés/)).toBeNull();
     expect(screen.getByText('Détail de x')).toBeDefined();
   });
@@ -129,9 +134,12 @@ describe('BuildingBlock', () => {
     ).parentElement;
 
     expect(callout?.textContent).toBe(
-      'Ces informations portent sur un ensemble de 3 bâtiments accolés.Identifiant RNB 1K3ZEF251TEQ',
+      'Ces informations portent sur un ensemble de 3 bâtiments accolés. La hauteur est celle du bâtiment de l’adresse.',
     );
-    expect(cardLabels()).toHaveLength(7);
+    expect(document.querySelectorAll('[data-part="neighbour"]')).toHaveLength(
+      2,
+    );
+    expect(screen.getByText('1K3ZEF251TEQ')).toBeDefined();
   });
 
   it('says each missing piece of the building in its own words', () => {
@@ -149,20 +157,22 @@ describe('BuildingBlock', () => {
     for (const missing of [
       'Usage non renseigné',
       'Année inconnue',
-      'Nombre de niveaux non renseigné',
-      'Hauteur non renseignée',
-      'Nombre de logements non renseigné',
+      'Non renseignée',
     ]) {
       expect(screen.getByText(missing)).toBeDefined();
     }
-    expect(screen.getAllByText('Matériau non renseigné')).toHaveLength(2);
+    expect(screen.getAllByText('Non renseigné')).toHaveLength(2);
+    expect(
+      screen.getAllByRole('button', { name: /Matériau non renseigné/ }),
+    ).toHaveLength(2);
   });
 
   it('says when the BDNB does not hold the building', () => {
     showBuilding('2187F2EJQ6RM', null);
 
-    expect(screen.getByText('Identifiant RNB 2187F2EJQ6RM')).toBeDefined();
-    expect(cardLabels()).toEqual([]);
+    expect(screen.getByText('2187F2EJQ6RM')).toBeDefined();
+    expect(headings()).toEqual(['Identifiant', 'Autorisations d’urbanisme']);
+    expect(screen.queryByText('Toit')).toBeNull();
     expect(
       screen.getByText('Aucune donnée de la BDNB pour ce bâtiment'),
     ).toBeDefined();

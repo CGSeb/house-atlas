@@ -51,19 +51,19 @@ describe('building labels', () => {
   });
 
   it.each([
-    [1, '1 niveau (plain-pied)'],
-    [2, '2 niveaux (rez-de-chaussée + 1 étage)'],
-    [5, '5 niveaux (rez-de-chaussée + 4 étages)'],
-    [null, 'Nombre de niveaux non renseigné'],
+    [1, '1 niveau'],
+    [2, '2 niveaux'],
+    [5, '5 niveaux'],
+    [null, 'Non renseigné'],
   ])('says %s levels', (levels, expected) => {
     expect(levelsLabel(levels)).toBe(expected);
   });
 
   it.each([
-    [0, 'Aucun logement recensé'],
+    [0, 'Aucun recensé'],
     [1, '1 logement'],
     [12, '12 logements'],
-    [null, 'Nombre de logements non renseigné'],
+    [null, 'Non renseigné'],
   ])('counts %s dwellings', (dwellings, expected) => {
     expect(dwellingsLabel(dwellings)).toBe(expected);
   });

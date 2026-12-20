@@ -102,11 +102,11 @@ describe('BuildingBlock without permits', () => {
     expect(screen.getByText(missing).tagName).toBe('P');
     expect(
       screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent),
-    ).toEqual([TITLE]);
+    ).toEqual(rnbId === null ? [TITLE] : ['Identifiant', TITLE]);
     expect(cardTexts(permitCards()[0])[0]).toBe('Permis de construire');
   });
 
-  it('keeps the attached buildings callout at the head of the block', () => {
+  it('keeps the attached buildings note before the columns', () => {
     show([complete], { building: { ...details, groupBuildingCount: 3 } });
 
     expect(

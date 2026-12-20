@@ -55,54 +55,47 @@ function group(): HTMLElement {
     level: 3,
     name: 'Logements sociaux',
   });
-  const container = title.parentElement?.parentElement;
+  const container = title.parentElement;
   if (container == null) throw new Error('No social housing group');
   return container;
 }
 
-function card(label: string): HTMLElement {
-  const item = within(group()).getByText(label).closest('li');
-  if (item === null) throw new Error(`No card ${label}`);
-  return item;
+function rowTexts(label: string) {
+  const row = within(group()).getByRole('definition', {
+    name: label,
+  }).parentElement;
+  if (!row) throw new Error('Missing row');
+  return [...row.children].map((element) => element.textContent);
 }
-
-const cardTexts = (label: string): string[] =>
-  [...card(label).querySelectorAll('span')]
-    .slice(1)
-    .map(({ textContent }) => textContent);
 
 const closingHeadings = (): string[] =>
   screen
     .getAllByRole('heading', { level: 3 })
-    .slice(-2)
+    .slice(-3)
     .map(({ textContent }) => textContent);
-
-const hasBuildingTone = (): boolean =>
-  screen
-    .getByRole('heading', { level: 3, name: 'Logements sociaux' })
-    .classList.contains('text-tone-building');
 
 describe('BuildingBlock social housing', () => {
   afterEach(cleanup);
 
-  it('ends the block with the number and the accessibility, then the note', () => {
+  it('shows in the second column the number and the accessibility, then the note', () => {
     show({ dwellingCount: 12, hasAccessibleDwelling: true });
 
     expect(closingHeadings()).toEqual([
       'Logements sociaux',
+      'Identifiant',
       'Autorisations d’urbanisme',
     ]);
-    expect(hasBuildingTone()).toBe(true);
+    expect(within(group()).queryAllByRole('listitem')).toEqual([]);
     const labels = within(group())
-      .getAllByRole('listitem')
-      .map((item) => item.firstElementChild?.children[1]?.textContent);
+      .getAllByRole('term')
+      .map((item) => item.textContent);
     expect(labels).toEqual(['Nombre', 'Accessibilité']);
-    expect(cardTexts('Nombre')).toEqual([
+    expect(rowTexts('Nombre')).toEqual([
       'Nombre',
       '12 logements sociaux',
       'Sur les 24 logements recensés',
     ]);
-    expect(cardTexts('Accessibilité')).toEqual([
+    expect(rowTexts('Accessibilité')).toEqual([
       'Accessibilité',
       'Au moins un logement accessible',
       ACCESSIBILITY_DETAIL,
@@ -117,7 +110,7 @@ describe('BuildingBlock social housing', () => {
       { dwellingCount: 1500 },
     );
 
-    expect(cardTexts('Nombre')).toEqual([
+    expect(rowTexts('Nombre')).toEqual([
       'Nombre',
       '1\u202f200 logements sociaux',
       'Sur les 1\u202f500 logements recensés',
@@ -127,12 +120,12 @@ describe('BuildingBlock social housing', () => {
   it('says every dwelling is social and none is reported accessible', () => {
     show({ dwellingCount: 24, hasAccessibleDwelling: false });
 
-    expect(cardTexts('Nombre')).toEqual([
+    expect(rowTexts('Nombre')).toEqual([
       'Nombre',
       '24 logements sociaux',
       'Tous les logements recensés',
     ]);
-    expect(cardTexts('Accessibilité')).toEqual([
+    expect(rowTexts('Accessibilité')).toEqual([
       'Accessibilité',
       'Aucun logement accessible signalé',
       ACCESSIBILITY_DETAIL,
@@ -145,14 +138,14 @@ describe('BuildingBlock social housing', () => {
   ])('gives no detail for %s', (_case, change) => {
     show({ dwellingCount: 12, hasAccessibleDwelling: true }, change);
 
-    expect(cardTexts('Nombre')).toEqual(['Nombre', '12 logements sociaux']);
+    expect(rowTexts('Nombre')).toEqual(['Nombre', '12 logements sociaux']);
     expect(screen.queryByText(/logements recensés/)).toBeNull();
   });
 
   it('says an unknown accessibility', () => {
     show({ dwellingCount: 12, hasAccessibleDwelling: null });
 
-    expect(cardTexts('Accessibilité')).toEqual([
+    expect(rowTexts('Accessibilité')).toEqual([
       'Accessibilité',
       'Non renseignée',
       ACCESSIBILITY_DETAIL,
@@ -164,9 +157,10 @@ describe('BuildingBlock social housing', () => {
 
     expect(closingHeadings()).toEqual([
       'Logements sociaux',
+      'Identifiant',
       'Autorisations d’urbanisme',
     ]);
-    expect(hasBuildingTone()).toBe(true);
+    expect(within(group()).queryAllByRole('listitem')).toEqual([]);
     const title = screen.getByRole('heading', { name: 'Logements sociaux' });
     expect(title.nextElementSibling?.textContent).toBe(MISSING);
     expect(screen.queryByText('Nombre')).toBeNull();
@@ -175,7 +169,7 @@ describe('BuildingBlock social housing', () => {
     expect(screen.queryByText(/n’a pas de logement social/)).toBeNull();
   });
 
-  it('keeps one callout for a group of attached buildings', () => {
+  it('keeps one note for a group of attached buildings', () => {
     show(
       { dwellingCount: 12, hasAccessibleDwelling: true },
       { groupBuildingCount: 3 },
@@ -189,7 +183,7 @@ describe('BuildingBlock social housing', () => {
     expect(screen.getAllByRole('heading', { level: 3 })[0]?.textContent).toBe(
       'Construction',
     );
-    expect(cardTexts('Nombre')[1]).toBe('12 logements sociaux');
+    expect(rowTexts('Nombre')[1]).toBe('12 logements sociaux');
   });
 
   it.each([

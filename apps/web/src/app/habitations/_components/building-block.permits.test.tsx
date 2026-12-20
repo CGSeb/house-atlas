@@ -21,7 +21,7 @@ describe('BuildingBlock permits', () => {
 
     const headings = screen.getAllByRole('heading', { level: 3 });
     expect(headings.at(-1)?.textContent).toBe(TITLE);
-    expect(headings.at(-2)?.textContent).toBe('Logements sociaux');
+    expect(headings.at(-2)?.textContent).toBe('Identifiant');
     expect(headings.at(-1)?.classList.contains('text-tone-building')).toBe(
       true,
     );
