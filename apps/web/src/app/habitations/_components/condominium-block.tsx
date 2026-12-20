@@ -1,93 +1,74 @@
 import type { DwellingCondominium } from '@house-atlas/shared';
-import {
-  Building2,
-  CalendarDays,
-  FileText,
-  KeyRound,
-  Users,
-} from 'lucide-react';
-import { CardGroup } from '@/components/card-group';
-import { FactCard } from '@/components/fact-card';
+import { DrawingColumns } from '@/components/drawing-columns';
+import { DrawingLegends } from '@/components/drawing-legends';
 import { MISSING } from '@/lib/missing-data';
+import { SHEET_COLUMN } from '@/lib/sheet-column';
 import {
   MISSING_BUILDING,
-  lotsLabel,
-  managerTypeLabel,
-  mandateLabel,
   periodLabel,
+  totalLotsLabel,
 } from '../_lib/building-format';
 import type { BlockSource } from '../_lib/sheet-sources';
+import { condominiumScene, REGISTRY_RULE } from './condominium-scene';
 import { SheetBlock } from './sheet-block';
 
 interface CondominiumBlockProps {
   rnbId: string | null;
+  hasDetails: boolean;
+  collective: boolean;
   condominium: DwellingCondominium | null;
   source: BlockSource;
 }
 
-function CondominiumCards({
-  condominium,
-}: {
-  condominium: DwellingCondominium;
-}) {
-  return (
-    <CardGroup tone="building">
-      <FactCard
-        icon={Building2}
-        tone="building"
-        label="Nom"
-        value={condominium.name ?? MISSING_BUILDING.name}
-        detail={`Numéro d’immatriculation ${condominium.id}`}
-      />
-      <FactCard
-        icon={KeyRound}
-        tone="building"
-        label="Lots"
-        value={lotsLabel(condominium)}
-      />
-      <FactCard
-        icon={CalendarDays}
-        tone="building"
-        label="Période de construction"
-        value={periodLabel(condominium.constructionPeriod)}
-      />
-      <FactCard
-        icon={Users}
-        tone="building"
-        label="Syndic"
-        value={managerTypeLabel(condominium.managerType)}
-      />
-      <FactCard
-        icon={FileText}
-        tone="building"
-        label="Mandat"
-        value={mandateLabel(condominium.mandate)}
-      />
-    </CardGroup>
-  );
-}
-
-function condominiumAbsence(rnbId: string | null): string {
-  return rnbId === null
-    ? MISSING.building
-    : 'Aucune copropriété immatriculée n’est rattachée à ce bâtiment.';
+function columns(data: DwellingCondominium) {
+  return [
+    {
+      key: 'identity',
+      title: 'Identité',
+      body: {
+        rows: [
+          { label: 'Nom d’usage', value: data.name ?? MISSING_BUILDING.name },
+          { label: 'Numéro d’immatriculation', value: data.id },
+        ],
+      },
+    },
+    {
+      key: 'numbers',
+      title: 'En chiffres',
+      body: {
+        rows: [
+          { label: 'Lots, au total', value: totalLotsLabel(data.lotCount) },
+          {
+            label: 'Période de construction',
+            value: periodLabel(data.constructionPeriod),
+          },
+        ],
+      },
+    },
+    { key: 'registry', title: 'Le registre', body: { text: REGISTRY_RULE } },
+  ];
 }
 
 export function CondominiumBlock({
   rnbId,
+  hasDetails,
+  collective,
   condominium,
   source,
 }: CondominiumBlockProps) {
   return (
-    <SheetBlock title="Copropriété" source={source}>
-      <p className="mb-4 text-muted">
-        Toute copropriété qui compte des logements doit être immatriculée au
-        registre national des copropriétés.
-      </p>
-      {condominium === null ? (
-        <p>{condominiumAbsence(rnbId)}</p>
+    <SheetBlock title="Copropriété" source={source} edgeToEdge>
+      {rnbId === null || !hasDetails ? (
+        <p className={`${SHEET_COLUMN} py-4`}>
+          {rnbId === null ? MISSING.building : MISSING_BUILDING.bdnb}
+        </p>
       ) : (
-        <CondominiumCards condominium={condominium} />
+        <>
+          <DrawingLegends {...condominiumScene(condominium, collective)} />
+          {condominium !== null && (
+            <DrawingColumns columns={columns(condominium)} />
+          )}
+        </>
       )}
     </SheetBlock>
   );
