@@ -156,7 +156,7 @@ build:
   code_comments: directives-only
   auto_merge: true
   serenity_threshold: 80
-  main_branch_protection: false
+  main_branch_protection: true
 
 # A pull request that changes one of these needs a person, whatever its score: they hold the
 # rules the agents are graded by. The feature map of the verification skill is the exception.
