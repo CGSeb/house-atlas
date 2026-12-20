@@ -254,4 +254,29 @@ describe('DwellingSheet of a building with one surface or none', () => {
       'Appartements diagnostiqués6 appartements, surface non renseignée',
     );
   });
+
+  it.each([
+    [
+      { min: 55, max: 55, count: 1 },
+      'Le seul appartement dont la surface est connue fait 55 m².',
+    ],
+    [
+      { min: 62, max: 223, count: 3 },
+      'Les 3 appartements dont la surface est connue font de 62 à 223 m².',
+    ],
+    [
+      { min: 105, max: 105, count: 2 },
+      'Les 2 appartements dont la surface est connue font 105 m².',
+    ],
+  ] as const)(
+    'limits the description to the apartments with a known surface (%o)',
+    (apartmentAreas, sentence) => {
+      show(withCollective({ apartmentAreas }));
+      expect(
+        screen.getByText(
+          `6 appartements ont un diagnostic publié, sur les 24 logements de l’immeuble. ${sentence}`,
+        ),
+      ).toBeDefined();
+    },
+  );
 });

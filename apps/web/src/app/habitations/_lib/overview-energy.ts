@@ -50,9 +50,18 @@ function apartmentSentence(total: number, count: number | null) {
   return `${subject} un diagnostic publié${of}.`;
 }
 
-function surfaces({ apartmentAreas: areas }: DwellingCollective) {
+function surfaceSubject(count: number, total: number) {
+  if (count === total) return count === 1 ? 'Il fait' : 'Ils font';
+  return count === 1
+    ? 'Le seul appartement dont la surface est connue fait'
+    : `Les ${count} appartements dont la surface est connue font`;
+}
+function surfaces({
+  apartmentAreas: areas,
+  apartmentLabels,
+}: DwellingCollective) {
   if (!areas) return '';
-  const subject = areas.count === 1 ? 'Il fait' : 'Ils font';
+  const subject = surfaceSubject(areas.count, apartmentLabels.total);
   return `${subject} ${areas.min === areas.max ? '' : 'de '}${areaRangeLabel(areas)}.`;
 }
 
