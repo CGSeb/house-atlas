@@ -163,6 +163,7 @@ export function DwellingSheet({
         ...entry,
         edgeToEdge:
           entry.id === 'energie' ||
+          entry.id === 'services' ||
           entry.id === 'maison' ||
           entry.id === 'references' ||
           entry.id === 'batiment' ||

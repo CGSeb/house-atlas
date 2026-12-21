@@ -5,8 +5,9 @@ import {
   categories,
   nearestFirst,
   streetRows,
-  type Caption,
+  type Cable,
   type Category,
+  type Notes,
   type Service,
 } from '@/lib/service-streets';
 import { useLegendChoice } from '@/lib/use-legend-choice';
@@ -16,8 +17,6 @@ import { LegendButton } from './legend-button';
 import { LegendList } from './legend-list';
 import { StopSign } from './stop-sign';
 
-type Notes = Partial<Record<Category, readonly string[]>>;
-type Cable = Caption & { dashed: boolean };
 interface Props {
   services: readonly Service[];
   cable: Cable;
@@ -274,7 +273,7 @@ export function ServiceStreets({ services, cable, notes = {} }: Props) {
     category: categories[service.category],
     color: tone(service.category),
   }));
-  const choice = useLegendChoice([...rows, cable]);
+  const choice = useLegendChoice([...rows, cable], undefined, true);
   const selected = rows.find((row) => row.id === choice.selected) ?? cable;
   return (
     <div className="bg-surface-raised">

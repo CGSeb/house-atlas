@@ -7,7 +7,7 @@ export const categories = {
   shops: 'Commerces et services',
 } as const;
 export type Category = keyof typeof categories;
-export type Caption = Pick<LegendRow, 'id' | 'name' | 'value' | 'explanation'>;
+type Caption = Pick<LegendRow, 'id' | 'name' | 'value' | 'explanation'>;
 export type Service = Caption & {
   longName: string;
   metres: number;
@@ -16,6 +16,8 @@ export type Service = Caption & {
     | { kind: 'stop' | 'station'; lines: readonly string[] }
     | { kind: 'rail' | 'school' | 'health' | 'shop' }
   );
+export type Cable = Caption & { dashed: boolean };
+export type Notes = Partial<Record<Category, readonly string[]>>;
 
 export const bands = [
   { label: 'Moins de 250 m', start: 0.15, width: 0.15, sky: 'bg-sky' },

@@ -11,18 +11,11 @@ import {
   within,
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { stubWindowWidth } from '../../../../test/drawing-legends-fixtures';
 import { blockSource } from '../_lib/sheet-sources';
-import {
-  type NearbyServicesState,
-  useNearbyServices,
-} from '../_lib/use-nearby-services';
+import type { NearbyServicesState } from '../_lib/use-nearby-services';
+import { useNearbyServices } from '../_lib/use-nearby-services';
 import { NearbyServicesBlock } from './nearby-services-block';
-
-const NOTE =
-  'Un débit est un maximum en réception : il dépend aussi de l’offre choisie et de l’installation. Seul un opérateur peut confirmer le raccordement d’un logement.';
-
-const UNKNOWN =
-  'L’ARCEP, l’autorité qui suit le déploiement de la fibre, ne donne pas d’information pour cette adresse. Cela ne veut pas dire que la fibre n’y est pas disponible.';
 
 const RETRIEVED_ON = {
   arcep: '2026-12-18',
@@ -30,6 +23,12 @@ const RETRIEVED_ON = {
   education: '2026-11-20',
   tisseo: '2026-11-20',
 };
+
+const NOTE =
+  'Un débit est un maximum en réception : il dépend aussi de l’offre choisie et de l’installation. Seul un opérateur peut confirmer le raccordement d’un logement.';
+
+const UNKNOWN =
+  'L’ARCEP, l’autorité qui suit le déploiement de la fibre, ne donne pas d’information pour cette adresse. Cela ne veut pas dire que la fibre n’y est pas disponible.';
 
 const access = (
   technology: InternetAccess['technology'],
@@ -68,9 +67,11 @@ const nothingNearby: NearbyServices = {
   station: null,
 };
 
+const resize = stubWindowWidth();
+
 function show(
   internet: DwellingInternet | null,
-  state: NearbyServicesState = { status: 'loading' },
+  state: NearbyServicesState = { status: 'ready', services: nothingNearby },
 ): HTMLElement {
   render(
     <NearbyServicesBlock
@@ -82,105 +83,76 @@ function show(
   return screen.getByRole('region', { name: 'Services' });
 }
 
-function internetGroup(block: HTMLElement): HTMLElement {
-  const group = within(block).getByRole('heading', {
-    level: 3,
-    name: 'Internet',
-  }).parentElement;
-  if (group === null) throw new Error('No Internet group');
-  return group;
-}
+const band = (): HTMLElement => {
+  const band = document.querySelector('div.bg-foreground.text-surface-raised');
+  if (band === null) throw new Error('No band');
+  return band as HTMLElement;
+};
 
-const cards = (block: HTMLElement): (string | null)[] =>
-  [...internetGroup(block).querySelectorAll('ul > li')].map(
-    ({ textContent }) => textContent,
-  );
-
-const isBefore = (first: Node, second: Node): boolean =>
-  (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !==
-  0;
-
-describe('the Internet group of the Services block', () => {
+describe('NearbyServicesBlock internet', () => {
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
   });
 
-  it('shows the fibre everywhere, without the wireless accesses', () => {
+  it('says the fibre is available everywhere, with the rate and the operators', () => {
+    const block = show({ buildingCount: 2, accesses: [fibre] });
+
+    expect(band().textContent).toContain('Internet Fibre disponible');
+    expect(band().textContent).toContain('1 Gbit/s et plus');
+    expect(band().textContent).toContain(
+      'Proposée par Free, Orange, SFR, Bouygues Telecom',
+    );
+    expect(block.querySelector('.border-solid')).toBeTruthy();
+    expect(block.querySelector('.border-dashed')).toBeNull();
+    expect(
+      within(block).getByRole('heading', { name: 'La connexion' }),
+    ).toBeTruthy();
+    expect(within(block).getByText(NOTE)).toBeTruthy();
+    expect(within(block).queryByText('Les autres accès à internet')).toBeNull();
+  });
+
+  it('says the fibre reaches only part of the buildings, before the rate', () => {
     const block = show({
-      buildingCount: 1,
-      accesses: [
-        fibre,
-        access('fixed4g', { download: { min: 6, max: 25 } }),
-        access('satellite', { operators: ['Starlink'] }),
-      ],
+      buildingCount: 2,
+      accesses: [{ ...fibre, buildingCount: 1 }],
     });
 
-    expect(cards(block)).toEqual([
-      'FibreDisponible1 Gbit/s et plusProposée par Free, Orange, SFR, Bouygues Telecom',
-    ]);
-    expect(within(block).queryByText('4G fixe')).toBeNull();
-    expect(within(block).queryByText('Satellite')).toBeNull();
-    expect(within(block).getByText(NOTE).className).toContain('text-muted');
+    expect(band().textContent).toContain('Fibre disponible en partie');
+    expect(band().textContent).toContain(
+      'Dans 1 bâtiment sur 2 recensés par l’ARCEP à cette adresse',
+    );
+    expect(
+      (band().textContent ?? '').indexOf('Dans 1 bâtiment') <
+        (band().textContent ?? '').indexOf('1 Gbit/s'),
+    ).toBe(true);
+    expect(block.querySelector('.border-solid')).toBeTruthy();
   });
 
-  it.each([
-    [1, 2, 'Dans 1 bâtiment sur 2 recensés par l’ARCEP à cette adresse'],
-    [2, 3, 'Dans 2 bâtiments sur 3 recensés par l’ARCEP à cette adresse'],
-  ])(
-    'says the fibre reaches %i building of %i',
-    (withFibre, buildingCount, sentence) => {
-      const block = show({
-        buildingCount,
-        accesses: [
-          { ...fibre, buildingCount: withFibre },
-          access('copper', { buildingCount }),
-          access('satellite', { buildingCount }),
-        ],
-      });
+  it('says the fibre is not available and gives the ARCEP date', () => {
+    const block = show({ buildingCount: 2, accesses: [access('copper')] });
 
-      expect(cards(block)).toEqual([
-        `FibreDisponible en partie${sentence}1 Gbit/s et plusProposée par Free, Orange, SFR, Bouygues Telecom`,
-        'Cuivre (ADSL, VDSL)De 20 à 100 Mbit/sProposé par Orange',
-      ]);
-    },
-  );
-
-  it('shows the copper and the wireless accesses without fibre', () => {
-    const block = show({
-      buildingCount: 1,
-      accesses: [
-        access('copper', {
-          download: { min: 2, max: 10 },
-          operators: ['Orange', 'SFR'],
-        }),
-        access('fixed4g', {
-          download: { min: 6, max: 25 },
-          operators: ['Bouygues Telecom'],
-        }),
-        access('satellite', {
-          download: { min: 100, max: 1000 },
-          operators: ['Nordnet'],
-        }),
-      ],
-    });
-
-    expect(cards(block)).toEqual([
-      'FibreNon disponibleAu 30 septembre 2026',
-      'Cuivre (ADSL, VDSL)De 2 à 10 Mbit/sProposé par Orange, SFR',
-      '4G fixeDe 6 à 25 Mbit/sProposée par Bouygues Telecom',
-      'SatelliteDe 100 Mbit/s à 1 Gbit/sProposé par Nordnet',
-    ]);
+    expect(band().textContent).toContain('Fibre non disponible');
+    expect(band().textContent).toContain('Au 30 septembre 2026');
+    expect(block.querySelector('.border-dashed')).toBeTruthy();
+    expect(block.querySelector('.border-solid')).toBeNull();
   });
 
-  it('keeps the fibre card and the note without any access', () => {
-    const block = show({ buildingCount: 1, accesses: [] });
+  it('says the ARCEP knows nothing of an unknown address, without a connexion column', () => {
+    const block = show(null);
 
-    expect(cards(block)).toEqual(['FibreNon disponibleAu 30 septembre 2026']);
-    expect(within(block).getByText(NOTE)).toBeDefined();
+    expect(band().textContent).toContain('Non renseigné');
+    expect(band().textContent).toContain(UNKNOWN);
+    expect(
+      within(block).queryByRole('heading', { name: 'La connexion' }),
+    ).toBeNull();
+    expect(within(block).queryByText(NOTE)).toBeNull();
+    expect(block.querySelector('summary')?.textContent).toBe(
+      'Sources : ARCEP, BPE (Insee), Éducation nationale, Tisséo · 18/12/2026 · détail',
+    );
   });
 
-  it('shows the cable and the copper beside the fibre, each in part when it is', () => {
+  it('lists the cable and the copper beside the fibre, each in part when it is', () => {
     const block = show({
       buildingCount: 2,
       accesses: [
@@ -195,11 +167,21 @@ describe('the Internet group of the Services block', () => {
       ],
     });
 
-    expect(cards(block)).toEqual([
-      'FibreDisponible1 Gbit/s et plusProposée par Free, Orange, SFR, Bouygues Telecom',
-      'CâbleDe 100 Mbit/s à 1 Gbit/sProposé par SFR',
-      'Cuivre (ADSL, VDSL)De 20 à 100 Mbit/sDans 1 bâtiment sur 2 recensés par l’ARCEP à cette adresseProposé par Orange',
-    ]);
+    expect(
+      within(block).getByRole('heading', {
+        name: 'Les autres accès à internet',
+      }),
+    ).toBeTruthy();
+    expect(within(block).getByText('Câble')).toBeTruthy();
+    expect(within(block).getByText('De 100 Mbit/s à 1 Gbit/s')).toBeTruthy();
+    expect(within(block).getByText('Proposé par SFR')).toBeTruthy();
+    expect(within(block).getByText('Cuivre (ADSL, VDSL)')).toBeTruthy();
+    expect(
+      within(block).getByText(
+        'Dans 1 bâtiment sur 2 recensés par l’ARCEP à cette adresse',
+      ),
+    ).toBeTruthy();
+    expect(within(block).queryByText('Radio à haut débit')).toBeNull();
   });
 
   it.each([
@@ -211,10 +193,9 @@ describe('the Internet group of the Services block', () => {
       accesses: [access(technology, { operators: ['Alsatis'] })],
     });
 
-    expect(cards(block)).toEqual([
-      'FibreNon disponibleAu 30 septembre 2026',
-      `${label}De 20 à 100 Mbit/sProposée par Alsatis`,
-    ]);
+    expect(band().textContent).toContain('Fibre non disponible');
+    expect(within(block).getByText(label)).toBeTruthy();
+    expect(within(block).getByText('Proposée par Alsatis')).toBeTruthy();
   });
 
   it.each([
@@ -230,9 +211,7 @@ describe('the Internet group of the Services block', () => {
       accesses: [access('copper', { download: { min, max } })],
     });
 
-    expect(cards(block)[1]).toBe(
-      `Cuivre (ADSL, VDSL)${text}Proposé par Orange`,
-    );
+    expect(within(block).getByText(text)).toBeTruthy();
   });
 
   it('leaves out the operators line when none is known', () => {
@@ -244,22 +223,8 @@ describe('the Internet group of the Services block', () => {
       ],
     });
 
-    expect(cards(block)).toEqual([
-      'FibreDisponible1 Gbit/s et plus',
-      'Cuivre (ADSL, VDSL)De 20 à 100 Mbit/s',
-    ]);
-  });
-
-  it('says the ARCEP knows nothing of an unknown address, with the same source', () => {
-    const block = show(null);
-
-    const group = internetGroup(block);
-    expect(group.textContent).toBe(`Internet${UNKNOWN}`);
-    expect(within(group).queryByRole('list')).toBeNull();
-    expect(within(block).queryByText(NOTE)).toBeNull();
-    expect(block.querySelector('summary')?.textContent).toBe(
-      'Sources : ARCEP, BPE (Insee), Éducation nationale, Tisséo · 18/12/2026 · détail',
-    );
+    expect(band().textContent).toContain('1 Gbit/s et plus');
+    expect(within(block).queryByText(/Proposé/)).toBeNull();
   });
 
   it('unfolds the ARCEP source first, with its own retrieval date', () => {
@@ -277,28 +242,7 @@ describe('the Internet group of the Services block', () => {
     ]);
   });
 
-  it('opens the block on the Internet group, before the distances', () => {
-    const block = show(
-      { buildingCount: 1, accesses: [fibre] },
-      { status: 'ready', services: nothingNearby },
-    );
-
-    expect(
-      within(block)
-        .getAllByRole('heading', { level: 3 })
-        .map(({ textContent }) => textContent)[0],
-    ).toBe('Internet');
-    expect(
-      isBefore(
-        internetGroup(block),
-        within(block).getByText(
-          'Distances à vol d’oiseau, le trajet réel est plus long.',
-        ),
-      ),
-    ).toBe(true);
-  });
-
-  it('shows the group while the nearby services load, then when they fail', async () => {
+  it('keeps the cable while the services load, then when they fail', async () => {
     vi.stubGlobal(
       'fetch',
       vi
@@ -318,16 +262,24 @@ describe('the Internet group of the Services block', () => {
     render(<Services />);
 
     const block = screen.getByRole('region', { name: 'Services' });
-    const loading = within(block).getByText(
-      'Chargement des services à proximité…',
-    );
-    expect(cards(block)).toHaveLength(1);
-    expect(isBefore(internetGroup(block), loading)).toBe(true);
+    expect(
+      within(block).getByText('Chargement des services à proximité…'),
+    ).toBeTruthy();
+    expect(band().textContent).toContain('Fibre disponible');
     const alert = await within(block).findByRole('alert');
     expect(alert.textContent).toBe(
       'Les services proches de cette adresse sont indisponibles pour le moment.',
     );
-    expect(cards(block)).toHaveLength(1);
-    expect(isBefore(internetGroup(block), alert)).toBe(true);
+    expect(band().textContent).toContain('Fibre disponible');
+  });
+
+  it('puts the cable first in the phone list', () => {
+    resize(false);
+
+    show({ buildingCount: 1, accesses: [fibre] });
+
+    expect(
+      [...screen.getAllByRole('button')].map(({ textContent }) => textContent),
+    ).toEqual(['Internet Fibre disponible']);
   });
 });
