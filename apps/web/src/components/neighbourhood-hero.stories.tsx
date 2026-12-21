@@ -22,6 +22,12 @@ const neighbourhood: Neighbourhood = {
   constructionPeriods: { diagnoses: 0, counts: [] },
   housing: { status: 'missing' },
   heatIsland: null,
+  livingStandard: {
+    median: null,
+    middleHalf: null,
+    communeMedian: 28580,
+    franceMedian: 23080,
+  },
 };
 
 export const ActivityZoneWhileItsFiguresLoad: Story = {

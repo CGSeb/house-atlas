@@ -28,6 +28,11 @@ export const balma: Commune = {
   energyLabels: labels(120, 410, 1730, 640, 210, 70, 25),
   housing: { status: 'missing' },
   constructionPeriods: periods(60, 180, 1290, 420, 630),
+  livingStandard: {
+    median: 28580,
+    middleHalf: { from: 20260, to: 38470 },
+    franceMedian: 23080,
+  },
   neighbourhoods: [
     zone('310440101', 'Centre'),
     zone('310440103', 'Centre Ancien'),
@@ -100,6 +105,7 @@ export const pechbusqueCommune: Commune = {
   energyLabels: labels(11, 8, 18, 33, 10, 5, 1),
   housing: { status: 'missing' },
   constructionPeriods: periods(4, 11, 16, 7, 9),
+  livingStandard: { median: 36660, middleHalf: null, franceMedian: 23080 },
   neighbourhoods: [zone('314110000', 'Pechbusque', 'wholeCommune')],
 };
 

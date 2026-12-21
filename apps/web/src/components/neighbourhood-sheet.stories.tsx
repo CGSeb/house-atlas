@@ -57,6 +57,12 @@ const laPlaine: Neighbourhood = {
   constructionPeriods: periods(5, 26, 330, 38, 82),
   housing: { status: 'missing' },
   heatIsland: { intensity: 7.1, level: 'medium' },
+  livingStandard: {
+    median: 25980,
+    middleHalf: { from: 19500, to: 33070 },
+    communeMedian: 28580,
+    franceMedian: 23080,
+  },
 };
 
 const laPlainePrices: NeighbourhoodPrices = {
@@ -146,6 +152,12 @@ const pechbusque: SheetArgs = {
     housing: { status: 'missing' },
     constructionPeriods: periods(4, 11, 16, 7, 9),
     heatIsland: null,
+    livingStandard: {
+      median: 36660,
+      middleHalf: null,
+      communeMedian: null,
+      franceMedian: 23080,
+    },
   },
   prices: {
     status: 'ready',

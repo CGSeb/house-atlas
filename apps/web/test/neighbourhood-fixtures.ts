@@ -51,6 +51,12 @@ export const laPlaine: Neighbourhood = {
   housing: { status: 'missing' },
   constructionPeriods: periods(5, 26, 330, 38, 82),
   heatIsland: null,
+  livingStandard: {
+    median: 25980,
+    middleHalf: { from: 19500, to: 33070 },
+    communeMedian: 28580,
+    franceMedian: 23080,
+  },
 };
 
 export const laPlainePrices: NeighbourhoodPrices = {
@@ -113,6 +119,12 @@ export const pechbusque: Neighbourhood = {
   housing: { status: 'missing' },
   constructionPeriods: periods(4, 11, 16, 7, 9),
   heatIsland: null,
+  livingStandard: {
+    median: 36660,
+    middleHalf: null,
+    communeMedian: null,
+    franceMedian: 23080,
+  },
 };
 
 export const pechbusquePrices: NeighbourhoodPrices = {
@@ -181,6 +193,12 @@ export const activitiesSouth: Neighbourhood = {
   housing: { status: 'missing' },
   constructionPeriods: periods(1, 2, 3, 3, 41),
   heatIsland: null,
+  livingStandard: {
+    median: null,
+    middleHalf: null,
+    communeMedian: 28580,
+    franceMedian: 23080,
+  },
 };
 
 export const leChateau: Neighbourhood = {
@@ -194,6 +212,12 @@ export const leChateau: Neighbourhood = {
   housing: { status: 'missing' },
   constructionPeriods: periods(13, 13, 91, 78, 191),
   heatIsland: null,
+  livingStandard: {
+    median: 30550,
+    middleHalf: { from: 21710, to: 40530 },
+    communeMedian: 28580,
+    franceMedian: 23080,
+  },
 };
 
 export const leChateauPrices: NeighbourhoodPrices = {

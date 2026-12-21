@@ -35,6 +35,7 @@ describe('selectSources', () => {
       'rent-map',
       'arcep',
       'census',
+      'filosofi',
     ]);
   });
 

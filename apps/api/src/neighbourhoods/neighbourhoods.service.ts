@@ -3,6 +3,7 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import {
   CONSTRUCTION_PERIODS,
   ENERGY_LABELS,
+  type Commune,
   type Neighbourhood,
 } from '@house-atlas/shared';
 import { type SQL, eq, sql } from 'drizzle-orm';
@@ -17,6 +18,10 @@ import {
 } from '../db/schema.js';
 import { IRIS_KINDS } from '../dwellings/dwellings.service.js';
 import { housingIn } from './housing.js';
+import {
+  communeLivingStandard,
+  zoneLivingStandard,
+} from './living-standard.js';
 
 interface DiagnosisGroup {
   energyLabel: string | null;
@@ -113,13 +118,24 @@ export class NeighbourhoodsService {
       throw new NotFoundException(`No neighbourhood ${code}`);
     }
     const { heatIntensity, ...fields } = zone;
+    const kind = IRIS_KINDS[zone.kind] ?? null;
     return {
       ...fields,
-      kind: IRIS_KINDS[zone.kind] ?? null,
+      kind,
       ...(await this.diagnosesIn(neighbourhoodArea(code))),
       heatIsland: heatIslandOf(heatIntensity),
       housing: await housingIn(this.db, [code], 'neighbourhood'),
+      livingStandard: await zoneLivingStandard(
+        this.db,
+        code,
+        zone.communeCode,
+        kind === 'wholeCommune',
+      ),
     };
+  }
+
+  communeLivingStandard(code: string): Promise<Commune['livingStandard']> {
+    return communeLivingStandard(this.db, code);
   }
 
   communeHousing(codes: string[]): Promise<Neighbourhood['housing']> {

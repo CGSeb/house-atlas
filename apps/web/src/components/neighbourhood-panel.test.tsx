@@ -25,6 +25,12 @@ const chateau: Neighbourhood = {
   constructionPeriods: { diagnoses: 0, counts: [] },
   housing: { status: 'missing' },
   heatIsland: null,
+  livingStandard: {
+    median: 30550,
+    middleHalf: { from: 21710, to: 40530 },
+    communeMedian: 28580,
+    franceMedian: 23080,
+  },
 };
 
 type Price = { medianPricePerSqm: number; sales: number } | null;

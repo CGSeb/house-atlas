@@ -8,6 +8,7 @@ export * from './commune-rents.js';
 export * from './dwelling.js';
 export * from './health.js';
 export * from './internet.js';
+export * from './living-standard.js';
 export * from './neighbourhood.js';
 export * from './neighbourhood-prices.js';
 export * from './neighbourhood-rents.js';

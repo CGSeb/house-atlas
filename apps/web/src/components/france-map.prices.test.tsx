@@ -25,6 +25,12 @@ const centreAncien = {
   },
   housing: { status: 'missing' },
   heatIsland: null,
+  livingStandard: {
+    median: 27270,
+    middleHalf: { from: 20160, to: 36420 },
+    communeMedian: 28580,
+    franceMedian: 23080,
+  },
 };
 
 const prices = {
