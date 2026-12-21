@@ -4,7 +4,9 @@ Depuis la fiche d'une habitation, je sais d'un coup d'œil ce qui est connu à m
 
 ## Le bloc « Risques »
 
-Le bloc se trouve sur la [fiche habitation](fiche-habitation.md), en dessin en coupe, comme les onglets Énergie, Rénovation, Copropriété et Services. Les légendes du dessin sont groupées sous deux intitulés en vrai texte : « Ce qu'on sait à l'adresse » à gauche, « Ce qu'on sait pour la commune » à droite. Sur téléphone, la liste numérotée est coupée de la même façon par « À l'adresse » puis « Dans la commune ». Le dessin s'affiche aussi sans bâtiment rattaché.
+Le bloc se trouve sur la [fiche habitation](fiche-habitation.md), en dessin en coupe, comme les onglets Énergie, Rénovation, Copropriété et Services. Le dessin porte des pastilles numérotées qui identifient chaque élément : 1 pour Argiles, puis les risques recensés dans leur ordre, Radon, Sismicité ; sans risque recensé, la pastille 2 pose dans l'herbe de la moitié commune et correspond à « Risques recensés », valeur « Aucun ». Le dessin et ses pastilles sont masqués aux lecteurs d'écran, et aucun trait ne relie les pastilles aux légendes. Le dessin s'affiche aussi sans bâtiment rattaché.
+
+Sous le dessin, une liste numérotée reprend ces numéros : chaque ligne porte le numéro, le nom et la valeur en entier ; la ligne choisie a un fond grisé et montre son explication, et toucher une pastille choisit la ligne du même numéro. La liste est groupée sous deux intitulés en vrai texte, « Ce qu'on sait à l'adresse » à gauche et « Ce qu'on sait pour la commune » à droite, dans l'alignement des deux moitiés du dessin. Sur téléphone, elle est coupée de la même façon par « À l'adresse » puis « Dans la commune ».
 
 - **Argiles**, à l'adresse : la première légende, choisie à l'ouverture. Valeur : « Exposition forte », « Exposition moyenne », « Exposition faible » ou « Aucune zone cartographiée ». Des fissures apparaissent sur le dessin pour une exposition moyenne ou forte.
 - Dans le groupe de la commune, dans l'ordre : les **risques recensés**, naturels puis technologiques, au plus quatre ; **Radon** ; **Sismicité**.
@@ -18,7 +20,7 @@ Le bloc se trouve sur la [fiche habitation](fiche-habitation.md), en dessin en c
 | Sismicité                       | « Zone 1, très faible » à « Zone 5, forte », « Non renseignée »                                    | « La France est découpée en 5 zones de sismicité, qui fixent les règles de construction parasismique. »                                                                                                                                    |
 | Risques recensés (aucun risque) | une seule légende, valeur « Aucun »                                                                | « Aucun risque naturel recensé pour la commune. Aucun risque technologique recensé pour la commune. »                                                                                                                                      |
 
-## Sous la bande
+## Sous le dessin
 
 Sous le dessin, trois parties : sur grand écran trois colonnes, sous 960 px trois lignes qui se déplient, fermées à l'ouverture et indépendantes.
 

@@ -27,6 +27,8 @@ Chaque nom est une image de 1 280 px de large ; la même avec `-telephone` fait 
 
 Ces règles valent pour tous les dessins de la fiche. Une spec ne les répète pas ; elle dit seulement ses exceptions.
 
+Exception : l'onglet Risques présente le dessin en pastilles numérotées et une liste numérotée sous lui, à toutes les largeurs, sans trait ni bande encre ; sa [fiche fonctionnelle](fonctionnalites/risques-adresse.md) le décrit.
+
 ### Grand écran (960 px et plus)
 
 - Le dessin va d'un bord à l'autre de la fenêtre ; ses légendes, la bande et les textes tiennent dans 1 200 px, centrés.

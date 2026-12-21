@@ -117,6 +117,27 @@ const UNKNOWN: AddressRisks = {
   radonClass: null,
 };
 
+const DENSE: AddressRisks = {
+  communeCode: '31044',
+  clayExposure: 'high',
+  seismicZone: 1,
+  radonClass: 2,
+  naturalRisks: [
+    {
+      code: '11',
+      label: 'Inondation',
+      subtypes: ['Par une crue à débordement lent de cours d’eau'],
+    },
+    { code: '12', label: 'Mouvement de terrain', subtypes: [] },
+    { code: '31', label: 'Risque industriel', subtypes: [] },
+  ],
+  technologicalRisks: [
+    { code: '23', label: 'Rupture de barrage', subtypes: [] },
+  ],
+  preventionPlans: BALMA.preventionPlans,
+  disasters: BALMA.disasters,
+};
+
 export const Mockup: Story = {
   args: { state: { status: 'ready', risks: BALMA } },
 };
@@ -131,6 +152,11 @@ export const ManyRisks: Story = {
   args: { state: { status: 'ready', risks: MANY } },
 };
 export const ManyRisksPhone: Story = phone(ManyRisks);
+
+export const DenseRisks: Story = {
+  args: { state: { status: 'ready', risks: DENSE } },
+};
+export const DenseRisksPhone: Story = phone(DenseRisks);
 
 export const Unknown: Story = {
   args: { state: { status: 'ready', risks: UNKNOWN } },

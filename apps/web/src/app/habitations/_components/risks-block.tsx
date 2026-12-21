@@ -29,7 +29,12 @@ function RisksParts({ address, risks, building, irisName }: RisksPartsProps) {
   const { drawing, items } = risksScene({ risks, home: building });
   return (
     <>
-      <DrawingLegends drawing={drawing} items={items} openingId="clay" />
+      <DrawingLegends
+        drawing={drawing}
+        items={items}
+        openingId="clay"
+        numbered
+      />
       <DrawingColumns
         columns={risksColumns(
           risks,

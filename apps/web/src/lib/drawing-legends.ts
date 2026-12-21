@@ -74,18 +74,22 @@ export const EDGE_SHIFT: Record<LegendEdge, readonly [number, number]> = {
 
 const PASTILLE_RADIUS = 14;
 
-export function phoneLeft(x: number): string {
-  return `calc(50% + ${(x - 0.5) * FRAME_WIDTH.phone}px)`;
+export function frameLeft(
+  x: number,
+  frameWidth: number = FRAME_WIDTH.phone,
+): string {
+  return `calc(50% + ${(x - 0.5) * frameWidth}px)`;
 }
 
 export function pastillePosition(
   { x, y }: DrawingPoint,
   frameHeight: number,
+  frameWidth: number = FRAME_WIDTH.phone,
 ): { left: string; top: number } {
-  const inset = PASTILLE_RADIUS / FRAME_WIDTH.phone;
+  const inset = PASTILLE_RADIUS / frameWidth;
   const inFrame = Math.min(Math.max(x, inset), 1 - inset);
   return {
-    left: `clamp(${PASTILLE_RADIUS}px, ${phoneLeft(inFrame)}, calc(100% - ${PASTILLE_RADIUS}px))`,
+    left: `clamp(${PASTILLE_RADIUS}px, ${frameLeft(inFrame, frameWidth)}, calc(100% - ${PASTILLE_RADIUS}px))`,
     top: Math.min(Math.max(y, PASTILLE_RADIUS), frameHeight - PASTILLE_RADIUS),
   };
 }

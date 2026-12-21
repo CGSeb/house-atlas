@@ -259,4 +259,11 @@ describe('pastillePosition', () => {
     expect(pastillePosition({ x: 0.5, y: -5 }, 300).top).toBe(14);
     expect(pastillePosition({ x: 0.5, y: 120 }, 300).top).toBe(120);
   });
+
+  it('follows the drawing in the 1 200 px frame', () => {
+    expect(pastillePosition({ x: 0.75, y: 120 }, 620, 1200).left).toBe(
+      'clamp(14px, calc(50% + 300px), calc(100% - 14px))',
+    );
+    expect(pastillePosition({ x: 1.4, y: 900 }, 620, 1200).top).toBe(606);
+  });
 });
