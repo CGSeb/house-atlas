@@ -1,11 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import type { ComponentProps } from 'react';
-import { DwellingSummary } from './dwelling-summary';
 import { Section } from './section';
 import { type SummaryPiece, AddressHeader } from './address-header';
 import { SheetLayout } from './sheet-layout';
-
-type Summary = ComponentProps<typeof DwellingSummary>;
 
 const ENTRIES = [
   { id: 'maison', label: 'La maison' },
@@ -17,18 +14,10 @@ const ENTRIES = [
   { id: 'references', label: 'Références' },
 ];
 
-const CLAY_ALERT = {
-  text: 'Exposition forte au retrait-gonflement des argiles à cette adresse : le sol peut bouger et fissurer les maisons.',
-  href: '#risques',
-  linkLabel: 'Voir les risques',
-} as const;
-
-const FLOREAL: Summary = { alerts: [CLAY_ALERT] };
 interface SheetState {
   title: string;
   summaryLine: SummaryPiece[];
   position: { latitude: number; longitude: number };
-  summary: Summary;
   building: string;
 }
 
@@ -36,7 +25,6 @@ function sheet({
   title,
   summaryLine,
   position,
-  summary,
   building,
 }: SheetState): ComponentProps<typeof SheetLayout> {
   return {
@@ -48,7 +36,6 @@ function sheet({
         position={position}
       />
     ),
-    summary: <DwellingSummary {...summary} />,
     tabs: ENTRIES.map(({ id, label }) => ({
       id,
       label,
@@ -95,48 +82,32 @@ const floreal = sheet({
     ...LE_CHATEAU,
   ],
   position: { latitude: 43.61436, longitude: 1.49562 },
-  summary: FLOREAL,
   building: 'Identifiant RNB 1K3ZEF251TEQ',
 });
-
-const withoutAlert = {
-  ...floreal,
-  summary: <DwellingSummary {...FLOREAL} alerts={[]} />,
-};
 
 const withoutBuilding = sheet({
   title: '49 Route des Pyrénées',
   summaryLine: [{ text: 'Pechbusque', href: '/communes/31411' }],
   position: { latitude: 43.516535, longitude: 1.462488 },
-  summary: FLOREAL,
   building: 'Aucun bâtiment rattaché',
 });
 
-export const DesktopWithAlert: Story = { args: floreal, globals: WIDE };
-export const PhoneWithAlert: Story = { args: floreal, globals: PHONE };
-export const DesktopWithoutAlert: Story = {
-  args: withoutAlert,
-  globals: WIDE,
-};
-export const PhoneWithoutAlert: Story = {
-  args: withoutAlert,
-  globals: PHONE,
-};
+export const Desktop: Story = { args: floreal, globals: WIDE };
+export const Phone: Story = { args: floreal, globals: PHONE };
 export const WithoutDiagnosis: Story = {
   args: sheet({
     title: '15 Rue Floréal',
     summaryLine: [{ text: 'Construit en 2000' }, ...LE_CHATEAU],
     position: { latitude: 43.61458, longitude: 1.49571 },
-    summary: FLOREAL,
     building: 'Identifiant RNB 3JN41SNF92X2',
   }),
   globals: WIDE,
 };
-export const WithoutBuilding: Story = {
+export const WithoutBuildingDesktop: Story = {
   args: withoutBuilding,
   globals: WIDE,
 };
-export const PhoneWithoutBuilding: Story = {
+export const WithoutBuildingPhone: Story = {
   args: withoutBuilding,
   globals: PHONE,
 };

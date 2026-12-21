@@ -15,28 +15,28 @@ Depuis une adresse, je lis en quelques secondes l'essentiel et ce qui doit m'ale
 - Le titre garde seulement la rue et le numéro (« 18 Rue Floréal »). Si le libellé ne se termine pas par une virgule suivie du code postal et de la commune, il reste entier. L'onglet du navigateur garde toujours l'adresse complète.
 - Une phrase résume ce qui est connu, sans point final. Par exemple, « Maison de 79 m², construite en 2000, quartier Le Château, Balma ». S'il ne reste que la commune, on lit « Pechbusque ». Sans information, la ligne disparaît.
 - Les noms du [quartier](page-quartier.md) et de la [commune](page-commune.md) ouvrent leurs pages. Pour une commune que l'Insee ne découpe pas en quartiers, seule la commune est proposée. Sans quartier connu, le nom de la commune apparaît sans lien.
-- Le bandeau d'indisponibilité du service se place sous cet en-tête, avant les alertes et les onglets. Pendant le chargement et en cas d'erreur, la fiche garde l'en-tête commun et le bandeau éventuel juste dessous.
+- Le bandeau d'indisponibilité du service se place sous cet en-tête, avant les onglets. Pendant le chargement et en cas d'erreur, la fiche garde l'en-tête commun et le bandeau éventuel juste dessous.
 - Pour une adresse d'immeuble (voir « Quel DPE est affiché »), la ligne commence par l'immeuble et ses logements : « Immeuble de 24 logements, logements de 62 à 223 m², construit en 1750, quartier Saint-Rome, Toulouse ». Le nombre de logements est celui du bloc Bâtiment, affiché seulement s'il vaut au moins 2, s'il décrit le bâtiment seul (pas un groupe de bâtiments accolés) et s'il n'est pas plus petit que le nombre d'appartements diagnostiqués ; sinon la ligne commence par « Immeuble ». Les surfaces sont celles des appartements diagnostiqués : « logements de 62 à 223 m² », « logement de 105 m² » quand elles sont toutes égales, rien sans surface. L'année s'écrit toujours au masculin (« construit en »).
 - L'année de construction est celle des fichiers fonciers (bloc Bâtiment), sinon celle des DPE.
 - Deux boutons : « Voir sur la carte » rouvre la carte inclinée à 50°, centrée sur l'adresse ; « Copier le lien » copie l'adresse de la fiche et annonce « Lien copié ». Si le navigateur refuse la copie, la fiche le dit et invite à copier l'adresse de la page depuis le navigateur.
 
 ## Résumé
 
-Sous le titre, les alertes précèdent les onglets. Le premier onglet présente l’essentiel de l’adresse.
+Le premier onglet, « La maison » ou « L’immeuble », présente l’essentiel de l’adresse et porte les alertes, sous « À savoir d’abord ».
 
 ### Alertes
 
-Une alerte s'affiche, dans cet ordre, pour :
+Une alerte s'affiche, dans le premier onglet, dans cet ordre, avec son titre et sa phrase :
 
-1. une exposition forte aux argiles à l'adresse : « Exposition forte au retrait-gonflement des argiles à cette adresse : le sol peut bouger et fissurer les maisons. » ;
-2. une étiquette énergie F ou G : « Étiquette énergie G : ce logement est classé passoire énergétique (étiquette F ou G). ». Pour un immeuble :
-   - avec un DPE de l'immeuble étiqueté F ou G : « Étiquette énergie G : cet immeuble est classé passoire énergétique (étiquette F ou G). » ; un DPE de l'immeuble étiqueté de A à E ne donne pas d'alerte, même si des appartements sont F ou G ;
-   - sinon, quand au moins un appartement diagnostiqué est F ou G : « 2 appartements sur 6 diagnostiqués sont classés passoire énergétique (étiquette F ou G). » (« 1 appartement sur 6 diagnostiqués est classé… ») ;
+1. une exposition forte aux argiles à l'adresse : « Argiles : exposition forte » et « Le sol peut bouger et fissurer la maison. » ; pour un immeuble ou un usage autre que l'habitat, « Le sol peut bouger et fissurer le bâtiment. » ;
+2. une étiquette énergie F ou G : « Passoire énergétique » et « Ce logement est classé G. ». Pour un immeuble :
+   - avec un DPE de l'immeuble étiqueté F ou G : « L'immeuble est classé G. » ; un DPE de l'immeuble étiqueté de A à E ne donne pas d'alerte, même si des appartements sont F ou G ;
+   - sinon, quand au moins un appartement diagnostiqué est F ou G : « 2 appartements sur 3 diagnostiqués sont classés F ou G. » (« 1 appartement sur 6 diagnostiqués est classé F ou G. ») ;
    - sans DPE de l'immeuble ni appartement diagnostiqué, pas d'alerte énergie ;
-3. un potentiel radon de catégorie 3 dans la commune : « Potentiel radon élevé dans la commune (catégorie 3) : une mesure du radon dans le logement est conseillée. » ;
-4. une zone de sismicité 4 ou 5 : « Sismicité moyenne dans la commune (zone 4) : des règles de construction parasismique s'appliquent. », « forte » pour la zone 5.
+3. un potentiel radon de catégorie 3 dans la commune : « Radon : potentiel élevé dans la commune » et « Une mesure dans le logement est conseillée. » ;
+4. une zone de sismicité 4 ou 5 : « Sismicité moyenne dans la commune » ou « Sismicité forte dans la commune », et « Des règles de construction parasismique s'appliquent. ».
 
-Chaque alerte renvoie à son bloc (« Voir les risques », « Voir l'énergie »). Sans alerte, rien ne s'affiche. Les alertes de risques apparaissent dès que les risques de l'adresse sont lus.
+Chaque alerte est un lien qui ouvre son onglet. Sans alerte, le titre « À savoir d’abord » disparaît. Les alertes de risques apparaissent dès que les risques de l'adresse sont lus.
 
 ### La maison ou L’immeuble
 
@@ -55,18 +55,18 @@ En bas du texte, une phrase donne le prix médian au m² des maisons ou des appa
 
 ## Mise en page
 
-- L'en-tête et les alertes restent en haut de la fiche et défilent avec la page. En dessous, les blocs sont rangés dans des onglets, « Rubriques de la fiche » : un seul bloc est visible à la fois, celui de l'onglet choisi.
+- L'en-tête reste en haut de la fiche et défile avec la page. En dessous, les blocs sont rangés dans des onglets, « Rubriques de la fiche » : un seul bloc est visible à la fois, celui de l'onglet choisi.
 - Les onglets forment une seule rangée horizontale, sur téléphone comme sur desktop, dans l'ordre des blocs. L'onglet choisi est une pilule pleine, couleur encre, au texte blanc. Quand la rangée ne tient pas dans la largeur, elle défile horizontalement et amène l'onglet choisi dans la vue.
 - La rangée a un fond blanc et un filet dessous sur toute la largeur de la fenêtre, et reste collée en haut de l'écran pendant la lecture.
-- Le bloc de l'onglet choisi prend toute la largeur de la fenêtre : un contenu peut aller d'un bord à l'autre. L'en-tête, les alertes et les blocs encadrés, chacun dans son cadre, s'alignent sur une colonne de 1 200 px au plus, marges comprises, centrée dans la fenêtre.
+- Le bloc de l'onglet choisi prend toute la largeur de la fenêtre : un contenu peut aller d'un bord à l'autre. L'en-tête et les blocs encadrés, chacun dans son cadre, s'alignent sur une colonne de 1 200 px au plus, marges comprises, centrée dans la fenêtre.
 - Un bloc peut aussi aller d'un bord à l'autre, sans cadre : son titre n'est alors lu que par les lecteurs d'écran, et sa source reste alignée sur la colonne.
 - La fiche n'a pas de petite carte : « Voir sur la carte », dans l'en-tête, ouvre la carte sur l'adresse.
 - Chaque onglet a son lien partageable : l'adresse de la page se termine par l'ancre de l'onglet (« #maison », « #energie », « #batiment », « #renovation », « #copropriete », « #services », « #risques », « #quartier », « #references »). La fiche s'ouvre sur l'onglet que nomme l'ancre, et sur le premier onglet sans ancre ou avec une ancre qu'elle ne connaît pas. Elle s'ouvre toujours en haut, sur l'en-tête. Une ancre modifiée à la main dans la barre d'adresse change l'onglet de la même façon.
 - Choisir un onglet met son ancre dans l'adresse de la page sans ajouter d'étape à l'historique : le bouton retour quitte la fiche. « Copier le lien » copie donc le lien de l'onglet choisi. Tant qu'aucun onglet n'a été choisi, l'adresse de la page reste celle par laquelle on est arrivé.
 - Quand on change d'onglet alors que la rangée des onglets est collée en haut de l'écran, le haut du nouveau bloc vient contre elle ; les blocs gardent leur marge au-dessus de leur cadre. Sinon la page ne bouge pas.
-- Les liens « Voir les risques » et « Voir l'énergie » des alertes ouvrent leur onglet, comme un clic dessus, ramènent les onglets à l'écran et placent le clavier sur l'onglet ouvert.
+- Chaque alerte du premier onglet ouvre son onglet d'un clic, comme un clic sur l'onglet, ramène les onglets à l'écran et place le clavier sur l'onglet ouvert.
 - Au clavier, les flèches gauche et droite passent à l'onglet voisin et l'ouvrent, en boucle d'un bout à l'autre ; haut et bas laissent la page défiler. Début et Fin vont au premier et au dernier ; Tab passe de l'onglet au bloc ouvert.
-- Tous les blocs se chargent dès l'ouverture de la fiche, même cachés : les alertes de risques et les informations de transport s'affichent quel que soit l'onglet, et revenir sur un onglet ne recharge rien.
+- Tous les blocs se chargent dès l'ouverture de la fiche, même cachés : les informations de transport s'affichent quel que soit l'onglet, et revenir sur un onglet ne recharge rien.
 
 ## Blocs, dans l'ordre
 

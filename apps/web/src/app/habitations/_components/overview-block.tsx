@@ -16,7 +16,7 @@ import { priceOf } from '@/lib/neighbourhood-summary';
 import type { DataState } from '@/lib/use-neighbourhood-data';
 import { displayableDwellingCount } from '../_lib/collective-format';
 import { overviewMarkers, overviewSource } from '../_lib/overview-markers';
-import { overviewTitle } from '../_lib/sheet-summary';
+import { overviewTitle, sheetAlerts } from '../_lib/sheet-summary';
 import type { RisksState } from '../_lib/use-address-risks';
 import type { NearbyServicesState } from '../_lib/use-nearby-services';
 
@@ -107,7 +107,10 @@ export function OverviewBlock(props: OverviewProps) {
       <ReadingPanel
         drawing={{ wide, phone }}
         markers={markers}
-        alerts={[]}
+        alerts={sheetAlerts(
+          dwelling,
+          risks.status === 'ready' ? risks.risks : null,
+        )}
         openingId="room"
         note={priceNote(props)}
       />

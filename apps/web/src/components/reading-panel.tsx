@@ -7,7 +7,7 @@ import { useLegendChoice } from '@/lib/use-legend-choice';
 import { useMediaQuery } from '@/lib/use-media-query';
 import type { Drawing } from './drawing-legends';
 
-interface ReadingAlert {
+export interface ReadingAlert {
   title: string;
   sentence: string;
   href: string;
@@ -39,7 +39,7 @@ function Alerts({ alerts }: Pick<ReadingPanelProps, 'alerts'>) {
                 className="size-5 shrink-0 text-accent"
               />
               <span className="flex-1">
-                <strong className="block font-extrabold">{title}</strong>
+                <strong className="block font-extrabold">{title}</strong>{' '}
                 {sentence}
               </span>
               <ChevronRight aria-hidden className="size-5 shrink-0" />

@@ -22,6 +22,7 @@ import {
   gerardPhilipe,
   stubSheetApi,
 } from '../../../../test/dwelling-fixtures';
+import { alertTexts, firstPanel } from '../../../../test/sheet-reading';
 import { DwellingSheet } from './dwelling-sheet';
 
 const SHEET = '/habitations/31044_0329_00018';
@@ -241,11 +242,13 @@ describe('DwellingSheet tabs', () => {
       .spyOn(Element.prototype, 'scrollIntoView')
       .mockImplementation(() => undefined);
     openAt('', gerardPhilipe);
-    const alerts = screen.getByRole('list', { name: 'Alertes' });
+    const alerts = firstPanel();
+    const clay = await within(alerts).findByRole('link', { name: /Argiles/ });
+    const passoire = within(alerts).getByRole('link', {
+      name: /Passoire énergétique/,
+    });
 
-    fireEvent.click(
-      await within(alerts).findByRole('link', { name: 'Voir les risques' }),
-    );
+    fireEvent.click(clay);
 
     expect(openTab()).toEqual(['Risques']);
     expect(document.activeElement).toBe(tab('Risques'));
@@ -253,9 +256,7 @@ describe('DwellingSheet tabs', () => {
     expect(pushState).not.toHaveBeenCalled();
     expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
 
-    fireEvent.click(
-      within(alerts).getByRole('link', { name: 'Voir l’énergie' }),
-    );
+    fireEvent.click(passoire);
     expect(openTab()).toEqual(['Énergie']);
     expect(document.activeElement).toBe(tab('Énergie'));
   });
@@ -265,7 +266,7 @@ describe('DwellingSheet tabs', () => {
     openAt('#energie', gerardPhilipe);
 
     expect(openTab()).toEqual(['Énergie']);
-    expect(await screen.findByRole('list', { name: 'Alertes' })).toBeDefined();
+    expect(await alertTexts()).toHaveLength(2);
     fireEvent.click(tab('La maison'));
     fireEvent.click(screen.getByRole('button', { name: 'La rue' }));
     expect(

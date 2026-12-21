@@ -17,21 +17,17 @@ interface SheetTab extends SheetEntry {
 
 interface SheetLayoutProps {
   header: ReactNode;
-  summary: ReactNode;
   tabs: readonly SheetTab[];
 }
 
-export function SheetLayout({ header, summary, tabs }: SheetLayoutProps) {
+export function SheetLayout({ header, tabs }: SheetLayoutProps) {
   const { selected, choose, mainRef, barRef, panelsRef } = useSheetTab(
     tabs.map(({ id }) => id),
     tabId,
   );
   return (
     <main ref={mainRef} className="w-full flex-1 pb-6">
-      <div className={`${SHEET_COLUMN} space-y-6 py-6`}>
-        {header}
-        {summary}
-      </div>
+      <div className={`${SHEET_COLUMN} space-y-6 py-6`}>{header}</div>
       <SheetTabs
         entries={tabs}
         selected={selected}

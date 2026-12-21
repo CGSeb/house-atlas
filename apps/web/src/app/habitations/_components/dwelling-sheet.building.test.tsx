@@ -93,7 +93,7 @@ describe('DwellingSheet of a building with its own DPE', () => {
     );
 
     expect(await alertTexts()).toEqual([
-      'Étiquette énergie G : cet immeuble est classé passoire énergétique (étiquette F ou G). Voir l’énergie',
+      'Passoire énergétique L’immeuble est classé G.',
     ]);
     expect(
       screen.getByRole('heading', { name: 'Étiquette G pour l’immeuble' }),
@@ -229,7 +229,7 @@ describe('DwellingSheet of a building whose DPE lacks a label', () => {
     );
 
     expect(await alertTexts()).toEqual([
-      '1 appartement sur 6 diagnostiqués est classé passoire énergétique (étiquette F ou G). Voir l’énergie',
+      'Passoire énergétique 1 appartement sur 6 diagnostiqués est classé F ou G.',
     ]);
     expect(screen.getByText(/^DPE de l’immeuble, non daté\./)).toBeDefined();
   });
