@@ -3,13 +3,14 @@ import type {
   Dwelling,
   DwellingDiagnosis,
 } from '@house-atlas/shared';
-import type { SummaryAlert } from '@/components/dwelling-summary';
 import type { SheetEntry } from '@/components/sheet-tabs';
 import type { SummaryPiece } from '@/components/address-header';
 
+import type { ReadingAlert } from '@/components/reading-panel';
+
 import {
   collectiveHeadParts,
-  collectivePassoireText,
+  collectivePassoireSentence,
 } from './collective-format';
 import { areaLabel, dwellingTypeLabel } from './format';
 
@@ -40,8 +41,8 @@ export const sheetEntries = ({
 export const overviewTitle = (collective: Dwelling['collective']) =>
   collective === null ? 'La maison' : 'L’immeuble';
 
-const SEE_RISKS = { href: '#risques', linkLabel: 'Voir les risques' } as const;
-const SEE_ENERGY = { href: '#energie', linkLabel: 'Voir l’énergie' } as const;
+const SEE_RISKS = { href: '#risques' } as const;
+const SEE_ENERGY = { href: '#energie' } as const;
 const PASSOIRE_LABELS: readonly string[] = ['F', 'G'];
 const SEISMIC_ALERTS: Readonly<Record<number, string>> = {
   4: 'moyenne',
@@ -119,49 +120,69 @@ export function summaryLine(dwelling: Dwelling): SummaryPiece[] {
   ];
 }
 
-function dwellingPassoireText(
+function dwellingPassoireSentence(
   diagnosis: DwellingDiagnosis | null,
 ): string | null {
   const label = diagnosis?.energyLabel ?? null;
   if (label === null || !PASSOIRE_LABELS.includes(label)) return null;
-  return `Étiquette énergie ${label} : ce logement est classé passoire énergétique (étiquette F ou G).`;
+  return `Ce logement est classé ${label}.`;
 }
 
-function energyAlert({ diagnosis, collective }: Dwelling): SummaryAlert[] {
-  const text =
-    collective === null
-      ? dwellingPassoireText(diagnosis)
-      : collectivePassoireText(collective);
-  return text === null ? [] : [{ text, ...SEE_ENERGY }];
+function passoireSentence({ diagnosis, collective }: Dwelling): string | null {
+  return collective === null
+    ? dwellingPassoireSentence(diagnosis)
+    : collectivePassoireSentence(collective);
 }
 
-function clayAlert(risks: AddressRisks | null): SummaryAlert[] {
+function energyAlert(dwelling: Dwelling): ReadingAlert[] {
+  const sentence = passoireSentence(dwelling);
+  return sentence === null
+    ? []
+    : [{ title: 'Passoire énergétique', sentence, ...SEE_ENERGY }];
+}
+
+function claySentence({ collective, buildingDetails }: Dwelling): string {
+  const usage = buildingDetails?.usage ?? null;
+  const notHousing =
+    collective !== null || (usage !== null && usage !== 'individualHousing');
+  return notHousing
+    ? 'Le sol peut bouger et fissurer le bâtiment.'
+    : 'Le sol peut bouger et fissurer la maison.';
+}
+
+function clayAlert(
+  dwelling: Dwelling,
+  risks: AddressRisks | null,
+): ReadingAlert[] {
   if (risks?.clayExposure !== 'high') return [];
   return [
     {
-      text: 'Exposition forte au retrait-gonflement des argiles à cette adresse : le sol peut bouger et fissurer les maisons.',
+      title: 'Argiles : exposition forte',
+      sentence: claySentence(dwelling),
       ...SEE_RISKS,
     },
   ];
 }
 
-function radonAlert(risks: AddressRisks | null): SummaryAlert[] {
+function radonAlert(risks: AddressRisks | null): ReadingAlert[] {
   if (risks?.radonClass !== 3) return [];
   return [
     {
-      text: 'Potentiel radon élevé dans la commune (catégorie 3) : une mesure du radon dans le logement est conseillée.',
+      title: 'Radon : potentiel élevé dans la commune',
+      sentence: 'Une mesure dans le logement est conseillée.',
       ...SEE_RISKS,
     },
   ];
 }
 
-function seismicAlert(risks: AddressRisks | null): SummaryAlert[] {
+function seismicAlert(risks: AddressRisks | null): ReadingAlert[] {
   const zone = risks?.seismicZone ?? null;
   const level = zone === null ? undefined : SEISMIC_ALERTS[zone];
   if (level === undefined) return [];
   return [
     {
-      text: `Sismicité ${level} dans la commune (zone ${zone}) : des règles de construction parasismique s’appliquent.`,
+      title: `Sismicité ${level} dans la commune`,
+      sentence: 'Des règles de construction parasismique s’appliquent.',
       ...SEE_RISKS,
     },
   ];
@@ -170,9 +191,9 @@ function seismicAlert(risks: AddressRisks | null): SummaryAlert[] {
 export function sheetAlerts(
   dwelling: Dwelling,
   risks: AddressRisks | null,
-): SummaryAlert[] {
+): ReadingAlert[] {
   return [
-    ...clayAlert(risks),
+    ...clayAlert(dwelling, risks),
     ...energyAlert(dwelling),
     ...radonAlert(risks),
     ...seismicAlert(risks),

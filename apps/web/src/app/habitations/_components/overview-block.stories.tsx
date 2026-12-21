@@ -183,6 +183,7 @@ export default meta;
 function story(
   dwelling: Dwelling,
   value: 'wide' | 'phone',
+  risks: AddressRisks = balmaRisks,
 ): StoryObj<typeof OverviewBlock> {
   return {
     globals: { viewport: { value, isRotated: false } },
@@ -193,7 +194,7 @@ function story(
         risks:
           dwelling === withoutDiagnosis
             ? { ...balmaRisks, clayExposure: null }
-            : balmaRisks,
+            : risks,
       },
       services: {
         status: 'ready',
@@ -215,7 +216,19 @@ const office: Dwelling = {
   },
 };
 
+const alertedRisks: AddressRisks = {
+  ...balmaRisks,
+  radonClass: 3,
+  seismicZone: 4,
+};
+const gDwelling: Dwelling = {
+  ...florealDwelling,
+  diagnosis: { ...florealDiagnosis, energyLabel: 'G' },
+};
+
 export const House = story(florealDwelling, 'wide');
+export const Alerts = story(gDwelling, 'wide', alertedRisks);
+export const AlertsPhone = story(gDwelling, 'phone', alertedRisks);
 export const HousePhone = story(florealDwelling, 'phone');
 export const Building = story(building, 'wide');
 export const BuildingPhone = story(building, 'phone');

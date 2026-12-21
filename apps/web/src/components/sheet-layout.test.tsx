@@ -22,6 +22,18 @@ const TABS = [
   { id: 'risques', label: 'Risques', panel: <p>Bloc risques</p> },
 ];
 
+const LINK_TABS = [
+  {
+    id: 'energie',
+    label: 'Énergie',
+    panel: (
+      <p>
+        <a href="#risques">Voir les risques</a> <a href="#ailleurs">Ailleurs</a>
+      </p>
+    ),
+  },
+];
+
 const COLUMN = 'mx-auto w-full max-w-[1200px] px-4 min-[720px]:px-6';
 
 interface Boxes {
@@ -30,22 +42,14 @@ interface Boxes {
 }
 
 function renderLayout(tabs: Parameters<typeof SheetLayout>[0]['tabs'] = TABS) {
-  render(
-    <SheetLayout
-      header={<h1>Fiche</h1>}
-      summary={
-        <p>
-          <a href="#risques">Voir les risques</a>{' '}
-          <a href="#ailleurs">Ailleurs</a>
-        </p>
-      }
-      tabs={tabs}
-    />,
-  );
+  render(<SheetLayout header={<h1>Fiche</h1>} tabs={tabs} />);
 }
 
-function renderAt({ bar, panels }: Boxes) {
-  renderLayout();
+function renderAt(
+  { bar, panels }: Boxes,
+  tabs?: Parameters<typeof SheetLayout>[0]['tabs'],
+) {
+  renderLayout(tabs);
   const tabBar = screen.getByRole('tablist').parentElement;
   const panelList = screen.getByRole('tabpanel').parentElement;
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
@@ -110,7 +114,7 @@ describe('SheetLayout', () => {
   });
 
   it('leaves a link opened in a new tab, or to another anchor, to the browser', () => {
-    renderAt({ bar: 500, panels: 500 });
+    renderAt({ bar: 500, panels: 500 }, LINK_TABS);
 
     const modified = fireEvent.click(
       screen.getByRole('link', { name: 'Voir les risques' }),
@@ -122,7 +126,7 @@ describe('SheetLayout', () => {
 
     expect(modified).toBe(true);
     expect(elsewhere).toBe(true);
-    expect(screen.getByRole('tabpanel').textContent).toBe('Bloc énergie');
+    expect(window.location.hash).toBe('#ailleurs');
   });
 
   it('lays the tabs in one horizontal row, stuck at the top on a white band with a rule under it', () => {
@@ -148,7 +152,7 @@ describe('SheetLayout', () => {
     expect(band?.parentElement).toBe(screen.getByRole('main'));
   });
 
-  it('keeps the header and the summary in the 1 200 px column, scrolling with the page', () => {
+  it('keeps the header in the 1 200 px column, scrolling with the page', () => {
     renderLayout();
 
     const header = screen.getByRole('heading', { level: 1, name: 'Fiche' });

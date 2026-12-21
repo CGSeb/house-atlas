@@ -80,21 +80,21 @@ export const presentLetters = (counts: LabelCounts) =>
     count: counts[letter],
   }));
 
-export function collectivePassoireText({
+export function collectivePassoireSentence({
   buildingDiagnosis,
   apartmentLabels,
 }: DwellingCollective): string | null {
   const label = buildingDiagnosis?.energyLabel ?? null;
   if (label !== null)
     return PASSOIRE_LABELS.includes(label)
-      ? `Étiquette énergie ${label} : cet immeuble est classé passoire énergétique (étiquette F ou G).`
+      ? `L’immeuble est classé ${label}.`
       : null;
   const { total, energy } = apartmentLabels;
   const poor = energy.F + energy.G;
   if (poor === 0) return null;
   const diagnosed = total > 1 ? 'diagnostiqués' : 'diagnostiqué';
   const classed = poor > 1 ? 'sont classés' : 'est classé';
-  return `${apartmentsLabel(poor)} sur ${formatWholeNumber(total)} ${diagnosed} ${classed} passoire énergétique (étiquette F ou G).`;
+  return `${apartmentsLabel(poor)} sur ${formatWholeNumber(total)} ${diagnosed} ${classed} F ou G.`;
 }
 
 export function scaleNotes(

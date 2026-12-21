@@ -9,7 +9,7 @@ import {
   florealDwelling,
   stubSheetApi,
 } from '../../../../test/dwelling-fixtures';
-import { alertTexts } from '../../../../test/sheet-reading';
+import { alertTexts, firstPanelText } from '../../../../test/sheet-reading';
 import { DwellingSheet } from './dwelling-sheet';
 
 const afterEachTest = () => {
@@ -21,7 +21,7 @@ async function summary(permits: Dwelling['permits']) {
   stubSheetApi({ risks: quietRisks });
   render(<DwellingSheet dwelling={{ ...florealDwelling, permits }} />);
   const alerts = await alertTexts();
-  const text = screen.getByRole('region', { name: 'En bref' }).textContent;
+  const text = firstPanelText();
   afterEachTest();
   return { alerts, text };
 }

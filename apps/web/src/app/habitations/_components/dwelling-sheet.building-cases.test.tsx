@@ -16,6 +16,7 @@ import {
   CLOSING_GROUPS,
   energyGroups,
   energyRows,
+  firstPanelText,
   headLine,
 } from '../../../../test/sheet-reading';
 import { DwellingSheet } from './dwelling-sheet';
@@ -194,8 +195,7 @@ describe('DwellingSheet of a historic monument', () => {
   async function summary(heritage: DwellingBuildingDetails['heritage']) {
     show({ ...alsaceLorraine, buildingDetails: { ...details, heritage } });
     const alerts = await alertTexts();
-    const region = screen.getByRole('region', { name: 'En bref' });
-    const text = region.textContent;
+    const text = firstPanelText();
     afterEachTest();
     return { alerts, text };
   }
@@ -221,8 +221,7 @@ describe('DwellingSheet of a building with social housing', () => {
   ) {
     show({ ...alsaceLorraine, buildingDetails: { ...details, socialHousing } });
     const alerts = await alertTexts();
-    const region = screen.getByRole('region', { name: 'En bref' });
-    const text = region.textContent;
+    const text = firstPanelText();
     afterEachTest();
     return { alerts, text };
   }
@@ -245,8 +244,7 @@ describe('DwellingSheet of a building in a heat network priority area', () => {
   async function summary(heatNetwork: DwellingBuildingDetails['heatNetwork']) {
     show({ ...alsaceLorraine, buildingDetails: { ...details, heatNetwork } });
     const alerts = await alertTexts();
-    const region = screen.getByRole('region', { name: 'En bref' });
-    const text = region.textContent;
+    const text = firstPanelText();
     afterEachTest();
     return { alerts, text };
   }

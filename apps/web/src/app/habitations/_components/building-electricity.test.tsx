@@ -14,6 +14,7 @@ import {
   CLOSING_GROUPS,
   ELECTRICITY_GROUP,
   energyGroups,
+  firstPanel,
 } from '../../../../test/sheet-reading';
 import type { BlockSource } from '../_lib/sheet-sources';
 import { DiagnosisBlock } from './diagnosis-block';
@@ -268,7 +269,7 @@ describe('BuildingElectricity on the dwelling sheet', () => {
         }}
       />,
     );
-    const before = screen.getByRole('region', { name: 'En bref' }).innerHTML;
+    const before = firstPanel().innerHTML;
     unmount();
 
     render(
@@ -277,9 +278,7 @@ describe('BuildingElectricity on the dwelling sheet', () => {
       />,
     );
 
-    expect(screen.getByRole('region', { name: 'En bref' }).innerHTML).toBe(
-      before,
-    );
+    expect(firstPanel().innerHTML).toBe(before);
     expect(
       within(
         screen.getByRole('region', { name: 'Énergie', hidden: true }),

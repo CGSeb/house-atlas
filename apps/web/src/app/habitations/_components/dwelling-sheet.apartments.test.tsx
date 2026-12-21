@@ -15,6 +15,7 @@ import {
   CLOSING_GROUPS,
   energyGroups,
   energyRows,
+  firstPanel,
   headLine,
   rowTexts,
 } from '../../../../test/sheet-reading';
@@ -92,7 +93,7 @@ describe('DwellingSheet of a building known by its apartments', () => {
   it('warns of one apartment, then of several, rated F or G', async () => {
     show(withF);
     expect(await alertTexts()).toEqual([
-      '1 appartement sur 6 diagnostiqués est classé passoire énergétique (étiquette F ou G). Voir l’énergie',
+      'Passoire énergétique 1 appartement sur 6 diagnostiqués est classé F ou G.',
     ]);
     cleanup();
 
@@ -107,11 +108,11 @@ describe('DwellingSheet of a building known by its apartments', () => {
     );
     const items = await alertTexts();
     expect(items).toEqual([
-      '2 appartements sur 6 diagnostiqués sont classés passoire énergétique (étiquette F ou G). Voir l’énergie',
+      'Passoire énergétique 2 appartements sur 6 diagnostiqués sont classés F ou G.',
     ]);
-    const link = within(
-      screen.getByRole('list', { name: 'Alertes' }),
-    ).getByRole('link');
+    const link = within(firstPanel()).getByRole('link', {
+      name: /Passoire énergétique/,
+    });
     expect(link.getAttribute('href')).toBe('#energie');
   });
 

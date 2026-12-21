@@ -2,7 +2,6 @@
 
 import type { Dwelling } from '@house-atlas/shared';
 import type { ReactNode } from 'react';
-import { DwellingSummary } from '@/components/dwelling-summary';
 import { AddressHeader } from '@/components/address-header';
 import { streetOf } from '@/lib/address-label';
 import { useOpenDwelling } from '@/lib/use-open-dwelling';
@@ -11,7 +10,6 @@ import { type SheetBlockKey, blockSource } from '../_lib/sheet-sources';
 import {
   type SheetBlockId,
   sheetEntries,
-  sheetAlerts,
   summaryLine,
 } from '../_lib/sheet-summary';
 import { type RisksState, useAddressRisks } from '../_lib/use-address-risks';
@@ -38,17 +36,6 @@ interface SheetStates {
   dwelling: Dwelling;
   risks: RisksState;
   services: NearbyServicesState;
-}
-
-function Summary({ dwelling, risks }: SheetStates) {
-  return (
-    <DwellingSummary
-      alerts={sheetAlerts(
-        dwelling,
-        risks.status === 'ready' ? risks.risks : null,
-      )}
-    />
-  );
 }
 
 type BuildingBlockId = 'energie' | 'batiment' | 'renovation' | 'copropriete';
@@ -172,7 +159,6 @@ export function DwellingSheet({
           {banner}
         </>
       }
-      summary={<Summary {...states} />}
       tabs={sheetEntries(dwelling).map((entry) => ({
         ...entry,
         edgeToEdge:

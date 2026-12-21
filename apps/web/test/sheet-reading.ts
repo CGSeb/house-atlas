@@ -3,14 +3,24 @@ import { fireEvent, screen, within } from '@testing-library/react';
 export const headLine = (): string | null | undefined =>
   screen.getByRole('heading', { level: 1 }).nextElementSibling?.textContent;
 
+export function firstPanel(): HTMLElement {
+  const panel = document.getElementById('maison-panel');
+  if (panel === null) throw new Error('the first tab panel is missing');
+  return panel;
+}
+
+export const firstPanelText = (): string => firstPanel().textContent ?? '';
+
 export async function alertTexts(): Promise<(string | null)[]> {
   await within(
     screen.getByRole('region', { name: 'Risques', hidden: true }),
   ).findByText(/ne remplacent pas/);
-  const list = screen.queryByRole('list', { name: 'Alertes' });
-  if (list === null) return [];
+  const [list] = within(firstPanel()).queryAllByRole('list', {
+    hidden: true,
+  });
+  if (list === undefined) return [];
   return within(list)
-    .getAllByRole('listitem')
+    .getAllByRole('listitem', { hidden: true })
     .map(({ textContent }) => textContent);
 }
 
