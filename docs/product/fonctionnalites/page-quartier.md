@@ -1,6 +1,6 @@
 # Page quartier
 
-Un quartier a sa propre page, que je peux partager comme celle d'une adresse : j'y lis ses prix, ses loyers, son parc de logements et son îlot de chaleur, et je vois comment les prix ont évolué année après année.
+Un quartier a sa propre page, que je peux partager comme celle d'une adresse : j'y lis ses prix, ses loyers, son parc de logements, son niveau de vie et son îlot de chaleur, et je vois comment les prix ont évolué année après année.
 
 ## Accès
 
@@ -39,13 +39,19 @@ Un quartier a sa propre page, que je peux partager comme celle d'une adresse : j
    - une période de construction dont toutes les lignes sont à zéro garde son titre, suivi de « Aucune résidence principale construite avant 2021. » ;
    - à la place des cinq répartitions, « Données insuffisantes : moins de 30 résidences principales dans ce quartier. » quand le recensement en compte moins de 30, et « Le recensement ne donne pas les logements de ce quartier. » quand il ne les donne pas ;
    - le bloc se termine, dans tous les cas, par « Source : Insee, recensement de la population 2023. Les chiffres sont des estimations arrondies. »
-4. **Îlot de chaleur**, sur toute la largeur, présent pour tout quartier, quartier d'activités et commune non découpée compris :
+4. **Niveau de vie**, sur toute la largeur, juste après les logements : sous le titre, la phrase « Le niveau de vie est le revenu d'un ménage après impôts et aides, ramené à une personne seule pour comparer des ménages de tailles différentes. », puis ses chiffres clés, dans des tuiles sur une colonne sous 480 px, deux de 480 à 959 px et quatre à partir de 960 px, dans l'ordre :
+   - « Niveau de vie médian » (« 25 980 », unité « € par an », contexte « La moitié des habitants a plus, l'autre moitié a moins. ») et « Moitié centrale des habitants » (« 19 500 à 33 070 », unité « € par an », contexte « Un quart des habitants a moins, un quart a plus. »), quand l'Insee publie la médiane du quartier ; la fourchette peut passer à la ligne, jamais au milieu d'un nombre ;
+   - le nom de la commune (« Balma », ou « Commune 31044 » si son nom manque) avec sa médiane (« 28 580 », unité « € par an », contexte « Médiane de la commune. »), seulement sur la page d'un quartier d'une commune découpée et seulement quand cette médiane est publiée ;
+   - « France métropolitaine » (« 23 080 », unité « € par an », contexte « Médiane nationale. ») ;
+   - quand l'Insee ne publie rien, la phrase « L'Insee ne publie pas le niveau de vie de ce quartier, par exemple parce que trop peu de ménages y vivent. » remplace les deux premiers chiffres, et les repères qui restent s'affichent dessous ; aucun mot ni aucune couleur ne qualifie un chiffre ;
+   - le bloc se termine, dans tous les cas, par « Source : Insee, revenus des ménages 2021 (Filosofi). C'est la dernière année publiée par quartier. »
+5. **Îlot de chaleur**, sur toute la largeur, présent pour tout quartier, quartier d'activités et commune non découpée compris :
    - sous le titre : « En ville, l'air est plus chaud qu'aux alentours : les bâtiments et les sols gardent la chaleur, et la végétation manque pour rafraîchir. » ;
    - pour un quartier étudié, une tuile « Écart maximal estimé » (« +6,5 °C », toujours avec une décimale et un signe +) et son niveau dessous, puis trois phrases : ce qu'est cet écart (l'écart de température de l'air avec une zone où l'effet de la ville est négligeable, au plus fort d'une année type de 2010-2020, un calcul et pas une mesure sur place), « Le chiffre vaut pour un grand quartier de l'Insee : des quartiers voisins peuvent avoir le même. » (« Le chiffre vaut pour toute la commune. » pour une commune non découpée), et l'échelle : « Les 1 955 grands quartiers étudiés en France vont de +4,5 à +10,1 °C. House Atlas dit l'écart moins marqué sous 6,5 °C et plus marqué à partir de 7,5 °C. » ;
    - les niveaux : « Moins marqué que dans la plupart des quartiers étudiés » sous 6,5 °C, « Dans la moyenne des quartiers étudiés » de 6,5 à moins de 7,5 °C, « Plus marqué que dans la plupart des quartiers étudiés » à partir de 7,5 °C. Aucun niveau n'a de couleur ni d'icône d'alerte ;
    - pour un quartier non étudié, un message remplace la tuile et les trois phrases (voir « Messages ») ;
    - la source, sans date : « Source : BDNB (CSTB), projet de recherche Sat4BDNB (2022-2024). »
-5. **Autres quartiers de <commune>** : un lien vers la page de chaque autre quartier de la commune, par ordre alphabétique. Ce bloc n'apparaît pas pour une commune non découpée.
+6. **Autres quartiers de <commune>** : un lien vers la page de chaque autre quartier de la commune, par ordre alphabétique. Ce bloc n'apparaît pas pour une commune non découpée.
 
 ## Règles
 
@@ -65,9 +71,11 @@ Un quartier a sa propre page, que je peux partager comme celle d'une adresse : j
 | Aucun DPE n'indique d'étiquette énergie, avec ou sans DPE                 | « Aucun DPE publié dans ce quartier n'indique d'étiquette énergie. », ou « dans cette commune » pour une commune non découpée                                                                                              |
 | Moins de 30 résidences principales dans le quartier                       | « Données insuffisantes : moins de 30 résidences principales dans ce quartier. », ou « dans cette commune » pour une commune non découpée                                                                                  |
 | Le recensement ne donne pas les logements du quartier                     | « Le recensement ne donne pas les logements de ce quartier. », ou « de cette commune » pour une commune non découpée                                                                                                       |
+| Insee ne publie pas le niveau de vie du quartier                          | « L'Insee ne publie pas le niveau de vie de ce quartier, par exemple parce que trop peu de ménages y vivent. », ou « de cette commune » pour une commune non découpée ; les repères qui restent s'affichent dessous        |
 | Quartier non étudié pour l'îlot de chaleur                                | « Ce quartier n'a pas été étudié : l'estimation ne couvre qu'une partie des villes de France. Cela ne veut pas dire qu'il n'y fait pas plus chaud. » ; « Cette commune n'a pas été étudiée » pour une commune non découpée |
 
 ## Limites
 
+- Le niveau de vie ne compte pas les personnes en maison de retraite, en cité universitaire, en prison ou sans domicile.
 - Pas de comparaison entre deux quartiers.
 - Pas d'évolution des loyers : l'ANIL dit ses millésimes non comparables.

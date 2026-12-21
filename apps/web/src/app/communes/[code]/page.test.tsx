@@ -148,7 +148,24 @@ describe('the commune page', () => {
     expect(figure('Loyer maison')).toBe('Loyer maison–Aucune estimation');
   });
 
-  it('orders the blocks: prices, then rents and energy, then the neighbourhoods', async () => {
+  it('says that Insee does not publish the living standard of the commune, keeping only the France reference', async () => {
+    await showPage('31044', {
+      commune: {
+        ...balma,
+        livingStandard: { ...balma.livingStandard, median: null },
+      },
+    });
+
+    const standard = screen.getByRole('region', { name: 'Niveau de vie' });
+    expect(standard.textContent).toContain(
+      'L’Insee ne publie pas le niveau de vie de cette commune, par exemple parce que trop peu de ménages y vivent.',
+    );
+    expect(figure('France métropolitaine')).toBe(
+      'France métropolitaine23 080€ par anMédiane nationale.',
+    );
+  });
+
+  it('orders the blocks: prices, then rents and energy, then the housing, the living standard, then the neighbourhoods', async () => {
     await showPage('31044', { commune: balma });
 
     expect(
@@ -160,6 +177,7 @@ describe('the commune page', () => {
       'Loyers de la commune : Balma',
       'Énergie des logements',
       'Logements de la commune',
+      'Niveau de vie',
       'Quartiers de Balma',
     ]);
   });

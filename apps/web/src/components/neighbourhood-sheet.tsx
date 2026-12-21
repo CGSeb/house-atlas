@@ -13,6 +13,7 @@ import { NeighbourhoodPrices } from '@/components/neighbourhood-prices';
 import { NeighbourhoodRents } from '@/components/neighbourhood-rents';
 import { Section } from '@/components/section';
 import { HousingProfile } from '@/components/housing-profile';
+import { LivingStandard } from '@/components/living-standard';
 import { communeOf } from '@/lib/neighbourhood-summary';
 
 type Zone = NonNullable<Territory['outline']>['zones'][number];
@@ -82,6 +83,10 @@ export function NeighbourhoodSheet(props: NeighbourhoodHeroProps) {
       <HousingProfile
         housing={neighbourhood.housing}
         subject={wholeCommune ? 'commune' : 'neighbourhood'}
+      />
+      <LivingStandard
+        livingStandard={neighbourhood.livingStandard}
+        commune={wholeCommune ? undefined : neighbourhood}
       />
       <NeighbourhoodHeatIsland neighbourhood={neighbourhood} />
       <OtherNeighbourhoods
