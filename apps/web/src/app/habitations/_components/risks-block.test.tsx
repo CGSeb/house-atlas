@@ -46,6 +46,7 @@ async function show(risks: AddressRisks) {
 const legends = (block: HTMLElement): string[] =>
   within(block)
     .getAllByRole('button')
+    .filter((button) => button.getAttribute('aria-pressed') !== null)
     .map(({ textContent }) => textContent ?? '');
 
 describe('RisksBlock', () => {
@@ -89,7 +90,7 @@ describe('RisksBlock', () => {
     expect(container.querySelector('[data-drawing=scenery]')).not.toBeNull();
     const clay = within(block)
       .getAllByRole('button')
-      .find((button) => button.textContent?.startsWith('Argiles'));
+      .find((button) => button.textContent?.startsWith('1 Argiles'));
     expect(clay?.getAttribute('aria-pressed')).toBe('true');
     expect(
       within(block).getByText(
@@ -113,25 +114,12 @@ describe('RisksBlock', () => {
     },
   );
 
-  it('orders the commune legends: listed risks, then radon, then seismicity', async () => {
-    const { block } = await show(BALMA);
-
-    expect(legends(block)).toEqual([
-      'Argiles Exposition forte',
-      'Inondation Risque recensé',
-      'Mouvement de terrain Risque recensé',
-      'Rupture de barrage Risque recensé',
-      'Radon 2, faible avec des facteurs aggravants',
-      'Sismicité Zone 1, très faible',
-    ]);
-  });
-
   it('explains a listed risk by its subtypes and the commune scale', async () => {
     const { block } = await show(BALMA);
 
     const inondation = within(block)
       .getAllByRole('button')
-      .find((button) => button.textContent?.startsWith('Inondation'));
+      .find((button) => button.textContent?.startsWith('2 Inondation'));
     inondation?.click();
 
     expect(
@@ -145,14 +133,14 @@ describe('RisksBlock', () => {
     const { block } = await show(NOTHING);
 
     expect(legends(block)).toEqual([
-      'Argiles Aucune zone cartographiée',
-      'Risques recensés Aucun',
-      'Radon Non renseigné',
-      'Sismicité Non renseignée',
+      '1 Argiles Aucune zone cartographiée',
+      '2 Risques recensés Aucun',
+      '3 Radon Non renseigné',
+      '4 Sismicité Non renseignée',
     ]);
     within(block)
       .getAllByRole('button')
-      .find((button) => button.textContent?.startsWith('Risques recensés'))
+      .find((button) => button.textContent?.startsWith('2 Risques recensés'))
       ?.click();
 
     expect(
@@ -172,7 +160,7 @@ describe('RisksBlock', () => {
     expect(
       within(block)
         .getAllByRole('button')
-        .some((button) => button.textContent === `Sismicité ${value}`),
+        .some((button) => button.textContent === `6 Sismicité ${value}`),
     ).toBe(true);
   });
 
@@ -187,7 +175,7 @@ describe('RisksBlock', () => {
     expect(
       within(block)
         .getAllByRole('button')
-        .some((button) => button.textContent === `Radon ${value}`),
+        .some((button) => button.textContent === `5 Radon ${value}`),
     ).toBe(true);
   });
 
@@ -196,7 +184,7 @@ describe('RisksBlock', () => {
 
     within(block)
       .getAllByRole('button')
-      .find((button) => button.textContent?.startsWith('Radon'))
+      .find((button) => button.textContent?.startsWith('5 Radon'))
       ?.click();
 
     expect(

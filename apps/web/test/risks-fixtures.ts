@@ -74,11 +74,19 @@ export const NOTHING: AddressRisks = {
   disasters: [],
 };
 
-export function stubWidth(width: number): void {
+export function stubWidth(width: number): (next: number) => void {
+  let current = width;
+  const listeners = new Set<() => void>();
   vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: width >= 960,
+    matches: current >= 960,
     media: query,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
+    addEventListener: (_: string, listener: () => void) =>
+      listeners.add(listener),
+    removeEventListener: (_: string, listener: () => void) =>
+      listeners.delete(listener),
   }));
+  return (next: number) => {
+    current = next;
+    listeners.forEach((listener) => listener());
+  };
 }
