@@ -12,10 +12,10 @@ import {
 } from '@/lib/service-streets';
 import { useLegendChoice } from '@/lib/use-legend-choice';
 import { useMediaQuery } from '@/lib/use-media-query';
-import { LegendBand } from './legend-band';
 import { LegendButton } from './legend-button';
 import { LegendList } from './legend-list';
-import { StopSign } from './stop-sign';
+import { ServicesDetailPanel } from './services-detail-panel';
+import { Building } from './service-streets.buildings';
 
 interface Props {
   services: readonly Service[];
@@ -26,95 +26,11 @@ type Choice = ReturnType<typeof useLegendChoice>;
 const order: Category[] = ['transport', 'education', 'health', 'shops'];
 const columns = {
   gridTemplateColumns: [
-    bands[0].start * 100 + '%',
-    ...bands.map((band) => band.width * 100 + '%'),
+    '9.5rem',
+    ...bands.map((band) => `minmax(0, ${band.width * 100}fr)`),
   ].join(' '),
 };
 const tone = (category: Category) => 'var(--tone-' + category + ')';
-function Building({ service }: { service: Service }) {
-  switch (service.kind) {
-    case 'stop':
-      return (
-        <g stroke="none">
-          <StopSign x={48} y={90} scale={0.69} text={service.lines[0] ?? ''} />
-        </g>
-      );
-    case 'station':
-      return (
-        <>
-          <path d="M10 44H86V90H10Z" fill="currentColor" stroke="none" />
-          <path d="M6 44H90" strokeWidth="6" />
-          <text
-            x="48"
-            y="77"
-            textAnchor="middle"
-            stroke="none"
-            className="fill-surface-raised text-xl font-extrabold"
-          >
-            {service.lines[0]}
-          </text>
-        </>
-      );
-    case 'rail':
-      return (
-        <>
-          <path d="M28 44V18H68V44" fill="currentColor" />
-          <circle cx="48" cy="31" r="8" />
-          <path d="M4 44H92V90H4Z" />
-          <path d="M40 90V63H56V90" className="fill-foreground" />
-        </>
-      );
-    case 'school':
-    case 'health':
-    case 'shop':
-      return <Facade service={service} />;
-  }
-}
-function Facade({ service }: { service: Service }) {
-  return (
-    <>
-      <path d="M16 90V40H80V90Z" />
-      <path d="M40 90V66H56V90" className="fill-foreground" />
-      {service.kind !== 'shop' && (
-        <path
-          d="M22 50h12v13H22ZM62 50h12v13H62Z"
-          fill="currentColor"
-          stroke="none"
-        />
-      )}
-      {service.kind === 'school' && (
-        <path d="M8 40L48 12L88 40Z" fill="currentColor" />
-      )}
-      {service.kind === 'health' && (
-        <>
-          <rect
-            x="32"
-            y="8"
-            width="32"
-            height="32"
-            fill="currentColor"
-            stroke="none"
-          />
-          <path
-            d="M48 14V34M38 24H58"
-            strokeWidth="5"
-            className="stroke-surface-raised"
-          />
-        </>
-      )}
-      {service.kind === 'shop' &&
-        [12, 30, 48, 66].map((x) => (
-          <path
-            key={x}
-            d={'M' + x + ' 34h18v14q-9 12 -18 0Z'}
-            fill={x % 4 === 0 ? 'currentColor' : 'var(--surface-raised)'}
-            strokeWidth="2"
-          />
-        ))}
-    </>
-  );
-}
-
 function Stop({ service, choice }: { service: Service; choice: Choice }) {
   return (
     <div className="relative flex min-w-0 flex-1 flex-col items-center">
@@ -123,7 +39,7 @@ function Stop({ service, choice }: { service: Service; choice: Choice }) {
         width="96"
         height="90"
         viewBox="0 0 96 90"
-        className="fill-surface-raised stroke-foreground"
+        className="max-w-full fill-surface-raised stroke-foreground"
         strokeWidth="3"
         strokeLinejoin="round"
       >
@@ -278,11 +194,18 @@ export function ServiceStreets({ services, cable, notes = {} }: Props) {
   return (
     <div className="bg-surface-raised">
       {wide ? (
-        <>
-          <Streets services={sorted} notes={notes} choice={choice} />
-          <Underground cable={cable} choice={choice} />
-          <LegendBand {...selected} />
-        </>
+        <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <div className="min-w-0">
+            <Streets services={sorted} notes={notes} choice={choice} />
+            <Underground cable={cable} choice={choice} />
+          </div>
+          <ServicesDetailPanel
+            key={selected.id}
+            name={selected.name}
+            value={selected.value}
+            explanation={selected.explanation}
+          />
+        </div>
       ) : (
         <>
           <LegendList
