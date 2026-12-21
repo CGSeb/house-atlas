@@ -12,7 +12,7 @@ Chaque fois que le nom « House Atlas » apparaît dans un en-tête, la petite m
 - La [fiche habitation](fiche-habitation.md) garde cet en-tête pendant le chargement, sur « Adresse introuvable » et sur « Informations indisponibles pour le moment ». Une fois chargée, elle le remplace par son propre en-tête avec l'adresse et son résumé. Les pages quartier et commune gardent l'en-tête commun.
 - Sur l'[accueil](accueil.md), l'en-tête ne répète pas la recherche, déjà en grand dans la page : il garde la marque et « Carte ».
 - Sur la carte, le lien « Carte » est marqué comme page actuelle, pour les lecteurs d'écran comme à l'écran ; il ne l'est sur aucune autre page.
-- Sur téléphone (moins de 720 px de large), l'en-tête garde la marque et « Carte », et remplace le champ par un bouton loupe « Rechercher une adresse ». Ce bouton ouvre la recherche en plein écran ; Échap ou « Fermer » la referme et rend le focus à la loupe.
+- Sur téléphone (moins de 720 px de large), l'en-tête garde la marque et « Carte », et remplace le champ par un bouton loupe « Rechercher une adresse ». Ce bouton ouvre la recherche en plein écran ; Échap ou « Fermer » la referme et rend le focus à la loupe. Ce plein écran concerne l'en-tête commun : une [fiche habitation](fiche-habitation.md) chargée, elle, ouvre sa recherche dans son propre en-tête, à toutes les largeurs.
 - Sur la carte, choisir une adresse dans la recherche centre la carte sur elle (voir [Recherche d'adresse](recherche-adresse.md)). Sur toute autre page, cela ouvre la [fiche de l'adresse](fiche-habitation.md).
 
 ## Pied de page

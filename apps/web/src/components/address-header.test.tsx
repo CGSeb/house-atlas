@@ -1,21 +1,12 @@
-import type { AddressSuggestion } from '@house-atlas/shared';
 import {
   cleanup,
   fireEvent,
   render,
   screen,
-  waitFor,
   within,
 } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useOpenDwelling } from '@/lib/use-open-dwelling';
+import { afterEach, describe, expect, it } from 'vitest';
 import { AddressHeader, type SummaryPiece } from './address-header';
-
-const push = vi.hoisted(() => vi.fn<(href: string) => void>());
-
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push }),
-}));
 
 const ADDRESS = '18 Rue Floréal, 31130 Balma';
 const POSITION = { latitude: 43.61436, longitude: 1.49562 };
@@ -25,14 +16,6 @@ const FULL_SUMMARY: SummaryPiece[] = [
   { lead: 'quartier ', text: 'Le Château', href: '/quartiers/310440104' },
   { text: 'Balma', href: '/communes/31044' },
 ];
-
-const SUGGESTION: AddressSuggestion = {
-  id: '31044_1490_00014',
-  label: '14 Rue Floréal, 31130 Balma',
-  rnbId: '1K3ZEF251TEQ',
-  longitude: 1.495622,
-  latitude: 43.614343,
-};
 
 function renderHeader(summary: readonly SummaryPiece[] = FULL_SUMMARY) {
   return render(
@@ -45,25 +28,6 @@ function renderHeader(summary: readonly SummaryPiece[] = FULL_SUMMARY) {
   );
 }
 
-function OpeningHeader() {
-  return (
-    <AddressHeader
-      address={ADDRESS}
-      summary={FULL_SUMMARY}
-      position={POSITION}
-      onSelectAddress={useOpenDwelling()}
-    />
-  );
-}
-
-function openSearch(): HTMLElement {
-  const opener = screen.getByRole('button', {
-    name: 'Rechercher une adresse',
-  });
-  fireEvent.click(opener);
-  return opener;
-}
-
 function stubClipboard(writeText: () => Promise<void>): void {
   Object.defineProperty(navigator, 'clipboard', {
     value: { writeText },
@@ -71,11 +35,13 @@ function stubClipboard(writeText: () => Promise<void>): void {
   });
 }
 
+function field(): HTMLInputElement {
+  return screen.getByRole<HTMLInputElement>('searchbox');
+}
+
 describe('AddressHeader', () => {
   afterEach(() => {
     cleanup();
-    vi.unstubAllGlobals();
-    push.mockReset();
   });
 
   it('titles the page with the address', () => {
@@ -171,59 +137,10 @@ describe('AddressHeader', () => {
     expect(actions?.className).not.toMatch(/row-start/);
   });
 
-  it('opens the full screen search from the magnifier, with its field at most 520 px wide', () => {
+  it('keeps the closed field out of the keyboard path', () => {
     renderHeader();
 
-    const opener = openSearch();
-
-    const dialog = screen.getByRole('dialog', {
-      name: 'Rechercher une adresse',
-    });
-    const field = within(dialog).getByRole('searchbox');
-    expect(opener.getAttribute('aria-expanded')).toBe('true');
-    expect(document.activeElement).toBe(field);
-    expect(field.closest('.max-w-\\[520px\\]')).not.toBeNull();
-  });
-
-  it('closes the search with Fermer and gives the focus back to the magnifier', () => {
-    renderHeader();
-    const opener = openSearch();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
-
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(document.activeElement).toBe(opener);
-  });
-
-  it('closes the search with Escape and gives the focus back to the magnifier', () => {
-    renderHeader();
-    const opener = openSearch();
-
-    fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'Escape' });
-
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(document.activeElement).toBe(opener);
-  });
-
-  it('closes the search and opens the sheet of the chosen address', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi
-        .fn<typeof fetch>()
-        .mockResolvedValue(Response.json({ suggestions: [SUGGESTION] })),
-    );
-    render(<OpeningHeader />);
-    openSearch();
-
-    fireEvent.change(screen.getByRole('searchbox'), {
-      target: { value: '14 rue floréal' },
-    });
-    fireEvent.click(
-      await screen.findByRole('button', { name: SUGGESTION.label }),
-    );
-
-    expect(push).toHaveBeenCalledWith('/habitations/31044_1490_00014');
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(field().closest('[inert]')).not.toBeNull();
   });
 
   it('keeps the copy of the link and its messages', async () => {

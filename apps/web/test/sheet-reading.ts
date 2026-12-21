@@ -1,7 +1,8 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 
 export const headLine = (): string | null | undefined =>
-  screen.getByRole('heading', { level: 1 }).nextElementSibling?.textContent;
+  screen.getByRole('heading', { level: 1 }).parentElement?.nextElementSibling
+    ?.textContent;
 
 export function firstPanel(): HTMLElement {
   const panel = document.getElementById('maison-panel');
