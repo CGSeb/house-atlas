@@ -155,3 +155,44 @@ it('lays out five services per band in successive rows on a wide screen', () => 
   fireEvent.click(screen.getByRole('button', { name: 'Internet Fibre' }));
   expect(screen.getByText('Sous la rue')).toBeDefined();
 });
+
+it('shows the chosen detail once in the side panel, by mouse and by keyboard', () => {
+  render(<ServiceStreets services={services} cable={cable} notes={notes} />);
+  expect(screen.getAllByText('Courrier')).toHaveLength(1);
+  const gare = screen.getByRole('button', { name: /Gare/ });
+  gare.focus();
+  fireEvent.click(document.activeElement ?? document.body);
+  expect(document.activeElement).toBe(gare);
+  expect(screen.getAllByText('En train')).toHaveLength(1);
+  expect(screen.getByRole('status').textContent).toBe('Gare centrale : 1,5 km');
+  fireEvent.click(gare);
+  expect(screen.getByRole('status').textContent).toBe('Gare centrale : 1,5 km');
+});
+
+it('keeps an explicit choice when the width changes', () => {
+  render(<ServiceStreets services={services} cable={cable} notes={notes} />);
+  fireEvent.click(screen.getByRole('button', { name: /Gare/ }));
+  resize(false);
+  expect(screen.getByRole('button', { pressed: true }).textContent).toContain(
+    'Gare centrale',
+  );
+  expect(screen.getAllByText('En train')).toHaveLength(1);
+  resize(true);
+  expect(screen.getByRole('button', { pressed: true }).textContent).toContain(
+    'Gare',
+  );
+  expect(screen.getAllByText('En train')).toHaveLength(1);
+});
+
+it('puts the Internet detail in the panel when no street is drawn', () => {
+  render(<ServiceStreets services={[]} cable={{ ...cable, dashed: false }} />);
+  expect(screen.getAllByText('Sous la rue')).toHaveLength(1);
+});
+
+it('presents a new choice from the beginning of the detail', () => {
+  render(<ServiceStreets services={services} cable={cable} notes={notes} />);
+  expect(screen.getByLabelText('Détail du service choisi').tabIndex).toBe(0);
+  screen.getByLabelText('Détail du service choisi').scrollTop = 120;
+  fireEvent.click(screen.getByRole('button', { name: /Gare/ }));
+  expect(screen.getByLabelText('Détail du service choisi').scrollTop).toBe(0);
+});

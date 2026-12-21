@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import {
   type SheetEntry,
@@ -25,6 +26,21 @@ export function SheetLayout({ header, tabs }: SheetLayoutProps) {
     tabs.map(({ id }) => id),
     tabId,
   );
+  useEffect(() => {
+    const bar = barRef.current;
+    if (bar === null) return;
+    const measure = (): void => {
+      document.documentElement.style.setProperty(
+        '--sheet-tabs-height',
+        `${bar.offsetHeight}px`,
+      );
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [barRef]);
   return (
     <main ref={mainRef} className="w-full flex-1 pb-6">
       <div className={`${SHEET_COLUMN} space-y-6 py-6`}>{header}</div>
