@@ -207,7 +207,18 @@ describe('HousingProfile', () => {
     );
   });
 
-  it('names the area in its insufficient and its precise-estimate sentences', () => {
+  it('names the area in its insufficient sentence, at every scale', () => {
+    render(
+      <HousingProfile
+        housing={{ status: 'insufficient' }}
+        subject="neighbourhood"
+      />,
+    );
+    expect(block().textContent).toContain(
+      'Données insuffisantes : moins de 30 résidences principales dans ce quartier.',
+    );
+
+    cleanup();
     render(
       <HousingProfile housing={{ status: 'insufficient' }} subject="commune" />,
     );
@@ -216,6 +227,17 @@ describe('HousingProfile', () => {
     );
     expect(block('commune').textContent).toContain(
       'Source : Insee, recensement de la population 2023.',
+    );
+
+    cleanup();
+    render(
+      <HousingProfile
+        housing={{ status: 'insufficient' }}
+        subject="commune-split"
+      />,
+    );
+    expect(block('commune-split').textContent).toContain(
+      'Données insuffisantes : moins de 30 résidences principales dans cette commune.',
     );
   });
 });
