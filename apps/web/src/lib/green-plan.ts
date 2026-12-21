@@ -3,6 +3,7 @@ import type {
   LayerSpecification,
   TransformStyleFunction,
 } from 'maplibre-gl';
+import { INK_COLOR } from '@/lib/map-colors';
 
 export const PLAN_COLORS = {
   ground: '#bcd3a6',
@@ -109,3 +110,29 @@ export const onGreenPlan: TransformStyleFunction = (_previous, next) => ({
     ...next.layers.flatMap(recolored),
   ],
 });
+
+export const onFrancePlan: TransformStyleFunction = (previous, next) => {
+  const plan = onGreenPlan(previous, next);
+  return {
+    ...plan,
+    sources: {
+      ...plan.sources,
+      'france-mask': {
+        type: 'geojson',
+        data: '/france-mask.geojson',
+        attribution:
+          '<a href="https://www.data.gouv.fr/datasets/contours-france/">Contours France</a> © La Manufacture des lamas, d’après Admin Express (IGN)',
+      },
+    },
+    layers: [
+      ...plan.layers.filter((layer) => layer.type !== 'symbol'),
+      {
+        id: 'france-mask',
+        type: 'fill',
+        source: 'france-mask',
+        paint: { 'fill-color': INK_COLOR, 'fill-opacity': 0.24 },
+      },
+      ...plan.layers.filter((layer) => layer.type === 'symbol'),
+    ],
+  };
+};

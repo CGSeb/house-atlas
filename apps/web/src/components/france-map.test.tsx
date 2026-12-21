@@ -8,12 +8,7 @@ import {
 } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  emit,
-  fake,
-  resetFake,
-  GREEN_IGN_PLAN,
-} from '../../test/maplibre-fake';
+import { emit, fake, resetFake, greenIgnPlan } from '../../test/maplibre-fake';
 import { layerFilter, readFilters } from '@/lib/map-filters';
 import { FranceMap } from './france-map';
 
@@ -150,7 +145,14 @@ describe('FranceMap', () => {
 
   it('paints the IGN plan on green ground, so a missing tile shows the ground', () => {
     render(<FranceMap />);
-    expect(fake.drawnStyles).toEqual(GREEN_IGN_PLAN);
+    expect(fake.drawnStyles).toEqual(
+      greenIgnPlan({
+        id: 'france-mask',
+        type: 'fill',
+        source: 'france-mask',
+        paint: { 'fill-color': '#1c2b30', 'fill-opacity': 0.24 },
+      }),
+    );
   });
 
   it('keeps the position in the URL', () => {
