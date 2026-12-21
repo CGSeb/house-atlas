@@ -29,6 +29,15 @@ const rowTexts = (container: HTMLElement): string[] =>
 const pastille = (container: HTMLElement, number: string): HTMLElement =>
   within(container).getByText(number, { selector: 'button' });
 
+const LOADED_ROWS = [
+  '1 Prix d’une maison 3 960 € le m²',
+  '2 Prix d’un appartement 3 380 € le m²',
+];
+const MAISON_EXPLANATION =
+  'Prix médian de 65 ventes de maisons du quartier, de 2021 à 2025.';
+const APPARTEMENT_EXPLANATION =
+  'Prix médian de 145 ventes d’appartements du quartier, de 2021 à 2025.';
+
 describe('Quartier numbered price legends', () => {
   afterEach(() => {
     cleanup();
@@ -78,12 +87,8 @@ describe('Quartier numbered price legends', () => {
     renderInQuartier();
 
     await waitFor(() => {
-      expect(rows(block()).length).toBe(2);
+      expect(rowTexts(block())).toEqual(LOADED_ROWS);
     });
-    expect(rowTexts(block())).toEqual([
-      '1 Prix d’une maison 3 960 € le m²',
-      '2 Prix d’un appartement 3 380 € le m²',
-    ]);
     for (const number of ['1', '2']) {
       const dot = pastille(block(), number);
       expect(dot.tabIndex).toBe(-1);
@@ -97,14 +102,9 @@ describe('Quartier numbered price legends', () => {
     renderInQuartier();
 
     await waitFor(() => {
-      expect(rows(block()).length).toBe(2);
+      expect(rowTexts(block())).toEqual(LOADED_ROWS);
     });
     fireEvent.click(pastille(block(), '2'));
-
-    expect(rowTexts(block())).toEqual([
-      '1 Prix d’une maison 3 960 € le m²',
-      '2 Prix d’un appartement 3 380 € le m²',
-    ]);
     expect(
       within(block())
         .getByRole('button', { name: /^2 Prix d’un appartement/ })
@@ -123,7 +123,7 @@ describe('Quartier numbered price legends', () => {
     renderInQuartier();
 
     await waitFor(() => {
-      expect(rows(block()).length).toBe(2);
+      expect(rowTexts(block())).toEqual(LOADED_ROWS);
     });
     const row = within(block()).getByRole('button', {
       name: /^2 Prix d’un appartement/,
@@ -146,27 +146,16 @@ describe('Quartier numbered price legends', () => {
     renderInQuartier();
 
     await waitFor(() => {
-      expect(rows(block()).length).toBe(2);
+      expect(within(block()).getByText(MAISON_EXPLANATION)).toBeDefined();
     });
-    expect(
-      within(block()).getByText(
-        'Prix médian de 65 ventes de maisons du quartier, de 2021 à 2025.',
-      ),
-    ).toBeDefined();
     fireEvent.click(
       within(block()).getByRole('button', { name: /^2 Prix d’un appartement/ }),
     );
 
-    expect(
-      within(block()).queryByText(
-        'Prix médian de 65 ventes de maisons du quartier, de 2021 à 2025.',
-      ),
-    ).toBeNull();
-    expect(
-      within(block()).getByText(
-        'Prix médian de 145 ventes d’appartements du quartier, de 2021 à 2025.',
-      ),
-    ).toBeDefined();
+    await waitFor(() => {
+      expect(within(block()).queryByText(MAISON_EXPLANATION)).toBeNull();
+      expect(within(block()).getByText(APPARTEMENT_EXPLANATION)).toBeDefined();
+    });
   });
 
   it('keeps the choice across the 960 px line', async () => {
@@ -215,6 +204,50 @@ describe('Quartier numbered price legends', () => {
         .getByRole('button', { name: /^2 Prix d’un appartement/ })
         .getAttribute('aria-pressed'),
     ).toBe('true');
+  });
+
+  it('keeps the choice when the prices arrive', async () => {
+    stubWidth(1280);
+    stubSheetApi();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const answered = globalThis.fetch;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>((url, init) =>
+        typeof url === 'string' && url.endsWith('/prices')
+          ? gate.then(() => answered(url, init))
+          : answered(url, init),
+      ),
+    );
+    renderInQuartier();
+
+    await waitFor(() => {
+      expect(rowTexts(block())).toEqual([
+        '1 Prix d’une maison …',
+        '2 Prix d’un appartement …',
+      ]);
+    });
+    fireEvent.click(
+      within(block()).getByRole('button', { name: /^2 Prix d’un appartement/ }),
+    );
+    release();
+
+    await waitFor(() => {
+      expect(rowTexts(block())).toEqual(LOADED_ROWS);
+    });
+    expect(
+      within(block())
+        .getByRole('button', { name: /^2 Prix d’un appartement/ })
+        .getAttribute('aria-pressed'),
+    ).toBe('true');
+    expect(
+      within(block())
+        .getByRole('button', { name: /^1 Prix d’une maison/ })
+        .getAttribute('aria-pressed'),
+    ).toBe('false');
   });
 
   it('keeps the choice when the contour arrives', async () => {
