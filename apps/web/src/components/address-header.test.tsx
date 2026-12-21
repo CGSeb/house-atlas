@@ -92,6 +92,7 @@ describe('AddressHeader', () => {
     const home = screen.getByRole('link', { name: 'House Atlas, accueil' });
     expect(home.getAttribute('href')).toBe('/');
     expect(home.textContent).toBe('House Atlas');
+    expect(within(home).getByAltText('').getAttribute('src')).toBe('/icon.svg');
   });
 
   it('leads to the map at the address from the primary button', () => {

@@ -46,9 +46,9 @@ describe('SiteHeader', () => {
   it('links the brand to the home page and Carte to the map page', () => {
     render(<SiteHeader onSelectAddress={selectSpy()} />);
 
-    expect(
-      screen.getByRole('link', { name: 'House Atlas' }).getAttribute('href'),
-    ).toBe('/');
+    const home = screen.getByRole('link', { name: 'House Atlas' });
+    expect(home.getAttribute('href')).toBe('/');
+    expect(within(home).getByAltText('').getAttribute('src')).toBe('/icon.svg');
     expect(
       screen.getByRole('link', { name: 'Carte' }).getAttribute('href'),
     ).toBe('/carte');
