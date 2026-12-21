@@ -7,6 +7,7 @@ import { Fragment } from 'react';
 import { Button, buttonStyle } from '@/components/button';
 import { CopyLinkButton } from '@/components/copy-link-button';
 import { SearchOverlay } from '@/components/search-overlay';
+import { SiteBrand } from '@/components/site-brand';
 import { mapHrefAt } from '@/lib/map-url';
 import { useSearchOverlay } from '@/lib/use-search-overlay';
 
@@ -31,8 +32,8 @@ function Brand() {
       className="col-start-1 row-start-1 inline-flex size-10 items-center justify-center rounded-md text-foreground no-underline focus-visible:outline-2 focus-visible:outline-accent min-[960px]:h-auto min-[960px]:w-auto min-[960px]:self-stretch min-[960px]:rounded-none min-[960px]:border-r min-[960px]:border-border min-[960px]:pr-6"
     >
       <ChevronLeft aria-hidden className="size-6 min-[960px]:hidden" />
-      <span className="hidden text-lg font-extrabold whitespace-nowrap min-[960px]:inline">
-        House Atlas
+      <span className="hidden font-extrabold min-[960px]:inline">
+        <SiteBrand />
       </span>
     </Link>
   );

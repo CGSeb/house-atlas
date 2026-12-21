@@ -6,6 +6,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/button';
 import { SearchOverlay, type SearchPrefill } from '@/components/search-overlay';
+import { SiteBrand } from '@/components/site-brand';
 import { MAP_PATH } from '@/lib/map-url';
 import { useSearchOverlay } from '@/lib/use-search-overlay';
 
@@ -18,11 +19,8 @@ interface SiteHeaderProps {
 
 function Brand({ asHeading }: { asHeading: boolean }) {
   const link = (
-    <Link
-      href="/"
-      className="text-lg font-extrabold whitespace-nowrap text-foreground no-underline"
-    >
-      House Atlas
+    <Link href="/" className="font-extrabold text-foreground no-underline">
+      <SiteBrand />
     </Link>
   );
   return asHeading ? <h1 className="contents">{link}</h1> : link;

@@ -22,6 +22,19 @@ vi.mock('next/font/google', () => ({ Bricolage_Grotesque: loadFont }));
 const { default: RootLayout } = await import('./layout');
 const fontCalls = [...loadFont.mock.calls];
 
+it('uses the sky, ink and roof colours of the house in the tab icon', () => {
+  const icon = readFileSync(
+    join(import.meta.dirname, '../../public/icon.svg'),
+    'utf8',
+  );
+  const css = readFileSync(join(import.meta.dirname, 'globals.css'), 'utf8');
+
+  for (const token of ['sky', 'foreground', 'roof']) {
+    const colour = new RegExp(`--${token}: (#[a-f0-9]+);`).exec(css)?.[1];
+    expect(icon).toContain(`fill="${colour}"`);
+  }
+});
+
 describe('the site font', () => {
   it('serves Bricolage Grotesque in 400, 600 and 800 through next/font', () => {
     expect(fontCalls).toEqual([

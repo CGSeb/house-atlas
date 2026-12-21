@@ -2,7 +2,11 @@
 
 Sur toutes les pages, on reconnaît le même site : mêmes couleurs, mêmes façons de montrer un chiffre, une alerte ou une source. Aucune information technique qui ne concerne pas l'utilisateur n'est affichée.
 
+Dans l'onglet du navigateur, un H sous un toit rouge sur fond bleu ciel permet de repérer House Atlas parmi les pages ouvertes.
+
 ## En-tête
+
+Chaque fois que le nom « House Atlas » apparaît dans un en-tête, la petite maison de l'onglet se trouve à sa gauche. Un clic sur la maison ou sur le nom ramène à l'accueil.
 
 - L'en-tête commun montre la marque « House Atlas », qui ramène à l'accueil, le champ « Rechercher une adresse » et un lien « Carte ».
 - La [fiche habitation](fiche-habitation.md) garde cet en-tête pendant le chargement, sur « Adresse introuvable » et sur « Informations indisponibles pour le moment ». Une fois chargée, elle le remplace par son propre en-tête avec l'adresse et son résumé. Les pages quartier et commune gardent l'en-tête commun.
