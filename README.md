@@ -25,5 +25,6 @@ Le projet démarre à **Balma et Pechbusque**, en Haute-Garonne. Les données fo
 House Atlas croise notamment la Base Adresse Nationale, la Base de données nationale des bâtiments, les diagnostics de performance énergétique et les données de ventes immobilières. Chaque information est accompagnée de sa source. Lorsqu’une donnée manque ou qu’un chiffre est trop incertain, la fiche le signale. Les dessins illustrent les rubriques et ne reproduisent pas les plans réels des logements.
 
 - [Vision du projet](docs/product/vision.md)
+- [Décisions d’architecture (ADR) et tickets associés](docs/adr/README.md)
 - [Inventaire des sources et de leurs limites](research/docs/recherche-sources-de-donnees.md)
 - [Guide technique et commandes de développement](docs/developpement.md)
