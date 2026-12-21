@@ -11,7 +11,7 @@ import {
 import { DwellingSheet } from './dwelling-sheet';
 
 const sentence = () =>
-  screen.getByRole('heading', { level: 1 }).nextElementSibling;
+  screen.getByRole('heading', { level: 1 }).parentElement?.nextElementSibling;
 
 describe('DwellingSheet header', () => {
   afterEach(() => {
@@ -92,7 +92,7 @@ describe('DwellingSheet header', () => {
 
     const title = screen.getByRole('heading', { level: 1 });
     expect(title.textContent).toBe('18 Rue Floréal');
-    expect(title.nextElementSibling?.textContent).toBe(
+    expect(title.parentElement?.nextElementSibling?.textContent).toBe(
       'Maison de 79 m², construite en 2000, quartier Le Château, Balma',
     );
   });
@@ -133,7 +133,8 @@ describe('DwellingSheet header', () => {
     render(<DwellingSheet dwelling={{ ...gerardPhilipe, iris: null }} />);
 
     expect(
-      screen.getByRole('heading', { level: 1 }).nextElementSibling?.textContent,
+      screen.getByRole('heading', { level: 1 }).parentElement
+        ?.nextElementSibling?.textContent,
     ).toBe('Maison de 70 m², construite en 1962, Balma');
   });
 
