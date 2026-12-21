@@ -115,6 +115,7 @@ it('reports one line per unusable zone in code order and stores none of them', a
       '310440103;19500;25980;33070;0',
       '310440104;33070;25980;19500;0',
       '310440105;19500;25980;33070;0',
+      '310440106;33070;ns;19500;0',
       '315550101;bad;bad;bad;0',
     ].join('\n'),
     [comHeader, '31044;12.5;28580;38470', '31411;0;s;s'].join('\n'),
@@ -128,8 +129,14 @@ it('reports one line per unusable zone in code order and stores none of them', a
     },
   ]);
   expect(warnings).toEqual(
-    ['31044', '310440101', '310440102', '310440103', '310440104', '31411'].map(
-      (code) => `filosofi: unusable living standard row "${code}"`,
-    ),
+    [
+      '31044',
+      '310440101',
+      '310440102',
+      '310440103',
+      '310440104',
+      '310440106',
+      '31411',
+    ].map((code) => `filosofi: unusable living standard row "${code}"`),
   );
 });

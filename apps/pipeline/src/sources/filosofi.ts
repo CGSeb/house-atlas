@@ -60,7 +60,8 @@ function zones(irisFile: string, comFile: string): string {
       min(q1) AS q1, min(med) AS med, min(q3) AS q3,
       bool_and(values_ok) AS values_ok,
       bool_and((q1 IS NULL OR med IS NULL OR q1 <= med)
-        AND (med IS NULL OR q3 IS NULL OR med <= q3)) AS ordered
+        AND (med IS NULL OR q3 IS NULL OR med <= q3)
+        AND (q1 IS NULL OR q3 IS NULL OR q1 <= q3)) AS ordered
     FROM raw GROUP BY code
   )`;
 }
