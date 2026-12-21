@@ -72,7 +72,7 @@ En bas du texte, une phrase donne le prix médian au m² des maisons ou des appa
 
 La maison ou L’immeuble, Énergie, Bâtiment, Rénovation, Copropriété, Services, Risques, Quartier, Références : l'ordre des onglets. Sans quartier connu, le bloc Quartier et son onglet n'apparaissent pas.
 
-Dans chaque bloc, chaque information est une carte, sauf le premier onglet en coupe et les onglets Énergie, Rénovation, Copropriété et Services, en dessins légendés et en colonnes : une icône, son libellé, la valeur en grand et, au besoin, une ligne de détail. Les cartes sont regroupées sous des titres de catégorie. Chaque bloc a sa couleur quand il montre des cartes : énergie en vert, bâtiment et copropriété en sarcelle. L'onglet Services colore ses rues par groupe : transports en bleu, éducation en violet, santé en rose, commerces en ambre. La couleur ne porte jamais seule une information : l'icône, le titre et le texte la doublent. Sur téléphone, les cartes passent sur une colonne, l'icône à gauche.
+Dans chaque bloc, chaque information est une carte, sauf le premier onglet en coupe et les onglets Énergie, Rénovation, Copropriété, Services et Risques, en dessins légendés et en colonnes : une icône, son libellé, la valeur en grand et, au besoin, une ligne de détail. Les cartes sont regroupées sous des titres de catégorie. Chaque bloc a sa couleur quand il montre des cartes : énergie en vert, bâtiment et copropriété en sarcelle. L'onglet Services colore ses rues par groupe : transports en bleu, éducation en violet, santé en rose, commerces en ambre. La couleur ne porte jamais seule une information : l'icône, le titre et le texte la doublent. Sur téléphone, les cartes passent sur une colonne, l'icône à gauche.
 
 Chaque bloc se termine par sa source, repliée sur une ligne avec sa date (« Source : Géorisques · 20/11/2026 ») ; un clic la déplie en entier (« Géorisques (BRGM, ministère de la Transition écologique), données récupérées le 20/11/2026 »).
 
@@ -202,7 +202,7 @@ Sans bâtiment rattaché ou sans données de la BDNB, aucun dessin : le message 
 ### Services et risques
 
 - Le bloc « Services » montre les [services à proximité](services-proximite.md) le long de rues, et la connexion de l'adresse sur le câble sous ces rues. Sources : « ARCEP, BPE (Insee), Éducation nationale, Tisséo », dépliées en deux lignes, chacune avec sa date : « Ma connexion internet (ARCEP), situation au 30 septembre 2026 », puis « Base permanente des équipements 2025 (Insee), Annuaire de l'éducation (ministère de l'Éducation nationale), réseau Tisséo (licence ODbL) ». La source est la même quand l'adresse est inconnue de l'ARCEP.
-- Le bloc [Risques](risques-adresse.md). Source : « Géorisques ».
+- Le bloc [Risques](risques-adresse.md) montre une coupe de la maison ou de l’immeuble : les argiles à l’adresse, d’un côté ; les risques recensés, le radon et la sismicité de la commune, de l’autre. Sous le dessin, ce qui ne tient pas dans le dessin, les arrêtés de catastrophe naturelle depuis 1982 et les plans de prévention, puis l’avertissement et le lien vers le rapport Géorisques de l’adresse. Source : « Géorisques ».
 
 #### Internet
 

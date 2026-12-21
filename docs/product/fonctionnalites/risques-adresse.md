@@ -1,49 +1,41 @@
 # Risques de l'adresse
 
-Depuis la fiche d'une habitation, je sais à quels risques elle est exposée et ce que sa commune a déjà subi, en distinguant ce qui est connu à l'adresse de ce qui ne l'est qu'à la commune.
+Depuis la fiche d'une habitation, je sais d'un coup d'œil ce qui est connu à mon adresse et ce qui ne l'est que pour sa commune : les deux échelles sont séparées par leur place dans le dessin.
 
 ## Le bloc « Risques »
 
-Le bloc se trouve sur la [fiche habitation](fiche-habitation.md). Ses parties suivent cet ordre. Chaque partie dit son échelle : « à l'adresse » pour les argiles, « de la commune » ou « pour la commune » pour tout le reste.
+Le bloc se trouve sur la [fiche habitation](fiche-habitation.md), en dessin en coupe, comme les onglets Énergie, Rénovation, Copropriété et Services. Les légendes du dessin sont groupées sous deux intitulés en vrai texte : « Ce qu'on sait à l'adresse » à gauche, « Ce qu'on sait pour la commune » à droite. Sur téléphone, la liste numérotée est coupée de la même façon par « À l'adresse » puis « Dans la commune ». Le dessin s'affiche aussi sans bâtiment rattaché.
 
-- Les argiles, la sismicité et le radon sont trois cartes : une icône, le libellé (« Argiles, à l'adresse », « Sismicité de la commune », « Potentiel radon de la commune »), la valeur en grand et son explication. La carte argiles prend la couleur d'alerte, avec une icône d'alerte, quand l'exposition est forte.
-- Les risques recensés suivent en liste.
-- Les plans de prévention et les arrêtés de catastrophe naturelle sont repliés sous « Plans de prévention et catastrophes naturelles (2 plans, 24 arrêtés) », qui compte les plans et tous les arrêtés ; un clic les déplie.
+- **Argiles**, à l'adresse : la première légende, choisie à l'ouverture. Valeur : « Exposition forte », « Exposition moyenne », « Exposition faible » ou « Aucune zone cartographiée ». Des fissures apparaissent sur le dessin pour une exposition moyenne ou forte.
+- Dans le groupe de la commune, dans l'ordre : les **risques recensés**, naturels puis technologiques, au plus quatre ; **Radon** ; **Sismicité**.
+- Aucune légende ne change de couleur selon la gravité.
 
-| Partie                  | Exemple                                                                                             | Explication affichée                                                                                                                                                              |
-| ----------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Argiles                 | « Exposition forte » (ou moyenne, faible)                                                           | « Un sol argileux gonfle quand il est humide et se rétracte quand il sèche, ce qui peut fissurer les maisons. »                                                                   |
-| Sismicité               | « Zone 1 – très faible » (jusqu'à 5 – forte)                                                        | « La France est découpée en 5 zones de sismicité, qui fixent les règles de construction parasismique. »                                                                           |
-| Radon                   | « 1 – faible » (jusqu'à 3 – significatif)                                                           | « Le radon est un gaz radioactif naturel qui sort du sol et peut s'accumuler dans les bâtiments. »                                                                                |
-| Risques recensés        | « Inondation : par une crue à débordement lent de cours d'eau, par remontées de nappes naturelles » | —                                                                                                                                                                                 |
-| Plans de prévention     | « PPR Hers-Mort aval – Inondation – approuvé le 09/11/2007 »                                        | « Un plan de prévention des risques (PPR) délimite les zones exposées et y fixe des règles de construction. »                                                                     |
-| Catastrophes naturelles | « Sécheresse : 13 arrêtés, le dernier publié le 10/06/2023 »                                        | « Un arrêté de catastrophe naturelle reconnaît qu'un événement a causé des dégâts exceptionnels dans la commune ; il permet aux sinistrés d'être indemnisés par leur assurance. » |
+| Légende                         | Valeur                                                                                             | Explication                                                                                                                                                                                                                                |
+| ------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Argiles                         | « Exposition forte », « Exposition moyenne », « Exposition faible », « Aucune zone cartographiée » | « Un sol argileux gonfle quand il est humide et se rétracte quand il sèche, ce qui peut fissurer les maisons. » ; hors zone, la phrase « Aucune zone d'exposition cartographiée à l'adresse. » la précède.                                 |
+| Risques recensés                | le nom du risque, valeur « Risque recensé »                                                        | ses sous-types, séparés par des virgules, majuscule au premier seulement, puis « Risque recensé pour la commune. Cette source ne dit pas s'il concerne l'adresse. »                                                                        |
+| Radon                           | « 1, faible », « 2, faible avec des facteurs aggravants », « 3, significatif », « Non renseigné »  | « Le radon est un gaz radioactif naturel qui sort du sol et peut s'accumuler dans les bâtiments. » ; pour la classe 2, la phrase « Potentiel faible, avec des facteurs qui peuvent faciliter son arrivée dans les bâtiments. » la précède. |
+| Sismicité                       | « Zone 1, très faible » à « Zone 5, forte », « Non renseignée »                                    | « La France est découpée en 5 zones de sismicité, qui fixent les règles de construction parasismique. »                                                                                                                                    |
+| Risques recensés (aucun risque) | une seule légende, valeur « Aucun »                                                                | « Aucun risque naturel recensé pour la commune. Aucun risque technologique recensé pour la commune. »                                                                                                                                      |
+
+## Sous la bande
+
+Sous le dessin, trois parties : sur grand écran trois colonnes, sous 960 px trois lignes qui se déplient, fermées à l'ouverture et indépendantes.
+
+- **Ce qui ne tient pas dans le dessin** : une colonne « Autres risques recensés » au-delà de quatre risques, avec leurs sous-types ; sinon une colonne « Risques recensés », seulement quand une seule des deux listes est vide. La phrase de la liste vide vient en dernier (« Aucun risque technologique recensé pour la commune. »). Une partie vide montre sa phrase sans se déplier.
+- **Catastrophes naturelles** : une colonne « 24 arrêtés de catastrophe naturelle à Balma depuis 1982 » (« 1 arrêté… »), la phrase qui explique un arrêté, puis les briques, une ligne par type dans l'ordre actuel, avec « le dernier en 2023 » (« en 1999 » pour un seul). Sans arrêté : « Catastrophes naturelles à Balma », puis « Aucun arrêté de catastrophe naturelle publié pour la commune ». Sur téléphone, la ligne se déplie sous « Catastrophes naturelles à Balma depuis 1982 », avec le nombre d'arrêtés.
+- **Plans de prévention** : l'explication du PPR, puis les plans comme aujourd'hui (nom, risques, état), ou « Aucun plan de prévention des risques pour la commune ». Sur téléphone, la ligne se déplie sous « Plans de prévention », avec le nombre de plans.
+- Dessous, dans les deux formats : l'avertissement « Ces informations ne remplacent pas l'état des risques obligatoire lors d'une vente ou d'une location. », le lien « Voir le rapport Géorisques de cette adresse (nouvel onglet) » et la source « Géorisques ».
+
+Le nom de la commune des titres est celui du quartier de l'adresse, sinon celui qui suit le code postal dans son libellé ; sans nom, « dans la commune ».
 
 ## Règles
 
 - **Argiles** : l'exposition est celle de la zone cartographiée par le BRGM qui contient l'adresse ; si plusieurs zones la contiennent, la plus forte.
-- **Radon** : la classe 2 se lit « faible, avec des facteurs qui peuvent faciliter son arrivée dans les bâtiments ».
-- **Risques recensés** : deux listes, « Risques naturels » et « Risques technologiques », une ligne par famille de risque. Une famille qui a des sous-types les donne après deux-points, en minuscules. Le séisme et le radon n'y figurent pas, puisqu'ils ont leur propre ligne. Les risques technologiques non classés s'affichent en dernier, « Autre risque ».
+- **Risques recensés** : les deux listes, naturels puis technologiques, ne donnent au dessin que leurs quatre premiers ; le reste passe sous « Autres risques recensés ». Le séisme et le radon n'y figurent pas, puisqu'ils ont leur propre légende.
 - **Plans de prévention** : une ligne par plan, avec son nom, ses risques et son état. Un plan en vigueur affiche « approuvé le <date> », ou « en vigueur » sans date d'approbation ; un plan prescrit affiche « en cours d'élaboration ». Un plan caduc n'est pas affiché. Les plans naturels passent avant les technologiques et miniers, chaque groupe du plus récent au plus ancien.
 - **Catastrophes naturelles** : une ligne par type d'événement, avec le nombre d'arrêtés publiés depuis 1982 et la date du plus récent, de l'arrêté le plus récent au plus ancien. Un arrêté compte une fois par commune et par type.
-
-## Avertissement et lien
-
-- Le bloc précise : « Ces informations ne remplacent pas l'état des risques obligatoire lors d'une vente ou d'une location. »
-- Il donne un lien « Voir le rapport Géorisques de cette adresse », qui s'ouvre dans un nouvel onglet sur georisques.gouv.fr, au point de l'adresse, et l'annonce par « (nouvel onglet) ».
-- Source : « Géorisques (BRGM, ministère de la Transition écologique), données récupérées le <date> ».
-
-## Messages
-
-| Situation                                                      | Ce qui s'affiche                                                                                         |
-| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Adresse hors de toute zone d'argiles                           | « Aucune zone d'exposition cartographiée à l'adresse »                                                   |
-| Pas de zone de sismicité                                       | « Zone de sismicité non renseignée »                                                                     |
-| Pas de potentiel radon                                         | « Potentiel radon non renseigné »                                                                        |
-| Aucun risque naturel ou technologique recensé                  | « Aucun risque naturel recensé pour la commune », « Aucun risque technologique recensé pour la commune » |
-| Aucun plan de prévention                                       | « Aucun plan de prévention des risques pour la commune »                                                 |
-| Aucun arrêté de catastrophe naturelle                          | « Aucun arrêté de catastrophe naturelle publié pour la commune »                                         |
-| Les risques ne répondent pas, mais le reste de la fiche répond | « Les risques de cette adresse sont indisponibles pour le moment. »                                      |
+- **Chargement et panne** : « Chargement des risques… » puis le dessin ; en cas d'erreur, « Les risques de cette adresse sont indisponibles pour le moment. », sans dessin.
 
 ## Limites
 
