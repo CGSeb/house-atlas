@@ -3,9 +3,20 @@ import type {
   DwellingBuildingDetails,
   RenewablePotential,
 } from '@house-atlas/shared';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { stubWindowWidth } from '../../../../test/drawing-legends-fixtures';
+import type { BlockSource } from '../_lib/sheet-sources';
 import { RenovationBlock } from './renovation-block';
+
+stubWindowWidth();
+
+const source: BlockSource = {
+  title: 'Source',
+  name: 'BDNB (CSTB)',
+  date: undefined,
+  details: ['Détail de la BDNB'],
+};
 
 const favourable: RenewablePotential = {
   solarThermal: { verdict: 'favourable' },
@@ -18,21 +29,6 @@ const favourable: RenewablePotential = {
   },
 };
 
-const ATTACHED =
-  'Ces informations portent sur un ensemble de 3 bâtiments accolés.';
-const PRIORITY_NOTE =
-  'Dans ce périmètre, se raccorder peut être obligatoire au remplacement d’un chauffage collectif : vérifiez en mairie avant de commencer.';
-const ESTIMATE_NOTE =
-  'Estimation à partir des réseaux et des projets connus : un bâtiment déjà raccordé peut ne pas être repéré ici.';
-const MISSING_HEAT_NETWORK =
-  'Aucun réseau de chaleur repéré près de ce bâtiment. Les maisons sont rarement étudiées.';
-const PRIORITY_CARD =
-  'card: Périmètre prioritaire | Bâtiment concerné | Zone de développement prioritaire du réseau';
-const MISSING_RENEWABLE =
-  'Aucune indication sur les énergies renouvelables pour ce bâtiment.';
-const MISSING_HERITAGE =
-  'Aucune protection repérée pour ce bâtiment. Cette source n’identifie ni les sites patrimoniaux remarquables ni les sites classés ou inscrits : vérifiez en mairie avant des travaux extérieurs.';
-
 const network = (
   distance: BuildingHeatNetwork['distance'],
   planned: boolean | null = false,
@@ -41,10 +37,8 @@ const network = (
 
 const details = (
   heatNetwork: BuildingHeatNetwork | null,
-  renewablePotential: RenewablePotential | null = favourable,
-  groupBuildingCount = 1,
 ): DwellingBuildingDetails => ({
-  groupBuildingCount,
+  groupBuildingCount: 1,
   usage: 'individualHousing',
   constructionYear: 1995,
   wallMaterials: [],
@@ -52,227 +46,132 @@ const details = (
   levelCount: 2,
   height: 5.2,
   dwellingCount: 1,
-  renewablePotential,
+  renewablePotential: favourable,
   electricity: null,
   heritage: null,
   socialHousing: null,
   heatNetwork,
 });
 
-function renderBlock(buildingDetails: DwellingBuildingDetails): void {
+function show(heatNetwork: BuildingHeatNetwork | null): HTMLElement {
   render(
     <RenovationBlock
       rnbId="29SEZFRXTAXT"
-      details={buildingDetails}
-      source={{
-        title: 'Source',
-        name: 'BDNB (CSTB)',
-        date: undefined,
-        details: ['Détail de la BDNB'],
-      }}
+      details={details(heatNetwork)}
+      building="house"
+      source={source}
     />,
   );
+  return screen.getByRole('region', { name: 'Rénovation' });
 }
 
-function line(element: Element): string {
-  if (element.tagName === 'H3') return `# ${element.textContent}`;
-  if (element.tagName === 'LI') {
-    const parts = [...(element.firstElementChild?.children ?? [])].slice(1);
-    return `card: ${parts.map(({ textContent }) => textContent).join(' | ')}`;
-  }
-  return element.textContent;
-}
-
-function outline(): string[] {
-  const content = screen
-    .getAllByRole('heading', { level: 3 })[0]
-    ?.closest('div.text-sm');
-  if (content === null || content === undefined) throw new Error('No block');
-  return [...content.querySelectorAll('h3, li, p')].map(line);
-}
-
-function heatNetworkOutline(): string[] {
-  const all = outline();
-  return all.slice(
-    all.indexOf('# Réseau de chaleur'),
-    all.indexOf('# Patrimoine'),
+const band = (): HTMLElement => {
+  const element = document.querySelector(
+    'div.bg-foreground.text-surface-raised',
   );
+  if (element === null) throw new Error('No band');
+  return element as HTMLElement;
+};
+
+const ESTIMATE_NOTE =
+  'Estimation à partir des réseaux et des projets connus : un bâtiment déjà raccordé peut ne pas être repéré ici.';
+const PRIORITY_NOTE =
+  'Dans ce périmètre, se raccorder peut être obligatoire au remplacement d’un chauffage collectif : vérifiez en mairie avant de commencer.';
+const PRIORITY_SENTENCE =
+  'Le bâtiment est dans la zone de développement prioritaire du réseau.';
+
+function chooseNetwork(): void {
+  fireEvent.click(screen.getByRole('button', { name: /^Réseau de chaleur/ }));
 }
 
-describe('RenovationBlock heat network group', () => {
+describe('RenovationBlock heat network legend', () => {
   afterEach(cleanup);
 
-  it('puts the group between the renewable energies and the heritage', () => {
-    renderBlock(details(network('under100m')));
-
+  it('says no network was spotted near the building', () => {
+    show(null);
     expect(
-      screen
-        .getAllByRole('heading', { level: 3 })
-        .map(({ textContent }) => textContent),
-    ).toEqual(['Énergies renouvelables', 'Réseau de chaleur', 'Patrimoine']);
-    const heading = screen.getByRole('heading', { name: 'Réseau de chaleur' });
-    expect(heading.classList.contains('text-tone-energy')).toBe(true);
+      screen.getByRole('button', { name: /^Réseau de chaleur/ }).textContent,
+    ).toBe('Réseau de chaleur Aucun repéré près d’ici');
+    chooseNetwork();
+    expect(band().textContent).toContain(
+      'Réseau de chaleur Aucun repéré près d’ici',
+    );
+    expect(band().textContent).toContain(
+      'Les maisons sont rarement étudiées. ' + ESTIMATE_NOTE,
+    );
   });
 
-  it('shows a connected building as one connection card, without detail nor note', () => {
-    renderBlock(details(network('connected')));
-
-    expect(heatNetworkOutline()).toEqual([
-      '# Réseau de chaleur',
-      'card: Raccordement | Déjà raccordé',
-    ]);
+  it('says a connected building is already connected', () => {
+    show(network('connected'));
+    chooseNetwork();
+    expect(band().textContent).toContain('Réseau de chaleur Déjà raccordé');
+    expect(band().textContent).toContain(
+      'Le bâtiment est raccordé à un réseau de chaleur.',
+    );
+    expect(band().textContent).not.toContain(PRIORITY_SENTENCE);
   });
 
-  it('shows a connected building in a priority area as two cards, without note', () => {
-    renderBlock(details(network('connected', true, true)));
-
-    expect(heatNetworkOutline()).toEqual([
-      '# Réseau de chaleur',
-      'card: Raccordement | Déjà raccordé',
-      PRIORITY_CARD,
-    ]);
+  it('adds the priority sentence for a connected building in a priority area', () => {
+    show(network('connected', null, true));
+    chooseNetwork();
+    expect(band().textContent).toContain(
+      'Le bâtiment est raccordé à un réseau de chaleur. ' + PRIORITY_SENTENCE,
+    );
   });
 
-  it.each([
-    [
-      'an existing network under 100 m',
-      network('under100m', false),
-      'card: Réseau le plus proche | À moins de 100 m | Réseau existant',
-    ],
-    [
-      'a planned network from 200 to 400 m',
-      network('from200To400m', true),
-      'card: Réseau le plus proche | De 200 à 400 m | Réseau en construction ou en projet',
-    ],
-    [
-      'a network of unknown state',
-      network('from100To200m', null),
-      'card: Réseau le plus proche | De 100 à 200 m',
-    ],
-  ])('shows %s with the estimate note', (_, heatNetwork, card) => {
-    renderBlock(details(heatNetwork));
+  it('gives the distance and the state of an existing network', () => {
+    show(network('under100m'));
+    chooseNetwork();
+    expect(band().textContent).toContain('Réseau de chaleur À moins de 100 m');
+    expect(band().textContent).toContain('Réseau existant. ' + ESTIMATE_NOTE);
+  });
 
-    expect(heatNetworkOutline()).toEqual([
-      '# Réseau de chaleur',
-      card,
-      ESTIMATE_NOTE,
-    ]);
+  it('gives the distance and the state of a planned network', () => {
+    show(network('from200To400m', true));
+    chooseNetwork();
+    expect(band().textContent).toContain('Réseau de chaleur De 200 à 400 m');
+    expect(band().textContent).toContain(
+      'Réseau en construction ou en projet. ' + ESTIMATE_NOTE,
+    );
+  });
+
+  it('says nothing of the state when it is unknown', () => {
+    show(network('from100To200m', null));
+    chooseNetwork();
+    expect(band().textContent).toContain('Réseau de chaleur De 100 à 200 m');
+    expect(band().textContent).toContain(ESTIMATE_NOTE);
+    expect(band().textContent).not.toContain('Réseau existant.');
+    expect(band().textContent).not.toContain('Réseau en construction');
+  });
+
+  it('gives the priority note of a nearby network in a priority area', () => {
+    show(network('over400m', false, true));
+    chooseNetwork();
+    expect(band().textContent).toContain('Réseau de chaleur À plus de 400 m');
+    expect(band().textContent).toContain(
+      'Réseau existant. ' +
+        PRIORITY_SENTENCE +
+        ' ' +
+        PRIORITY_NOTE +
+        ' ' +
+        ESTIMATE_NOTE,
+    );
+  });
+
+  it('draws the pipe dashed without a network and solid once one is spotted', () => {
+    const block = show(null);
     expect(
-      screen.getByText(ESTIMATE_NOTE).classList.contains('text-muted'),
+      block
+        .querySelector('[data-part="pipe"]')
+        ?.hasAttribute('stroke-dasharray'),
     ).toBe(true);
-    expect(screen.queryByText(PRIORITY_NOTE)).toBeNull();
-  });
+    cleanup();
 
-  it('shows a network from 100 to 200 m in a priority area, two cards and two notes in order', () => {
-    renderBlock(details(network('from100To200m', false, true)));
-
-    expect(heatNetworkOutline()).toEqual([
-      '# Réseau de chaleur',
-      'card: Réseau le plus proche | De 100 à 200 m | Réseau existant',
-      PRIORITY_CARD,
-      PRIORITY_NOTE,
-      ESTIMATE_NOTE,
-    ]);
+    const spotted = show(network('connected'));
     expect(
-      screen.getByText(PRIORITY_NOTE).classList.contains('text-muted'),
-    ).toBe(true);
-  });
-
-  it.each([
-    [
-      'over 400 m',
-      network('over400m', true, true),
-      'À plus de 400 m | Réseau en construction ou en projet',
-    ],
-    [
-      'at an unknown distance',
-      network(null, null, true),
-      'Distance non connue',
-    ],
-  ])('shows a priority area %s', (_, heatNetwork, value) => {
-    renderBlock(details(heatNetwork));
-
-    expect(heatNetworkOutline()).toEqual([
-      '# Réseau de chaleur',
-      `card: Réseau le plus proche | ${value}`,
-      PRIORITY_CARD,
-      PRIORITY_NOTE,
-      ESTIMATE_NOTE,
-    ]);
-  });
-
-  it('says no network is identified, under the group title, then the estimate note', () => {
-    renderBlock(details(null));
-
-    expect(heatNetworkOutline()).toEqual([
-      '# Réseau de chaleur',
-      MISSING_HEAT_NETWORK,
-      ESTIMATE_NOTE,
-    ]);
-    expect(
-      screen.getByText(MISSING_HEAT_NETWORK).classList.contains('text-muted'),
+      spotted
+        .querySelector('[data-part="pipe"]')
+        ?.hasAttribute('stroke-dasharray'),
     ).toBe(false);
-    expect(
-      screen.getByText(ESTIMATE_NOTE).classList.contains('text-muted'),
-    ).toBe(true);
-    expect(screen.queryByText(/Raccordement|Périmètre prioritaire/)).toBeNull();
-    expect(
-      screen.queryByText(/aucun réseau n’existe|pas de réseau/i),
-    ).toBeNull();
   });
-
-  it('shows the attached buildings callout once when only the heat network has cards', () => {
-    renderBlock(details(network('under100m'), null, 3));
-
-    expect(outline()).toEqual([
-      ATTACHED,
-      '# Énergies renouvelables',
-      MISSING_RENEWABLE,
-      '# Réseau de chaleur',
-      'card: Réseau le plus proche | À moins de 100 m | Réseau existant',
-      ESTIMATE_NOTE,
-      '# Patrimoine',
-      MISSING_HERITAGE,
-    ]);
-    expect(screen.getAllByText(ATTACHED)).toHaveLength(1);
-  });
-
-  it.each([
-    [
-      'without a building',
-      null,
-      details(network('under100m')),
-      'Aucun bâtiment rattaché',
-    ],
-    [
-      'without BDNB data',
-      '29SEZFRXTAXT',
-      null,
-      'Aucune donnée de la BDNB pour ce bâtiment',
-    ],
-  ])(
-    'replaces the whole block with one message %s',
-    (_, rnbId, buildingDetails, message) => {
-      render(
-        <RenovationBlock
-          rnbId={rnbId}
-          details={buildingDetails}
-          source={{
-            title: 'Source',
-            name: 'BDNB (CSTB)',
-            date: undefined,
-            details: [],
-          }}
-        />,
-      );
-
-      expect(screen.getByText(message).parentElement?.textContent).toBe(
-        message,
-      );
-      expect(
-        screen.queryByText(/Réseau de chaleur|Aucun réseau|Estimation/),
-      ).toBeNull();
-      expect(screen.queryAllByRole('heading', { level: 3 })).toEqual([]);
-    },
-  );
 });

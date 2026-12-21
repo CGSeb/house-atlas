@@ -4,6 +4,8 @@ import type {
   DwellingBuildingDetails,
   RenewablePotential,
 } from '@house-atlas/shared';
+import type { DrawingColumn } from '@/components/drawing-columns';
+import { attachedBuildingsLabel } from './building-format';
 import {
   ESTIMATE_NOTE,
   PRIORITY_NOTE,
@@ -208,4 +210,40 @@ export function renovationLegends({
     pipe: pipeStyle(heatNetwork),
     panel: hasHeritageCards(heritage) ? 'solid' : 'dashed',
   };
+}
+
+const START_NOTE =
+  'C’est une première indication, calculée pour chaque bâtiment à partir de données nationales. Elle ne remplace pas l’étude d’un professionnel.';
+
+const DRAWING_NOTE =
+  'C’est une illustration : il ne montre pas les équipements du bâtiment. Les profondeurs ne sont pas à l’échelle.';
+
+export function renovationColumns({
+  renewablePotential,
+  groupBuildingCount,
+}: Pick<
+  DwellingBuildingDetails,
+  'renewablePotential' | 'groupBuildingCount'
+>): DrawingColumn[] {
+  const columns: DrawingColumn[] = [];
+  if (renewablePotential !== null) {
+    columns.push({
+      key: 'avant',
+      title: 'Avant de vous lancer',
+      body: { text: START_NOTE },
+    });
+  }
+  columns.push({
+    key: 'dessin',
+    title: 'Le dessin',
+    body: { text: DRAWING_NOTE },
+  });
+  if (groupBuildingCount > 1) {
+    columns.push({
+      key: 'batiment',
+      title: 'Pour quel bâtiment ?',
+      body: { text: attachedBuildingsLabel(groupBuildingCount) },
+    });
+  }
+  return columns;
 }
