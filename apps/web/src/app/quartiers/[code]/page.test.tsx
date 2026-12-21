@@ -136,6 +136,18 @@ describe('the neighbourhood page', () => {
     ).toBeDefined();
   });
 
+  it('says that Insee does not publish the living standard of an activity zone, and keeps its commune reference', async () => {
+    await showSheet('310440107', { neighbourhood: activitiesSouth });
+
+    const standard = screen.getByRole('region', { name: 'Niveau de vie' });
+    expect(standard.textContent).toContain(
+      'L’Insee ne publie pas le niveau de vie de ce quartier, par exemple parce que trop peu de ménages y vivent.',
+    );
+    expect(within(standard).getByText('Balma').parentElement?.textContent).toBe(
+      'Balma28\u202f580€ par anMédiane de la commune.',
+    );
+  });
+
   it('says that the commune has no rent estimate', async () => {
     await showSheet('310440102', {
       neighbourhood: laPlaine,
@@ -152,7 +164,7 @@ describe('the neighbourhood page', () => {
     ).toBeDefined();
   });
 
-  it('orders the blocks: prices, then rents and energy, then the heat island, then the other neighbourhoods', async () => {
+  it('orders the blocks: prices, then rents and energy, then the housing, the living standard, the heat island, then the other neighbourhoods', async () => {
     await showSheet('310440102', { neighbourhood: laPlaine });
 
     expect(
@@ -164,6 +176,7 @@ describe('the neighbourhood page', () => {
       'Loyers de la commune : Balma',
       'Énergie des logements',
       'Logements du quartier',
+      'Niveau de vie',
       'Îlot de chaleur',
       'Autres quartiers de Balma',
     ]);

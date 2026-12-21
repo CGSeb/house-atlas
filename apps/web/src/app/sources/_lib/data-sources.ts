@@ -87,6 +87,13 @@ export const DATA_SOURCES: readonly DataSource[] = [
     url: 'https://www.insee.fr/fr/statistiques/9061333',
   },
   {
+    name: 'Revenus des ménages (Filosofi)',
+    producer: 'Insee',
+    use: 'le niveau de vie des quartiers et des communes',
+    licence: OPEN_LICENCE,
+    url: 'https://www.insee.fr/fr/metadonnees/source/serie/s1172',
+  },
+  {
     name: 'Base permanente des équipements',
     producer: 'Insee',
     use: 'les services de santé et les commerces à proximité',

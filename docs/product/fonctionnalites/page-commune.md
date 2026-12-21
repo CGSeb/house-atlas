@@ -1,6 +1,6 @@
 # Page commune
 
-Une commune a sa propre page, comme un quartier : j'y lis les prix de vente, les loyers et le parc de logements de toute la ville, je vois comment ses prix ont évolué, et je passe de là à chacun de ses quartiers.
+Une commune a sa propre page, comme un quartier : j'y lis les prix de vente, les loyers, le parc de logements et le niveau de vie de toute la ville, je vois comment ses prix ont évolué, et je passe de là à chacun de ses quartiers.
 
 ## Accès
 
@@ -36,7 +36,8 @@ Une commune du territoire chargé est la réunion de ses quartiers : son contour
 1. **Prix de vente** : le graphique des prix médians au m² de la commune par année et leur détail, avec les règles de [Prix du quartier](prix-quartier.md) appliquées à la commune.
 2. **Loyers de la commune** et **Énergie des logements**, côte à côte sur desktop, avec les mêmes contenus et sources que sur la [page quartier](page-quartier.md), calculés pour la commune.
 3. **Logements de la commune**, sur toute la largeur, entre l'énergie et la liste des quartiers : les cinq répartitions du recensement et leurs règles sont celles du bloc « Logements du quartier » de la [page quartier](page-quartier.md), calculées pour la commune. Ses phrases disent « cette commune » ; une exception : le message du recensement absent, qui dit « Le recensement ne donne pas les logements de tous les quartiers de cette commune. » pour une commune découpée en quartiers, et « Le recensement ne donne pas les logements de cette commune. » pour une commune non découpée.
-4. **Quartiers de <commune>** : chaque quartier par ordre alphabétique, avec un lien vers sa page et le prix médian au m² de ses appartements sur la période (« 3 610 €/m² »), ou « Données insuffisantes » sous 5 ventes. Ce bloc n'apparaît pas pour une commune non découpée.
+4. **Niveau de vie**, sur toute la largeur, entre les logements et la liste des quartiers : les tuiles et les règles du bloc « Niveau de vie » de la [page quartier](page-quartier.md), calculées pour la commune : sa médiane, sa moitié centrale quand l'Insee la publie, et le repère « France métropolitaine ». Rien ne qualifie un chiffre. Quand l'Insee ne publie rien, la phrase « L'Insee ne publie pas le niveau de vie de cette commune, par exemple parce que trop peu de ménages y vivent. » remplace les deux premiers chiffres, avec le seul repère France dessous (voir « Messages »). Le bloc se termine, dans tous les cas, par « Source : Insee, revenus des ménages 2021 (Filosofi). C'est la dernière année publiée par quartier. »
+5. **Quartiers de <commune>** : chaque quartier par ordre alphabétique, avec un lien vers sa page et le prix médian au m² de ses appartements sur la période (« 3 610 €/m² »), ou « Données insuffisantes » sous 5 ventes. Ce bloc n'apparaît pas pour une commune non découpée.
 
 ## Règles
 
@@ -57,9 +58,11 @@ Une commune du territoire chargé est la réunion de ses quartiers : son contour
 | Aucun DPE n'indique d'étiquette énergie, avec ou sans DPE                 | « Aucun DPE publié dans cette commune n'indique d'étiquette énergie. »                                                                                                                                         |
 | Moins de 30 résidences principales dans la commune                        | « Données insuffisantes : moins de 30 résidences principales dans cette commune. »                                                                                                                             |
 | Le recensement ne donne pas les logements de la commune                   | « Le recensement ne donne pas les logements de tous les quartiers de cette commune. » pour une commune découpée, « Le recensement ne donne pas les logements de cette commune. » pour une commune non découpée |
+| Insee ne publie pas le niveau de vie de la commune                        | « L'Insee ne publie pas le niveau de vie de cette commune, par exemple parce que trop peu de ménages y vivent. », avec le seul repère France dessous                                                           |
 
 ## Limites
 
+- Le niveau de vie ne compte pas les personnes en maison de retraite, en cité universitaire, en prison ou sans domicile.
 - Pas de comparaison entre deux communes.
 - Pas d'évolution des loyers : l'ANIL dit ses millésimes non comparables.
 - Les arrondissements de Paris, Lyon et Marseille ne sont pas traités.

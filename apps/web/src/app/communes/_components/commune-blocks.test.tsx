@@ -114,7 +114,7 @@ describe('the blocks of the commune page', () => {
     );
   });
 
-  it('places the housing block after the rents and the energy, before the neighbourhoods, and names them in its missing message', async () => {
+  it('places the housing and the living standard blocks after the rents and the energy, before the neighbourhoods, and names the housing in its missing message', async () => {
     await showPage('31044', { commune: balma });
 
     const energy = screen.getByRole('region', {
@@ -123,8 +123,10 @@ describe('the blocks of the commune page', () => {
     const housing = screen.getByRole('region', {
       name: 'Logements de la commune',
     });
+    const standard = screen.getByRole('region', { name: 'Niveau de vie' });
     expect(follows(energy, housing)).toBe(true);
-    expect(follows(housing, neighbourhoodsBlock())).toBe(true);
+    expect(follows(housing, standard)).toBe(true);
+    expect(follows(standard, neighbourhoodsBlock())).toBe(true);
     expect(housing.textContent).toContain(
       'Le recensement ne donne pas les logements de tous les quartiers de cette commune.',
     );

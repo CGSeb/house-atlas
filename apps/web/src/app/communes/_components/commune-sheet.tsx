@@ -2,6 +2,7 @@
 
 import { NeighbourhoodEnergy } from '@/components/neighbourhood-energy';
 import { HousingProfile } from '@/components/housing-profile';
+import { LivingStandard } from '@/components/living-standard';
 import { NeighbourhoodPrices } from '@/components/neighbourhood-prices';
 import { NeighbourhoodRents } from '@/components/neighbourhood-rents';
 import { CommuneHero } from './commune-hero';
@@ -25,6 +26,7 @@ export function CommuneSheet(props: CommuneSheetProps) {
         housing={commune.housing}
         subject={split ? 'commune-split' : 'commune'}
       />
+      <LivingStandard livingStandard={commune.livingStandard} />
       <CommuneNeighbourhoods commune={commune} prices={prices} />
     </main>
   );

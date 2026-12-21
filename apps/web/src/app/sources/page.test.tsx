@@ -18,6 +18,7 @@ const NAMES = [
   'Géorisques',
   'Contours IRIS',
   'Recensement de la population',
+  'Revenus des ménages (Filosofi)',
   'Base permanente des équipements',
   "Annuaire de l'éducation",
   'Ma connexion internet',
@@ -68,7 +69,7 @@ describe('the sources page', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it('lists the fifteen sources in order, one item each', () => {
+  it('lists the sixteen sources in order, one item each', () => {
     render(<SourcesPage />);
 
     const list = within(screen.getByRole('main')).getByRole('list');
@@ -94,6 +95,13 @@ describe('the sources page', () => {
       use: "Utilisée pour les caractéristiques des bâtiments, leur protection au titre du patrimoine, leurs logements sociaux, les réseaux de chaleur proches, les autorisations d'urbanisme des parcelles, la consommation d'électricité des immeubles et l'îlot de chaleur des quartiers.",
       licence: 'Licence Ouverte 2.0',
       url: 'https://bdnb.io',
+    },
+    {
+      name: 'Revenus des ménages (Filosofi)',
+      producer: 'Insee',
+      use: 'Utilisée pour le niveau de vie des quartiers et des communes.',
+      licence: 'Licence Ouverte 2.0',
+      url: 'https://www.insee.fr/fr/metadonnees/source/serie/s1172',
     },
     {
       name: 'Ma connexion internet',
