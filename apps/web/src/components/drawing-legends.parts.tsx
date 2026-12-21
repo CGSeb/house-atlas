@@ -33,14 +33,14 @@ function percent(fraction: number): string {
   return `${fraction * 100}%`;
 }
 
-function Pastille({
+export function Pastille({
   number,
   position,
   pressed,
   onPress,
 }: {
   number: number;
-  position: { left: string; top: number };
+  position: { left: string; top: string | number };
   pressed: boolean;
   onPress: () => void;
 }) {
