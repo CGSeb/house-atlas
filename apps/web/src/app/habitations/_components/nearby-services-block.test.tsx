@@ -108,28 +108,42 @@ describe('NearbyServicesBlock', () => {
     expect(buttons()).not.toContain('Station 210 m');
   });
 
-  it('shows the type alone when the source gives no name', () => {
-    const nameless = (distance: number) => ({
-      nearest: { distance, name: null, sector: null },
+  it('shows the type alone, never a shop or cabinet name', () => {
+    const named = (name: string | null, distance = 500) => ({
+      nearest: { distance, name, sector: null },
       withinOneKm: 0,
     });
     show({
       ...services,
       amenities: {
         ...services.amenities,
-        middleSchool: nameless(1100),
-        trainStation: nameless(4300),
+        generalPractitioner: named('Cabinet Duarte'),
+        pharmacy: named('Pharmacie du Centre'),
+        bakery: named('Boulangerie Pétain'),
+        middleSchool: named(null),
+        trainStation: named(null, 4300),
       },
     });
 
     fireEvent.click(
-      within(street('Éducation')).getByRole('button', { name: /Collège/ }),
+      within(street('Santé')).getByRole('button', { name: /Pharmacie/ }),
     );
-    expect(band().textContent).toContain('Collège');
+    expect(band().textContent).toContain('Pharmacie 500 m');
     fireEvent.click(
       within(street('Transports')).getByRole('button', { name: /Gare/ }),
     );
-    expect(band().textContent).toContain('Gare');
+    expect(band().textContent).toContain('Gare 4,3 km');
+    fireEvent.click(
+      within(street('Éducation')).getByRole('button', { name: /Collège/ }),
+    );
+    expect(band().textContent).toContain('Collège 500 m');
+    for (const name of [
+      'Cabinet Duarte',
+      'Pharmacie du Centre',
+      'Boulangerie Pétain',
+    ]) {
+      expect(block().textContent).not.toContain(name);
+    }
   });
 
   it('ends each street with the sentence of every service it does not find', () => {
@@ -140,35 +154,18 @@ describe('NearbyServicesBlock', () => {
       amenities: { ...services.amenities, trainStation: none },
     });
 
-    expect(
-      within(street('Transports')).getByText(
-        'Aucun arrêt Tisséo à moins de 5 km',
-      ),
-    ).toBeDefined();
-    expect(
-      within(street('Transports')).getByText(
-        'Aucune station de métro ou de tram à moins de 5 km',
-      ),
-    ).toBeDefined();
-    expect(
-      within(street('Transports')).getByText('Aucune gare à moins de 5 km'),
-    ).toBeDefined();
-    expect(
-      within(street('Éducation')).getByText(
-        'Aucune école maternelle à moins de 5 km',
-      ),
-    ).toBeDefined();
-    expect(
-      within(street('Éducation')).getByText('Aucun lycée à moins de 5 km'),
-    ).toBeDefined();
-    expect(
-      within(street('Santé')).getByText('Aucune pharmacie à moins de 5 km'),
-    ).toBeDefined();
-    expect(
-      within(street('Commerces et services')).getByText(
-        'Aucun bureau de poste à moins de 5 km',
-      ),
-    ).toBeDefined();
+    const missing: [string, string][] = [
+      ['Transports', 'Aucun arrêt Tisséo à moins de 5 km'],
+      ['Transports', 'Aucune station de métro ou de tram à moins de 5 km'],
+      ['Transports', 'Aucune gare à moins de 5 km'],
+      ['Éducation', 'Aucune école maternelle à moins de 5 km'],
+      ['Éducation', 'Aucun lycée à moins de 5 km'],
+      ['Santé', 'Aucune pharmacie à moins de 5 km'],
+      ['Commerces et services', 'Aucun bureau de poste à moins de 5 km'],
+    ];
+    for (const [name, sentence] of missing) {
+      expect(within(street(name)).getByText(sentence)).toBeDefined();
+    }
   });
 
   it('keeps only the cable when nothing is found at all', () => {
@@ -262,22 +259,20 @@ describe('NearbyServicesBlock', () => {
   it('adds the distances and school columns once the services load', () => {
     const ready = show();
 
-    expect(
-      within(ready).getByRole('heading', { name: 'Les distances' }),
-    ).toBeDefined();
-    expect(
-      within(ready).getByText(
+    const columns: [string, string][] = [
+      [
+        'Les distances',
         'Elles sont à vol d’oiseau : le trajet réel est plus long.',
-      ),
-    ).toBeDefined();
-    expect(
-      within(ready).getByRole('heading', { name: 'L’école' }),
-    ).toBeDefined();
-    expect(
-      within(ready).getByText(
+      ],
+      [
+        'L’école',
         'L’école la plus proche n’est pas forcément celle du secteur de l’adresse : la commune fixe la carte scolaire.',
-      ),
-    ).toBeDefined();
+      ],
+    ];
+    for (const [title, body] of columns) {
+      expect(within(ready).getByRole('heading', { name: title })).toBeDefined();
+      expect(within(ready).getByText(body)).toBeDefined();
+    }
   });
 
   it('lists the legends in reading order on a phone, without a band', () => {

@@ -97,7 +97,10 @@ function amenityService(
     category,
     kind: DRAWING_OF[category],
     name: amenityShort(kind),
-    longName: nearest.name ?? amenityShort(kind),
+    longName:
+      category === 'education'
+        ? (nearest.name ?? amenityShort(kind))
+        : amenityShort(kind),
     metres: nearest.distance,
     value: distanceLabel(nearest.distance),
     explanation,
