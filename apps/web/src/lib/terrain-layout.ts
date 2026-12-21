@@ -15,6 +15,7 @@ const MARGIN = { side: 24, top: 48, bottom: 16 } as const;
 const INSET = 6;
 const MIN_GAP = 30;
 const GRID_STEPS = [32, 64, 128] as const;
+const PASTILLE_DIAMETER = 28;
 
 export interface TerrainLayout {
   piece: Ring[];
@@ -138,6 +139,43 @@ function centre(points: DrawingPoint[]): DrawingPoint {
   return { x: sum.x / points.length, y: sum.y / points.length };
 }
 
+function insideSpots(piece: readonly Ring[], steps: number): DrawingPoint[] {
+  const box = boxOf(piece[0] ?? []);
+  const step = Math.max(box.width, box.height) / steps;
+  const found: DrawingPoint[] = [];
+  for (let y = box.minY + step / 2; y < box.minY + box.height; y += step) {
+    for (let x = box.minX + step / 2; x < box.minX + box.width; x += step) {
+      if (inPiece({ x, y }, piece)) found.push({ x, y });
+    }
+  }
+  return found;
+}
+
+function farthestFrom(
+  spots: readonly DrawingPoint[],
+  target: DrawingPoint,
+): DrawingPoint {
+  return spots.reduce((best, spot) =>
+    distance(spot, target) > distance(best, target) ? spot : best,
+  );
+}
+
+function houseMarker(
+  piece: readonly Ring[],
+  building: DrawingPoint,
+): DrawingPoint {
+  const [outer = []] = piece;
+  const box = boxOf(outer);
+  if (box.width >= PASTILLE_DIAMETER && box.height >= PASTILLE_DIAMETER) {
+    const spots = insideSpots(piece, GRID_STEPS.at(-1) ?? 1);
+    if (spots.length > 0) return farthestFrom(spots, building);
+  }
+  return {
+    x: box.minX - PASTILLE_DIAMETER / 2,
+    y: box.minY - PASTILLE_DIAMETER / 2,
+  };
+}
+
 export function terrainLayout(path: string | null): TerrainLayout {
   const piece = project(largestPiece(path));
   const found = spots(piece);
@@ -152,14 +190,18 @@ export function terrainPoints(path: string | null): {
   house: DrawingPoint;
   building: DrawingPoint;
 } {
-  const { houses, building } = terrainLayout(path);
-  const house = houses[0] ?? building;
+  const { piece, houses, building } = terrainLayout(path);
+  const [drawn] = houses;
+  const house =
+    drawn === undefined
+      ? houseMarker(piece, building)
+      : { x: drawn.x, y: drawn.y - TERRAIN_HOUSE.wall / 2 };
   const share = ({ x, y }: DrawingPoint): DrawingPoint => ({
     x: x / TERRAIN_FRAME.width,
     y: y / TERRAIN_FRAME.height,
   });
   return {
-    house: share({ x: house.x, y: house.y - TERRAIN_HOUSE.wall / 2 }),
+    house: share(house),
     building: share({
       x: building.x,
       y: building.y - TERRAIN_BUILDING.height / 2,

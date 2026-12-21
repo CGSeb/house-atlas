@@ -1,103 +1,76 @@
 import type { NeighbourhoodPrices } from '@house-atlas/shared';
-import type { Drawing } from '@/components/drawing-legends';
+import { LegendList } from '@/components/legend-list';
+import { Pastille } from '@/components/drawing-legends.parts';
 import { NeighbourhoodTerrain } from '@/components/neighbourhood-terrain';
 import type { DrawingPoint } from '@/lib/cross-section';
-import { FRAME_WIDTH } from '@/lib/cross-section';
-import type { LegendItem, LegendPlace } from '@/lib/drawing-legends';
+import type { LegendRow } from '@/lib/drawing-legends';
 import type { DataState } from '@/lib/use-neighbourhood-data';
-import { TERRAIN_FRAME, terrainPoints } from '@/lib/terrain-layout';
-import { priceOf } from '@/lib/neighbourhood-summary';
-import { legendSize } from '@/lib/drawing-legends';
+import { terrainPoints } from '@/lib/terrain-layout';
 import { priceLegendText } from '../_lib/neighbourhood-legends';
 
-export const QUARTIER_HEIGHTS = {
-  wide: TERRAIN_FRAME.height,
-  phone: Math.round(
-    (FRAME_WIDTH.phone * TERRAIN_FRAME.height) / TERRAIN_FRAME.width,
-  ),
-} as const;
+export type PriceLegendRow = LegendRow & { id: 'house' | 'apartment' };
 
-const PRICE_PLACES = {
-  house: { x: 0.22, y: 16, edge: 'top' },
-  apartment: { x: 0.4, y: 16, edge: 'top' },
-} satisfies Record<'house' | 'apartment', LegendPlace>;
+const PASTILLE_RADIUS = 14;
 
-const SKY = <div className="absolute inset-0 bg-sky" />;
-
-export function quartierDrawing(path: string | null): Drawing {
-  return {
-    wide: {
-      height: QUARTIER_HEIGHTS.wide,
-      backdrop: SKY,
-      art: (
-        <div className="w-1/2">
-          <NeighbourhoodTerrain path={path} />
-        </div>
-      ),
-    },
-    phone: {
-      height: QUARTIER_HEIGHTS.phone,
-      backdrop: SKY,
-      art: <NeighbourhoodTerrain path={path} />,
-    },
-  };
+function clamp(fraction: number): string {
+  return `clamp(${PASTILLE_RADIUS}px, ${fraction * 100}%, calc(100% - ${PASTILLE_RADIUS}px))`;
 }
 
-export type PricePoints = Record<
-  'house' | 'apartment',
-  { wide: DrawingPoint; phone: DrawingPoint }
->;
-
-function longValues(prices: DataState<NeighbourhoodPrices>): boolean {
-  return (
-    prices.status === 'error' ||
-    (prices.status === 'ready' &&
-      (priceOf(prices.data, 'house') === null ||
-        priceOf(prices.data, 'apartment') === null))
-  );
-}
-
-export function priceLegendItems(
+export function priceLegendRows(
   prices: DataState<NeighbourhoodPrices>,
   commune: boolean,
-  points: PricePoints,
-): LegendItem[] {
-  const house = {
-    id: 'house',
-    ...priceLegendText(prices, 'house', commune),
-    place: PRICE_PLACES.house,
-    point: points.house.wide,
-    phonePoint: points.house.phone,
-  };
-  const apartment = {
-    id: 'apartment',
-    ...priceLegendText(prices, 'apartment', commune),
-    place: PRICE_PLACES.apartment,
-    point: points.apartment.wide,
-    phonePoint: points.apartment.phone,
-  };
-  if (longValues(prices)) {
-    apartment.place = {
-      ...apartment.place,
-      x: house.place.x,
-      y: house.place.y + legendSize(house).height + 8,
-    };
-  }
-  return [house, apartment];
+): PriceLegendRow[] {
+  return (['house', 'apartment'] as const).map((type, index) => ({
+    id: type,
+    ...priceLegendText(prices, type, commune),
+    number: index + 1,
+  }));
 }
 
-export function pricePoints(path: string | null): PricePoints {
+export function pricePoints(
+  path: string | null,
+): Record<'house' | 'apartment', DrawingPoint> {
   const { house, building } = terrainPoints(path);
-  const wide = ({ x, y }: DrawingPoint): DrawingPoint => ({
-    x: x / 2,
-    y: y * TERRAIN_FRAME.height,
-  });
-  const phone = ({ x, y }: DrawingPoint): DrawingPoint => ({
-    x,
-    y: y * QUARTIER_HEIGHTS.phone,
-  });
-  return {
-    house: { wide: wide(house), phone: phone(house) },
-    apartment: { wide: wide(building), phone: phone(building) },
-  };
+  return { house, apartment: building };
+}
+
+interface QuartierDrawingProps {
+  path: string | null;
+  rows: readonly PriceLegendRow[];
+  selected: string | undefined;
+  onChoose: (id: string) => void;
+  announcement: string;
+}
+
+export function QuartierDrawing({
+  path,
+  rows,
+  selected,
+  onChoose,
+  announcement,
+}: QuartierDrawingProps) {
+  const points = pricePoints(path);
+  return (
+    <>
+      <div className="relative bg-sky">
+        <NeighbourhoodTerrain path={path} />
+        <div aria-hidden className="absolute inset-0">
+          {rows.map((row) => (
+            <Pastille
+              key={row.id}
+              number={row.number ?? 0}
+              position={{
+                left: clamp(points[row.id].x),
+                top: clamp(points[row.id].y),
+              }}
+              pressed={row.id === selected}
+              onPress={() => onChoose(row.id)}
+            />
+          ))}
+        </div>
+      </div>
+      <LegendList rows={rows} selected={selected} onChoose={onChoose} />
+      <output className="sr-only">{announcement}</output>
+    </>
+  );
 }

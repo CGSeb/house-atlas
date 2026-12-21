@@ -166,7 +166,7 @@ export function legendSize(legend: DrawingLegend): {
   };
 }
 
-export function legendBox(legend: DrawingLegend): Box {
+function legendBox(legend: DrawingLegend): Box {
   const { width, height } = legendSize(legend);
   const [shiftX, shiftY] = EDGE_SHIFT[legend.place.edge];
   const left = legend.place.x * FRAME_WIDTH.wide + shiftX * width;

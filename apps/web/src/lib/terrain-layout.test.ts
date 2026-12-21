@@ -126,6 +126,43 @@ describe('terrainLayout', () => {
   });
 });
 
+describe('terrainPoints on a contour that draws no house', () => {
+  const SLIVER = 'M 0 0 L 4000 0 4000 10 0 10 Z';
+  const STEEP = 'M 0 0 L 1000 1000 1020 1000 20 0 Z';
+
+  it.each([
+    ['a very thin contour', SLIVER],
+    ['a steep thin contour', STEEP],
+  ])('draws no house on %s', (_, path) => {
+    expect(terrainLayout(path).houses).toEqual([]);
+  });
+
+  it('puts the house marker on a free spot of the ground when the pastille fits', () => {
+    const { piece } = terrainLayout(STEEP);
+    const { house, building } = terrainPoints(STEEP);
+
+    expect(house).not.toEqual(building);
+    expect(
+      inPiece(
+        { x: house.x * TERRAIN_FRAME.width, y: house.y * TERRAIN_FRAME.height },
+        piece,
+      ),
+    ).toBe(true);
+  });
+
+  it('puts the house marker on the sky next to the edge when the pastille does not fit', () => {
+    const { piece } = terrainLayout(SLIVER);
+    const [outer = []] = piece;
+    const xs = outer.map(({ x }) => x);
+    const ys = outer.map(({ y }) => y);
+    const { house, building } = terrainPoints(SLIVER);
+
+    expect(house).not.toEqual(building);
+    expect(house.x * TERRAIN_FRAME.width).toBeLessThan(Math.min(...xs));
+    expect(house.y * TERRAIN_FRAME.height).toBeLessThan(Math.min(...ys));
+  });
+});
+
 describe('terrainPoints', () => {
   it.each([LE_CHATEAU, HOLLOW, NARROW, null])(
     'gives a house and the building inside the frame, %s',
