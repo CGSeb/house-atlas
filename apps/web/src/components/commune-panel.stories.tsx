@@ -19,6 +19,11 @@ const balma: Commune = {
   energyLabels: labels(120, 410, 1730, 640, 210, 70, 25),
   housing: { status: 'missing' },
   constructionPeriods: { diagnoses: 0, counts: [] },
+  livingStandard: {
+    median: 28580,
+    middleHalf: { from: 20260, to: 38470 },
+    franceMedian: 23080,
+  },
   neighbourhoods: Array.from({ length: 8 }, (_, index) => ({
     code: `3104401${String(index + 1).padStart(2, '0')}`,
     name: `Quartier ${index + 1}`,
@@ -33,6 +38,7 @@ const pechbusque: Commune = {
   energyLabels: { diagnoses: 0, counts: [] },
   housing: { status: 'missing' },
   constructionPeriods: { diagnoses: 0, counts: [] },
+  livingStandard: { median: 36660, middleHalf: null, franceMedian: 23080 },
   neighbourhoods: [
     { code: '314110000', name: 'Pechbusque', kind: 'wholeCommune' },
   ],

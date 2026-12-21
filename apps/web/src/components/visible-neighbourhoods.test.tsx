@@ -29,6 +29,12 @@ const centreAncien = {
   constructionPeriods: { diagnoses: 0, counts: [] },
   housing: { status: 'missing' as const },
   heatIsland: null,
+  livingStandard: {
+    median: 27270,
+    middleHalf: { from: 20160, to: 36420 },
+    communeMedian: 28580,
+    franceMedian: 23080,
+  },
 };
 
 type Price = { medianPricePerSqm: number; sales: number } | null;

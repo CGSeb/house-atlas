@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LivingStandardSchema } from './living-standard.js';
 import { IrisKindSchema, NeighbourhoodSchema } from './neighbourhood.js';
 
 export const CommuneParamsSchema = z.object({
@@ -15,6 +16,7 @@ export const CommuneSchema = NeighbourhoodSchema.pick({
   constructionPeriods: true,
   housing: true,
 }).extend({
+  livingStandard: LivingStandardSchema,
   neighbourhoods: z.array(
     z.object({ code: z.string(), name: z.string(), kind: IrisKindSchema }),
   ),

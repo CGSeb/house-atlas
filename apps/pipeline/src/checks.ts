@@ -223,6 +223,22 @@ export const CHECKS: readonly Check[] = [
     sql: `SELECT count(*)::int AS matched, ${HEAT_ISLAND_AREAS_AT_REFERENCE_VINTAGE} AS total FROM heat_island`,
   },
   {
+    id: 'iris-has-living-standard',
+    minimum: 1,
+    sql: share(
+      'iris_zone z',
+      exists('living_standard ls', 'ls.area_code = z.code'),
+    ),
+  },
+  {
+    id: 'commune-has-living-standard',
+    minimum: 1,
+    sql: share(
+      '(SELECT DISTINCT commune_code FROM iris_zone) c',
+      exists('living_standard ls', 'ls.area_code = c.commune_code'),
+    ),
+  },
+  {
     id: 'address-has-internet-data',
     minimum: 0.9,
     sql: share(

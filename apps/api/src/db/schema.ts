@@ -272,6 +272,13 @@ export const transitStop = pgTable(
   (table) => [index('transit_stop_geom_idx').using('gist', table.geom)],
 );
 
+export const livingStandard = pgTable('living_standard', {
+  areaCode: text('area_code').primaryKey(),
+  firstQuartile: integer('first_quartile'),
+  median: integer(),
+  thirdQuartile: integer('third_quartile'),
+});
+
 export const communeRent = pgTable(
   'commune_rent',
   {

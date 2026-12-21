@@ -270,6 +270,12 @@ export const TABLES: readonly LoadTable[] = [
       'adjusted_r2',
     ),
   },
+  plain('living_standard', {
+    area_code: 'text',
+    first_quartile: 'integer',
+    median: 'integer',
+    third_quartile: 'integer',
+  }),
 ];
 
 /** One INSERT for a batch of extract rows passed as a JSON array in `$1`. */

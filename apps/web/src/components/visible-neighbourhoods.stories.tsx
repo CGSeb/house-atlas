@@ -48,6 +48,12 @@ function summary(
       constructionPeriods: { diagnoses: 0, counts: [] },
       housing: { status: 'missing' },
       heatIsland: null,
+      livingStandard: {
+        median: null,
+        middleHalf: null,
+        communeMedian: null,
+        franceMedian: 23080,
+      },
     },
     prices: {
       code,

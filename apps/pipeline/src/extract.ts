@@ -23,6 +23,7 @@ import { clay } from './sources/clay.ts';
 import { gaspar } from './sources/gaspar.ts';
 import { hazardZoning } from './sources/hazard-zoning.ts';
 import { education } from './sources/education.ts';
+import { filosofi } from './sources/filosofi.ts';
 import { iris } from './sources/iris.ts';
 import { parcels } from './sources/parcels.ts';
 import { rentMap } from './sources/rent-map.ts';
@@ -49,6 +50,7 @@ const SOURCES: readonly Source[] = [
   rentMap,
   arcep,
   census,
+  filosofi,
 ];
 
 const WarningSchema = z.object({ message: z.string() });
