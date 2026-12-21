@@ -148,7 +148,10 @@ function wrappedText(
   };
 }
 
-function legendSize(legend: DrawingLegend): { width: number; height: number } {
+export function legendSize(legend: DrawingLegend): {
+  width: number;
+  height: number;
+} {
   const name = wrappedText(legend.name, NAME_TEXT);
   const value = wrappedText(legend.value, VALUE_TEXT);
   return {
@@ -159,7 +162,7 @@ function legendSize(legend: DrawingLegend): { width: number; height: number } {
   };
 }
 
-function legendBox(legend: DrawingLegend): Box {
+export function legendBox(legend: DrawingLegend): Box {
   const { width, height } = legendSize(legend);
   const [shiftX, shiftY] = EDGE_SHIFT[legend.place.edge];
   const left = legend.place.x * FRAME_WIDTH.wide + shiftX * width;

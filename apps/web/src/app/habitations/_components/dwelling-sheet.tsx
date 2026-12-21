@@ -167,6 +167,7 @@ export function DwellingSheet({
           entry.id === 'services' ||
           entry.id === 'maison' ||
           entry.id === 'references' ||
+          entry.id === 'quartier' ||
           entry.id === 'batiment' ||
           entry.id === 'copropriete' ||
           entry.id === 'renovation',
