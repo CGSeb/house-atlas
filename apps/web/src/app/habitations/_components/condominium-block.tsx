@@ -64,7 +64,10 @@ export function CondominiumBlock({
         </p>
       ) : (
         <>
-          <DrawingLegends {...condominiumScene(condominium, collective)} />
+          <DrawingLegends
+            {...condominiumScene(condominium, collective)}
+            numbered
+          />
           {condominium !== null && (
             <DrawingColumns columns={columns(condominium)} />
           )}
