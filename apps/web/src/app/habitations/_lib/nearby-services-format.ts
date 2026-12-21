@@ -1,86 +1,92 @@
 import type {
   AmenityKind,
-  NearbyAmenity,
   NearbyStop,
   SchoolSector,
   TransitLine,
 } from '@house-atlas/shared';
-import type { CardTone } from '@/lib/card-tones';
 
-type ListedAmenity = Exclude<AmenityKind, 'trainStation'>;
+export type ListedAmenity = Exclude<AmenityKind, 'trainStation'>;
 
-interface AmenityWording {
-  label: string;
+interface AmenityWords {
+  short: string;
+  singular: string;
+  plural: string;
   missing: string;
 }
 
-const AMENITIES: Record<ListedAmenity, AmenityWording> = {
-  nursery: { label: 'Crèche', missing: 'Aucune crèche' },
+const AMENITIES: Record<ListedAmenity, AmenityWords> = {
+  nursery: {
+    short: 'Crèche',
+    singular: 'crèche',
+    plural: 'crèches',
+    missing: 'Aucune crèche',
+  },
   nurserySchool: {
-    label: 'École maternelle',
+    short: 'Maternelle',
+    singular: 'école maternelle',
+    plural: 'écoles maternelles',
     missing: 'Aucune école maternelle',
   },
   elementarySchool: {
-    label: 'École élémentaire',
+    short: 'Élémentaire',
+    singular: 'école élémentaire',
+    plural: 'écoles élémentaires',
     missing: 'Aucune école élémentaire',
   },
-  middleSchool: { label: 'Collège', missing: 'Aucun collège' },
-  highSchool: { label: 'Lycée', missing: 'Aucun lycée' },
+  middleSchool: {
+    short: 'Collège',
+    singular: 'collège',
+    plural: 'collèges',
+    missing: 'Aucun collège',
+  },
+  highSchool: {
+    short: 'Lycée',
+    singular: 'lycée',
+    plural: 'lycées',
+    missing: 'Aucun lycée',
+  },
   generalPractitioner: {
-    label: 'Médecin généraliste',
+    short: 'Médecin',
+    singular: 'médecin généraliste',
+    plural: 'médecins généralistes',
     missing: 'Aucun médecin généraliste',
   },
-  pharmacy: { label: 'Pharmacie', missing: 'Aucune pharmacie' },
+  pharmacy: {
+    short: 'Pharmacie',
+    singular: 'pharmacie',
+    plural: 'pharmacies',
+    missing: 'Aucune pharmacie',
+  },
   emergency: {
-    label: 'Service d’urgences',
+    short: 'Urgences',
+    singular: 'service d’urgences',
+    plural: 'services d’urgences',
     missing: 'Aucun service d’urgences',
   },
   bakery: {
-    label: 'Boulangerie',
+    short: 'Boulangerie',
+    singular: 'boulangerie',
+    plural: 'boulangeries',
     missing: 'Aucune boulangerie',
   },
   grocery: {
-    label: 'Commerce alimentaire',
+    short: 'Alimentation',
+    singular: 'commerce alimentaire',
+    plural: 'commerces alimentaires',
     missing: 'Aucun commerce alimentaire',
   },
   postOffice: {
-    label: 'Bureau de poste',
+    short: 'Poste',
+    singular: 'bureau de poste',
+    plural: 'bureaux de poste',
     missing: 'Aucun bureau de poste',
   },
 };
 
-export const AMENITY_GROUPS: readonly {
-  title: string;
-  tone: CardTone;
-  kinds: readonly ListedAmenity[];
-}[] = [
-  {
-    title: 'Éducation',
-    tone: 'education',
-    kinds: [
-      'nursery',
-      'nurserySchool',
-      'elementarySchool',
-      'middleSchool',
-      'highSchool',
-    ],
-  },
-  {
-    title: 'Santé',
-    tone: 'health',
-    kinds: ['generalPractitioner', 'pharmacy', 'emergency'],
-  },
-  {
-    title: 'Commerces et services',
-    tone: 'shops',
-    kinds: ['bakery', 'grocery', 'postOffice'],
-  },
-];
-
 const SECTORS: Record<SchoolSector, string> = {
-  public: 'public',
-  privateUnderContract: 'privé sous contrat',
-  privateOutsideContract: 'privé hors contrat',
+  public: 'Public.',
+  privateUnderContract: 'Privé sous contrat.',
+  privateOutsideContract: 'Privé hors contrat.',
 };
 
 const MODES: Record<TransitLine['mode'], string> = {
@@ -91,6 +97,7 @@ const MODES: Record<TransitLine['mode'], string> = {
 };
 
 const OUT_OF_REACH = 'à moins de 5 km';
+const UNDER_ONE_KM = 'à moins de 1 km.';
 
 const kilometers = new Intl.NumberFormat('fr-FR', {
   minimumFractionDigits: 1,
@@ -106,33 +113,22 @@ export function distanceLabel(meters: number): string {
     : `${kilometers.format(meters / 1000)} km`;
 }
 
-export function amenityLabel(kind: ListedAmenity): string {
-  return AMENITIES[kind].label;
-}
-
-export function isFar(meters: number): boolean {
-  return meters > 1000;
+export function amenityShort(kind: ListedAmenity): string {
+  return AMENITIES[kind].short;
 }
 
 export function amenityMissing(kind: ListedAmenity): string {
   return `${AMENITIES[kind].missing} ${OUT_OF_REACH}`;
 }
 
-function placeName(nearest: NearbyAmenity['nearest']): string | null {
-  if (nearest?.name === undefined || nearest.name === null) return null;
-  const sector = nearest.sector === null ? '' : ` (${SECTORS[nearest.sector]})`;
-  return `${nearest.name}${sector}`;
+export function countSentence(kind: ListedAmenity, count: number): string {
+  if (count === 0) return `${AMENITIES[kind].missing} ${UNDER_ONE_KM}`;
+  if (count === 1) return `1 ${AMENITIES[kind].singular} ${UNDER_ONE_KM}`;
+  return `${count} ${AMENITIES[kind].plural} ${UNDER_ONE_KM}`;
 }
 
-export function amenityDetail({
-  nearest,
-  withinOneKm,
-}: NearbyAmenity): string | undefined {
-  const parts = [
-    placeName(nearest),
-    withinOneKm > 0 ? `${withinOneKm} à moins de 1 km` : null,
-  ].filter((part) => part !== null);
-  return parts.length === 0 ? undefined : parts.join(' · ');
+export function sectorSentence(sector: SchoolSector | null): string | null {
+  return sector === null ? null : SECTORS[sector];
 }
 
 export const MISSING_TRANSIT = {

@@ -1,18 +1,12 @@
 import type { NearbyStop } from '@house-atlas/shared';
 import { describe, expect, it } from 'vitest';
 import {
-  amenityDetail,
   amenityMissing,
+  countSentence,
   distanceLabel,
-  isFar,
   railLines,
+  sectorSentence,
 } from './nearby-services-format';
-
-const unnamed = (distance: number, withinOneKm = 0) => ({
-  nearest: { distance, name: null, sector: null },
-  withinOneKm,
-});
-const none = { nearest: null, withinOneKm: 0 };
 
 const gramont: NearbyStop = {
   id: 'stop_area:SA_1068',
@@ -37,52 +31,30 @@ describe('distanceLabel', () => {
   });
 });
 
-describe('isFar', () => {
-  it('sets apart a distance of more than 1 km', () => {
-    expect(isFar(1000)).toBe(false);
-    expect(isFar(1001)).toBe(true);
+describe('countSentence', () => {
+  it('says how many services lie under 1 km, in the plural of each kind', () => {
+    expect(countSentence('pharmacy', 3)).toBe('3 pharmacies à moins de 1 km.');
+    expect(countSentence('pharmacy', 1)).toBe('1 pharmacie à moins de 1 km.');
+    expect(countSentence('middleSchool', 0)).toBe(
+      'Aucun collège à moins de 1 km.',
+    );
+    expect(countSentence('emergency', 2)).toBe(
+      '2 services d’urgences à moins de 1 km.',
+    );
+    expect(countSentence('postOffice', 5)).toBe(
+      '5 bureaux de poste à moins de 1 km.',
+    );
   });
 });
 
-describe('amenityDetail', () => {
-  it('gives how many lie under 1 km, and nothing for an unnamed service alone', () => {
-    expect(amenityDetail(unnamed(452, 3))).toBe('3 à moins de 1 km');
-    expect(amenityDetail(unnamed(1820))).toBeUndefined();
-    expect(amenityDetail(none)).toBeUndefined();
-  });
-
-  it('names a school with its sector', () => {
-    const school = (
-      sector: 'public' | 'privateUnderContract' | 'privateOutsideContract',
-    ) => ({
-      nearest: { distance: 1100, name: 'Collège Jean Rostand', sector },
-      withinOneKm: 0,
-    });
-    expect(amenityDetail(school('public'))).toBe(
-      'Collège Jean Rostand (public)',
+describe('sectorSentence', () => {
+  it('names a school sector, and says nothing when it is unknown', () => {
+    expect(sectorSentence('public')).toBe('Public.');
+    expect(sectorSentence('privateUnderContract')).toBe('Privé sous contrat.');
+    expect(sectorSentence('privateOutsideContract')).toBe(
+      'Privé hors contrat.',
     );
-    expect(amenityDetail(school('privateUnderContract'))).toBe(
-      'Collège Jean Rostand (privé sous contrat)',
-    );
-    expect(amenityDetail(school('privateOutsideContract'))).toBe(
-      'Collège Jean Rostand (privé hors contrat)',
-    );
-    expect(
-      amenityDetail({
-        nearest: {
-          distance: 450,
-          name: 'École Marie Laurencin',
-          sector: 'public',
-        },
-        withinOneKm: 2,
-      }),
-    ).toBe('École Marie Laurencin (public) · 2 à moins de 1 km');
-    expect(
-      amenityDetail({
-        nearest: { distance: 3400, name: 'Montrabé', sector: null },
-        withinOneKm: 0,
-      }),
-    ).toBe('Montrabé');
+    expect(sectorSentence(null)).toBeNull();
   });
 });
 

@@ -61,6 +61,8 @@ const labels = () =>
   screen.getAllByRole('button').map((button) => button.textContent);
 it('groups street buttons in keyboard order before the cable and hides the scenery', () => {
   render(<ServiceStreets services={services} cable={cable} notes={notes} />);
+  expect(screen.getByText('Bureau de poste')).toBeTruthy();
+  expect(screen.getByText('Courrier')).toBeTruthy();
   expect(labels()).toEqual([
     'Bus 250 m',
     'Métro 250 m',

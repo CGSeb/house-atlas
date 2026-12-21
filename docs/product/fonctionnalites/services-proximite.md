@@ -1,50 +1,48 @@
 # Services à proximité
 
-Depuis la fiche d'une habitation, je sais à quelle distance se trouvent les écoles, les soins, les commerces et les transports du quotidien.
+Depuis la fiche d'une habitation, l'onglet « Services » montre les services du quotidien rangés le long de rues, et la connexion internet de l'adresse sous ces rues. Les règles communes aux dessins de la fiche (choix d'une légende, bande encre, téléphone) sont dans la [direction de design](../design.md), « Les dessins et leurs légendes ».
 
-## Le bloc « Services »
+## Les rues
 
-Le bloc se trouve sur la [fiche habitation](fiche-habitation.md), après la copropriété, dans l'onglet « Services ». Il s'ouvre sur le groupe « Internet » (la fibre et les autres accès à internet de l'adresse, décrits sur la [fiche habitation](fiche-habitation.md#internet)), qui précède la phrase sur les distances et les quatre groupes de services à proximité. Ces quatre groupes ont chacun leur titre et leur couleur, et chaque groupe une carte par service, dans cet ordre :
+Quatre rues, dans cet ordre, chacune d'une couleur : Transports en bleu, Éducation en violet, Santé en rose, Commerces et services en ambre. Sur chaque rue, les services sont dessinés et posés dans une bande de distance : « Moins de 250 m », « 250 à 500 m », « 500 m à 1 km », « Plus de 1 km ». Une distance de plus de 1 km n'est pas grisée : c'est la bande ciel de derrière la rue qui la situe.
 
-| Groupe                | Couleur | Cartes                                                      |
-| --------------------- | ------- | ----------------------------------------------------------- |
-| Transports            | bleu    | Arrêt, Station de métro ou de tram, Gare                    |
-| Éducation             | violet  | Crèche, École maternelle, École élémentaire, Collège, Lycée |
-| Santé                 | rose    | Médecin généraliste, Pharmacie, Service d'urgences          |
-| Commerces et services | ambre   | Boulangerie, Commerce alimentaire, Bureau de poste          |
+Une distance de moins de 1 km s'écrit en mètres, arrondie à la dizaine (« 450 m ») ; à partir de 1 km, en kilomètres avec une décimale (« 1,8 km »). Les distances sont à vol d'oiseau, du point de l'adresse au point du service.
 
-## Une carte
+Chaque service présent porte une légende : le dessin porte son nom court, la bande encre du choix son nom dans la bande et sa valeur, la distance.
 
-- Une icône, le type de service, la distance du plus proche en grand, puis une ligne de détail : son nom et son secteur quand il est nommé, et le nombre de ces services à moins de 1 km (« Marie Laurencin (public) · 3 à moins de 1 km »). Sans nom ni service à moins de 1 km, la carte n'a pas de détail.
-- Une distance de moins de 1 km s'écrit en mètres, arrondie à la dizaine (« 450 m ») ; à partir de 1 km, en kilomètres avec une décimale (« 1,8 km »). Une distance de plus de 1 km s'affiche en gris.
-- Sur téléphone, les cartes passent sur une colonne, l'icône à gauche.
-- Les distances sont à vol d'oiseau, du point de l'adresse au point du service.
+- **Transports** : l'arrêt Tisséo le plus proche, nommé « Arrêt Mapad » dans la bande, avec ses lignes en pastilles comme aujourd'hui ; la station de métro ou de tram la plus proche, « Station Argoulets », avec ses seules lignes de métro et de tram, qui disparaît quand c'est le même arrêt ; la gare SNCF la plus proche, « Gare Montrabé » avec le nom tel que la source le donne, « Gare » sans nom, expliquée par « La gare SNCF la plus proche. ».
+- **Éducation** : la crèche, l'école maternelle, l'école élémentaire, le collège et le lycée les plus proches, dans cet ordre sur la rue. Une légende de dessin porte le type seul (« Crèche », « Maternelle »…) ; la bande porte le nom de l'établissement tel que la source le donne, sans y répéter le type, puis explique le secteur (« Public. », « Privé sous contrat. », « Privé hors contrat. ») et le nombre d'établissements de ce type à moins de 1 km.
+- **Santé** et **Commerces et services** : le type du service, jamais son nom, car le nom d'un commerce ou d'un cabinet est souvent celui d'une personne : Médecin, Pharmacie, Urgences, puis Boulangerie, Alimentation, Poste. La bande explique le nombre à moins de 1 km : « 3 pharmacies à moins de 1 km. », « 1 pharmacie à moins de 1 km. », « Aucune pharmacie à moins de 1 km. », avec le pluriel de chaque sorte (« médecins généralistes », « services d'urgences », « commerces alimentaires »…).
 
-## Éducation
+Un établissement hors contrat compte comme les autres. Une école primaire compte à la fois comme école maternelle et comme école élémentaire. Les sections et les écoles post-bac seules ne comptent pas comme lycées. Une crèche est un établissement d'accueil du jeune enfant ou une micro-crèche. Un commerce alimentaire est une supérette, une épicerie, un supermarché ou un hypermarché. Un bureau de poste peut être un bureau, un relais ou une agence postale.
 
-- Les écoles, collèges et lycées sont nommés, avec leur secteur entre parenthèses : « public », « privé sous contrat » ou « privé hors contrat » (« Collège Jean Rostand (public) »). Un établissement hors contrat compte comme les autres.
-- Seuls les établissements ouverts comptent. Une école primaire compte à la fois comme école maternelle et comme école élémentaire. Les sections et les écoles post-bac seules ne comptent pas comme lycées.
-- Une crèche est un établissement d'accueil du jeune enfant ou une micro-crèche.
-- Sous l'éducation : « L'école la plus proche n'est pas forcément celle du secteur de l'adresse : la commune fixe la carte scolaire. »
+Un service introuvable à moins de 5 km n'a pas de légende : sa phrase (« Aucun collège à moins de 5 km », « Aucun arrêt Tisséo à moins de 5 km »…) finit sa rue, une par ligne. Les services sont cherchés jusqu'à 5 km, même hors de la commune de l'adresse.
 
-## Santé, commerces et services
+## Le câble internet
 
-- Les autres services ne sont pas nommés : le nom d'un commerce ou d'un cabinet est souvent celui d'une personne.
-- Un commerce alimentaire est une supérette, une épicerie, un supermarché ou un hypermarché. Un bureau de poste peut être un bureau, un relais ou une agence postale.
+Sous les rues, un câble traverse le sol et porte la légende « Internet » : « Fibre disponible », « Fibre disponible en partie », « Fibre non disponible » ou « Non renseigné ». Son trait est plein quand la fibre est disponible, même en partie, et pointillé sinon. Une fois choisie, sa bande explique la part des bâtiments, le débit puis les opérateurs, une ligne chacun ; « Au 30 septembre 2026 » quand il n'y a pas de fibre ; le message réservé à l'adresse inconnue de l'ARCEP quand l'ARCEP ne dit rien.
 
-## Transports
+Le choix suit les données tant que la personne n'a pas choisi : à l'ouverture et pendant le chargement, c'est « Internet » ; à l'arrivée des services, le service le plus proche le remplace ; sans aucun service, « Internet » reste. Une fois que la personne a choisi une légende, le choix est gardé, y compris quand des données arrivent et quand on change d'onglet ou de largeur.
 
-- L'arrêt Tisséo le plus proche : sa distance, son nom et ses lignes (« Aérostiers », lignes 51, 72, 83 et 84). Les lignes sont classées par mode (métro, tram, téléphérique, bus), puis par nom.
-- Chaque ligne est une pastille à son nom, d'une couleur et d'une icône par mode ; un lecteur d'écran entend le mode et le nom (« Bus 72 », « Métro A »).
-- Puis la station de métro ou de tram la plus proche, si ce n'est pas le même arrêt, avec ses seules lignes de métro et de tram (« Balma-Gramont », à 1,4 km, métro A).
-- Puis la gare SNCF la plus proche (« Montrabé », à 4,3 km).
+## Les colonnes
+
+Sous le dessin, des colonnes blanches, une par sujet, puis la source repliée :
+
+- « Les distances », « Elles sont à vol d'oiseau : le trajet réel est plus long. »
+- « L'école », « L'école la plus proche n'est pas forcément celle du secteur de l'adresse : la commune fixe la carte scolaire. »
+- « La connexion », la phrase sur les débits : « Un débit est un maximum en réception : il dépend aussi de l'offre choisie et de l'installation. Seul un opérateur peut confirmer le raccordement d'un logement. » Cette colonne disparaît pour une adresse inconnue de l'ARCEP.
+- « Les autres accès à internet », quand il y en a : une ligne par accès proposé (câble, cuivre et, sans fibre, les accès sans fil), avec le débit et les opérateurs, et la part des immeubles quand l'accès n'en couvre qu'une partie.
+
+Les deux premières colonnes n'apparaissent qu'une fois les services chargés. Pendant le chargement ou en panne, le dessin garde le câble et « Internet », et le message prend la place des rues : « Chargement des services à proximité… », puis « Les services proches de cette adresse sont indisponibles pour le moment. » si les services ne répondent pas alors que le reste de la fiche répond.
+
+## Téléphone
+
+Le dessin laisse place à une liste des mêmes légendes, avec le nom, la couleur du groupe et la valeur ; la ligne choisie montre son explication. Les colonnes s'empilent sous la liste, dans le même ordre.
 
 ## Sources et messages
 
-- Le bloc précise : « Distances à vol d'oiseau, le trajet réel est plus long. »
-- Il indique ses sources : « Sources : ARCEP, BPE (Insee), Éducation nationale, Tisséo », dépliées en deux lignes, chacune avec sa date : « Ma connexion internet (ARCEP), situation au 30 septembre 2026, données récupérées le <date> », puis « Base permanente des équipements 2025 (Insee), Annuaire de l'éducation (ministère de l'Éducation nationale), réseau Tisséo (licence ODbL), données récupérées le <date> ».
-- Les services sont cherchés jusqu'à 5 km, même hors de la commune de l'adresse. Un service introuvable à moins de 5 km garde sa carte, sans distance, avec sa propre formule : « Aucune crèche à moins de 5 km », « Aucun collège à moins de 5 km », « Aucun arrêt Tisséo à moins de 5 km »…
-- Si les services ne répondent pas alors que le reste de la fiche répond, le bloc affiche « Les services proches de cette adresse sont indisponibles pour le moment. » Ce message, comme celui du chargement, vient après le groupe « Internet », qui reste affiché.
+- Le bloc précise ses sources : « ARCEP, BPE (Insee), Éducation nationale, Tisséo », dépliées en deux lignes, chacune avec sa date : « Ma connexion internet (ARCEP), situation au 30 septembre 2026, données récupérées le <date> », puis « Base permanente des équipements 2025 (Insee), Annuaire de l'éducation (ministère de l'Éducation nationale), réseau Tisséo (licence ODbL), données récupérées le <date> ».
+- Pour une adresse que l'ARCEP ne connaît pas, la légende « Internet » vaut « Non renseigné » et son explication est le message réservé : « L'ARCEP, l'autorité qui suit le déploiement de la fibre, ne donne pas d'information pour cette adresse. Cela ne veut pas dire que la fibre n'y est pas disponible. »
 
 ## Limites
 
