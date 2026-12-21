@@ -2,10 +2,15 @@ import type {
   DwellingBuildingDetails,
   RenewablePotential,
 } from '@house-atlas/shared';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { legendsFit } from '@/lib/drawing-legends';
+import { stubWindowWidth } from '../../../../test/drawing-legends-fixtures';
 import type { BlockSource } from '../_lib/sheet-sources';
 import { RenovationBlock } from './renovation-block';
+import { renovationScene } from './renovation-drawing';
+
+const resize = stubWindowWidth();
 
 const source: BlockSource = {
   title: 'Source',
@@ -26,10 +31,9 @@ const favourable: RenewablePotential = {
 };
 
 const details = (
-  renewablePotential: RenewablePotential | null,
-  groupBuildingCount = 1,
+  overrides: Partial<DwellingBuildingDetails> = {},
 ): DwellingBuildingDetails => ({
-  groupBuildingCount,
+  groupBuildingCount: 1,
   usage: 'individualHousing',
   constructionYear: 1995,
   wallMaterials: [],
@@ -37,261 +41,205 @@ const details = (
   levelCount: 2,
   height: 5.2,
   dwellingCount: 1,
-  renewablePotential,
+  renewablePotential: favourable,
   electricity: null,
   heritage: null,
   socialHousing: null,
   heatNetwork: null,
+  ...overrides,
 });
 
-const ELIGIBLE = 'Déclaration simple (géothermie de minime importance)';
-const DISCLAIMER =
-  'Une première indication, calculée pour chaque bâtiment à partir de données nationales : elle ne remplace pas l’étude d’un professionnel.';
-const ATTACHED =
-  'Ces informations portent sur un ensemble de 3 bâtiments accolés.';
-
-function renderBlock(
-  renewablePotential: RenewablePotential | null,
-  groupBuildingCount = 1,
-): void {
+function show(
+  buildingDetails: DwellingBuildingDetails | null,
+  rnbId: string | null = '29SEZFRXTAXT',
+  building: 'house' | 'building' = 'house',
+): HTMLElement {
   render(
     <RenovationBlock
-      rnbId="29SEZFRXTAXT"
-      details={details(renewablePotential, groupBuildingCount)}
+      rnbId={rnbId}
+      details={buildingDetails}
+      building={building}
       source={source}
     />,
   );
+  return screen.getByRole('region', { name: 'Rénovation' });
 }
 
-function card(label: string): HTMLElement {
-  const item = screen.getByText(label).closest('li');
-  if (item === null) throw new Error(`No card ${label}`);
-  return item;
-}
-
-const cardTexts = (label: string): string[] =>
-  [...(within(card(label)).getByText(label).parentElement?.children ?? [])]
-    .slice(1)
-    .flatMap((element) =>
-      element.children.length > 0 && element.tagName === 'SPAN'
-        ? [...element.children].map(({ textContent }) => textContent)
-        : [element.textContent],
-    )
-    .filter((text) => text !== label);
-
-const cards = (): string[] =>
+const buttons = (): string[] =>
   screen
-    .getAllByRole('listitem')
-    .map((item) => item.firstElementChild?.children[1]?.textContent ?? '');
+    .getAllByRole('button')
+    .map(({ textContent }) => textContent ?? '')
+    .filter((text) =>
+      /Solaire|Géothermie|Réseau de chaleur|Patrimoine/.test(text),
+    );
 
-const aquifer = (
-  value: Partial<RenewablePotential['aquiferGeothermal']>,
-): RenewablePotential => ({
-  ...favourable,
-  aquiferGeothermal: { ...favourable.aquiferGeothermal, ...value },
-});
+const band = (): HTMLElement => {
+  const element = document.querySelector(
+    'div.bg-foreground.text-surface-raised',
+  );
+  if (element === null) throw new Error('No band');
+  return element as HTMLElement;
+};
+
+const titles = (): string[] =>
+  screen
+    .getAllByRole('heading', { level: 3 })
+    .map(({ textContent }) => textContent ?? '');
 
 describe('RenovationBlock', () => {
   afterEach(cleanup);
 
-  it('shows a building favourable to the three renewable energies', () => {
-    renderBlock(favourable);
+  it('shows the five legends in order, the first chosen in the band', () => {
+    show(details());
 
-    expect(
-      screen
-        .getAllByRole('heading', { level: 3 })
-        .map(({ textContent }) => textContent),
-    ).toEqual(['Énergies renouvelables', 'Réseau de chaleur', 'Patrimoine']);
-    expect(cards()).toEqual([
-      'Solaire thermique',
-      'Géothermie sur sondes',
-      'Géothermie sur nappe',
+    expect(buttons()).toEqual([
+      'Solaire thermique Favorable',
+      'Géothermie sur sondes Favorable',
+      'Géothermie sur nappe Favorable',
+      'Réseau de chaleur Aucun repéré près d’ici',
+      'Patrimoine Aucune protection repérée',
     ]);
-    expect(cardTexts('Solaire thermique')).toEqual([
-      'Favorable',
-      'Capteurs en toiture pour l’eau chaude',
-    ]);
-    expect(cardTexts('Géothermie sur sondes')).toEqual(['Favorable', ELIGIBLE]);
-    expect(cardTexts('Géothermie sur nappe')).toEqual(['Favorable', ELIGIBLE]);
-    expect(screen.getByText(DISCLAIMER)).toBeDefined();
-    expect(screen.queryByText(/bâtiments accolés/)).toBeNull();
-    expect(screen.getByText('Détail de la BDNB')).toBeDefined();
-    expect(
-      screen
-        .getAllByRole('listitem')
-        .map((item) =>
-          item.firstElementChild?.firstElementChild?.classList.contains(
-            'text-tone-energy',
-          ),
-        ),
-    ).toEqual([true, true, true]);
-    expect(
-      screen
-        .getAllByRole('heading', { level: 3 })
-        .map(({ classList }) => classList.contains('text-tone-energy')),
-    ).toEqual([true, true, true]);
-  });
-
-  it('says an aquifer lacks room for two wells, on its own line', () => {
-    renderBlock({
-      ...aquifer({
-        verdict: 'unfavourable',
-        minorGeothermal: 'expertOpinion',
-        potential: 'medium',
-        wellSpace: false,
-      }),
-      probeGeothermal: {
-        verdict: 'favourable',
-        minorGeothermal: 'expertOpinion',
-      },
-    });
-
-    expect(cardTexts('Géothermie sur sondes')).toEqual([
-      'Favorable',
-      'Déclaration avec l’avis d’un expert agréé',
-    ]);
-    expect(cardTexts('Géothermie sur nappe')).toEqual([
-      'Peu favorable',
-      'Déclaration avec l’avis d’un expert agréé',
-      'Pas la place pour deux puits sur la parcelle',
-    ]);
-  });
-
-  it.each(['veryLow', 'low', 'none'] as const)(
-    'says an aquifer of %s potential is weak',
-    (potential) => {
-      renderBlock({
-        ...aquifer({
-          verdict: 'unfavourable',
-          minorGeothermal: 'ineligible',
-          potential,
-          wellSpace: true,
-        }),
-        probeGeothermal: {
-          verdict: 'unfavourable',
-          minorGeothermal: 'ineligible',
-        },
-      });
-
-      const regime = 'Hors régime simplifié : autorisation nécessaire';
-      expect(cardTexts('Géothermie sur sondes')).toEqual([
-        'Peu favorable',
-        regime,
-      ]);
-      expect(cardTexts('Géothermie sur nappe')).toEqual([
-        'Peu favorable',
-        regime,
-        'Nappe au potentiel faible',
-      ]);
-    },
-  );
-
-  it('shows the reason alone when the aquifer has no regime', () => {
-    renderBlock(
-      aquifer({
-        verdict: 'unfavourable',
-        minorGeothermal: null,
-        potential: 'veryHigh',
-        wellSpace: false,
-      }),
+    expect(buttons()[0]).toBeDefined();
+    expect(screen.getAllByRole('button')[0]?.getAttribute('aria-pressed')).toBe(
+      'true',
     );
-
-    expect(cardTexts('Géothermie sur nappe')).toEqual([
-      'Peu favorable',
-      'Pas la place pour deux puits sur la parcelle',
-    ]);
-  });
-
-  it.each([
-    ['a high potential with room for wells', 'high', true],
-    ['a high potential of unknown room', 'high', null],
-    ['an unstudied potential', 'unstudied', false],
-    ['no potential', null, false],
-  ] as const)(
-    'gives no reason for an unfavourable aquifer with %s',
-    (_, potential, wellSpace) => {
-      renderBlock(aquifer({ verdict: 'unfavourable', potential, wellSpace }));
-
-      expect(cardTexts('Géothermie sur nappe')).toEqual([
-        'Peu favorable',
-        ELIGIBLE,
-      ]);
-    },
-  );
-
-  it('gives no reason for an aquifer whose potential is unknown', () => {
-    renderBlock(
-      aquifer({ verdict: 'unknown', potential: 'veryLow', wellSpace: false }),
+    expect(band().textContent).toContain('Solaire thermique Favorable');
+    expect(band().textContent).toContain(
+      'Des capteurs sur le toit peuvent chauffer l’eau.',
     );
-
-    expect(cardTexts('Géothermie sur nappe')).toEqual([
-      'Potentiel non connu',
-      ELIGIBLE,
-    ]);
   });
 
-  it('says a missing verdict, without a regime line', () => {
-    renderBlock({
-      solarThermal: { verdict: null },
-      probeGeothermal: { verdict: null, minorGeothermal: null },
-      aquiferGeothermal: {
-        verdict: null,
-        minorGeothermal: null,
-        potential: null,
-        wellSpace: null,
-      },
-    });
+  it('chooses a legend with the mouse and announces it', () => {
+    show(details());
+    fireEvent.click(screen.getByRole('button', { name: /^Patrimoine/ }));
 
-    expect(cardTexts('Solaire thermique')).toEqual([
-      'Non renseigné',
-      'Capteurs en toiture pour l’eau chaude',
-    ]);
-    expect(cardTexts('Géothermie sur sondes')).toEqual(['Non renseigné']);
-    expect(cardTexts('Géothermie sur nappe')).toEqual(['Non renseigné']);
-  });
-
-  it('says when the data covers several attached buildings, without the RNB identifier', () => {
-    renderBlock(favourable, 3);
-
-    const callout = screen.getByText(ATTACHED).parentElement;
-    expect(callout?.textContent).toBe(ATTACHED);
     expect(
-      callout?.parentElement?.firstElementChild?.classList.contains(
-        'text-tone-energy',
+      screen
+        .getByRole('button', { name: /^Patrimoine/ })
+        .getAttribute('aria-pressed'),
+    ).toBe('true');
+    expect(
+      screen
+        .getByRole('button', { name: /^Solaire/ })
+        .getAttribute('aria-pressed'),
+    ).toBe('false');
+    expect(band().textContent).toContain(
+      'Patrimoine Aucune protection repérée',
+    );
+    expect(band().textContent).toContain(
+      'Cette source n’identifie ni les sites patrimoniaux remarquables ni les sites classés ou inscrits : vérifiez en mairie avant des travaux extérieurs.',
+    );
+    expect(screen.getByRole('status').textContent).toBe(
+      'Patrimoine : Aucune protection repérée',
+    );
+  });
+
+  it('lists the five legends on a phone, numbered, the first explained', () => {
+    resize(false);
+    show(details());
+
+    const rows = screen
+      .getAllByRole('button')
+      .map(({ textContent }) => textContent ?? '')
+      .filter((text) => /^\d /.test(text));
+    expect(rows).toEqual([
+      '1 Solaire thermique Favorable',
+      '2 Géothermie sur sondes Favorable',
+      '3 Géothermie sur nappe Favorable',
+      '4 Réseau de chaleur Aucun repéré près d’ici',
+      '5 Patrimoine Aucune protection repérée',
+    ]);
+    expect(
+      screen.queryByText('Des capteurs sur le toit peuvent chauffer l’eau.'),
+    ).toBeDefined();
+  });
+
+  it('gives the drawing disclaimer column and the opening one only with an indication', () => {
+    show(details());
+    expect(titles()).toEqual(['Avant de vous lancer', 'Le dessin']);
+    expect(
+      screen.getByText(
+        'C’est une première indication, calculée pour chaque bâtiment à partir de données nationales. Elle ne remplace pas l’étude d’un professionnel.',
       ),
-    ).toBe(true);
-    expect(screen.queryByText(/RNB/)).toBeNull();
-    expect(cards()).toHaveLength(3);
+    ).toBeDefined();
+    cleanup();
+
+    show(details({ renewablePotential: null }));
+    expect(titles()).toEqual(['Le dessin']);
+    expect(screen.queryByText('Avant de vous lancer')).toBeNull();
+    cleanup();
+
+    show(details({ groupBuildingCount: 3 }));
+    expect(titles()).toEqual([
+      'Avant de vous lancer',
+      'Le dessin',
+      'Pour quel bâtiment ?',
+    ]);
+    expect(
+      screen.getByText(
+        'Ces informations portent sur un ensemble de 3 bâtiments accolés.',
+      ),
+    ).toBeDefined();
+    cleanup();
+
+    show(details({ renewablePotential: null, groupBuildingCount: 3 }));
+    expect(titles()).toEqual(['Le dessin', 'Pour quel bâtiment ?']);
   });
 
-  it.each([
-    ['the address has no building', null, null, 'Aucun bâtiment rattaché'],
-    [
-      'the BDNB does not hold the building',
-      '29SEZFRXTAXT',
-      null,
-      'Aucune donnée de la BDNB pour ce bâtiment',
-    ],
-  ])(
-    'replaces the whole block with one message when %s',
-    (_, rnbId, buildingDetails, message) => {
-      render(
-        <RenovationBlock
-          rnbId={rnbId}
-          details={buildingDetails}
-          source={source}
-        />,
-      );
+  it('explains the drawing in its own column', () => {
+    show(details());
+    expect(
+      screen.getByText(
+        'C’est une illustration : il ne montre pas les équipements du bâtiment. Les profondeurs ne sont pas à l’échelle.',
+      ),
+    ).toBeDefined();
+  });
 
-      expect(screen.getByText(message)).toBeDefined();
-      expect(screen.queryAllByRole('listitem')).toEqual([]);
-      expect(screen.queryByText(DISCLAIMER)).toBeNull();
-      expect(screen.queryByText(ATTACHED)).toBeNull();
-      expect(screen.queryAllByRole('heading', { level: 3 })).toEqual([]);
-      expect(screen.getByText(message).parentElement?.textContent).toBe(
-        message,
-      );
-      expect(screen.queryByText(/Patrimoine|Aucune protection/)).toBeNull();
-    },
-  );
+  it('shows the house or the building drawing it is given', () => {
+    const house = show(details());
+    expect(house.querySelector('[data-drawing="closed-house"]')).toBeTruthy();
+    cleanup();
+
+    const building = show(details(), '29SEZFRXTAXT', 'building');
+    expect(
+      building.querySelector('[data-drawing="closed-building"]'),
+    ).toBeTruthy();
+  });
+
+  it('replaces the whole block by a single message without a building', () => {
+    const noBuilding = show(details(), null);
+    expect(noBuilding.textContent).toContain('Aucun bâtiment rattaché');
+    expect(noBuilding.querySelector('[data-drawing="scenery"]')).toBeNull();
+    expect(
+      screen.queryAllByRole('button', {
+        name: /Solaire|Géothermie|Réseau|Patrimoine/,
+      }),
+    ).toEqual([]);
+    cleanup();
+
+    const noBdnb = show(null);
+    expect(noBdnb.textContent).toContain(
+      'Aucune donnée de la BDNB pour ce bâtiment',
+    );
+    expect(noBdnb.querySelector('[data-drawing="scenery"]')).toBeNull();
+    expect(
+      screen.queryAllByRole('button', {
+        name: /Solaire|Géothermie|Réseau|Patrimoine/,
+      }),
+    ).toEqual([]);
+  });
+
+  it('keeps the five legends from overlapping, with the longest texts', () => {
+    const { items } = renovationScene({
+      details: details({
+        renewablePotential: null,
+        heatNetwork: null,
+        heritage: null,
+      }),
+      building: 'house',
+    });
+    for (const width of [960, 1280, 1600]) {
+      expect(legendsFit(items, width)).toBe(true);
+    }
+  });
 });

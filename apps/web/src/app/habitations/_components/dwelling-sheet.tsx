@@ -74,6 +74,7 @@ function buildingBlocks(
       <RenovationBlock
         rnbId={address.rnbId}
         details={dwelling.buildingDetails}
+        building={dwelling.collective === null ? 'house' : 'building'}
         source={source('renovation')}
       />
     ),
@@ -167,7 +168,8 @@ export function DwellingSheet({
           entry.id === 'maison' ||
           entry.id === 'references' ||
           entry.id === 'batiment' ||
-          entry.id === 'copropriete',
+          entry.id === 'copropriete' ||
+          entry.id === 'renovation',
         panel: panels[entry.id],
       }))}
     />

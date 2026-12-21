@@ -40,8 +40,10 @@ const withHeatNetwork = (
 const meta: Meta<typeof RenovationBlock> = {
   component: RenovationBlock,
   parameters: { layout: 'padded' },
+  globals: { viewport: { value: 'wide', isRotated: false } },
   args: {
     rnbId: '29SEZFRXTAXT',
+    building: 'house',
     source: {
       title: 'Source',
       name: 'BDNB (CSTB)',
@@ -56,6 +58,9 @@ const meta: Meta<typeof RenovationBlock> = {
 export default meta;
 
 type Story = StoryObj<typeof RenovationBlock>;
+
+const PHONE = { viewport: { value: 'phone', isRotated: false } };
+const phone = (story: Story): Story => ({ ...story, globals: PHONE });
 export const HeatNetworkConnected: Story = {
   args: {
     details: withHeatNetwork({
@@ -139,3 +144,26 @@ export const HeatNetworkOnlyInAttachedBuildings: Story = {
     ),
   },
 };
+export const HeatNetworkConnectedPhone: Story = phone(HeatNetworkConnected);
+export const HeatNetworkConnectedInPriorityAreaPhone: Story = phone(
+  HeatNetworkConnectedInPriorityArea,
+);
+export const HeatNetworkExistingNearbyPhone: Story = phone(
+  HeatNetworkExistingNearby,
+);
+export const HeatNetworkPlannedPhone: Story = phone(HeatNetworkPlanned);
+export const HeatNetworkOfUnknownStatePhone: Story = phone(
+  HeatNetworkOfUnknownState,
+);
+export const HeatNetworkPriorityAreaPhone: Story = phone(
+  HeatNetworkPriorityArea,
+);
+export const HeatNetworkPriorityAreaAtUnknownDistancePhone: Story = phone(
+  HeatNetworkPriorityAreaAtUnknownDistance,
+);
+export const NoHeatNetworkIdentifiedPhone: Story = phone(
+  NoHeatNetworkIdentified,
+);
+export const HeatNetworkOnlyInAttachedBuildingsPhone: Story = phone(
+  HeatNetworkOnlyInAttachedBuildings,
+);

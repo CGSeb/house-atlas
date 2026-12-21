@@ -40,8 +40,10 @@ const details = (
 const meta: Meta<typeof RenovationBlock> = {
   component: RenovationBlock,
   parameters: { layout: 'padded' },
+  globals: { viewport: { value: 'wide', isRotated: false } },
   args: {
     rnbId: '29SEZFRXTAXT',
+    building: 'house',
     source: {
       title: 'Source',
       name: 'BDNB (CSTB)',
@@ -57,7 +59,11 @@ export default meta;
 
 type Story = StoryObj<typeof RenovationBlock>;
 
+const PHONE = { viewport: { value: 'phone', isRotated: false } };
+const phone = (story: Story): Story => ({ ...story, globals: PHONE });
+
 export const Favourable: Story = { args: { details: details(favourable) } };
+export const FavourablePhone: Story = phone(Favourable);
 
 export const AquiferWithoutRoomForWells: Story = {
   args: {
@@ -76,6 +82,9 @@ export const AquiferWithoutRoomForWells: Story = {
     }),
   },
 };
+export const AquiferWithoutRoomForWellsPhone: Story = phone(
+  AquiferWithoutRoomForWells,
+);
 
 export const WeakAquifer: Story = {
   args: {
@@ -94,6 +103,7 @@ export const WeakAquifer: Story = {
     }),
   },
 };
+export const WeakAquiferPhone: Story = phone(WeakAquifer);
 
 export const UnknownAquifer: Story = {
   args: {
@@ -108,6 +118,7 @@ export const UnknownAquifer: Story = {
     }),
   },
 };
+export const UnknownAquiferPhone: Story = phone(UnknownAquifer);
 
 export const MissingVerdicts: Story = {
   args: {
@@ -123,23 +134,27 @@ export const MissingVerdicts: Story = {
     }),
   },
 };
+export const MissingVerdictsPhone: Story = phone(MissingVerdicts);
 
 export const AttachedBuildings: Story = {
   args: { details: details(favourable, 3) },
 };
+export const AttachedBuildingsPhone: Story = phone(AttachedBuildings);
 
 export const WithoutRenewableIndication: Story = {
   args: { details: details(null) },
 };
+export const WithoutRenewableIndicationPhone: Story = phone(
+  WithoutRenewableIndication,
+);
 
 export const MissingFromTheBdnb: Story = { args: { details: null } };
+export const MissingFromTheBdnbPhone: Story = phone(MissingFromTheBdnb);
 
-export const WithoutBuilding: Story = { args: { rnbId: null, details: null } };
-
-export const OnAPhone: Story = {
-  ...AquiferWithoutRoomForWells,
-  globals: { viewport: { value: 'mobile1', isRotated: false } },
+export const WithoutBuilding: Story = {
+  args: { rnbId: null, details: null },
 };
+export const WithoutBuildingPhone: Story = phone(WithoutBuilding);
 
 export const HistoricMonument: Story = {
   args: {
@@ -150,6 +165,7 @@ export const HistoricMonument: Story = {
     }),
   },
 };
+export const HistoricMonumentPhone: Story = phone(HistoricMonument);
 
 export const MonumentSurroundingsAndPlanHeritage: Story = {
   args: {
@@ -160,6 +176,9 @@ export const MonumentSurroundingsAndPlanHeritage: Story = {
     }),
   },
 };
+export const MonumentSurroundingsAndPlanHeritagePhone: Story = phone(
+  MonumentSurroundingsAndPlanHeritage,
+);
 
 export const MonumentSurroundingsWithoutName: Story = {
   args: {
@@ -170,6 +189,9 @@ export const MonumentSurroundingsWithoutName: Story = {
     }),
   },
 };
+export const MonumentSurroundingsWithoutNamePhone: Story = phone(
+  MonumentSurroundingsWithoutName,
+);
 
 export const PlanHeritageOnly: Story = {
   args: {
@@ -180,6 +202,7 @@ export const PlanHeritageOnly: Story = {
     }),
   },
 };
+export const PlanHeritageOnlyPhone: Story = phone(PlanHeritageOnly);
 
 export const HeritageWithoutRenewableIndication: Story = {
   args: {
@@ -190,3 +213,6 @@ export const HeritageWithoutRenewableIndication: Story = {
     }),
   },
 };
+export const HeritageWithoutRenewableIndicationPhone: Story = phone(
+  HeritageWithoutRenewableIndication,
+);
