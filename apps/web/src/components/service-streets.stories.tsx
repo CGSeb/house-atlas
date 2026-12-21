@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import type { Service } from '@/lib/service-streets';
+import type { Cable, Service } from '@/lib/service-streets';
 import { ServiceStreets } from './service-streets';
+import { SheetLayout } from './sheet-layout';
 const meta: Meta<typeof ServiceStreets> = {
   component: ServiceStreets,
   parameters: { layout: 'fullscreen' },
@@ -132,3 +133,39 @@ export const EmptyWide: Story = { globals: wide, args: empty };
 export const EmptyPhone: Story = { globals: phone, args: empty };
 export const CableWide: Story = { globals: wide, args: only };
 export const CablePhone: Story = { globals: phone, args: only };
+
+function TabbedSheet({
+  services,
+  cable,
+}: {
+  services: readonly Service[];
+  cable: Cable;
+}) {
+  return (
+    <SheetLayout
+      header={<p className="px-4 py-2 text-sm text-muted">Fiche d’exemple</p>}
+      tabs={[
+        {
+          id: 'services',
+          label: 'Services',
+          edgeToEdge: true,
+          panel: (
+            <section aria-label="Services à proximité">
+              <ServiceStreets services={services} cable={cable} />
+            </section>
+          ),
+        },
+      ]}
+    />
+  );
+}
+export const StickyWide: Story = {
+  globals: wide,
+  args: { services, cable },
+  render: (args) => <TabbedSheet {...args} />,
+};
+export const StickyCrowded: Story = {
+  globals: wide,
+  args: crowded,
+  render: (args) => <TabbedSheet {...args} />,
+};
