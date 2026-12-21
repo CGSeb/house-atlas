@@ -1,17 +1,18 @@
 import type { DwellingIris, Neighbourhood } from '@house-atlas/shared';
-import Link from 'next/link';
-import { buttonStyle } from '@/components/button';
-import { EnergyLabelBar } from '@/components/energy-label-bar';
-import { KeyFigure } from '@/components/key-figure';
-import { neighbourhoodLabelsMessage } from '@/components/neighbourhood-energy';
-import { PriceFigures, RentFigure } from '@/components/neighbourhood-figures';
-import {
-  HEAT_ISLAND_SHEET_LEVELS,
-  heatIslandIntensity,
-} from '@/lib/heat-island';
+import { DrawingColumns } from '@/components/drawing-columns';
+import { DrawingLegends } from '@/components/drawing-legends';
+import { EnergyLabelHouses } from '@/components/energy-label-houses';
+import { useMediaQuery } from '@/lib/use-media-query';
 import type { DataState } from '@/lib/use-neighbourhood-data';
 import type { BlockSource } from '../_lib/sheet-sources';
+import { labelsView, quartierColumns } from '../_lib/neighbourhood-legends';
 import type { NeighbourhoodBlockState } from '../_lib/use-neighbourhood-block';
+import {
+  priceLegendItems,
+  pricePoints,
+  QUARTIER_HEIGHTS,
+  quartierDrawing,
+} from './quartier-drawing';
 import { SheetBlock } from './sheet-block';
 
 interface NeighbourhoodBlockProps {
@@ -20,73 +21,58 @@ interface NeighbourhoodBlockProps {
   source: BlockSource;
 }
 
-function Labels({ state }: { state: DataState<Neighbourhood | null> }) {
-  switch (state.status) {
-    case 'loading':
-      return (
-        <output className="block text-muted">
-          Chargement des étiquettes du quartier…
-        </output>
-      );
-    case 'error':
-      return (
-        <p>
-          Les étiquettes énergie de ce quartier sont indisponibles pour le
-          moment.
-        </p>
-      );
-    case 'ready':
-      return state.data === null ? null : (
-        <EnergyLabelBar
-          energyLabels={state.data.energyLabels}
-          emptyMessage={neighbourhoodLabelsMessage(state.data)}
-        />
-      );
-  }
-}
-
-function HeatIslandFigure({
+function Labels({
   state,
+  commune,
 }: {
   state: DataState<Neighbourhood | null>;
+  commune: boolean;
 }) {
-  const heatIsland =
-    state.status === 'ready' ? (state.data?.heatIsland ?? null) : null;
-  return heatIsland === null ? null : (
-    <KeyFigure
-      label="Îlot de chaleur"
-      value={heatIslandIntensity(heatIsland)}
-      unit="°C"
-      context={HEAT_ISLAND_SHEET_LEVELS[heatIsland.level]}
-    />
+  const view = labelsView(state, commune);
+  if (view.kind === 'message') return <p>{view.text}</p>;
+  return (
+    <div className="space-y-3">
+      <h3 className="text-section-title font-extrabold">{view.title}</h3>
+      <p className="text-muted">{view.sentence}</p>
+      <EnergyLabelHouses energyLabels={view.energyLabels} />
+    </div>
   );
 }
 
 export function NeighbourhoodBlock({
   iris,
-  source,
   state,
+  source,
 }: NeighbourhoodBlockProps) {
-  const { neighbourhood, prices, rents } = state;
+  const { neighbourhood, prices, outline } = state;
+  const path = outline.status === 'ready' ? outline.data : null;
+  const commune = iris.kind === 'wholeCommune';
+  const wide = useMediaQuery('(min-width: 960px)');
+  const points = pricePoints(path);
+  const items = priceLegendItems(prices, commune, points);
   return (
-    <SheetBlock title={`Quartier : ${iris.name}`} source={source}>
-      <div className="space-y-4">
-        <div className="grid grid-cols-1 gap-2 min-[480px]:grid-cols-2">
-          <PriceFigures prices={prices} />
-          <RentFigure rents={rents} propertyType="apartment" communeInLabel />
-          <RentFigure rents={rents} propertyType="house" communeInLabel />
-          <HeatIslandFigure state={neighbourhood} />
-        </div>
-        <Labels state={neighbourhood} />
-        <p>
-          <Link
-            href={`/quartiers/${encodeURIComponent(iris.code)}`}
-            className={buttonStyle('secondary')}
+    <SheetBlock edgeToEdge title={`Quartier : ${iris.name}`} source={source}>
+      <div className="relative">
+        <DrawingLegends
+          drawing={quartierDrawing(path)}
+          items={items}
+          openingId="house"
+        />
+        {wide && (
+          <div
+            className="pointer-events-none absolute inset-x-0 top-0"
+            style={{ height: QUARTIER_HEIGHTS.wide }}
           >
-            Voir la fiche du quartier
-          </Link>
-        </p>
+            <div className="mx-auto flex h-full w-full max-w-[1200px] items-end justify-end">
+              <div className="w-1/2">
+                <Labels state={neighbourhood} commune={commune} />
+              </div>
+            </div>
+          </div>
+        )}
       </div>
+      {!wide && <Labels state={neighbourhood} commune={commune} />}
+      <DrawingColumns columns={quartierColumns(state, iris)} />
     </SheetBlock>
   );
 }

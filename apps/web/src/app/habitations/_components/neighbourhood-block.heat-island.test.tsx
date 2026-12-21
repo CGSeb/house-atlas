@@ -15,18 +15,20 @@ import {
 import { leChateau } from '../../../../test/neighbourhood-fixtures';
 import { DwellingSheet } from './dwelling-sheet';
 
-const block = () =>
+const block = (): HTMLElement =>
   screen.getByRole('region', { name: 'Quartier : Le Château' });
-
-const tiles = () =>
-  [...block().querySelectorAll('.grid > div')].map(({ textContent }) =>
-    textContent.replace(/\s/g, ' '),
-  );
 
 const studied = (heatIsland: Neighbourhood['heatIsland']): Neighbourhood => ({
   ...leChateau,
   heatIsland,
 });
+
+const rowText = (label: string): string => {
+  const parent = within(block()).getByText(label).parentElement;
+  return parent === null
+    ? ''
+    : [...parent.children].map((child) => child.textContent ?? '').join(' ');
+};
 
 function renderInQuartier(): void {
   render(<DwellingSheet dwelling={florealDwelling} />);
@@ -36,8 +38,8 @@ function renderInQuartier(): void {
 async function pricesLoaded(): Promise<void> {
   await waitFor(() => {
     expect(
-      within(block()).getByText('Maisons, prix médian').parentElement
-        ?.textContent,
+      within(block()).getByRole('button', { name: /Prix d’une maison/ })
+        .textContent,
     ).toMatch(/3\s960/);
   });
 }
@@ -53,47 +55,40 @@ describe('DwellingSheet neighbourhood heat island', () => {
     {
       level: 'low' as const,
       intensity: 6.4,
-      text: 'Îlot de chaleur+6,4°CÉcart maximal estimé, moins marqué qu’ailleurs',
+      text: 'Îlot de chaleur +6,4 °C Écart maximal estimé, moins marqué qu’ailleurs',
     },
     {
       level: 'medium' as const,
       intensity: 7,
-      text: 'Îlot de chaleur+7,0°CÉcart maximal estimé, dans la moyenne',
+      text: 'Îlot de chaleur +7,0 °C Écart maximal estimé, dans la moyenne',
     },
     {
       level: 'high' as const,
       intensity: 7.5,
-      text: 'Îlot de chaleur+7,5°CÉcart maximal estimé, plus marqué qu’ailleurs',
+      text: 'Îlot de chaleur +7,5 °C Écart maximal estimé, plus marqué qu’ailleurs',
     },
   ])(
-    'adds a fifth tile after the two rents for a $level heat island',
+    'adds the summer column for a $level heat island',
     async ({ level, intensity, text }) => {
       stubSheetApi({ neighbourhood: studied({ intensity, level }) });
       renderInQuartier();
 
-      await within(block()).findByText('Îlot de chaleur');
-      expect(tiles().map((tile) => tile.split(/\d|–|…/)[0])).toEqual([
-        'Maisons, prix médian',
-        'Appartements, prix médian',
-        'Loyer appartement (commune)',
-        'Loyer maison (commune)',
-        'Îlot de chaleur+',
-      ]);
-      expect(tiles().at(-1)).toBe(text);
+      await waitFor(() => {
+        expect(within(block()).getByText('L’été en ville')).toBeDefined();
+      });
+      expect(rowText('Îlot de chaleur')).toBe(text);
     },
   );
 
-  it('shows no tile when the neighbourhood was not studied', async () => {
+  it('shows no summer column when the neighbourhood was not studied', async () => {
     stubSheetApi({ neighbourhood: studied(null) });
     renderInQuartier();
 
-    await within(block()).findByRole('figure');
     await pricesLoaded();
-    expect(tiles()).toHaveLength(4);
-    expect(within(block()).queryByText('Îlot de chaleur')).toBeNull();
+    expect(within(block()).queryByText('L’été en ville')).toBeNull();
   });
 
-  it('shows no tile while the neighbourhood loads', async () => {
+  it('shows no summer column while the neighbourhood loads', async () => {
     stubSheetApi({ neighbourhood: studied({ intensity: 8, level: 'high' }) });
     const answered = globalThis.fetch;
     vi.stubGlobal(
@@ -110,25 +105,32 @@ describe('DwellingSheet neighbourhood heat island', () => {
     expect(
       within(block()).getByText('Chargement des étiquettes du quartier…'),
     ).toBeDefined();
-    expect(tiles()).toHaveLength(4);
+    expect(within(block()).queryByText('L’été en ville')).toBeNull();
   });
 
   it.each([
     { name: 'cannot be read', status: 502 },
     { name: 'is not found', status: 404 },
-  ])('shows no tile when the neighbourhood $name', async ({ status }) => {
-    stubSheetApi({ neighbourhood: new Response(null, { status }) });
-    renderInQuartier();
+  ])(
+    'shows no summer column when the neighbourhood $name',
+    async ({ status }) => {
+      stubSheetApi({ neighbourhood: new Response(null, { status }) });
+      renderInQuartier();
 
-    await pricesLoaded();
-    await waitFor(() => {
+      await pricesLoaded();
+      await waitFor(() => {
+        expect(
+          within(block()).queryByText('Chargement des étiquettes du quartier…'),
+        ).toBeNull();
+      });
+      expect(within(block()).queryByText('L’été en ville')).toBeNull();
       expect(
-        within(block()).queryByText('Chargement des étiquettes du quartier…'),
-      ).toBeNull();
-    });
-    expect(tiles()).toHaveLength(4);
-    expect(within(block()).queryByText('Îlot de chaleur')).toBeNull();
-  });
+        within(block()).getByText(
+          'Les étiquettes énergie de ce quartier sont indisponibles pour le moment.',
+        ),
+      ).toBeDefined();
+    },
+  );
 
   it.each([studied(null), studied({ intensity: 8, level: 'high' })])(
     'names the BDNB in the source of the block',
@@ -136,7 +138,7 @@ describe('DwellingSheet neighbourhood heat island', () => {
       stubSheetApi({ neighbourhood });
       renderInQuartier();
 
-      await within(block()).findByRole('figure');
+      await pricesLoaded();
       const source = block().querySelector('details');
       expect(source?.querySelector('summary')?.textContent).toBe(
         'Sources : DVF (DGFiP), ANIL, DPE – ADEME, BDNB (CSTB) · 18/11/2026 · détail',
