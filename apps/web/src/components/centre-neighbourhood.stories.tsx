@@ -21,7 +21,6 @@ const centreAncien: Neighbourhood = {
       { label: 'G', count: 2 },
     ],
   },
-  constructionPeriods: { diagnoses: 0, counts: [] },
   housing: { status: 'missing' },
   heatIsland: null,
   livingStandard: {

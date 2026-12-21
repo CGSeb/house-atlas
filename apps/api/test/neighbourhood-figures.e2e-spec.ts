@@ -114,7 +114,7 @@ describe('GET /neighbourhoods/:code figures (e2e, real PostGIS)', () => {
   const countsOf = (counts: { count: number }[]): number[] =>
     counts.map(({ count }) => count);
 
-  it('counts its buildings and the diagnoses of its buildings, else of its addresses, by label and period', async () => {
+  it('counts its buildings and the diagnoses of its buildings, else of its addresses, by label', async () => {
     const centre = await neighbourhoodOf('310440103');
 
     expect(centre).toMatchObject({
@@ -124,10 +124,6 @@ describe('GET /neighbourhoods/:code figures (e2e, real PostGIS)', () => {
     });
     expect(centre.energyLabels.diagnoses).toBe(4);
     expect(countsOf(centre.energyLabels.counts)).toEqual([1, 0, 1, 2, 0, 0, 0]);
-    expect(centre.constructionPeriods.diagnoses).toBe(4);
-    expect(countsOf(centre.constructionPeriods.counts)).toEqual([
-      0, 1, 1, 1, 1,
-    ]);
   });
 
   it('counts a diagnosis where its building stands, not at its address', async () => {
@@ -135,9 +131,6 @@ describe('GET /neighbourhoods/:code figures (e2e, real PostGIS)', () => {
 
     expect(plaine.buildings).toBe(1);
     expect(countsOf(plaine.energyLabels.counts)).toEqual([0, 0, 0, 0, 1, 0, 0]);
-    expect(countsOf(plaine.constructionPeriods.counts)).toEqual([
-      1, 0, 0, 0, 0,
-    ]);
   });
 
   it('rests on no diagnosis in a neighbourhood without any', async () => {
@@ -145,6 +138,14 @@ describe('GET /neighbourhoods/:code figures (e2e, real PostGIS)', () => {
 
     expect(chateau.buildings).toBe(0);
     expect(chateau.energyLabels.diagnoses).toBe(0);
-    expect(chateau.constructionPeriods.diagnoses).toBe(0);
+  });
+
+  it('gives no construction periods at the root of the response', async () => {
+    const response = await app.inject({
+      method: 'GET',
+      url: '/neighbourhoods/310440103',
+    });
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).not.toHaveProperty('constructionPeriods');
   });
 });

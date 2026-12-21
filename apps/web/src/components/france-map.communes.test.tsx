@@ -167,29 +167,20 @@ describe('FranceMap communes', () => {
     );
   });
 
-  it.each([
-    [
-      { diagnoses: 0, counts: [] },
-      'Aucun DPE publié dans cette commune : sa performance énergétique et l’âge de ses logements sont inconnus.',
-    ],
-    [
-      pechbusqueCommune.constructionPeriods,
-      'Aucun DPE de cette commune n’indique d’étiquette énergie.',
-    ],
-  ])(
-    'speaks of the commune when its diagnoses give no energy label',
-    async (constructionPeriods, message) => {
-      stubMapApi(() => ({
-        ...pechbusqueCommune,
-        energyLabels: { diagnoses: 0, counts: [] },
-        constructionPeriods,
-      }));
-      render(<FranceMap />);
-      emit('load');
-      clickOn({ properties: { code: '31411', name: 'Pechbusque' } });
-      expect(await screen.findByText(message)).toBeDefined();
-    },
-  );
+  it('speaks of the commune when its diagnoses give no energy label', async () => {
+    stubMapApi(() => ({
+      ...pechbusqueCommune,
+      energyLabels: { diagnoses: 0, counts: [] },
+    }));
+    render(<FranceMap />);
+    emit('load');
+    clickOn({ properties: { code: '31411', name: 'Pechbusque' } });
+    expect(
+      await screen.findByText(
+        'Aucun DPE publié dans cette commune n’indique d’étiquette énergie.',
+      ),
+    ).toBeDefined();
+  });
 
   it('reopens the commune of the URL', async () => {
     window.history.replaceState(null, '', '/?commune=31044#11/43.6/1.5');

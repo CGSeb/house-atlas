@@ -26,17 +26,6 @@ const labels = (...counts: number[]): Commune['energyLabels'] => ({
   counts: LABELS.map((label, index) => ({ label, count: counts[index] ?? 0 })),
 });
 
-const periods = (...counts: number[]): Commune['constructionPeriods'] => ({
-  diagnoses: counts.reduce((sum, count) => sum + count, 0),
-  counts: [
-    { from: null, to: 1948, count: counts[0] ?? 0 },
-    { from: 1949, to: 1974, count: counts[1] ?? 0 },
-    { from: 1975, to: 2000, count: counts[2] ?? 0 },
-    { from: 2001, to: 2012, count: counts[3] ?? 0 },
-    { from: 2013, to: null, count: counts[4] ?? 0 },
-  ],
-});
-
 const years = (...prices: ([number, number] | null)[]) =>
   prices.map((price, index) => ({
     year: 2021 + index,
@@ -61,7 +50,6 @@ const balma: Commune = {
   buildings: 6315,
   energyLabels: labels(120, 410, 1730, 640, 210, 70, 25),
   housing: { status: 'missing' },
-  constructionPeriods: periods(60, 180, 1290, 420, 630),
   livingStandard: {
     median: 28580,
     middleHalf: { from: 20260, to: 38470 },
@@ -160,7 +148,6 @@ const pechbusqueSheet: CommuneSheetProps = {
     buildings: 634,
     energyLabels: labels(11, 8, 18, 33, 10, 5, 1),
     housing: { status: 'missing' },
-    constructionPeriods: periods(4, 11, 16, 7, 9),
     livingStandard: { median: 36660, middleHalf: null, franceMedian: 23080 },
     neighbourhoods: [
       { code: '314110000', name: 'Pechbusque', kind: 'wholeCommune' },
@@ -198,7 +185,6 @@ const pechbusqueSheet: CommuneSheetProps = {
 
 const withoutDiagnosis: CommuneSheetProps = {
   ...balmaSheet,
-  commune: { ...balma, energyLabels: labels(), constructionPeriods: periods() },
 };
 
 const partsUnavailable: CommuneSheetProps = {

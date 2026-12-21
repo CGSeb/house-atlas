@@ -30,7 +30,7 @@ export function EnergyLabelBar({
   emptyMessage,
 }: EnergyLabelBarProps) {
   const { diagnoses, counts } = energyLabels;
-  if (diagnoses === 0) {
+  if (counts.every(({ count }) => count === 0)) {
     return <p className="text-sm text-muted">{emptyMessage}</p>;
   }
   return (

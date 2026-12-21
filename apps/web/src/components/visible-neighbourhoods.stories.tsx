@@ -45,7 +45,6 @@ function summary(
         diagnoses: counts.reduce((sum, count) => sum + count, 0),
         counts: labels,
       },
-      constructionPeriods: { diagnoses: 0, counts: [] },
       housing: { status: 'missing' },
       heatIsland: null,
       livingStandard: {

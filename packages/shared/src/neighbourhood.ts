@@ -28,12 +28,6 @@ export const CONSTRUCTION_PERIODS = [
   { from: 2013, to: null },
 ] as const;
 
-const ConstructionPeriodSchema = z.object({
-  from: z.number().int().nullable(),
-  to: z.number().int().nullable(),
-  count: countSchema,
-});
-
 const HeatIslandSchema = z
   .object({
     intensity: z.number().nonnegative(),
@@ -57,10 +51,6 @@ export const NeighbourhoodSchema = z.object({
     counts: z.array(
       z.object({ label: z.enum(ENERGY_LABELS), count: countSchema }),
     ),
-  }),
-  constructionPeriods: z.object({
-    diagnoses: countSchema,
-    counts: z.array(ConstructionPeriodSchema),
   }),
   heatIsland: HeatIslandSchema,
   housing: HousingSchema,

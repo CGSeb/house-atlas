@@ -14,10 +14,6 @@ const neighbourhood = {
   communeName: 'Balma',
   buildings: 953,
   energyLabels: { diagnoses: 1, counts: [{ label: 'C', count: 1 }] },
-  constructionPeriods: {
-    diagnoses: 1,
-    counts: [{ from: 1949, to: 1974, count: 1 }],
-  },
   housing: { status: 'missing' },
   heatIsland: null,
   livingStandard: {

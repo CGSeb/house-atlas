@@ -1,5 +1,4 @@
 import {
-  CONSTRUCTION_PERIODS,
   ENERGY_LABELS,
   type Neighbourhood,
   type NeighbourhoodPrices,
@@ -18,16 +17,6 @@ export const labels = (...counts: number[]): Neighbourhood['energyLabels'] => ({
   diagnoses: total(counts),
   counts: ENERGY_LABELS.map((label, index) => ({
     label,
-    count: counts[index] ?? 0,
-  })),
-});
-
-export const periods = (
-  ...counts: number[]
-): Neighbourhood['constructionPeriods'] => ({
-  diagnoses: total(counts),
-  counts: CONSTRUCTION_PERIODS.map((period, index) => ({
-    ...period,
     count: counts[index] ?? 0,
   })),
 });
@@ -52,7 +41,6 @@ export const laPlaine: Neighbourhood = {
   buildings: 481,
   energyLabels: labels(14, 57, 458, 192, 27, 8, 0),
   housing: { status: 'missing' },
-  constructionPeriods: periods(5, 26, 330, 38, 82),
   heatIsland: null,
   livingStandard: {
     median: 25980,
@@ -120,7 +108,6 @@ export const pechbusque: Neighbourhood = {
   buildings: 634,
   energyLabels: labels(11, 8, 18, 33, 10, 5, 1),
   housing: { status: 'missing' },
-  constructionPeriods: periods(4, 11, 16, 7, 9),
   heatIsland: null,
   livingStandard: {
     median: 36660,
@@ -194,7 +181,6 @@ export const activitiesSouth: Neighbourhood = {
   buildings: 395,
   energyLabels: labels(8, 4, 66, 10, 7, 2, 1),
   housing: { status: 'missing' },
-  constructionPeriods: periods(1, 2, 3, 3, 41),
   heatIsland: null,
   livingStandard: {
     median: null,
@@ -213,7 +199,6 @@ export const leChateau: Neighbourhood = {
   buildings: 1123,
   energyLabels: labels(31, 160, 282, 75, 27, 3, 3),
   housing: { status: 'missing' },
-  constructionPeriods: periods(13, 13, 91, 78, 191),
   heatIsland: null,
   livingStandard: {
     median: 30550,

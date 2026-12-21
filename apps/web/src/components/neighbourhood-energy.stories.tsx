@@ -28,16 +28,6 @@ export const WithItsDiagnoses: Story = {
           count,
         })),
       },
-      constructionPeriods: {
-        diagnoses: 481,
-        counts: [
-          { from: null, to: 1948, count: 5 },
-          { from: 1949, to: 1974, count: 26 },
-          { from: 1975, to: 2000, count: 330 },
-          { from: 2001, to: 2012, count: 38 },
-          { from: 2013, to: null, count: 82 },
-        ],
-      },
     },
   },
 };
@@ -46,7 +36,6 @@ export const WithoutDiagnosis: Story = {
   args: {
     neighbourhood: {
       energyLabels: { diagnoses: 0, counts: [] },
-      constructionPeriods: { diagnoses: 0, counts: [] },
     },
   },
 };

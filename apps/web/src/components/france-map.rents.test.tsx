@@ -13,7 +13,6 @@ const centreAncien = {
   communeName: 'Balma',
   buildings: 953,
   energyLabels: { diagnoses: 0, counts: [] },
-  constructionPeriods: { diagnoses: 0, counts: [] },
   housing: { status: 'missing' },
   heatIsland: null,
   livingStandard: {

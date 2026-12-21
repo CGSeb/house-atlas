@@ -30,16 +30,6 @@ const centreAncien = {
       { label: 'G', count: 2 },
     ],
   },
-  constructionPeriods: {
-    diagnoses: 260,
-    counts: [
-      { from: null, to: 1948, count: 26 },
-      { from: 1949, to: 1974, count: 52 },
-      { from: 1975, to: 2000, count: 130 },
-      { from: 2001, to: 2012, count: 26 },
-      { from: 2013, to: null, count: 26 },
-    ],
-  },
   housing: { status: 'missing' },
   heatIsland: null,
   livingStandard: {
@@ -53,7 +43,6 @@ const centreAncien = {
 const withoutDiagnosis = {
   ...centreAncien,
   energyLabels: { diagnoses: 0, counts: [] },
-  constructionPeriods: { diagnoses: 0, counts: [] },
 };
 
 const floreal = {
@@ -266,10 +255,9 @@ describe('FranceMap neighbourhoods', () => {
     await clickCentreAncien();
     expect(
       screen.getByText(
-        'Aucun DPE de ce quartier n’indique d’étiquette énergie.',
+        'Aucun DPE publié dans ce quartier n’indique d’étiquette énergie.',
       ),
     ).toBeDefined();
-    expect(screen.queryByText(/Aucun DPE publié dans ce quartier/)).toBeNull();
   });
 
   it('says that a linked neighbourhood cannot be found', async () => {

@@ -15,13 +15,8 @@ import {
   withoutEstimate,
 } from '../../../../test/neighbourhood-fixtures';
 import { NeighbourhoodContent } from '../_components/neighbourhood-content';
-import { NeighbourhoodLoading } from '../_components/neighbourhood-loading';
-import NotFound from './not-found';
-import NeighbourhoodPage, { generateMetadata } from './page';
 
 vi.mock('maplibre-gl', () => import('../../../../test/maplibre-fake'));
-
-const NOT_FOUND = 'NEXT_HTTP_ERROR_FALLBACK;404';
 
 const failing = () => new Response(null, { status: 502 });
 
@@ -122,6 +117,10 @@ describe('the neighbourhood page', () => {
     expect(
       screen.queryByRole('region', { name: /^Autres quartiers/ }),
     ).toBeNull();
+    expect(
+      screen.getByRole('region', { name: 'Logements de la commune' })
+        .textContent,
+    ).toContain('Le recensement ne donne pas les logements de cette commune.');
     expect(figure('Appartements, prix médian')).toBe(
       'Appartements, prix médian–Données insuffisantes',
     );
@@ -164,6 +163,7 @@ describe('the neighbourhood page', () => {
       'Prix de vente',
       'Loyers de la commune : Balma',
       'Énergie des logements',
+      'Logements du quartier',
       'Îlot de chaleur',
       'Autres quartiers de Balma',
     ]);
@@ -171,6 +171,14 @@ describe('the neighbourhood page', () => {
       screen.getByRole('region', { name: 'Îlot de chaleur' }).parentElement
         ?.tagName,
     ).toBe('MAIN');
+  });
+
+  it('says the census does not give the dwellings of a quartier, not of its commune', async () => {
+    await showSheet('310440102', { neighbourhood: laPlaine });
+
+    expect(
+      screen.getByRole('region', { name: 'Logements du quartier' }).textContent,
+    ).toContain('Le recensement ne donne pas les logements de ce quartier.');
   });
 
   it('links the other neighbourhoods of Balma, in alphabetical order', async () => {
@@ -251,92 +259,5 @@ describe('the neighbourhood page', () => {
         (amount) => !medians.has(amount) && !rents.includes(amount),
       ),
     ).toEqual([]);
-  });
-});
-
-describe('the neighbourhood page states', () => {
-  afterEach(() => {
-    cleanup();
-    vi.unstubAllGlobals();
-  });
-
-  it('is not found for an unknown neighbourhood', async () => {
-    stubNeighbourhoodApi({
-      neighbourhood: new Response(null, { status: 404 }),
-    });
-
-    await expect(
-      NeighbourhoodContent(pageProps('310449999')),
-    ).rejects.toHaveProperty('digest', NOT_FOUND);
-  });
-
-  it('is not found for a code the API would refuse, without calling it', async () => {
-    const fetchMock = stubNeighbourhoodApi({ neighbourhood: laPlaine });
-
-    await expect(
-      NeighbourhoodContent(pageProps('31044')),
-    ).rejects.toHaveProperty('digest', NOT_FOUND);
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    ['answers with an error', failing()],
-    ['does not answer', new Error('timeout')],
-  ])(
-    'says the information is unavailable when the API %s',
-    async (_, answer) => {
-      await showSheet('310440102', { neighbourhood: answer });
-
-      expect(
-        screen.getByRole('heading', {
-          level: 1,
-          name: 'Informations indisponibles pour le moment',
-        }),
-      ).toBeDefined();
-      expect(screen.getByRole('alert').textContent).toContain(
-        'Les informations de ce quartier ne peuvent pas être lues pour le moment.',
-      );
-    },
-  );
-
-  it('says « Quartier introuvable » on its not-found page', () => {
-    render(<NotFound />);
-
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Quartier introuvable' }),
-    ).toBeDefined();
-  });
-
-  it('waits for the sheet with a loading message', () => {
-    render(<NeighbourhoodLoading />);
-
-    expect(screen.getByText('Chargement de la fiche…')).toBeDefined();
-  });
-
-  it('is never indexed, and titled with the name of the neighbourhood', async () => {
-    stubNeighbourhoodApi({ neighbourhood: laPlaine });
-
-    const metadata = await generateMetadata(pageProps('310440102'));
-
-    expect(metadata).toEqual({
-      title: 'La Plaine · House Atlas',
-      robots: { index: false, follow: false },
-    });
-  });
-
-  it('keeps a generic title when the neighbourhood is unknown', async () => {
-    stubNeighbourhoodApi({
-      neighbourhood: new Response(null, { status: 404 }),
-    });
-
-    const metadata = await generateMetadata(pageProps('310449999'));
-
-    expect(metadata.title).toBe('Fiche quartier · House Atlas');
-  });
-
-  it('renders the sheet below the banner of the API', () => {
-    stubNeighbourhoodApi({ neighbourhood: laPlaine });
-
-    expect(NeighbourhoodPage(pageProps('310440102'))).toBeDefined();
   });
 });

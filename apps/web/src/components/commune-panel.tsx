@@ -44,7 +44,7 @@ function CommuneFacts({
       <p>{neighbourhoodsText(commune)}</p>
       <EnergyLabelBar
         energyLabels={commune.energyLabels}
-        emptyMessage={neighbourhoodLabelsMessage(commune, 'commune')}
+        emptyMessage={neighbourhoodLabelsMessage('commune')}
       />
       <div>
         <Link

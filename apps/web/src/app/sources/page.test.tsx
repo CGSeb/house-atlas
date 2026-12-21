@@ -17,6 +17,7 @@ const NAMES = [
   "Registre national d'immatriculation des copropriétés",
   'Géorisques',
   'Contours IRIS',
+  'Recensement de la population',
   'Base permanente des équipements',
   "Annuaire de l'éducation",
   'Ma connexion internet',

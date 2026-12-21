@@ -4,6 +4,7 @@ import { buttonStyle } from '@/components/button';
 import { EnergyLabelBar } from '@/components/energy-label-bar';
 import { PanelBody, PanelHeader } from '@/components/map-panel';
 import { PriceFigures } from '@/components/neighbourhood-figures';
+import { neighbourhoodLabelsMessage } from '@/components/neighbourhood-energy';
 import type { VisibleNeighbourhood } from '@/lib/neighbourhood-map';
 import type { NeighbourhoodSummary } from '@/lib/neighbourhood-summary';
 import type { DataState } from '@/lib/use-neighbourhood-data';
@@ -65,7 +66,7 @@ function CentreFigures({
           </div>
           <EnergyLabelBar
             energyLabels={summary.data.neighbourhood.energyLabels}
-            emptyMessage="Aucun DPE publié dans ce quartier."
+            emptyMessage={neighbourhoodLabelsMessage()}
           />
           <div>
             <Link

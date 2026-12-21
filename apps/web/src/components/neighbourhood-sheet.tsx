@@ -12,6 +12,7 @@ import {
 import { NeighbourhoodPrices } from '@/components/neighbourhood-prices';
 import { NeighbourhoodRents } from '@/components/neighbourhood-rents';
 import { Section } from '@/components/section';
+import { HousingProfile } from '@/components/housing-profile';
 import { communeOf } from '@/lib/neighbourhood-summary';
 
 type Zone = NonNullable<Territory['outline']>['zones'][number];
@@ -63,6 +64,7 @@ function OtherNeighbourhoods({
 
 export function NeighbourhoodSheet(props: NeighbourhoodHeroProps) {
   const { neighbourhood, prices, rents } = props;
+  const wholeCommune = neighbourhood.kind === 'wholeCommune';
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-6 min-[720px]:px-6">
       <NeighbourhoodHero {...props} />
@@ -72,8 +74,15 @@ export function NeighbourhoodSheet(props: NeighbourhoodHeroProps) {
           communeName={communeOf(neighbourhood)}
           state={rents}
         />
-        <NeighbourhoodEnergy neighbourhood={neighbourhood} />
+        <NeighbourhoodEnergy
+          neighbourhood={neighbourhood}
+          scale={wholeCommune ? 'commune' : 'neighbourhood'}
+        />
       </div>
+      <HousingProfile
+        housing={neighbourhood.housing}
+        subject={wholeCommune ? 'commune' : 'neighbourhood'}
+      />
       <NeighbourhoodHeatIsland neighbourhood={neighbourhood} />
       <OtherNeighbourhoods
         neighbourhood={neighbourhood}

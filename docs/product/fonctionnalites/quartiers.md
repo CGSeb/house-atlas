@@ -28,7 +28,7 @@ Dans l'ordre :
 3. Le loyer estimé au m² d'un appartement dans la commune, charges comprises (ou « Aucune estimation »), et le nombre de bâtiments du quartier, habités ou non.
 4. La barre des étiquettes DPE, qui dit sur combien de DPE elle repose (« sur 512 DPE ») et donne, pour chaque étiquette, l'effectif et la part.
 5. La source des prix, avec les années qu'ils couvrent (« Source : DVF (DGFiP), 2021-2025 ») ; sans les années tant que les prix ne sont pas là.
-6. Le bouton « Ouvrir la fiche du quartier », qui ouvre la [page du quartier](page-quartier.md) : ses prix année par année, les loyers de sa commune, l'énergie et l'âge de ses logements.
+6. Le bouton « Ouvrir la fiche du quartier », qui ouvre la [page du quartier](page-quartier.md) : ses prix année par année, les loyers de sa commune, l'énergie et le profil de ses logements.
 
 ## Règles
 
@@ -39,13 +39,11 @@ Dans l'ordre :
 
 ## Messages
 
-| Situation                              | Ce qui s'affiche                                                                                            |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Aucun DPE dans le quartier             | « Aucun DPE publié dans ce quartier : sa performance énergétique et l'âge de ses logements sont inconnus. » |
-| Aucun DPE n'indique l'étiquette        | « Aucun DPE de ce quartier n'indique d'étiquette énergie. »                                                 |
-| Aucun DPE n'indique l'année            | « Aucun DPE de ce quartier n'indique l'année de construction. »                                             |
-| Lien vers un quartier qui n'existe pas | « Quartier introuvable », distinct d'une panne du service                                                   |
-| Le service ne répond pas               | La fiche dit que le quartier est indisponible                                                               |
+| Situation                                                 | Ce qui s'affiche                                                     |
+| --------------------------------------------------------- | -------------------------------------------------------------------- |
+| Aucun DPE n'indique d'étiquette énergie, avec ou sans DPE | « Aucun DPE publié dans ce quartier n'indique d'étiquette énergie. » |
+| Lien vers un quartier qui n'existe pas                    | « Quartier introuvable », distinct d'une panne du service            |
+| Le service ne répond pas                                  | La fiche dit que le quartier est indisponible                        |
 
 ## Limites
 
