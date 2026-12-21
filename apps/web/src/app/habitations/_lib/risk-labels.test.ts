@@ -1,40 +1,69 @@
 import { describe, expect, it } from 'vitest';
-import { plansAndDisastersLabel } from './risk-labels';
+import {
+  communePlace,
+  listedRiskExplanation,
+  riskShapeOf,
+} from './risk-labels';
 
-const plan = {
-  name: 'PPR Hers-Mort aval',
-  risks: ['Inondation'],
-  state: 'inForce' as const,
-  approvedOn: '2007-11-09',
+const ADDRESS = {
+  id: '31044_0329_00018',
+  label: '18 Rue Floréal, 31130 Balma',
+  rnbId: null,
+  longitude: 1.49534,
+  latitude: 43.61425,
 };
 
-describe('plansAndDisastersLabel', () => {
-  it('counts the plans and every order of every disaster', () => {
+describe('communePlace', () => {
+  it('names the neighbourhood of the address first', () => {
+    expect(communePlace(ADDRESS, 'Le Château')).toBe('à Le Château');
+  });
+
+  it('falls back to the commune of the address label', () => {
+    expect(communePlace(ADDRESS, null)).toBe('à Balma');
+    expect(communePlace(ADDRESS, '  ')).toBe('à Balma');
+  });
+
+  it('says "dans la commune" when no name is known', () => {
+    expect(communePlace({ ...ADDRESS, label: '18 Rue Floréal' }, null)).toBe(
+      'dans la commune',
+    );
+  });
+});
+
+describe('listedRiskExplanation', () => {
+  it('capitalises the first subtype only and ends the sentence', () => {
     expect(
-      plansAndDisastersLabel({
-        preventionPlans: [plan, plan],
-        disasters: [
-          { label: 'Sécheresse', orders: 13, latestPublishedOn: '2023-06-10' },
-          {
-            label: 'Inondations et/ou coulées de boue',
-            orders: 9,
-            latestPublishedOn: '2025-07-16',
-          },
+      listedRiskExplanation({
+        code: '11',
+        label: 'Inondation',
+        subtypes: [
+          "par une crue à débordement lent de cours d'eau",
+          'Par remontées de nappes naturelles',
         ],
       }),
     ).toBe(
-      'Plans de prévention et catastrophes naturelles (2 plans, 22 arrêtés)',
+      'Par une crue à débordement lent de cours d’eau, par remontées de nappes naturelles. Risque recensé pour la commune. Cette source ne dit pas s’il concerne l’adresse.',
     );
   });
 
-  it('counts a single plan and order in the singular', () => {
+  it('keeps only the commune sentence without subtype', () => {
     expect(
-      plansAndDisastersLabel({
-        preventionPlans: [plan],
-        disasters: [
-          { label: 'Tempête', orders: 1, latestPublishedOn: '1982-12-02' },
-        ],
+      listedRiskExplanation({
+        code: '12',
+        label: 'Mouvement de terrain',
+        subtypes: [],
       }),
-    ).toBe('Plans de prévention et catastrophes naturelles (1 plan, 1 arrêté)');
+    ).toBe(
+      'Risque recensé pour la commune. Cette source ne dit pas s’il concerne l’adresse.',
+    );
+  });
+});
+
+describe('riskShapeOf', () => {
+  it('draws the water and the dam by code, and a panel otherwise', () => {
+    expect(riskShapeOf('11')).toBe('water');
+    expect(riskShapeOf('23')).toBe('dam');
+    expect(riskShapeOf('32')).toBe('sign');
+    expect(riskShapeOf('99')).toBe('sign');
   });
 });

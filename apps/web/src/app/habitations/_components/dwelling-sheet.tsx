@@ -116,7 +116,13 @@ function blocks({
       />
     ),
     risques: (
-      <RisksBlock address={address} state={risks} source={source('risks')} />
+      <RisksBlock
+        address={address}
+        state={risks}
+        source={source('risks')}
+        building={dwelling.collective === null ? 'house' : 'building'}
+        irisName={dwelling.iris?.name ?? null}
+      />
     ),
     quartier:
       dwelling.iris === null ? null : (
