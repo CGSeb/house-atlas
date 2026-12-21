@@ -33,7 +33,7 @@ function registeredFrame(data: DwellingCondominium, size: Size) {
   );
   const placement = { x: width / 2, y: ground, scale };
   const points = openBuildingPoints(shape, placement, width);
-  if (phone && points.lowerFacade.y - points.upperFacade.y < 32) {
+  if (points.lowerFacade.y - points.upperFacade.y < 32) {
     points.upperFacade.y = ground - 40;
     points.lowerFacade.y = ground - 8;
   }
@@ -111,8 +111,8 @@ function registeredItems(
         'Le registre ne compte aucun lot d’habitation.',
       ),
       place: { x: 0.32, y: 115, edge: 'right' },
-      point: wide.cell,
-      phonePoint: phone.cell,
+      point: wide.wall,
+      phonePoint: phone.wall,
     },
     {
       id: 'parking',

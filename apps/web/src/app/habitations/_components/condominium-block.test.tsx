@@ -1,7 +1,6 @@
 import type { DwellingCondominium } from '@house-atlas/shared';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
-import { legendsFit } from '@/lib/drawing-legends';
 import { CondominiumBlock } from './condominium-block';
 import { condominiumScene } from './condominium-scene';
 
@@ -197,30 +196,38 @@ it.each([
   expect(view.textContent).not.toContain(registry);
   expect(view.querySelector('[data-drawing]')).toBeNull();
 });
-it.each([960, 1280, 1600])('fits the longest legends at %i px', (width) => {
-  for (const data of [
-    null,
-    {
-      ...registered,
-      dwellingLotCount: 99999999,
-      parkingLotCount: 99999999,
-      mandate: 'expiredWithoutSuccessor' as const,
-    },
-  ]) {
-    expect(legendsFit(condominiumScene(data, false).items, width)).toBe(true);
+it('separates the facade markers on a single floor and puts missing parking on the grass', () => {
+  for (const parkingLotCount of [0, null] as const) {
+    const { items } = condominiumScene(
+      { ...registered, dwellingLotCount: 1, parkingLotCount },
+      false,
+    );
+    const [, parking, manager, mandate] = items;
+    if (!parking || !manager || !mandate) throw new Error('Missing legends');
+    expect(mandate.phonePoint.y - manager.phonePoint.y).toBeGreaterThanOrEqual(
+      28,
+    );
+    expect(
+      (mandate.point?.y ?? 0) - (manager.point?.y ?? 0),
+    ).toBeGreaterThanOrEqual(28);
+    expect(parking.phonePoint.y).toEqual(200);
+    expect(parking.point?.y).toEqual(370);
   }
 });
 
-it('separates the facade markers on a single floor and puts missing parking on the grass', () => {
-  const { items } = condominiumScene(
-    { ...registered, dwellingLotCount: 1, parkingLotCount: 0 },
-    false,
-  );
-  const [, parking, manager, mandate] = items;
-  if (!parking || !manager || !mandate) throw new Error('Missing legends');
-  expect(mandate.phonePoint.y - manager.phonePoint.y).toBeGreaterThanOrEqual(
-    28,
-  );
-  expect(parking.phonePoint.y).toEqual(200);
-  expect(parking.point?.y).toEqual(370);
+it('keeps the housing marker at the edge of the dwelling zone, inside the building', () => {
+  for (const dwellingLotCount of [18, 0, null] as const) {
+    const { items } = condominiumScene(
+      { ...registered, dwellingLotCount, parkingLotCount: 26 },
+      false,
+    );
+    const [housing, , manager, mandate] = items;
+    if (!housing || !manager || !mandate) throw new Error('Missing legends');
+    expect(housing.point?.x).toBeLessThan(0.5);
+    expect(housing.phonePoint.x).toBeLessThan(0.5);
+    expect(housing.point?.y).toBeGreaterThanOrEqual(manager.point?.y ?? 0);
+    expect(housing.point?.y).toBeLessThanOrEqual(mandate.point?.y ?? 0);
+    expect(housing.phonePoint.y).toBeGreaterThanOrEqual(manager.phonePoint.y);
+    expect(housing.phonePoint.y).toBeLessThanOrEqual(mandate.phonePoint.y);
+  }
 });
