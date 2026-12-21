@@ -149,6 +149,20 @@ describe('AddressHeader search', () => {
     expect(trigger()).toBeDefined();
   });
 
+  it('announces the open state on the magnifier and on the cross', () => {
+    renderHeader();
+
+    expect(trigger().getAttribute('aria-expanded')).toBe('false');
+
+    openSearch();
+
+    expect(cross().getAttribute('aria-expanded')).toBe('true');
+
+    fireEvent.click(cross());
+
+    expect(trigger().getAttribute('aria-expanded')).toBe('false');
+  });
+
   it('expands the field from the magnifier towards the left, at once when animations are reduced', () => {
     renderHeader();
     const wrapper = () => field().parentElement as HTMLElement;

@@ -102,7 +102,7 @@ function SearchArea({
     <div
       ref={search.scopeRef}
       onBlur={search.onBlur}
-      className={`relative col-start-2 row-start-1 min-w-0 ${search.open ? 'min-[960px]:flex-1' : ''}`}
+      className="relative col-start-2 row-start-1 min-w-0"
     >
       <h1
         className={`min-w-0 truncate text-lg font-extrabold min-[960px]:overflow-visible min-[960px]:text-2xl min-[960px]:break-words min-[960px]:whitespace-normal ${search.open ? 'invisible' : ''}`}
@@ -146,6 +146,7 @@ function SearchTrigger({ search }: { search: HeaderSearch }) {
       ref={search.triggerRef}
       variant="quiet"
       aria-label={search.open ? 'Fermer' : 'Rechercher une adresse'}
+      aria-expanded={search.open}
       onClick={search.open ? search.close : search.show}
       onPointerDown={
         search.open ? (event) => event.stopPropagation() : undefined
@@ -176,14 +177,14 @@ export function AddressHeader({
 }: AddressHeaderProps) {
   const search = useHeaderSearch(onSelectAddress);
   return (
-    <header className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-3 bg-surface-raised px-4 py-3 min-[960px]:flex min-[960px]:gap-6 min-[960px]:px-8 min-[960px]:py-5">
+    <header className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-3 bg-surface-raised px-4 py-3 min-[960px]:grid-cols-[auto_minmax(0,1fr)_auto_auto] min-[960px]:gap-6 min-[960px]:px-8 min-[960px]:py-5">
       <Brand />
-      <div className="contents min-[960px]:flex min-[960px]:min-w-0 min-[960px]:flex-1 min-[960px]:flex-wrap min-[960px]:items-baseline min-[960px]:gap-x-3 min-[960px]:gap-y-1">
+      <div className="contents">
         <SearchArea search={search} address={address} />
         <Summary pieces={summary} masked={search.open} />
       </div>
       <SearchTrigger search={search} />
-      <div className="col-span-3 flex flex-wrap items-center gap-2 min-[960px]:flex-none">
+      <div className="col-span-3 flex flex-wrap items-center gap-2 min-[960px]:col-span-1 min-[960px]:col-start-4">
         <MapLink position={position} className="min-[960px]:hidden" />
         <CopyLinkButton />
         <MapLink position={position} className="max-[959px]:hidden" />
