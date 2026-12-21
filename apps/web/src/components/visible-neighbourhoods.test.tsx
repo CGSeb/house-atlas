@@ -26,7 +26,6 @@ const centreAncien = {
       { label: 'G' as const, count: 262 },
     ],
   },
-  constructionPeriods: { diagnoses: 0, counts: [] },
   housing: { status: 'missing' as const },
   heatIsland: null,
   livingStandard: {

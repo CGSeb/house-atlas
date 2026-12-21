@@ -1,3 +1,5 @@
+import { formatWholeNumber } from '@/lib/count-format';
+
 interface DistributionRow {
   label: string;
   count: number;
@@ -11,7 +13,7 @@ interface DistributionChartProps {
   total: number;
   rows: DistributionRow[];
   /** Shown instead of the chart when the total is zero. */
-  emptyMessage: string;
+  emptyMessage?: string;
 }
 
 const percentOf = (count: number, total: number): number =>
@@ -29,8 +31,8 @@ function shareOf(count: number, total: number): string {
 }
 
 /**
- * Horizontal bars drawn inside a table: the table is the text alternative of
- * the chart, and the bars repeat its numbers for the eye.
+ * Each row reads as a line of text — its label and its count — with the bar
+ * drawn below it, on the full width of the chart.
  */
 export function DistributionChart({
   title,
@@ -43,42 +45,40 @@ export function DistributionChart({
     return (
       <div className="mt-3">
         <h3 className="font-semibold">{title}</h3>
-        <p className="mt-1 text-muted">{emptyMessage}</p>
+        {emptyMessage === undefined ? null : (
+          <p className="mt-1 text-muted">{emptyMessage}</p>
+        )}
       </div>
     );
   }
   return (
-    <table className="mt-3 w-full border-collapse text-left">
-      <caption className="text-left font-semibold">
+    <div className="mt-3">
+      <h3 className="font-semibold">
         {title}{' '}
         <span className="font-normal text-muted">
-          (sur {total} {unit})
+          (sur {formatWholeNumber(total)} {unit})
         </span>
-      </caption>
-      <tbody>
+      </h3>
+      <ul>
         {rows.map(({ label, count, color }) => (
-          <tr key={label}>
-            <th
-              scope="row"
-              className="py-0.5 pr-2 font-normal whitespace-nowrap"
-            >
-              {label}
-            </th>
-            <td className="w-full py-0.5" aria-hidden="true">
-              <div
-                className={`h-3 rounded-sm ${color === undefined ? 'bg-foreground' : ''}`}
-                style={{
-                  width: barWidth(count, total),
-                  backgroundColor: color,
-                }}
-              />
-            </td>
-            <td className="py-0.5 pl-2 text-right whitespace-nowrap tabular-nums">
-              {count} ({shareOf(count, total)})
-            </td>
-          </tr>
+          <li key={label} className="mt-1.5">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="min-w-0">{label}</span>
+              <span className="shrink-0 tabular-nums">
+                {formatWholeNumber(count)} ({shareOf(count, total)})
+              </span>
+            </div>
+            <div
+              aria-hidden="true"
+              className={`h-3 rounded-sm ${color === undefined ? 'bg-foreground' : ''}`}
+              style={{
+                width: barWidth(count, total),
+                backgroundColor: color,
+              }}
+            />
+          </li>
         ))}
-      </tbody>
-    </table>
+      </ul>
+    </div>
   );
 }

@@ -37,13 +37,12 @@ Les chiffres suivent les règles de la [page commune](page-commune.md) : chaque 
 
 ## Messages
 
-| Situation                              | Ce qui s'affiche                                                                                                                                                            |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| La commune se charge                   | « Chargement de la commune… »                                                                                                                                               |
-| Lien vers une commune qui n'existe pas | « Commune introuvable », distinct d'une panne du service                                                                                                                    |
-| Le service ne répond pas               | « Les informations de cette commune sont indisponibles pour le moment. », sous le nom de l'étiquette choisie, ou « Commune 31044 » pour un lien ; la carte reste utilisable |
-| Aucun DPE dans la commune              | « Aucun DPE publié dans cette commune : sa performance énergétique et l'âge de ses logements sont inconnus. »                                                               |
-| Aucun DPE n'indique l'étiquette        | « Aucun DPE de cette commune n'indique d'étiquette énergie. »                                                                                                               |
+| Situation                                                 | Ce qui s'affiche                                                                                                                                                            |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| La commune se charge                                      | « Chargement de la commune… »                                                                                                                                               |
+| Lien vers une commune qui n'existe pas                    | « Commune introuvable », distinct d'une panne du service                                                                                                                    |
+| Le service ne répond pas                                  | « Les informations de cette commune sont indisponibles pour le moment. », sous le nom de l'étiquette choisie, ou « Commune 31044 » pour un lien ; la carte reste utilisable |
+| Aucun DPE n'indique d'étiquette énergie, avec ou sans DPE | « Aucun DPE publié dans cette commune n'indique d'étiquette énergie. »                                                                                                      |
 
 ## Limites
 

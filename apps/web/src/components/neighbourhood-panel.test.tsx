@@ -22,7 +22,6 @@ const chateau: Neighbourhood = {
       { label: 'D', count: 281 },
     ],
   },
-  constructionPeriods: { diagnoses: 0, counts: [] },
   housing: { status: 'missing' },
   heatIsland: null,
   livingStandard: {

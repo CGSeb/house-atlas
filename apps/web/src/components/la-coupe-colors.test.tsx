@@ -103,7 +103,9 @@ describe('the La coupe colors', () => {
       />,
     );
 
-    const [plain, colored] = [...document.querySelectorAll('td div')];
+    const [plain, colored] = [
+      ...document.querySelectorAll('li > div[aria-hidden="true"]'),
+    ];
     expect(plain?.className).toContain('bg-foreground');
     expect(colored?.className).not.toContain('bg-foreground');
   });

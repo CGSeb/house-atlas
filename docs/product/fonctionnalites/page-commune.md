@@ -35,7 +35,8 @@ Une commune du territoire chargé est la réunion de ses quartiers : son contour
 
 1. **Prix de vente** : le graphique des prix médians au m² de la commune par année et leur détail, avec les règles de [Prix du quartier](prix-quartier.md) appliquées à la commune.
 2. **Loyers de la commune** et **Énergie des logements**, côte à côte sur desktop, avec les mêmes contenus et sources que sur la [page quartier](page-quartier.md), calculés pour la commune.
-3. **Quartiers de <commune>** : chaque quartier par ordre alphabétique, avec un lien vers sa page et le prix médian au m² de ses appartements sur la période (« 3 610 €/m² »), ou « Données insuffisantes » sous 5 ventes. Ce bloc n'apparaît pas pour une commune non découpée.
+3. **Logements de la commune**, sur toute la largeur, entre l'énergie et la liste des quartiers : les cinq répartitions du recensement et leurs règles sont celles du bloc « Logements du quartier » de la [page quartier](page-quartier.md), calculées pour la commune. Ses phrases disent « cette commune » ; une exception : le message du recensement absent, qui dit « Le recensement ne donne pas les logements de tous les quartiers de cette commune. » pour une commune découpée en quartiers, et « Le recensement ne donne pas les logements de cette commune. » pour une commune non découpée.
+4. **Quartiers de <commune>** : chaque quartier par ordre alphabétique, avec un lien vers sa page et le prix médian au m² de ses appartements sur la période (« 3 610 €/m² »), ou « Données insuffisantes » sous 5 ventes. Ce bloc n'apparaît pas pour une commune non découpée.
 
 ## Règles
 
@@ -45,16 +46,17 @@ Une commune du territoire chargé est la réunion de ses quartiers : son contour
 
 ## Messages
 
-| Situation                                                                 | Ce qui s'affiche                                                                                                                                                   |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Code de commune inconnu ou mal formé                                      | « Commune introuvable », avec « Cette commune n'est pas dans le territoire chargé. Ouvrez-la depuis la fiche d'un de ses quartiers. »                              |
-| Le service ne répond pas                                                  | « Informations indisponibles pour le moment », et un lien pour revenir à la carte                                                                                  |
-| Les prix ne répondent pas                                                 | « Les prix de cette commune sont indisponibles pour le moment. », « Indisponible pour le moment » dans les tuiles de prix et à la place du prix de chaque quartier |
-| Les loyers ne répondent pas                                               | « Les loyers de cette commune sont indisponibles pour le moment. »                                                                                                 |
-| Les contours des quartiers ne répondent pas                               | Pas de petite carte                                                                                                                                                |
-| Le plan IGN ne répond pas, ou le navigateur ne sait pas dessiner de carte | La petite carte montre les contours seuls, sans fond de carte                                                                                                      |
-| Aucun DPE dans la commune                                                 | « Aucun DPE publié dans cette commune : sa performance énergétique et l'âge de ses logements sont inconnus. »                                                      |
-| Aucun DPE n'indique l'étiquette ou l'année                                | « Aucun DPE de cette commune n'indique d'étiquette énergie. », « Aucun DPE de cette commune n'indique l'année de construction. »                                   |
+| Situation                                                                 | Ce qui s'affiche                                                                                                                                                                                               |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Code de commune inconnu ou mal formé                                      | « Commune introuvable », avec « Cette commune n'est pas dans le territoire chargé. Ouvrez-la depuis la fiche d'un de ses quartiers. »                                                                          |
+| Le service ne répond pas                                                  | « Informations indisponibles pour le moment », et un lien pour revenir à la carte                                                                                                                              |
+| Les prix ne répondent pas                                                 | « Les prix de cette commune sont indisponibles pour le moment. », « Indisponible pour le moment » dans les tuiles de prix et à la place du prix de chaque quartier                                             |
+| Les loyers ne répondent pas                                               | « Les loyers de cette commune sont indisponibles pour le moment. »                                                                                                                                             |
+| Les contours des quartiers ne répondent pas                               | Pas de petite carte                                                                                                                                                                                            |
+| Le plan IGN ne répond pas, ou le navigateur ne sait pas dessiner de carte | La petite carte montre les contours seuls, sans fond de carte                                                                                                                                                  |
+| Aucun DPE n'indique d'étiquette énergie, avec ou sans DPE                 | « Aucun DPE publié dans cette commune n'indique d'étiquette énergie. »                                                                                                                                         |
+| Moins de 30 résidences principales dans la commune                        | « Données insuffisantes : moins de 30 résidences principales dans cette commune. »                                                                                                                             |
+| Le recensement ne donne pas les logements de la commune                   | « Le recensement ne donne pas les logements de tous les quartiers de cette commune. » pour une commune découpée, « Le recensement ne donne pas les logements de cette commune. » pour une commune non découpée |
 
 ## Limites
 

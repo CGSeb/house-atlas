@@ -138,8 +138,6 @@ describe('GET /communes/:code (e2e, real PostGIS)', () => {
     ]);
     expect(countsOf(balma.energyLabels.counts)).toEqual([1, 0, 1, 2, 1, 0, 1]);
     expect(balma.energyLabels.diagnoses).toBe(6);
-    expect(countsOf(balma.constructionPeriods.counts)).toEqual([1, 2, 1, 1, 1]);
-    expect(balma.constructionPeriods.diagnoses).toBe(6);
   });
 
   it('adds up the buildings and diagnoses of its neighbourhoods', async () => {
@@ -158,13 +156,6 @@ describe('GET /communes/:code (e2e, real PostGIS)', () => {
     expect(countsOf(balma.energyLabels.counts)).toEqual(
       sum(
         neighbourhoods.map(({ energyLabels }) => countsOf(energyLabels.counts)),
-      ),
-    );
-    expect(countsOf(balma.constructionPeriods.counts)).toEqual(
-      sum(
-        neighbourhoods.map(({ constructionPeriods }) =>
-          countsOf(constructionPeriods.counts),
-        ),
       ),
     );
   });
@@ -201,6 +192,12 @@ describe('GET /communes/:code (e2e, real PostGIS)', () => {
 
     expect([first.buildings, second.buildings]).toEqual([1, 1]);
     expect(commune.buildings).toBe(1);
+  });
+
+  it('gives no construction periods at the root of the response', async () => {
+    const response = await get('/communes/31044');
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).not.toHaveProperty('constructionPeriods');
   });
 
   it.each(['', '/prices', '/rents'])(

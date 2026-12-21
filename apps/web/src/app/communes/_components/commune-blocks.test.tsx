@@ -14,11 +14,7 @@ import {
   stubCommuneApi,
 } from '../../../../test/commune-fixtures';
 import { resetFake } from '../../../../test/maplibre-fake';
-import {
-  labels,
-  pageProps,
-  periods,
-} from '../../../../test/neighbourhood-fixtures';
+import { labels, pageProps } from '../../../../test/neighbourhood-fixtures';
 import { CommuneContent } from './commune-content';
 
 vi.mock('maplibre-gl', () => import('../../../../test/maplibre-fake'));
@@ -38,6 +34,10 @@ const figure = (label: string): string =>
 
 const neighbourhoodsBlock = () =>
   screen.getByRole('region', { name: 'Quartiers de Balma' });
+
+const follows = (first: HTMLElement, second: HTMLElement): boolean =>
+  (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !==
+  0;
 
 const neighbourhoodRows = (): string[][] =>
   within(neighbourhoodsBlock())
@@ -114,6 +114,25 @@ describe('the blocks of the commune page', () => {
     );
   });
 
+  it('places the housing block after the rents and the energy, before the neighbourhoods, and names them in its missing message', async () => {
+    await showPage('31044', { commune: balma });
+
+    const energy = screen.getByRole('region', {
+      name: 'Énergie des logements',
+    });
+    const housing = screen.getByRole('region', {
+      name: 'Logements de la commune',
+    });
+    expect(follows(energy, housing)).toBe(true);
+    expect(follows(housing, neighbourhoodsBlock())).toBe(true);
+    expect(housing.textContent).toContain(
+      'Le recensement ne donne pas les logements de tous les quartiers de cette commune.',
+    );
+    expect(housing.textContent).toContain(
+      'Source : Insee, recensement de la population 2023.',
+    );
+  });
+
   it('keeps the names and links of the neighbourhoods when the prices fail', async () => {
     await showPage('31044', { commune: balma, prices: failing() });
 
@@ -129,12 +148,11 @@ describe('the blocks of the commune page', () => {
     ).toBe(true);
   });
 
-  it('speaks of the commune in the energy block when it has no DPE', async () => {
+  it('speaks of the commune in the energy block when no DPE gives a label', async () => {
     await showPage('31044', {
       commune: {
         ...balma,
         energyLabels: labels(),
-        constructionPeriods: periods(),
       },
     });
 
@@ -142,33 +160,7 @@ describe('the blocks of the commune page', () => {
       name: 'Énergie des logements',
     });
     expect(energy.textContent).toContain(
-      'Aucun DPE publié dans cette commune : sa performance énergétique et l’âge de ses logements sont inconnus.',
-    );
-  });
-
-  it('speaks of the commune when its DPE give no label or no year', async () => {
-    await showPage('31044', {
-      commune: {
-        ...balma,
-        energyLabels: labels(),
-        constructionPeriods: { ...periods(), diagnoses: 4 },
-      },
-    });
-    const energy = screen.getByRole('region', {
-      name: 'Énergie des logements',
-    });
-    expect(energy.textContent).toContain(
-      'Aucun DPE de cette commune n’indique d’étiquette énergie.',
-    );
-
-    cleanup();
-    await showPage('31044', {
-      commune: { ...balma, constructionPeriods: periods() },
-    });
-    expect(
-      screen.getByRole('region', { name: 'Énergie des logements' }).textContent,
-    ).toContain(
-      'Aucun DPE de cette commune n’indique l’année de construction.',
+      'Aucun DPE publié dans cette commune n’indique d’étiquette énergie.',
     );
   });
 

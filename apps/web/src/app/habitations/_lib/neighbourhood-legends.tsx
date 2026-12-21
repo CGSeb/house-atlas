@@ -106,13 +106,10 @@ export function labelsView(
     };
   }
   const { energyLabels } = state.data;
-  if (energyLabels.diagnoses === 0) {
+  if (energyLabels.counts.every(({ count }) => count === 0)) {
     return {
       kind: 'message',
-      text: neighbourhoodLabelsMessage(
-        state.data,
-        commune ? 'commune' : 'neighbourhood',
-      ),
+      text: neighbourhoodLabelsMessage(commune ? 'commune' : 'neighbourhood'),
     };
   }
   return {

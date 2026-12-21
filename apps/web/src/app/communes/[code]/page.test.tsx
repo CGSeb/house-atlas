@@ -123,6 +123,10 @@ describe('the commune page', () => {
     expect(link.getAttribute('href')).toBe('/quartiers/314110000');
     expect(link.nextElementSibling?.textContent).toContain('Copier le lien');
     expect(screen.queryByRole('region', { name: /^Quartiers de/ })).toBeNull();
+    expect(
+      screen.getByRole('region', { name: 'Logements de la commune' })
+        .textContent,
+    ).toContain('Le recensement ne donne pas les logements de cette commune.');
   });
 
   it('says « Données insuffisantes » and « Aucune estimation » in the tiles', async () => {
@@ -155,6 +159,7 @@ describe('the commune page', () => {
       'Prix de vente',
       'Loyers de la commune : Balma',
       'Énergie des logements',
+      'Logements de la commune',
       'Quartiers de Balma',
     ]);
   });

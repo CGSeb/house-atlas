@@ -87,16 +87,6 @@ const centreAncien: Neighbourhood = {
       { label: 'G', count: 5 },
     ],
   },
-  constructionPeriods: {
-    diagnoses: 260,
-    counts: [
-      { from: null, to: 1948, count: 20 },
-      { from: 1949, to: 1974, count: 60 },
-      { from: 1975, to: 2000, count: 90 },
-      { from: 2001, to: 2012, count: 50 },
-      { from: 2013, to: null, count: 40 },
-    ],
-  },
   housing: { status: 'missing' },
   heatIsland: null,
   livingStandard: {
@@ -115,13 +105,6 @@ const withoutDiagnosis: Neighbourhood = {
     diagnoses: 0,
     counts: centreAncien.energyLabels.counts.map(({ label }) => ({
       label,
-      count: 0,
-    })),
-  },
-  constructionPeriods: {
-    diagnoses: 0,
-    counts: centreAncien.constructionPeriods.counts.map((period) => ({
-      ...period,
       count: 0,
     })),
   },

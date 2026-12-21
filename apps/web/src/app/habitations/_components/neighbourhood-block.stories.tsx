@@ -1,5 +1,4 @@
 import {
-  CONSTRUCTION_PERIODS,
   type DwellingIris,
   ENERGY_LABELS,
   type Neighbourhood,
@@ -23,14 +22,6 @@ const energy = (values: number[]): Neighbourhood['energyLabels'] => ({
   })),
 });
 
-const periods = (values: number[]): Neighbourhood['constructionPeriods'] => ({
-  diagnoses: values.reduce((sum, value) => sum + value, 0),
-  counts: CONSTRUCTION_PERIODS.map((period, index) => ({
-    ...period,
-    count: values[index] ?? 0,
-  })),
-});
-
 const CHATEAU: Neighbourhood = {
   code: '310440104',
   name: 'Le Château',
@@ -40,7 +31,6 @@ const CHATEAU: Neighbourhood = {
   buildings: 1123,
   energyLabels: energy([31, 160, 282, 75, 27, 3, 3]),
   housing: { status: 'missing' },
-  constructionPeriods: periods([13, 13, 91, 78, 191]),
   heatIsland: null,
   livingStandard: {
     median: 30550,
@@ -59,7 +49,6 @@ const PECHBUSQUE: Neighbourhood = {
   buildings: 634,
   energyLabels: energy([11, 8, 18, 33, 10, 5, 1]),
   housing: { status: 'missing' },
-  constructionPeriods: periods([4, 11, 16, 7, 9]),
   heatIsland: null,
   livingStandard: {
     median: 36660,
@@ -214,7 +203,6 @@ export const NoDiagnosis: Story = {
         data: {
           ...CHATEAU,
           energyLabels: energy([0, 0, 0, 0, 0, 0, 0]),
-          constructionPeriods: periods([0, 0, 0, 0, 0]),
         },
       },
     }),

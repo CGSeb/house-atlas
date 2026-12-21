@@ -26,19 +26,6 @@ const labels = (...counts: number[]): Neighbourhood['energyLabels'] => ({
   counts: LABELS.map((label, index) => ({ label, count: counts[index] ?? 0 })),
 });
 
-const periods = (
-  ...counts: number[]
-): Neighbourhood['constructionPeriods'] => ({
-  diagnoses: counts.reduce((sum, count) => sum + count, 0),
-  counts: [
-    { from: null, to: 1948, count: counts[0] ?? 0 },
-    { from: 1949, to: 1974, count: counts[1] ?? 0 },
-    { from: 1975, to: 2000, count: counts[2] ?? 0 },
-    { from: 2001, to: 2012, count: counts[3] ?? 0 },
-    { from: 2013, to: null, count: counts[4] ?? 0 },
-  ],
-});
-
 const years = (...prices: ([number, number] | null)[]) =>
   prices.map((price, index) => ({
     year: 2021 + index,
@@ -54,7 +41,6 @@ const laPlaine: Neighbourhood = {
   communeName: 'Balma',
   buildings: 481,
   energyLabels: labels(14, 57, 458, 192, 27, 8, 0),
-  constructionPeriods: periods(5, 26, 330, 38, 82),
   housing: { status: 'missing' },
   heatIsland: { intensity: 7.1, level: 'medium' },
   livingStandard: {
@@ -150,7 +136,6 @@ const pechbusque: SheetArgs = {
     buildings: 634,
     energyLabels: labels(11, 8, 18, 33, 10, 5, 1),
     housing: { status: 'missing' },
-    constructionPeriods: periods(4, 11, 16, 7, 9),
     heatIsland: null,
     livingStandard: {
       median: 36660,

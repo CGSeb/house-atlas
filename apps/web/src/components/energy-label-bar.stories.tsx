@@ -18,7 +18,8 @@ const meta: Meta<typeof EnergyLabelBar> = {
   component: EnergyLabelBar,
   args: {
     energyLabels,
-    emptyMessage: 'Aucun DPE publié dans ce quartier.',
+    emptyMessage:
+      'Aucun DPE publié dans ce quartier n’indique d’étiquette énergie.',
   },
   decorators: [
     (Story) => (

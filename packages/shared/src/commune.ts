@@ -13,7 +13,6 @@ export const CommuneSchema = NeighbourhoodSchema.pick({
   name: true,
   buildings: true,
   energyLabels: true,
-  constructionPeriods: true,
   housing: true,
 }).extend({
   livingStandard: LivingStandardSchema,

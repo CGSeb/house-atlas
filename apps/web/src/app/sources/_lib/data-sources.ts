@@ -80,6 +80,13 @@ export const DATA_SOURCES: readonly DataSource[] = [
     url: 'https://www.data.gouv.fr/datasets/contours-iris-r-2',
   },
   {
+    name: 'Recensement de la population',
+    producer: 'Insee',
+    use: "le type, l'occupation, la taille et l'âge des logements des quartiers et des communes",
+    licence: OPEN_LICENCE,
+    url: 'https://www.insee.fr/fr/statistiques/9061333',
+  },
+  {
     name: 'Base permanente des équipements',
     producer: 'Insee',
     use: 'les services de santé et les commerces à proximité',

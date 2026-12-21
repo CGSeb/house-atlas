@@ -16,7 +16,6 @@ import {
   labels,
   leChateau,
   leChateauOutline,
-  periods,
 } from '../../../../test/neighbourhood-fixtures';
 import { DwellingSheet } from './dwelling-sheet';
 
@@ -200,7 +199,6 @@ describe('DwellingSheet neighbourhood block', () => {
       neighbourhood: {
         ...leChateau,
         energyLabels: labels(0, 0, 0, 0, 0, 0, 0),
-        constructionPeriods: periods(0, 0, 0, 0, 0),
       },
     });
     const release = pendingNeighbourhood();
@@ -213,7 +211,7 @@ describe('DwellingSheet neighbourhood block', () => {
     await waitFor(() => {
       expect(
         within(block()).getByText(
-          'Aucun DPE publié dans ce quartier : sa performance énergétique et l’âge de ses logements sont inconnus.',
+          'Aucun DPE publié dans ce quartier n’indique d’étiquette énergie.',
         ),
       ).toBeDefined();
     });

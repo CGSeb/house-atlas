@@ -1,7 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import {
-  CONSTRUCTION_PERIODS,
   ENERGY_LABELS,
   type Commune,
   type Neighbourhood,
@@ -25,16 +24,8 @@ import {
 
 interface DiagnosisGroup {
   energyLabel: string | null;
-  constructionYear: number | null;
   diagnoses: number;
 }
-
-const inPeriod =
-  (year: number | null) =>
-  ({ from, to }: (typeof CONSTRUCTION_PERIODS)[number]): boolean =>
-    year !== null &&
-    (from === null || year >= from) &&
-    (to === null || year <= to);
 
 const diagnosesOf = (groups: DiagnosisGroup[]): number =>
   groups.reduce((total, { diagnoses }) => total + diagnoses, 0);
@@ -66,20 +57,6 @@ function heatIslandOf(rounded: string | null): Neighbourhood['heatIsland'] {
   if (rounded === null) return null;
   const intensity = Number(rounded);
   return { intensity, level: heatIslandLevel(intensity) };
-}
-
-function constructionPeriods(
-  groups: DiagnosisGroup[],
-): Neighbourhood['constructionPeriods'] {
-  const counts = CONSTRUCTION_PERIODS.map((period) => ({
-    ...period,
-    count: diagnosesOf(
-      groups.filter(({ constructionYear }) =>
-        inPeriod(constructionYear)(period),
-      ),
-    ),
-  }));
-  return { diagnoses: countsTotal(counts), counts };
 }
 
 @Injectable()
@@ -142,30 +119,26 @@ export class NeighbourhoodsService {
     return housingIn(this.db, codes, 'commune');
   }
 
-  async diagnosesIn(
-    area: SQL,
-  ): Promise<Pick<Neighbourhood, 'energyLabels' | 'constructionPeriods'>> {
+  async diagnosesIn(area: SQL): Promise<Pick<Neighbourhood, 'energyLabels'>> {
     const groups = await this.diagnosisGroups(area);
     return {
       energyLabels: energyLabels(groups),
-      constructionPeriods: constructionPeriods(groups),
     };
   }
 
   private async diagnosisGroups(area: SQL): Promise<DiagnosisGroup[]> {
     const { rows } = await this.db.execute<{
       energy_label: string | null;
-      construction_year: number | null;
       diagnoses: string;
     }>(sql`
       WITH zone AS (${area}),
       located AS (
-        SELECT e.energy_label, e.construction_year
+        SELECT e.energy_label
         FROM zone z
         JOIN ${building} b ON ST_Intersects(z.geom, b.geom)
         JOIN ${energyDiagnosis} e ON e.rnb_id = b.rnb_id
         UNION ALL
-        SELECT e.energy_label, e.construction_year
+        SELECT e.energy_label
         FROM zone z
         JOIN ${address} a ON ST_Intersects(z.geom, a.geom)
         JOIN ${energyDiagnosis} e ON e.address_id = a.id
@@ -173,13 +146,12 @@ export class NeighbourhoodsService {
           SELECT 1 FROM ${building} b WHERE b.rnb_id = e.rnb_id
         )
       )
-      SELECT energy_label, construction_year, count(*) AS diagnoses
+      SELECT energy_label, count(*) AS diagnoses
       FROM located
-      GROUP BY energy_label, construction_year
+      GROUP BY energy_label
     `);
     return rows.map((row) => ({
       energyLabel: row.energy_label,
-      constructionYear: row.construction_year,
       diagnoses: Number(row.diagnoses),
     }));
   }

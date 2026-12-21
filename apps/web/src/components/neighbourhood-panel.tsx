@@ -61,7 +61,7 @@ function NeighbourhoodFacts({
       />
       <EnergyLabelBar
         energyLabels={neighbourhood.energyLabels}
-        emptyMessage={neighbourhoodLabelsMessage(neighbourhood)}
+        emptyMessage={neighbourhoodLabelsMessage()}
       />
       <PanelSource>{pricesSource(prices)}</PanelSource>
       <Link
