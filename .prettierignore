@@ -4,6 +4,7 @@ docs/product/maquettes/data/
 apps/web/AGENTS.md
 apps/web/next-env.d.ts
 apps/web/public/maplibre/
+apps/web/public/france-mask.geojson
 .claude/settings.local.json
 .claude/worktrees/
 data/

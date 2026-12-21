@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { parseMapView } from '@house-atlas/verify/map-view.ts';
 import { expect, test } from './fixtures.ts';
 import {
   mapOverlays,
@@ -134,7 +135,8 @@ test('La carte sans position s’ouvre inclinée et peut être remise à plat', 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/carte');
   await waitForMapIdle(page);
-  await expect(page).toHaveURL('/carte#5/46.6/2.35/0/50');
+  await expect(page).toHaveURL(/\/carte#[\d./-]+\/0\/50$/);
+  const initialPosition = new URL(page.url()).hash.replace(/\/0\/50$/, '');
   await expect(threeDButton(page)).toHaveAttribute('aria-pressed', 'true');
   const pressedAfterClick = await threeDButton(page).evaluate(
     async (button) => {
@@ -144,7 +146,8 @@ test('La carte sans position s’ouvre inclinée et peut être remise à plat', 
     },
   );
   expect(pressedAfterClick).toBe('false');
-  await expect(page).toHaveURL('/carte#5/46.6/2.35');
+  await expect(page).toHaveURL(`/carte${initialPosition}`);
+  expect(parseMapView(page.url()).zoom).toBeGreaterThan(5);
   await expect(threeDButton(page)).toHaveAttribute('aria-pressed', 'false');
 });
 
@@ -152,7 +155,11 @@ test('Lien hors limites', async ({ page }) => {
   await page.goto(`${FLOREAL_VIEW}/0/75`);
   await waitForMapIdle(page);
   await expect(threeDButton(page)).toHaveAttribute('aria-pressed', 'true');
-  await expect(page).toHaveURL('/carte#5/46.6/2.35/0/50');
+  await expect(page).toHaveURL(/\/carte#[\d./-]+\/0\/50$/);
+  const fallbackPosition = new URL(page.url()).hash;
+  await page.goto('/carte');
+  await waitForMapIdle(page);
+  await expect(page).toHaveURL(`/carte${fallbackPosition}`);
 });
 
 test('Passage aux quartiers sans animation sur une carte stable', async ({

@@ -47,8 +47,10 @@ describe('FranceMap 3D view', () => {
       window.history.replaceState(null, '', '/carte' + hash);
       render(<FranceMap />);
       expect(fake.options.at(-1)).toMatchObject({
-        center: [2.35, 46.6],
-        zoom: 5,
+        bounds: [
+          [-5.15, 41.33],
+          [9.57, 51.09],
+        ],
         pitch: 50,
         hash: true,
       });

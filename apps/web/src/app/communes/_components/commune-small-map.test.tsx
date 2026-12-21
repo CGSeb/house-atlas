@@ -12,7 +12,7 @@ import {
   emit,
   fake,
   resetFake,
-  GREEN_IGN_PLAN,
+  greenIgnPlan,
 } from '../../../../test/maplibre-fake';
 import { pageProps } from '../../../../test/neighbourhood-fixtures';
 import { CommuneContent } from './commune-content';
@@ -58,7 +58,7 @@ describe('the small map of the commune page', () => {
   it('paints the IGN plan on green ground, so a missing tile shows the ground', async () => {
     await showPage('31044', { commune: balma });
 
-    expect(fake.drawnStyles).toEqual(GREEN_IGN_PLAN);
+    expect(fake.drawnStyles).toEqual(greenIgnPlan());
   });
 
   it('frames the commune again when the small map is resized', async () => {

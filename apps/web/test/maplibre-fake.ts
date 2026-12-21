@@ -259,21 +259,24 @@ class FakeMap {
 
 export { FakeMap as Map };
 
-export const GREEN_IGN_PLAN = [
-  expect.objectContaining({
-    layers: [
-      expect.objectContaining({
-        type: 'background',
-        paint: { 'background-color': '#bcd3a6' },
-      }),
-      expect.objectContaining({
-        id: 'bckgrd',
-        paint: {
-          'fill-color': '#bcd3a6',
-          'fill-outline-color': '#bcd3a6',
-          'fill-opacity': 1,
-        },
-      }),
-    ],
-  }),
-];
+export function greenIgnPlan(...extraLayers: unknown[]): unknown[] {
+  return [
+    expect.objectContaining({
+      layers: [
+        expect.objectContaining({
+          type: 'background',
+          paint: { 'background-color': '#bcd3a6' },
+        }),
+        expect.objectContaining({
+          id: 'bckgrd',
+          paint: {
+            'fill-color': '#bcd3a6',
+            'fill-outline-color': '#bcd3a6',
+            'fill-opacity': 1,
+          },
+        }),
+        ...extraLayers,
+      ],
+    }),
+  ];
+}

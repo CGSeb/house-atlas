@@ -1,7 +1,7 @@
 import { THREE_D_PITCH } from '@/lib/map-url';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { Map as MapLibreMap, NavigationControl } from 'maplibre-gl';
-import { onGreenPlan } from '@/lib/green-plan';
+import { onFrancePlan } from '@/lib/green-plan';
 import { publicEnv } from '@/lib/public-env';
 
 /**
@@ -28,9 +28,12 @@ export function useFranceMap(
     const map = new MapLibreMap({
       container: container.current,
       style: publicEnv.NEXT_PUBLIC_MAP_STYLE_URL,
-      transformStyle: onGreenPlan,
-      center: [2.35, 46.6],
-      zoom: 5,
+      transformStyle: onFrancePlan,
+      bounds: [
+        [-5.15, 41.33],
+        [9.57, 51.09],
+      ],
+      fitBoundsOptions: { padding: { left: 24, right: 24, top: 0, bottom: 0 } },
       pitch: THREE_D_PITCH,
       hash: true,
       attributionControl: { compact: true },
