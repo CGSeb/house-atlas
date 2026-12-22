@@ -111,3 +111,79 @@ it('places the six targets in the scaled frame', () => {
     sign: { x: 714 / 1200, y: 350 },
   });
 });
+
+interface Plaque {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+const FACADE = {
+  house: {
+    step: 84,
+    roof: 72,
+    plaqueX: 28,
+    plaqueY: 32,
+    levels: 2,
+    scales: [1, 0.76],
+  },
+  building: {
+    step: 62,
+    roof: 16,
+    plaqueX: 100,
+    plaqueY: 12,
+    levels: 4,
+    scales: [1, 0.6, 0.4245],
+  },
+} as const;
+
+function box(
+  centerX: number,
+  centerY: number,
+  halfWidth: number,
+  halfHeight: number,
+): Plaque {
+  return {
+    left: centerX - halfWidth,
+    right: centerX + halfWidth,
+    top: centerY - halfHeight,
+    bottom: centerY + halfHeight,
+  };
+}
+
+function disjoint(a: Plaque, b: Plaque): boolean {
+  return (
+    a.left >= b.right ||
+    a.right <= b.left ||
+    a.top >= b.bottom ||
+    a.bottom <= b.top
+  );
+}
+
+it.each(['house', 'building'] as const)(
+  'keeps the pastilles clear of the plaque and the ruler graduations (%s)',
+  (kind) => {
+    const facts = FACADE[kind];
+    const top = -facts.levels * facts.step - facts.roof;
+    for (const scale of facts.scales) {
+      const points = buildingFacadePoints(
+        { ...defaults, kind, levelCount: facts.levels, scale },
+        1200,
+      );
+      const plaque = box(
+        600 + facts.plaqueX * scale,
+        400 + (top + facts.plaqueY) * scale,
+        30 * scale,
+        15 * scale,
+      );
+      const roof = box(points.roof.x * 1200, points.roof.y, 14, 14);
+      expect(disjoint(plaque, roof)).toBe(true);
+      for (const graduation of [400, 400 + top * scale]) {
+        expect(Math.abs(points.ruler.y - graduation)).toBeGreaterThanOrEqual(
+          14,
+        );
+      }
+    }
+  },
+);

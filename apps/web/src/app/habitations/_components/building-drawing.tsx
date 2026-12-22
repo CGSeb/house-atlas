@@ -78,5 +78,5 @@ export function buildingDrawing(data: FacadeData) {
 }
 
 export function BuildingDrawing(data: FacadeData) {
-  return <DrawingLegends {...buildingDrawing(data)} />;
+  return <DrawingLegends {...buildingDrawing(data)} numbered />;
 }

@@ -59,7 +59,7 @@ export function buildingFacadePoints(shape: Shape, frameWidth: number) {
     placePoint({ x, y }, shape, frameWidth);
   return {
     wall: point(-half + 42, -height / 2),
-    roof: point(house ? 84 : 140, (top - height) / 2),
+    roof: point(house ? 84 : 180, (top - height) / 2),
     level: point(0, levels === 1 ? -step / 2 : -step * Math.floor(levels / 2)),
     dwelling: point(house ? 96 : 164, -step / 2),
     ruler: point(ruler, top / 2),
