@@ -47,11 +47,13 @@ describe('RisksBlock numbered legends', () => {
 
     expect(legends(block)).toEqual([
       '1 Argiles Exposition forte',
-      '2 Inondation Risque recensé',
-      '3 Mouvement de terrain Risque recensé',
-      '4 Rupture de barrage Risque recensé',
-      '5 Radon 2, faible avec des facteurs aggravants',
-      '6 Sismicité Zone 1, très faible',
+      '2 Bruit routier 65 à 70 dB',
+      '3 Bruit ferroviaire plus de 75 dB',
+      '4 Inondation Risque recensé',
+      '5 Mouvement de terrain Risque recensé',
+      '6 Rupture de barrage Risque recensé',
+      '7 Radon 2, faible avec des facteurs aggravants',
+      '8 Sismicité Zone 1, très faible',
     ]);
   });
 
@@ -65,11 +67,11 @@ describe('RisksBlock numbered legends', () => {
       ],
     });
 
-    expect(legends(block).filter((text) => /^[2-5] /.test(text))).toEqual([
-      '2 Inondation Risque recensé',
-      '3 Mouvement de terrain Risque recensé',
-      '4 Cavités Risque recensé',
-      '5 Affaissement de terrains Risque recensé',
+    expect(legends(block).filter((text) => /^[4-7] /.test(text))).toEqual([
+      '4 Inondation Risque recensé',
+      '5 Mouvement de terrain Risque recensé',
+      '6 Cavités Risque recensé',
+      '7 Affaissement de terrains Risque recensé',
     ]);
     expect(
       within(block).getByRole('heading', { name: 'Autres risques recensés' }),
@@ -80,14 +82,14 @@ describe('RisksBlock numbered legends', () => {
   it('puts a numbered pastille on each drawing element and chooses its row', async () => {
     const { block } = await show(BALMA);
 
-    const pastille = within(block).getByText('3', { selector: 'button' });
+    const pastille = within(block).getByText('5', { selector: 'button' });
     expect(pastille.tabIndex).toBe(-1);
     expect(pastille.closest('[aria-hidden="true"]')).not.toBeNull();
     fireEvent.click(pastille);
 
     expect(
       within(block)
-        .getByRole('button', { name: /^3 Mouvement de terrain/ })
+        .getByRole('button', { name: /^5 Mouvement de terrain/ })
         .getAttribute('aria-pressed'),
     ).toBe('true');
     expect(screen.getByRole('status').textContent).toBe(
@@ -98,7 +100,7 @@ describe('RisksBlock numbered legends', () => {
   it('chooses a row from the keyboard, keeping the focus on it', async () => {
     const { block } = await show(BALMA);
 
-    const row = within(block).getByRole('button', { name: /^6 Sismicité/ });
+    const row = within(block).getByRole('button', { name: /^8 Sismicité/ });
     row.focus();
     fireEvent.click(document.activeElement ?? document.body);
 
@@ -109,11 +111,33 @@ describe('RisksBlock numbered legends', () => {
     );
   });
 
+  it('shows the noise explanation of the chosen legend', async () => {
+    const { block } = await show(BALMA);
+
+    fireEvent.click(
+      within(block).getByRole('button', { name: /^2 Bruit routier/ }),
+    );
+    expect(
+      within(block).getByText(
+        'Le Lden est le niveau sonore moyen sur 24 h, pondéré A. Les cartes de bruit ne couvrent que les grandes infrastructures de transport : une adresse hors zone n’est pas pour autant silencieuse.',
+      ),
+    ).toBeDefined();
+
+    fireEvent.click(
+      within(block).getByRole('button', { name: /^3 Bruit ferroviaire/ }),
+    );
+    expect(
+      within(block).getByText(
+        'Le Lden est le niveau sonore moyen sur 24 h, pondéré A. Les cartes de bruit ne couvrent que les grandes infrastructures de transport : une adresse hors zone n’est pas pour autant silencieuse.',
+      ),
+    ).toBeDefined();
+  });
+
   it('shows one explanation at a time', async () => {
     const { block } = await show(BALMA);
 
     fireEvent.click(
-      within(block).getByRole('button', { name: /^2 Inondation/ }),
+      within(block).getByRole('button', { name: /^4 Inondation/ }),
     );
     expect(
       within(block).getByText(
@@ -137,20 +161,20 @@ describe('RisksBlock numbered legends', () => {
     const resize = stubWidth(1280);
     const { block } = await show(BALMA);
     fireEvent.click(
-      within(block).getByRole('button', { name: /^6 Sismicité/ }),
+      within(block).getByRole('button', { name: /^8 Sismicité/ }),
     );
 
     resize(390);
     expect(
       within(block)
-        .getByRole('button', { name: /^6 Sismicité/ })
+        .getByRole('button', { name: /^8 Sismicité/ })
         .getAttribute('aria-pressed'),
     ).toBe('true');
 
     resize(1280);
     expect(
       within(block)
-        .getByRole('button', { name: /^6 Sismicité/ })
+        .getByRole('button', { name: /^8 Sismicité/ })
         .getAttribute('aria-pressed'),
     ).toBe('true');
   });
@@ -158,7 +182,7 @@ describe('RisksBlock numbered legends', () => {
   it('returns to the clay legend when the chosen one disappears', async () => {
     const { rerender } = await show(BALMA);
     fireEvent.click(
-      screen.getByRole('button', { name: /^4 Rupture de barrage/ }),
+      screen.getByRole('button', { name: /^6 Rupture de barrage/ }),
     );
 
     rerender(
@@ -174,7 +198,7 @@ describe('RisksBlock numbered legends', () => {
       />,
     );
 
-    expect(screen.queryByRole('button', { name: /^4 Rupture/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^6 Rupture/ })).toBeNull();
     expect(
       screen
         .getByRole('button', { name: /^1 Argiles/ })

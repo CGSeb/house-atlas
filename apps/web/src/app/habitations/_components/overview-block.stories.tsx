@@ -94,6 +94,7 @@ const balmaRisks: AddressRisks = {
   clayExposure: 'high',
   seismicZone: 1,
   radonClass: 1,
+  noiseExposure: { road: null, rail: null },
   naturalRisks: [],
   technologicalRisks: [],
   preventionPlans: [],

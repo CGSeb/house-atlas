@@ -1,4 +1,8 @@
-import type { AddressRisks, AddressSuggestion } from '@house-atlas/shared';
+import type {
+  AddressRisks,
+  AddressSuggestion,
+  NoiseExposure,
+} from '@house-atlas/shared';
 import { vi } from 'vitest';
 
 export const ADDRESS: AddressSuggestion = {
@@ -18,11 +22,17 @@ export const SOURCE = {
   ],
 };
 
+const NOISE: NoiseExposure = {
+  road: { low: 65, high: 70 },
+  rail: { low: 75, high: null },
+};
+
 export const BALMA: AddressRisks = {
   communeCode: '31044',
   clayExposure: 'high',
   seismicZone: 1,
   radonClass: 2,
+  noiseExposure: NOISE,
   naturalRisks: [
     {
       code: '11',
@@ -68,6 +78,7 @@ export const NOTHING: AddressRisks = {
   clayExposure: null,
   seismicZone: null,
   radonClass: null,
+  noiseExposure: { road: null, rail: null },
   naturalRisks: [],
   technologicalRisks: [],
   preventionPlans: [],

@@ -19,14 +19,15 @@ Sous l'[en-tête](interface-commune.md#en-tête) commun (marque, recherche, « C
 7. Carte des loyers
 8. Registre national d'immatriculation des copropriétés
 9. Géorisques
-10. Contours IRIS
-11. Recensement de la population
-12. Revenus des ménages (Filosofi)
-13. Base permanente des équipements
-14. Annuaire de l'éducation
-15. Ma connexion internet
-16. Cadastre
-17. Réseau Tisséo
+10. Cartes de bruit stratégiques
+11. Contours IRIS
+12. Recensement de la population
+13. Revenus des ménages (Filosofi)
+14. Base permanente des équipements
+15. Annuaire de l'éducation
+16. Ma connexion internet
+17. Cadastre
+18. Réseau Tisséo
 
 Chaque carte donne, dans cet ordre, le nom de la source, son producteur (« Producteur : IGN »), ce que le site en fait (« Utilisée pour le fond de la carte et des petites cartes des pages. »), sa licence (« Licence : Licence Ouverte 2.0 », ou ODbL pour Tisséo) et un lien « Site officiel », qui ouvre le site de la source dans un nouvel onglet.
 

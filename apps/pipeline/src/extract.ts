@@ -20,6 +20,7 @@ import { census } from './sources/census.ts';
 import { dpe } from './sources/dpe.ts';
 import { dvf } from './sources/dvf.ts';
 import { clay } from './sources/clay.ts';
+import { noise } from './sources/noise.ts';
 import { gaspar } from './sources/gaspar.ts';
 import { hazardZoning } from './sources/hazard-zoning.ts';
 import { education } from './sources/education.ts';
@@ -44,6 +45,7 @@ const SOURCES: readonly Source[] = [
   clay,
   hazardZoning,
   gaspar,
+  noise,
   bpe,
   education,
   tisseo,

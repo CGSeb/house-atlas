@@ -119,7 +119,7 @@ describe('RisksBlock', () => {
 
     const inondation = within(block)
       .getAllByRole('button')
-      .find((button) => button.textContent?.startsWith('2 Inondation'));
+      .find((button) => button.textContent?.startsWith('4 Inondation'));
     inondation?.click();
 
     expect(
@@ -134,13 +134,15 @@ describe('RisksBlock', () => {
 
     expect(legends(block)).toEqual([
       '1 Argiles Aucune zone cartographiée',
-      '2 Risques recensés Aucun',
-      '3 Radon Non renseigné',
-      '4 Sismicité Non renseignée',
+      '2 Bruit routier Aucune zone cartographiée',
+      '3 Bruit ferroviaire Aucune zone cartographiée',
+      '4 Risques recensés Aucun',
+      '5 Radon Non renseigné',
+      '6 Sismicité Non renseignée',
     ]);
     within(block)
       .getAllByRole('button')
-      .find((button) => button.textContent?.startsWith('2 Risques recensés'))
+      .find((button) => button.textContent?.startsWith('4 Risques recensés'))
       ?.click();
 
     expect(
@@ -160,7 +162,7 @@ describe('RisksBlock', () => {
     expect(
       within(block)
         .getAllByRole('button')
-        .some((button) => button.textContent === `6 Sismicité ${value}`),
+        .some((button) => button.textContent === `8 Sismicité ${value}`),
     ).toBe(true);
   });
 
@@ -175,7 +177,7 @@ describe('RisksBlock', () => {
     expect(
       within(block)
         .getAllByRole('button')
-        .some((button) => button.textContent === `5 Radon ${value}`),
+        .some((button) => button.textContent === `7 Radon ${value}`),
     ).toBe(true);
   });
 
@@ -184,7 +186,7 @@ describe('RisksBlock', () => {
 
     within(block)
       .getAllByRole('button')
-      .find((button) => button.textContent?.startsWith('5 Radon'))
+      .find((button) => button.textContent?.startsWith('7 Radon'))
       ?.click();
 
     expect(

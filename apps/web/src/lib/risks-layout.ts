@@ -100,6 +100,8 @@ const BUBBLES = [
 
 export const RADON_POINT_BUBBLE = 3;
 
+export const NOISE_PASTILLE_X = { road: 0.12, rail: 0.46 } as const;
+
 export interface Bubble {
   x: number;
   y: number;

@@ -68,6 +68,7 @@ export const CHECKS: readonly Check[] = [
   validGeometry('parcel', 'geom'),
   validGeometry('building', 'footprint'),
   validGeometry('clay_exposure_zone', 'geom'),
+  validGeometry('noise_exposure_zone', 'geom'),
   {
     id: 'commune-has-seismic-zone-and-radon-class',
     minimum: 1,

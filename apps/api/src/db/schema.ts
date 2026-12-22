@@ -186,6 +186,23 @@ export const clayExposureZone = pgTable(
   ],
 );
 
+export const noiseExposureZone = pgTable(
+  'noise_exposure_zone',
+  {
+    communeCode: text('commune_code').notNull(),
+    infrastructure: text().notNull(),
+    lowDb: integer('low_db').notNull(),
+    highDb: integer('high_db'),
+    geom: multiPolygon().notNull(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.communeCode, table.infrastructure, table.lowDb],
+    }),
+    index('noise_exposure_zone_geom_idx').using('gist', table.geom),
+  ],
+);
+
 export const communeHazard = pgTable('commune_hazard', {
   communeCode: text('commune_code').primaryKey(),
   seismicZone: integer('seismic_zone'),

@@ -183,6 +183,20 @@ export const TABLES: readonly LoadTable[] = [
     target: { ...same('commune_code', 'level'), geom: AREA },
   },
   {
+    table: 'noise_exposure_zone',
+    source: {
+      commune_code: 'text',
+      infrastructure: 'text',
+      low_db: 'integer',
+      high_db: 'integer',
+      geojson: 'text',
+    },
+    target: {
+      ...same('commune_code', 'infrastructure', 'low_db', 'high_db'),
+      geom: AREA,
+    },
+  },
+  {
     table: 'commune_hazard',
     source: {
       commune_code: 'text',

@@ -74,11 +74,16 @@ const BLOCK_SOURCES = {
     ],
   },
   risks: {
-    name: 'Géorisques',
+    title: 'Sources',
+    name: 'Géorisques, Cartes de bruit stratégiques — route et ferroviaire (Cerema)',
     parts: [
       {
         name: 'Géorisques (BRGM, ministère de la Transition écologique)',
         ids: ['clay', 'hazard-zoning', 'gaspar'],
+      },
+      {
+        name: 'Cartes de bruit stratégiques — route et ferroviaire (Cerema)',
+        ids: ['noise'],
       },
     ],
   },

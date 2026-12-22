@@ -53,18 +53,20 @@ describe('RisksBlock on a phone', () => {
     ).toEqual(['Ce qu’on sait à l’adresse', 'Ce qu’on sait pour la commune']);
     expect(rows(block)).toEqual([
       '1 Argiles Exposition forte',
-      '2 Inondation Risque recensé',
-      '3 Mouvement de terrain Risque recensé',
-      '4 Rupture de barrage Risque recensé',
-      '5 Radon 2, faible avec des facteurs aggravants',
-      '6 Sismicité Zone 1, très faible',
+      '2 Bruit routier 65 à 70 dB',
+      '3 Bruit ferroviaire plus de 75 dB',
+      '4 Inondation Risque recensé',
+      '5 Mouvement de terrain Risque recensé',
+      '6 Rupture de barrage Risque recensé',
+      '7 Radon 2, faible avec des facteurs aggravants',
+      '8 Sismicité Zone 1, très faible',
     ]);
   });
 
   it('reveals the explanation in the chosen line', async () => {
     const block = await show();
 
-    fireEvent.click(within(block).getByRole('button', { name: /^4 / }));
+    fireEvent.click(within(block).getByRole('button', { name: /^6 / }));
 
     expect(
       within(block).getByText(

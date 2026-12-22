@@ -29,6 +29,7 @@ describe('selectSources', () => {
       'clay',
       'hazard-zoning',
       'gaspar',
+      'noise',
       'bpe',
       'education',
       'tisseo',

@@ -24,6 +24,7 @@ const BALMA: AddressRisks = {
   clayExposure: 'high',
   seismicZone: 1,
   radonClass: 2,
+  noiseExposure: { road: { low: 65, high: 70 }, rail: { low: 75, high: null } },
   naturalRisks: [
     {
       code: '11',
@@ -69,6 +70,7 @@ const NOTHING: AddressRisks = {
   clayExposure: null,
   seismicZone: null,
   radonClass: null,
+  noiseExposure: { road: null, rail: null },
   naturalRisks: [],
   technologicalRisks: [],
   preventionPlans: [],
@@ -122,6 +124,7 @@ const DENSE: AddressRisks = {
   clayExposure: 'high',
   seismicZone: 1,
   radonClass: 2,
+  noiseExposure: { road: { low: 65, high: 70 }, rail: { low: 75, high: null } },
   naturalRisks: [
     {
       code: '11',
