@@ -35,7 +35,7 @@ La carte sert à situer une adresse, parcourir les bâtiments et comparer les qu
 
 ## Le panneau sans sélection
 
-- En vue quartier, le panneau donne les « Communes visibles » (voir [Communes](communes.md)), puis les « Quartiers visibles » (voir [Quartiers](quartiers.md)).
+- En-dessous du zoom 14 et sans sélection, le panneau ne montre qu’un message : « Choisissez une commune sur la carte. », « Choisissez un quartier sur la carte. » ou « Choisissez un quartier ou une commune sur la carte. » selon ce qui est sélectionnable à l’écran ; « Zoomez sur le territoire couvert pour voir les quartiers et les communes. » quand aucun quartier ni aucune commune ne l’est, ou « Chargement de la carte… » pendant le premier dessin. Les quartiers et les communes se choisissent alors sur la carte, par leur portion cliquable ou leur étiquette (voir [Quartiers](quartiers.md), [Communes](communes.md)) ; le panneau ne donne plus de liste pour eux.
 - À partir du zoom 14, le panneau dit « Vous regardez » et nomme le quartier au centre de la carte, avec sa commune. Il invite à cliquer : « Cliquez un bâtiment pour voir son étiquette énergie et ouvrir sa fiche. » Il donne ensuite les prix médians au m² des maisons et des appartements du quartier, la barre de ses étiquettes énergie et le lien « Ouvrir la fiche du quartier », qui ouvre la [page du quartier](page-quartier.md).
 - Ce quartier change à la fin de chaque déplacement de la carte. Quand le centre de la carte n'est dans aucun quartier couvert, le panneau dit « Hors du territoire pilote ». Tant que la carte n'a pas fini son premier dessin, il dit « Chargement de la carte… ».
 - Si le service ne répond pas, le nom et la commune du quartier restent, avec « Les informations de ce quartier sont indisponibles pour le moment. ».
@@ -81,6 +81,6 @@ La carte sert à situer une adresse, parcourir les bâtiments et comparer les qu
 
 - Aucune couche de ventes individuelles, ni de risques, ni de loyers sur la carte.
 - La vue 3D dessine des volumes à toit plat, sans relief du terrain ni ombres, et seulement sur cette carte : la page quartier et la page commune restent à plat.
-- Le fond de carte lui-même ne se parcourt pas au clavier : la liste des bâtiments visibles et celle des quartiers visibles en tiennent lieu.
+- Le fond de carte lui-même ne se parcourt pas au clavier : en-dessous du zoom 14, les quartiers et les communes se choisissent sur la carte, à la souris ou au tactile ; à partir du zoom 14, la liste des bâtiments visibles en tient lieu (voir l’[ADR 0034](../../adr/0034-choisir-quartiers-communes-sur-la-carte.md)).
 - Pas de liste des bâtiments visibles à la souris, ni de recherche par critères dans le panneau, ni de largeur de panneau réglable.
 - Sur téléphone, la carte ne se recentre pas quand la feuille cache le bâtiment choisi.

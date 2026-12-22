@@ -16,9 +16,8 @@ import { MapPanel } from '@/components/map-panel';
 import { NeighbourhoodPanel } from '@/components/neighbourhood-panel';
 import { SiteHeader } from '@/components/site-header';
 import { ThreeDButton } from '@/components/three-d-button';
+import { MapPrompt } from '@/components/map-prompt';
 import { VisibleBuildingsList } from '@/components/visible-buildings-list';
-import { VisibleCommunes } from '@/components/visible-communes';
-import { VisibleNeighbourhoods } from '@/components/visible-neighbourhoods';
 import { selectedRnbId } from '@/lib/use-building-selection';
 import { selectedCommuneCode } from '@/lib/use-commune-selection';
 import {
@@ -27,9 +26,7 @@ import {
   selectionKey,
   useMapLayers,
 } from '@/lib/use-map-layers';
-import type { NeighbourhoodSummary } from '@/lib/neighbourhood-summary';
 import { selectedCode } from '@/lib/use-neighbourhood-selection';
-import type { DataState } from '@/lib/use-neighbourhood-data';
 import { useBuildingsList, usePanelData } from '@/lib/use-panel-data';
 import { useNeighbourhoodLabels } from '@/lib/use-neighbourhood-labels';
 
@@ -90,42 +87,12 @@ function SelectedView({ map, canvas }: ViewProps) {
   );
 }
 
-type SummaryOf = (code: string) => DataState<NeighbourhoodSummary>;
-
-function NeighbourhoodListView({
-  map,
-  code,
-  summaryOf,
-}: {
-  map: MapLayers;
-  code: string | null;
-  summaryOf: SummaryOf;
-}) {
-  const { communes, neighbourhoods } = map;
-  return (
-    <>
-      <VisibleCommunes
-        communes={communes.visible}
-        selectedCode={selectedCommuneCode(communes.selection)}
-        onSelect={communes.pick}
-      />
-      <VisibleNeighbourhoods
-        neighbourhoods={neighbourhoods.visible}
-        selectedCode={code}
-        onSelect={neighbourhoods.pick}
-        summaryOf={summaryOf}
-        communesListed={communes.visible.length > 0}
-      />
-    </>
-  );
-}
-
 function DefaultView({
   map,
   canvas,
   showPrices,
 }: ViewProps & { showPrices: boolean }) {
-  const { neighbourhoods, selection, filters } = map;
+  const { neighbourhoods, selection, communes, filters } = map;
   const list = useBuildingsList(map.visible);
   const data = usePanelData({
     buildingsShown: filters.buildingsShown,
@@ -133,6 +100,7 @@ function DefaultView({
     centre: neighbourhoods.centre,
     buildings: map.visible,
     listOpen: list.open,
+    showPrices,
   });
   const code = selectedCode(neighbourhoods.selection);
   useNeighbourhoodLabels({
@@ -144,7 +112,11 @@ function DefaultView({
   });
   if (!filters.buildingsShown)
     return (
-      <NeighbourhoodListView map={map} code={code} summaryOf={data.summaryOf} />
+      <MapPrompt
+        drawing={neighbourhoods.centre === undefined}
+        communes={communes.visible.length}
+        neighbourhoods={neighbourhoods.visible.length}
+      />
     );
   const { centre } = neighbourhoods;
   return (

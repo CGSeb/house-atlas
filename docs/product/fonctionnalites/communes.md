@@ -9,19 +9,16 @@ Une commune du territoire couvert est la réunion de ses quartiers : son contour
 - Du zoom 8 jusqu'au zoom 14, la carte écrit le nom de chaque commune couverte dans une étiquette cliquable : une pastille blanche, au bord et au texte encre, en gras, comme le contour de la commune. Du zoom 10 jusqu’au zoom 14, les quartiers ne sont qu’un contour au sol et ne recouvrent ni le plan ni ses noms. Le nom d’un quartier se décalent sous la pastille s’il risque de la recouvrir, comme son prix quand la case « Prix au m² » est cochée (voir [Quartiers](quartiers.md)). La pastille de la commune sélectionnée est pleine, encre, au texte blanc en très gras, entourée d'un anneau blanc. Au survol, le curseur devient une main.
 - « Les maisons » et « Les quartiers » gardent la commune choisie dans le panneau, même quand son nom disparaît de la carte.
 - Au zoom 14 et au-delà, les étiquettes ne sont plus dessinées.
-- Quand deux étiquettes se recouvrent, l'une est masquée, comme tout nom de la carte ; nos étiquettes passent avant les noms du plan IGN. Une étiquette masquée n'est ni cliquable ni listée.
+- Quand deux étiquettes se recouvrent, l'une est masquée, comme tout nom de la carte ; nos étiquettes passent avant les noms du plan IGN. Une étiquette masquée n'est pas cliquable.
 - Cliquer une étiquette sélectionne la commune : son contour est tracé d'un trait épais, sans remplissage, et le contenu du panneau devient « Commune sélectionnée ». Le clic sur l'étiquette l'emporte sur le quartier qui est dessous, et la carte ne bouge pas.
 - Comme celui d'un quartier, le contour n'est dessiné que du zoom 8 jusqu'au zoom 14 ; la sélection, elle, reste dans le panneau.
 - La commune sélectionnée est gardée dans l'adresse de la page : recharger ou partager le lien rouvre la même sélection. Choisir une commune retire le quartier de l'adresse, et inversement ; un lien qui porte à la fois un quartier et une commune ouvre le quartier, plus précis. Un code de commune mal formé est ignoré, sans message.
 - Une seule sélection à la fois : choisir une commune ferme celle d'un quartier, d'un bâtiment ou d'une adresse, et inversement.
-- « Fermer », ou un clic hors de toute étiquette et de tout quartier, rend au panneau son contenu sans sélection et le focus à l'élément d'origine.
+- « Fermer », ou un clic hors de toute étiquette et de tout quartier, rend au panneau son message d’invitation et le focus à l’élément d’origine s’il est encore disponible, sinon à la carte.
 
-## Liste « Communes visibles »
+## Panneau sans sélection
 
-- Du zoom 8 jusqu'au zoom 14, le panneau donne la liste « Communes visibles », au-dessus de « Quartiers visibles » : chaque commune dont l'étiquette est dessinée à l'écran, nommée seule, par ordre alphabétique, avec l'invite « Cliquez une commune sur la carte ou dans la liste. ».
-- Sans commune à l'écran, la liste n'apparaît pas.
-- La liste forme un seul arrêt de tabulation et se parcourt avec les flèches, Début et Fin. Choisir une commune la sélectionne et donne le focus au panneau ; la commune choisie y est marquée comme actuelle.
-- Quand des communes sont listées et qu'aucun quartier n'est dessiné (du zoom 8 au zoom 10), « Quartiers visibles » dit « Zoomez pour voir les quartiers de ces communes. ».
+- En-dessous du zoom 14, le panneau affiche « Choisissez une commune sur la carte. » quand une pastille de commune est sélectionnable, « Choisissez un quartier ou une commune sur la carte. » quand les deux se choisissent sur la carte, ou « Zoomez sur le territoire couvert pour voir les quartiers et les communes. » quand aucun lieu du territoire couvert n’est sélectionnable à l’écran. Il n’y a plus de liste de communes dans le panneau : la pastille de la carte est le seul moyen de choisir une commune à ce niveau de zoom.
 
 ## Panneau « Commune sélectionnée »
 

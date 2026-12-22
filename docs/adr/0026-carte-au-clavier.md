@@ -1,6 +1,6 @@
 # 0026 · Parcourir la carte au clavier par des listes
 
-Statut : acceptée
+Statut : remplacée par 0034
 Date : 2026-12-21
 
 ## Contexte

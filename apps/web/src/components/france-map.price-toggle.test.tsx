@@ -68,9 +68,6 @@ const mapLabels = (): HTMLElement =>
 
 const label = (): HTMLElement => within(mapLabels()).getByText('Centre Ancien');
 
-const panelList = () =>
-  within(screen.getByRole('complementary', { name: 'Panneau de la carte' }));
-
 function openNeighbourhoodLabels(): void {
   fake.zoom = 12;
   fake.features.push({
@@ -113,11 +110,10 @@ describe('FranceMap neighbourhood price checkbox', () => {
     openNeighbourhoodLabels();
     expect(label().textContent).toBe('Centre Ancien');
     expect(within(mapLabels()).queryByText(/€/)).toBeNull();
-    await waitFor(() =>
-      expect(panelList().getByText(/4\s230 € le m²/)).toBeDefined(),
-    );
     fireEvent.click(checkbox());
-    expect(label().textContent).toMatch(/^Centre Ancien4\s230 €$/);
+    await waitFor(() =>
+      expect(label().textContent).toMatch(/^Centre Ancien4\s230 €$/),
+    );
     fireEvent.click(checkbox());
     expect(label().textContent).toBe('Centre Ancien');
   });
@@ -152,7 +148,8 @@ describe('FranceMap neighbourhood price checkbox', () => {
       'fetch',
       vi.fn<typeof fetch>().mockImplementation((url) => {
         const path = typeof url === 'string' ? url : '';
-        if (path.endsWith('/prices')) return held;
+        if (path.endsWith('/prices'))
+          return held.then((response) => response.clone());
         return Promise.resolve(Response.json(centreAncien));
       }),
     );
@@ -161,12 +158,11 @@ describe('FranceMap neighbourhood price checkbox', () => {
     fireEvent.click(checkbox());
     fireEvent.click(checkbox());
     settle?.(Response.json({ ...prices }));
-    await waitFor(() =>
-      expect(panelList().getByText(/4\s230 € le m²/)).toBeDefined(),
-    );
     expect(label().textContent).toBe('Centre Ancien');
     fireEvent.click(checkbox());
-    expect(label().textContent).toMatch(/^Centre Ancien4\s230 €$/);
+    await waitFor(() =>
+      expect(label().textContent).toMatch(/^Centre Ancien4\s230 €$/),
+    );
   });
 
   it('says what the checkbox does in the legend and keeps Filtres', () => {
@@ -187,11 +183,10 @@ describe('FranceMap neighbourhood price checkbox', () => {
     stubApi();
     render(<FranceMap />);
     openNeighbourhoodLabels();
-    await waitFor(() =>
-      expect(panelList().getByText(/4\s230 € le m²/)).toBeDefined(),
-    );
     fireEvent.click(checkbox());
-    expect(label().textContent).toMatch(/^Centre Ancien4\s230 €$/);
+    await waitFor(() =>
+      expect(label().textContent).toMatch(/^Centre Ancien4\s230 €$/),
+    );
 
     fake.zoom = 16;
     emit('zoom');

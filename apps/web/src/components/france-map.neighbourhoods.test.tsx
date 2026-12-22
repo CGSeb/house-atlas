@@ -192,56 +192,31 @@ describe('FranceMap neighbourhoods', () => {
     expect(panel()).toBeNull();
   });
 
-  it('lists the neighbourhoods in view as buttons, to select one with the keyboard', async () => {
+  it('keeps no list in the keyboard walk below the zoom 14, only the prompt', () => {
     stubApi();
     fake.zoom = 12;
     render(<FranceMap />);
     emit('load');
     expect(
-      screen.getByText(
-        'Aucun quartier à l’écran : zoomez sur le territoire pilote pour voir ses quartiers.',
-      ),
+      screen.getByRole('heading', { name: 'Chargement de la carte…' }),
     ).toBeDefined();
-    fake.features.push(
-      {
-        properties: { code: '310440104', name: 'Le Château', commune: 'Balma' },
+    fake.features.push({
+      properties: {
+        code: '310440103',
+        name: 'Centre Ancien',
+        commune: 'Balma',
       },
-      {
-        properties: {
-          code: '310440103',
-          name: 'Centre Ancien',
-          commune: 'Balma',
-        },
-      },
-      {
-        properties: {
-          code: '310440103',
-          name: 'Centre Ancien',
-          commune: 'Balma',
-        },
-      },
-    );
-    emit('idle');
-    const list = screen.getByRole('navigation', { name: 'Quartiers visibles' });
-    const buttons = within(list).getAllByRole('button');
-    expect(buttons.map((button) => button.textContent)).toEqual([
-      'Centre Ancien, Balma',
-      'Le Château, Balma',
-    ]);
-    const choice = within(list).getByRole('button', {
-      name: /^Centre Ancien/,
     });
-    choice.focus();
-    fireEvent.click(choice);
+    emit('idle');
     expect(
-      await screen.findByRole('heading', { name: 'Centre Ancien' }),
+      screen.getByText('Choisissez un quartier sur la carte.'),
     ).toBeDefined();
-    expect(document.activeElement).toBe(
-      screen.getByRole('region', { name: 'Quartier sélectionné' }),
-    );
-    expect(choice.getAttribute('aria-current')).toBe('true');
-    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
-    expect(document.activeElement).toBe(choice);
+    expect(
+      screen.queryByRole('navigation', { name: 'Quartiers visibles' }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole('navigation', { name: 'Communes visibles' }),
+    ).toBeNull();
   });
 
   it('says when the diagnoses of a neighbourhood give no energy label', async () => {

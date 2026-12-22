@@ -1,6 +1,7 @@
 import { expect, test } from './fixtures.ts';
 import {
   clickMap,
+  mapPanel,
   mapRegion,
   pixelsOfColor,
   pixelsOfColorIn,
@@ -106,6 +107,34 @@ test('Clic sur un quartier', async ({ page }) => {
     page.getByRole('heading', { name: 'Pechbusque', exact: true }),
   ).toBeVisible();
   await expect(page).toHaveURL('/carte?quartier=314110000#13/43.5265/1.458');
+});
+
+test("Le choix d'un quartier tient au changement d'échelle, puis le panneau revient", async ({
+  page,
+}) => {
+  await page.goto(PECHBUSQUE_VIEW);
+  await waitForMapIdle(page);
+  await clickMap(page, PECHBUSQUE_AWAY_FROM_ITS_LABEL);
+  await expect(
+    page.getByRole('heading', { name: 'Pechbusque', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Les maisons' }).click();
+  await waitForMapIdle(page);
+  await expect(
+    page.getByRole('region', { name: 'Quartier sélectionné' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Les quartiers' }).click();
+  await waitForMapIdle(page);
+  await expect(
+    page.getByRole('region', { name: 'Quartier sélectionné' }),
+  ).toBeVisible();
+  await page
+    .getByRole('region', { name: 'Quartier sélectionné' })
+    .getByRole('button', { name: 'Fermer' })
+    .click();
+  await expect(mapPanel(page)).toContainText(
+    'Choisissez un quartier ou une commune sur la carte.',
+  );
 });
 
 test('Lien direct', async ({ page }) => {
