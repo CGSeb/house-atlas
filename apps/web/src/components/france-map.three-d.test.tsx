@@ -7,42 +7,29 @@ import {
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { emit, fake, resetFake } from '../../test/maplibre-fake';
-import { NO_FILTER, layerFilter, readFilters } from '@/lib/map-filters';
+import { readFlatPreference, writeFlatPreference } from '@/lib/flat-preference';
 import { FranceMap } from './france-map';
 
 vi.mock('maplibre-gl', () => import('../../test/maplibre-fake'));
 
-const RENDER_HEIGHT = ['coalesce', ['to-number', ['get', 'render_height']], 0];
-
-const threeDButton = (): HTMLElement =>
+const flatButton = (): HTMLElement =>
   within(screen.getByRole('region', { name: 'Carte de France' })).getByRole(
     'button',
-    { name: 'Vue 3D' },
+    { name: 'Forcer la vue 2D' },
   );
 
-const lastOf = (list: unknown[], id: string): unknown =>
-  list.findLast(
-    (entry) =>
-      typeof entry === 'object' &&
-      entry !== null &&
-      'id' in entry &&
-      entry.id === id,
-  );
-
-function tilt(pitch: number): void {
-  fake.pitch = pitch;
-  emit('pitch');
-}
-
-describe('FranceMap 3D view', () => {
+describe('FranceMap view from flat to 3D on zoom', () => {
   afterEach(() => {
     cleanup();
     resetFake();
+    writeFlatPreference(false);
     window.history.replaceState(null, '', '/');
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it.each(['', '#18/43.6/1.49/0/75'])(
-    'opens on France at 50° for %s',
+    'opens on France flat, north up, for %s',
     (hash) => {
       window.history.replaceState(null, '', '/carte' + hash);
       render(<FranceMap />);
@@ -51,184 +38,192 @@ describe('FranceMap 3D view', () => {
           [-5.15, 41.33],
           [9.57, 51.09],
         ],
-        pitch: 50,
         hash: true,
       });
-      expect(threeDButton().getAttribute('aria-pressed')).toBe('true');
+      expect(fake.pitch).toBe(0);
+      expect(flatButton().getAttribute('aria-pressed')).toBe('false');
     },
   );
 
-  it('returns tilted after leaving a flat map for another page', () => {
-    window.history.replaceState(null, '', '/carte#17/43.6/1.49');
-    const view = render(<FranceMap />);
-    expect(threeDButton().getAttribute('aria-pressed')).toBe('false');
-    view.unmount();
-    window.history.replaceState(null, '', '/carte');
-    render(<FranceMap />);
-    expect(fake.hashes.at(-1)).toBe('');
-    expect(threeDButton().getAttribute('aria-pressed')).toBe('true');
-  });
-
-  it('opens flat for a position without pitch', () => {
+  it('opens tilted at 50° for a position at zoom 16 without pitch', () => {
     window.history.replaceState(null, '', '/carte#17/43.6/1.49');
     render(<FranceMap />);
     emit('load');
-    expect(threeDButton().getAttribute('aria-pressed')).toBe('false');
-    expect(threeDButton().getAttribute('type')).toBe('button');
-    expect(fake.layerLayouts.get('buildings-volumes')).toEqual({
-      visibility: 'none',
-    });
-    expect(fake.layerFilters.get('buildings-fill')).toEqual(
-      layerFilter(NO_FILTER),
-    );
-  });
-
-  it('tilts the map to 50° and lays it flat again, north up', () => {
-    window.history.replaceState(null, '', '/carte#17/43.6/1.49');
-    render(<FranceMap />);
-    emit('load');
-    fireEvent.click(threeDButton());
     expect(fake.eases).toEqual([{ pitch: 50 }]);
-    expect(threeDButton().getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(threeDButton());
-    expect(fake.eases).toEqual([{ pitch: 50 }, { pitch: 0, bearing: 0 }]);
-    expect(threeDButton().getAttribute('aria-pressed')).toBe('false');
-  });
-
-  it.each([
-    [0.4, 'false'],
-    [0.5, 'true'],
-    [1, 'true'],
-    [35, 'true'],
-  ])('follows the tilt of the map, pressed at %s°: %s', (pitch, pressed) => {
-    render(<FranceMap />);
-    emit('load');
-    tilt(pitch);
-    expect(threeDButton().getAttribute('aria-pressed')).toBe(pressed);
-  });
-
-  it('opens in 3D when the map opens tilted', () => {
-    window.history.replaceState(null, '', '/carte#17/43.6/1.49/0/60');
-    render(<FranceMap />);
-    emit('load');
-    expect(threeDButton().getAttribute('aria-pressed')).toBe('true');
+    expect(fake.pitch).toBe(50);
+    expect(flatButton().getAttribute('aria-pressed')).toBe('false');
     expect(fake.layerLayouts.get('buildings-volumes')).toEqual({
       visibility: 'visible',
     });
   });
 
-  it('draws the buildings with a height as volumes in 3D, filtered like the flat ones', () => {
-    window.history.replaceState(null, '', '/?dpe=A,B#17/43.6/1.49');
+  it('keeps the pitch a shared link carries at zoom 16 or more', () => {
+    window.history.replaceState(null, '', '/carte#17/43.6/1.49/0/60');
     render(<FranceMap />);
     emit('load');
-    const kept = layerFilter(readFilters('?dpe=A,B'));
-    expect(fake.layerFilters.get('buildings-volumes')).toEqual([
-      'all',
-      kept,
-      ['>', RENDER_HEIGHT, 0],
-    ]);
-    tilt(60);
-    expect(lastOf(fake.layouts, 'buildings-volumes')).toEqual({
-      id: 'buildings-volumes',
-      name: 'visibility',
-      value: 'visible',
-    });
-    expect(lastOf(fake.filters, 'buildings-fill')).toEqual({
-      id: 'buildings-fill',
-      filter: ['all', kept, ['<=', RENDER_HEIGHT, 0]],
-    });
-    tilt(0);
-    expect(lastOf(fake.layouts, 'buildings-volumes')).toEqual({
-      id: 'buildings-volumes',
-      name: 'visibility',
-      value: 'none',
-    });
-    expect(lastOf(fake.filters, 'buildings-fill')).toEqual({
-      id: 'buildings-fill',
-      filter: kept,
+    expect(fake.eases).toEqual([]);
+    expect(fake.pitch).toBe(60);
+    expect(fake.layerLayouts.get('buildings-volumes')).toEqual({
+      visibility: 'visible',
     });
   });
 
-  it('applies a filter changed in 3D to the volumes', () => {
+  it('opens flat below zoom 16 even when the link carries a pitch', () => {
+    fake.zoom = 13;
+    window.history.replaceState(null, '', '/carte#13/43.6/1.49/0/50');
     render(<FranceMap />);
     emit('load');
-    fireEvent.click(
-      within(
-        screen.getByRole('group', { name: 'Étiquette énergie' }),
-      ).getByRole('button', { name: 'D' }),
-    );
-    const kept = layerFilter(readFilters('?dpe=A,B,C,E,F,G,aucun'));
-    expect(lastOf(fake.filters, 'buildings-volumes')).toEqual({
-      id: 'buildings-volumes',
-      filter: ['all', kept, ['>', RENDER_HEIGHT, 0]],
-    });
-    expect(lastOf(fake.filters, 'buildings-fill')).toEqual({
-      id: 'buildings-fill',
-      filter: ['all', kept, ['<=', RENDER_HEIGHT, 0]],
+    expect(fake.pitch).toBe(0);
+    expect(fake.layerLayouts.get('buildings-volumes')).toEqual({
+      visibility: 'none',
     });
   });
 
-  it('raises the volumes to their height at 0.9 opacity', () => {
+  it('opens flat when the preference forces the 2D view, and keeps it', () => {
+    writeFlatPreference(true);
+    window.history.replaceState(null, '', '/carte#17/43.6/1.49/0/50');
     render(<FranceMap />);
     emit('load');
-    const paint = fake.layerPaints.get('buildings-volumes');
-    expect(paint).toHaveProperty('fill-extrusion-height', RENDER_HEIGHT);
-    expect(paint).toHaveProperty('fill-extrusion-opacity', 0.9);
+    expect(fake.pitch).toBe(0);
+    expect(flatButton().getAttribute('aria-pressed')).toBe('true');
+    cleanup();
+    render(<FranceMap />);
+    emit('load');
+    expect(fake.pitch).toBe(0);
+    expect(flatButton().getAttribute('aria-pressed')).toBe('true');
+    expect(readFlatPreference()).toBe(true);
   });
 
-  it('keeps the thick white ground outline of the selected building in 3D, and clears it on a click outside any building', () => {
-    vi.stubGlobal('fetch', () => new Promise(() => undefined));
-    fake.features.push({ properties: { rnb_id: '1K3ZEF251TEQ' } });
-    render(<FranceMap />);
-    emit('load');
-    expect(fake.layerPaints.get('buildings-selected-casing')).toEqual({
-      'line-color': '#ffffff',
-      'line-width': 7,
-    });
-    emit('click');
-    const panel = (): HTMLElement | null =>
-      screen.queryByRole('region', { name: 'Bâtiment sélectionné' });
-    expect(panel()).not.toBeNull();
-    expect(lastOf(fake.filters, 'buildings-selected-casing')).toEqual({
-      id: 'buildings-selected-casing',
-      filter: ['==', ['get', 'rnb_id'], '1K3ZEF251TEQ'],
-    });
-    fake.features.length = 0;
-    emit('click');
-    expect(panel()).toBeNull();
-    expect(lastOf(fake.filters, 'buildings-selected-casing')).toEqual({
-      id: 'buildings-selected-casing',
-      filter: ['==', ['get', 'rnb_id'], ''],
-    });
-    expect(lastOf(fake.paints, 'buildings-volumes')).toEqual({
-      id: 'buildings-volumes',
-      name: 'fill-extrusion-color',
-      value: [
-        'case',
-        ['==', ['get', 'rnb_id'], ''],
-        '#1c2b30',
-        expect.arrayContaining(['match']),
-      ],
-    });
-    vi.unstubAllGlobals();
+  it('follows the preference stored in the browser', () => {
+    writeFlatPreference(true);
+    expect(readFlatPreference()).toBe(true);
+    writeFlatPreference(false);
+    expect(readFlatPreference()).toBe(false);
   });
 
-  it('colors the selected volume dark', () => {
-    vi.stubGlobal('fetch', () => new Promise(() => undefined));
-    fake.features.push({ properties: { rnb_id: '1K3ZEF251TEQ' } });
+  it('works for the current visit when the browser refuses the write', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('refused');
+    });
+    window.history.replaceState(null, '', '/carte#17/43.6/1.49');
     render(<FranceMap />);
     emit('load');
-    emit('click');
-    expect(lastOf(fake.paints, 'buildings-volumes')).toEqual({
-      id: 'buildings-volumes',
-      name: 'fill-extrusion-color',
-      value: [
-        'case',
-        ['==', ['get', 'rnb_id'], '1K3ZEF251TEQ'],
-        '#1c2b30',
-        expect.arrayContaining(['match']),
-      ],
-    });
-    vi.unstubAllGlobals();
+    expect(fake.eases).toEqual([{ pitch: 50 }]);
+    fireEvent.click(flatButton());
+    expect(flatButton().getAttribute('aria-pressed')).toBe('true');
+    expect(fake.pitch).toBe(0);
+    fireEvent.click(flatButton());
+    expect(flatButton().getAttribute('aria-pressed')).toBe('false');
+    expect(fake.eases).toEqual([{ pitch: 50 }, { pitch: 50 }]);
+  });
+
+  it('lays the map flat when the command is turned on at zoom 16 or more', () => {
+    window.history.replaceState(null, '', '/carte#17/43.6/1.49/0/50');
+    render(<FranceMap />);
+    emit('load');
+    expect(fake.pitch).toBe(50);
+    fireEvent.click(flatButton());
+    expect(flatButton().getAttribute('aria-pressed')).toBe('true');
+    expect(fake.pitch).toBe(0);
+    expect(fake.eases).toEqual([]);
+  });
+
+  it('restores the automatic view when the command is turned off at zoom 16 or more', () => {
+    writeFlatPreference(true);
+    window.history.replaceState(null, '', '/carte#17/43.6/1.49');
+    render(<FranceMap />);
+    emit('load');
+    expect(fake.pitch).toBe(0);
+    fireEvent.click(flatButton());
+    expect(flatButton().getAttribute('aria-pressed')).toBe('false');
+    expect(fake.pitch).toBe(50);
+    expect(fake.eases).toEqual([{ pitch: 50 }]);
+  });
+
+  it('keeps the map flat when the command is turned off below zoom 16', () => {
+    fake.zoom = 14;
+    writeFlatPreference(true);
+    window.history.replaceState(null, '', '/carte#14/43.6/1.49');
+    render(<FranceMap />);
+    emit('load');
+    fireEvent.click(flatButton());
+    expect(flatButton().getAttribute('aria-pressed')).toBe('false');
+    expect(fake.pitch).toBe(0);
+    expect(fake.eases).toEqual([]);
+  });
+
+  it('tilts above and lays flat below the zoom 16 threshold, whichever way it is crossed', () => {
+    window.history.replaceState(null, '', '/carte');
+    render(<FranceMap />);
+    emit('load');
+    expect(fake.pitch).toBe(0);
+    fake.zoom = 15.9;
+    emit('zoom');
+    emit('moveend');
+    expect(fake.pitch).toBe(0);
+    fake.zoom = 16;
+    emit('zoom');
+    emit('moveend');
+    expect(fake.pitch).toBe(50);
+    expect(fake.eases).toEqual([{ pitch: 50 }]);
+    fake.zoom = 15.9;
+    emit('zoom');
+    emit('moveend');
+    expect(fake.pitch).toBe(0);
+    expect(fake.eases).toEqual([{ pitch: 50 }]);
+    fake.zoom = 17;
+    emit('zoom');
+    emit('moveend');
+    expect(fake.pitch).toBe(50);
+    expect(fake.eases).toEqual([{ pitch: 50 }, { pitch: 50 }]);
+  });
+
+  it('stays flat across the threshold when the 2D view is forced', () => {
+    writeFlatPreference(true);
+    window.history.replaceState(null, '', '/carte');
+    render(<FranceMap />);
+    emit('load');
+    fake.zoom = 15.9;
+    emit('zoom');
+    emit('moveend');
+    fake.zoom = 16;
+    emit('zoom');
+    emit('moveend');
+    fake.zoom = 18;
+    emit('zoom');
+    emit('moveend');
+    expect(fake.pitch).toBe(0);
+    expect(fake.eases).toEqual([]);
+  });
+
+  it('keeps the map flat when a gesture tilts it below zoom 16 or while forced', () => {
+    writeFlatPreference(true);
+    window.history.replaceState(null, '', '/carte');
+    render(<FranceMap />);
+    emit('load');
+    fake.pitch = 30;
+    emit('pitch');
+    expect(fake.pitch).toBe(0);
+    writeFlatPreference(false);
+    fake.zoom = 14;
+    fake.pitch = 30;
+    emit('pitch');
+    expect(fake.pitch).toBe(0);
+    fake.zoom = 17;
+    fake.pitch = 30;
+    emit('pitch');
+    expect(fake.pitch).toBe(30);
+  });
+
+  it('keeps the tilt when the map moves or zooms at zoom 16 or more', () => {
+    window.history.replaceState(null, '', '/carte#17/43.6/1.49/0/60');
+    render(<FranceMap />);
+    emit('load');
+    fake.zoom = 18;
+    emit('zoom');
+    fake.zoom = 16;
+    emit('zoom');
+    expect(fake.eases).toEqual([]);
+    expect(fake.pitch).toBe(60);
   });
 });

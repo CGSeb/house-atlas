@@ -147,6 +147,10 @@ class FakeMap {
   getPitch(): number {
     return fake.pitch;
   }
+  setPitch(value: number): void {
+    fake.pitch = value;
+    for (const handler of fake.handlers.get('pitch') ?? []) handler();
+  }
   easeTo(options: { pitch?: number; bearing?: number }): void {
     fake.eases.push(options);
     if (options.pitch === undefined) return;

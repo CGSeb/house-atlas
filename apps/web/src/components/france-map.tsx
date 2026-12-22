@@ -186,7 +186,7 @@ function MapControls({
   if (map.threeD.slot === null) return null;
   return createPortal(
     <>
-      <ThreeDButton pressed={map.threeD.threeD} onToggle={map.threeD.toggle} />
+      <ThreeDButton pressed={map.threeD.forced} onToggle={map.threeD.toggle} />
       {map.filters.view === 'neighbourhoods' ? (
         <NeighbourhoodPriceToggle
           checked={showPrices}

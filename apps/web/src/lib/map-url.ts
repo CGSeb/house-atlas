@@ -50,6 +50,25 @@ export function writeZoneInUrl(param: ZoneUrlParam, code: string | null): void {
 
 export const THREE_D_PITCH = 50;
 
+export const THREE_D_MIN_ZOOM = 16;
+
+export interface LinkedView {
+  zoom: number;
+  pitch: number | null;
+}
+
+const MAX_PITCH = 60;
+
+export function linkedView(hash: string): LinkedView | null {
+  if (!MAP_POSITION.test(hash)) return null;
+  const parts = hash.slice(1).split('/');
+  const bearing = parts.length >= 4 ? Number(parts[3]) : 0;
+  const pitch = parts.length >= 5 ? Number(parts[4]) : null;
+  if (bearing < -180 || bearing > 180) return null;
+  if (pitch !== null && (pitch < 0 || pitch > MAX_PITCH)) return null;
+  return { zoom: Number(parts[0]), pitch };
+}
+
 const SHEET_MAP_ZOOM = 18;
 
 export function mapHrefAt({
@@ -59,5 +78,5 @@ export function mapHrefAt({
   latitude: number;
   longitude: number;
 }): `${typeof MAP_PATH}#${string}` {
-  return `${MAP_PATH}#${SHEET_MAP_ZOOM}/${latitude}/${longitude}/0/${THREE_D_PITCH}`;
+  return `${MAP_PATH}#${SHEET_MAP_ZOOM}/${latitude}/${longitude}`;
 }

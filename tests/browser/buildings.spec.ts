@@ -13,6 +13,7 @@ import {
 
 const FLOREAL_POSITION = '#18/43.614343/1.495622';
 const FLOREAL_VIEW = `/carte${FLOREAL_POSITION}`;
+const FLOREAL_FLAT_VIEW = `${FLOREAL_VIEW}/0/0`;
 const FLOREAL = { lon: 1.495622, lat: 43.614343 };
 const NEIGHBOUR_WITHOUT_DIAGNOSIS = { lon: 1.495747, lat: 43.6142 };
 const OUTSIDE_ANY_BUILDING = { lon: 1.495782, lat: 43.614103 };
@@ -45,12 +46,12 @@ test('Carte dessinée', async ({ page }) => {
 
 test('Ancien lien vers la carte', async ({ page }) => {
   await page.goto(`/${FLOREAL_POSITION}`);
-  await expect(page).toHaveURL(FLOREAL_VIEW);
+  await expect(page).toHaveURL(`${FLOREAL_VIEW}/0/50`);
   await expectMapDrawn(page);
 });
 
 test('Clic sur un bâtiment', async ({ page }) => {
-  await page.goto(FLOREAL_VIEW);
+  await page.goto(FLOREAL_FLAT_VIEW);
   await waitForMapIdle(page);
   await clickMap(page, FLOREAL);
   const panel = page.getByRole('region', { name: 'Bâtiment sélectionné' });
@@ -70,7 +71,7 @@ test('Clic sur un bâtiment', async ({ page }) => {
 
 test('Filtre', async ({ page }) => {
   const florealRequests = watchBuildingRequests(page, '1K3ZEF251TEQ');
-  await page.goto(`/carte?dpe=A,B,C,E,F,G,aucun${FLOREAL_POSITION}`);
+  await page.goto(`/carte?dpe=A,B,C,E,F,G,aucun${FLOREAL_POSITION}/0/0`);
   await waitForMapIdle(page);
   const d = page
     .getByRole('group', { name: 'Étiquette énergie' })
@@ -117,7 +118,7 @@ test('Liste au clavier', async ({ page }) => {
 });
 
 test('Contour du bâtiment sélectionné', async ({ page }) => {
-  await page.goto(FLOREAL_VIEW);
+  await page.goto(FLOREAL_FLAT_VIEW);
   await waitForMapIdle(page);
   const before = await pixelsOfColor(page, SELECTED_OUTLINE);
   await clickMap(page, FLOREAL);
@@ -131,7 +132,7 @@ test('Contour du bâtiment sélectionné', async ({ page }) => {
 
 test('Filtre par période et sans DPE', async ({ page }) => {
   const florealRequests = watchBuildingRequests(page, '1K3ZEF251TEQ');
-  await page.goto(`/carte?dpe=aucun&periode=inconnue${FLOREAL_POSITION}`);
+  await page.goto(`/carte?dpe=aucun&periode=inconnue${FLOREAL_POSITION}/0/0`);
   await waitForMapIdle(page);
   await clickMap(page, FLOREAL);
   await clickMap(page, NEIGHBOUR_WITHOUT_DIAGNOSIS);
@@ -192,7 +193,7 @@ function expectBlend(
 }
 
 test('Couleur des bâtiments', async ({ page }) => {
-  await page.goto(FLOREAL_VIEW);
+  await page.goto(FLOREAL_FLAT_VIEW);
   await waitForMapIdle(page);
   expectBlend(await colorAt(page, FLOREAL), [0xf1, 0xe2, 0x83]);
   expectBlend(
@@ -206,7 +207,7 @@ const OUTLINE_SEARCH_RADIUS_PX = 80;
 const MIN_OUTLINE_PIXELS = 20;
 
 test('Contour encre des bâtiments à plat', async ({ page }) => {
-  await page.goto(FLOREAL_VIEW);
+  await page.goto(FLOREAL_FLAT_VIEW);
   await waitForMapIdle(page);
   expect(
     await pixelsOfColorAround(

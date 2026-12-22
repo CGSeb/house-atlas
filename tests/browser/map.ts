@@ -15,12 +15,15 @@ export function mapRegion(page: Page): Locator {
 }
 
 export async function flattenLinkedMap(page: Page): Promise<void> {
-  await expect(page).toHaveURL(/\/0\/50$/);
-  const button = mapRegion(page).getByRole('button', { name: 'Vue 3D' });
-  await expect(button).toHaveAttribute('aria-pressed', 'true');
-  await button.click();
+  const button = mapRegion(page).getByRole('button', {
+    name: 'Forcer la vue 2D',
+  });
   await expect(button).toHaveAttribute('aria-pressed', 'false');
-  await waitForMapIdle(page);
+  const pitch = new URL(page.url()).hash.split('/')[4];
+  if (pitch !== undefined && Number(pitch) > 0) {
+    await button.click();
+    await waitForMapIdle(page);
+  }
 }
 
 export function mapPanel(page: Page): Locator {

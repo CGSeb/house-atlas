@@ -8,7 +8,7 @@ import {
   waitForMapIdle,
 } from './map.ts';
 
-const FLOREAL_VIEW = '/carte#18/43.614343/1.495622';
+const FLOREAL_VIEW = '/carte#18/43.614343/1.495622/0/0';
 const FLOREAL = { lon: 1.495622, lat: 43.614343 };
 const PHONE = { width: 390, height: 844 };
 

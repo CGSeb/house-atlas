@@ -103,9 +103,9 @@ export function useMapLayers(container: RefObject<HTMLElement | null>) {
   const { connect: connectThreeD } = threeD;
 
   const connectLayers = useCallback(
-    (map: MapLibreMap): void => {
+    (map: MapLibreMap, openingHash: string): void => {
       const { origin } = window.location;
-      connectThreeD(map);
+      connectThreeD(map, openingHash);
       connectBuildings(map, { origin, filters: () => currentFilters.current });
       connectFilters(map);
       connect(map, origin);

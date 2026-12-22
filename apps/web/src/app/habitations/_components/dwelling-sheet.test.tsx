@@ -163,7 +163,7 @@ describe('DwellingSheet header', () => {
       name: 'Voir sur la carte',
     })) {
       expect(mapLink).toHaveProperty('pathname', '/carte');
-      expect(mapLink).toHaveProperty('hash', '#18/43.61436/1.49562/0/50');
+      expect(mapLink).toHaveProperty('hash', '#18/43.61436/1.49562');
     }
     expect(
       screen.getByRole('button', { name: 'Copier le lien' }),
