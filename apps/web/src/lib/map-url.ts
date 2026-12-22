@@ -48,7 +48,7 @@ export function writeZoneInUrl(param: ZoneUrlParam, code: string | null): void {
   window.history.replaceState(null, '', url);
 }
 
-export const THREE_D_PITCH = 50;
+export const MAX_PITCH = 60;
 
 export const THREE_D_MIN_ZOOM = 16;
 
@@ -56,8 +56,6 @@ export interface LinkedView {
   zoom: number;
   pitch: number | null;
 }
-
-const MAX_PITCH = 60;
 
 export function linkedView(hash: string): LinkedView | null {
   if (!MAP_POSITION.test(hash)) return null;

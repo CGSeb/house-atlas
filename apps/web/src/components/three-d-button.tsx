@@ -10,7 +10,7 @@ export function ThreeDButton({ pressed, onToggle }: ThreeDButtonProps) {
       title="Forcer la vue 2D"
       aria-pressed={pressed}
       onClick={onToggle}
-      className="h-auto! w-auto! cursor-pointer border-t border-border bg-surface-raised px-2 py-1.5 text-xs font-semibold whitespace-nowrap text-black aria-pressed:bg-accent! aria-pressed:text-surface-raised"
+      className="h-auto! w-full! cursor-pointer rounded-t-[inherit]! bg-surface-raised px-3! py-2! text-xs font-semibold whitespace-nowrap text-foreground last:rounded-b-[inherit]! aria-pressed:bg-accent! aria-pressed:text-surface-raised"
     >
       Forcer la vue 2D
     </button>
