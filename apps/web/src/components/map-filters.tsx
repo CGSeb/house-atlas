@@ -17,6 +17,7 @@ interface MapFiltersProps {
   filters: Filters;
   onChange: (filters: Filters) => void;
   view?: MapView;
+  showPrices?: boolean;
   area?: RefObject<HTMLElement | null>;
 }
 
@@ -169,11 +170,18 @@ function EmptyNotice({ filters }: { filters: Filters }) {
   );
 }
 
-function Legend({ view, filters, onChange }: GroupProps & { view: MapView }) {
+function Legend({
+  view,
+  filters,
+  onChange,
+  showPrices,
+}: GroupProps & { view: MapView; showPrices: boolean }) {
   if (view === 'neighbourhoods')
     return (
       <span className="px-1 text-center">
-        Sur chaque morceau, le prix médian d&apos;une maison au m².
+        {showPrices
+          ? 'Prix médian des maisons au m², si disponible.'
+          : 'Cliquez sur un quartier pour le découvrir.'}
       </span>
     );
   return (
@@ -205,6 +213,7 @@ export function MapFilters({
   filters,
   onChange,
   view = 'houses',
+  showPrices = false,
   area,
 }: MapFiltersProps) {
   const detailsId = useId();
@@ -218,7 +227,12 @@ export function MapFilters({
         ref={bar}
         className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1 rounded-2xl bg-surface-raised px-2 py-1.5 text-sm text-foreground shadow-lg"
       >
-        <Legend view={view} filters={filters} onChange={onChange} />
+        <Legend
+          view={view}
+          filters={filters}
+          onChange={onChange}
+          showPrices={showPrices}
+        />
         <button
           type="button"
           aria-expanded={open}

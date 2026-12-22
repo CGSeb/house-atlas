@@ -15,7 +15,7 @@ La carte sert à situer une adresse, parcourir les bâtiments et comparer les qu
 
 ## Vue 3D
 
-- Du zoom 10 jusqu’au zoom 14, les [quartiers](quartiers.md) apparaissent en relief avec leur nom et le prix médian au m² de leurs maisons. Le quartier choisi est blanc et deux fois plus haut que ses voisins. À plat, les couleurs et les contours restent les mêmes.
+- Du zoom 10 jusqu’au zoom 14, les [quartiers](quartiers.md) apparaissent en relief avec leur nom, sans prix. Une case « Prix au m² », sous le bouton « Vue 3D » dans la colonne de commandes à droite, ajoute dessous le prix médian au m² des maisons (voir [Quartiers](quartiers.md)). Le quartier choisi est blanc et deux fois plus haut que ses voisins. À plat, les couleurs et les contours restent les mêmes.
 
 - Un bouton « Vue 3D » se tient sous les boutons de zoom et de boussole, à toutes les échelles. Sans position dans le lien, même au retour d’une autre page, la carte s’ouvre inclinée à 50°, le nord en haut et le bouton enfoncé.
 - Appuyer sur « Vue 3D » remet la carte à plat, le nord en haut. Depuis la vue à plat, le bouton incline la carte à 50° sans changer son centre, son zoom ni son orientation. Ces changements se font sans animation quand le navigateur demande de réduire les animations.
@@ -62,7 +62,7 @@ La carte sert à situer une adresse, parcourir les bâtiments et comparer les qu
 
 - La légende est une barre posée en bas de la carte, centrée sur sa largeur. En vue maisons, elle commence par « La couleur est l'étiquette énergie. » et donne les étiquettes A à G, chacune sur sa couleur, et « Sans DPE » sur le blanc cassé, avec un fin contour.
 - Chaque étiquette est un bouton qui masque ou rend ses bâtiments ; une étiquette masquée est barrée et pâlie.
-- En vue quartiers, « Sur chaque morceau, le prix médian d'une maison au m². » remplace les étiquettes. Le volet « Filtres » indique combien d’étiquettes énergie sont masquées quand il y en a. « Tout afficher » rétablit les étiquettes et les périodes.
+- En vue quartiers, la légende dit « Cliquez sur un quartier pour le découvrir. », ou « Prix médian des maisons au m², si disponible. » quand la case « Prix au m² » est cochée ; le bouton « Filtres » reste à côté. Le volet « Filtres » indique combien d’étiquettes énergie sont masquées quand il y en a. « Tout afficher » rétablit les étiquettes et les périodes.
 - Sous le zoom 10, la barre montre les étiquettes avec « Zoomez pour voir les bâtiments ».
 - Le bouton « Filtres » de la barre ouvre les périodes de construction : « Avant 1949 », « 1949 à 1974 », « 1975 à 2000 », « 2001 à 2012 », « 2013 et après », « Année inconnue ». La période vient de l'année indiquée dans le DPE. On y trouve aussi l'explication des couleurs, « Tout afficher », qui retire tous les filtres, la source des DPE et l'origine des hauteurs de la vue 3D : la Base de données nationale des bâtiments (BDNB), une estimation à 3 m par niveau sans hauteur connue, et un bâtiment à plat sans l'un ni l'autre.
 - Un bâtiment masqué par un filtre n'est plus dessiné et ne peut plus être sélectionné d'un clic. Un bâtiment trouvé par la recherche s'affiche quand même.
