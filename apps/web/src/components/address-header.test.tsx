@@ -67,7 +67,7 @@ describe('AddressHeader', () => {
     for (const map of screen.getAllByRole('link', {
       name: 'Voir sur la carte',
     })) {
-      expect(map.getAttribute('href')).toBe('/carte#18/43.61436/1.49562/0/50');
+      expect(map.getAttribute('href')).toBe('/carte#18/43.61436/1.49562');
       expect(map.className).toContain('bg-foreground');
     }
   });

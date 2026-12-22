@@ -59,7 +59,7 @@ const RENDER_HEIGHT: ExpressionSpecification = [
   0,
 ];
 
-export function isThreeD(map: MapLibreMap): boolean {
+function isThreeD(map: MapLibreMap): boolean {
   return Math.round(map.getPitch()) >= 1;
 }
 

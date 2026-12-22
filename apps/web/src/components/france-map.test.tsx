@@ -270,7 +270,7 @@ describe('FranceMap', () => {
   });
 
   it('keeps the filters in the URL, next to the map position, and draws only the kept buildings', () => {
-    window.history.replaceState(null, '', '/#17/43.6/1.49');
+    window.history.replaceState(null, '', '/#17/43.6/1.49/0/0');
     render(<FranceMap />);
     emit('load');
     const d = within(
@@ -280,7 +280,7 @@ describe('FranceMap', () => {
     fireEvent.click(d);
     expect(d.getAttribute('aria-pressed')).toBe('false');
     expect(window.location.search).toBe('?dpe=A,B,C,E,F,G,aucun');
-    expect(window.location.hash).toBe('#17/43.6/1.49');
+    expect(window.location.hash).toBe('#17/43.6/1.49/0/0');
     expect(fake.filters.slice(filtersBefore)).toContainEqual({
       id: 'buildings-fill',
       filter: layerFilter(readFilters('?dpe=A,B,C,E,F,G,aucun')),
@@ -289,11 +289,15 @@ describe('FranceMap', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tout afficher' }));
     expect(d.getAttribute('aria-pressed')).toBe('true');
     expect(window.location.search).toBe('');
-    expect(window.location.hash).toBe('#17/43.6/1.49');
+    expect(window.location.hash).toBe('#17/43.6/1.49/0/0');
   });
 
   it('applies the filters of the URL when the page opens', () => {
-    window.history.replaceState(null, '', '/?periode=inconnue#17/43.6/1.49');
+    window.history.replaceState(
+      null,
+      '',
+      '/?periode=inconnue#17/43.6/1.49/0/0',
+    );
     render(<FranceMap />);
     emit('load');
     fireEvent.click(screen.getByRole('button', { name: 'Filtres' }));

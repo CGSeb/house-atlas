@@ -1,4 +1,3 @@
-import { THREE_D_PITCH } from '@/lib/map-url';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { Map as MapLibreMap, NavigationControl } from 'maplibre-gl';
 import { onFrancePlan } from '@/lib/green-plan';
@@ -10,7 +9,7 @@ import { publicEnv } from '@/lib/public-env';
  */
 export function useFranceMap(
   container: RefObject<HTMLElement | null>,
-  connect: (map: MapLibreMap) => void,
+  connect: (map: MapLibreMap, openingHash: string) => void,
 ) {
   const mapRef = useRef<MapLibreMap | null>(null);
   const initialPosition = useRef<string | null>(null);
@@ -18,7 +17,8 @@ export function useFranceMap(
 
   useEffect(() => {
     if (!container.current) return;
-    initialPosition.current ??= window.location.hash;
+    const openingHash = window.location.hash;
+    initialPosition.current ??= openingHash;
     const forget = window.setTimeout(() => {
       initialPosition.current = null;
     });
@@ -34,14 +34,13 @@ export function useFranceMap(
         [9.57, 51.09],
       ],
       fitBoundsOptions: { padding: { left: 24, right: 24, top: 0, bottom: 0 } },
-      pitch: THREE_D_PITCH,
       hash: true,
       attributionControl: { compact: true },
     });
     map.addControl(new NavigationControl(), 'top-right');
     map.on('movestart', () => setBusy(true));
     map.on('idle', () => setBusy(false));
-    connect(map);
+    connect(map, openingHash);
     mapRef.current = map;
     return () => {
       window.clearTimeout(forget);

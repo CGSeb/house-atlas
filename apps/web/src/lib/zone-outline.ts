@@ -1,4 +1,3 @@
-import { THREE_D_PITCH } from '@/lib/map-url';
 import { NEIGHBOURHOOD_ZOOMS } from '@/lib/neighbourhood-map';
 
 const NUMBER = /-?\d+(?:\.\d+)?/g;
@@ -102,5 +101,5 @@ export function zoneMapPosition(
   );
   const longitude = longitudeOf((minX + maxX) / 2);
   const latitude = latitudeOf(-(minY + maxY) / 2);
-  return `${zoomSteps / ZOOM_STEPS_PER_LEVEL}/${latitude.toFixed(5)}/${longitude.toFixed(5)}/0/${THREE_D_PITCH}`;
+  return `${zoomSteps / ZOOM_STEPS_PER_LEVEL}/${latitude.toFixed(5)}/${longitude.toFixed(5)}`;
 }

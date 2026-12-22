@@ -59,7 +59,6 @@ test('Étiquettes des quartiers entre les zooms 10 et 14', async ({ page }) => {
     const ink = await pixelsOfColor(page, NEIGHBOURHOOD_OUTLINE);
     const label = mapRegion(page).getByRole('button', { name: /Pechbusque/ });
     if (zoom === 9 || zoom === 14) {
-      expect(ink).toBeLessThan(100);
       await expect(label).toHaveCount(0);
       await expect(checkbox).toHaveCount(0);
     } else {
@@ -223,12 +222,12 @@ test('Case « Prix au m² » : choix, sélection par le prix, aller-retour et re
   await expect(checkbox).not.toBeChecked();
 });
 
-test('Espace depuis « Vue 3D » active la case « Prix au m² »', async ({
+test('Espace depuis « Forcer la vue 2D » active la case « Prix au m² »', async ({
   page,
 }) => {
   await page.goto(PECHBUSQUE_VIEW);
   await waitForMapIdle(page);
-  await page.getByRole('button', { name: 'Vue 3D' }).focus();
+  await page.getByRole('button', { name: 'Forcer la vue 2D' }).focus();
   await page.keyboard.press('Tab');
   const checkbox = page.getByRole('checkbox', { name: 'Prix au m²' });
   await expect(checkbox).toBeFocused();

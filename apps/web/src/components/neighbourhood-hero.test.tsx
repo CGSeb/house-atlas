@@ -82,9 +82,7 @@ describe('the map link of the neighbourhood hero', () => {
     expect(screen.getByRole('link', { name: 'Balma' }).className).toBe(
       'text-foreground underline',
     );
-    expect(url.hash).toMatch(
-      /^#\d+(\.\d+)?\/-?\d+(\.\d+)?\/-?\d+(\.\d+)?\/0\/50$/,
-    );
+    expect(url.hash).toMatch(/^#\d+(\.\d+)?\/-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/);
     const view = viewOf(url.hash);
     expect(view.zoom).toBeGreaterThanOrEqual(10);
     expect(view.zoom).toBeLessThan(14);
