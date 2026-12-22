@@ -248,7 +248,7 @@ it.each([960, 1280, 1600])('fits the longest legends at %i px', (width) => {
   expect(legendsFit(items, width)).toBe(true);
 });
 
-it('separates the phone buttons even in a short or fully diagnosed building', () => {
+it('separates the phone pastilles even in a short or fully diagnosed building', () => {
   for (const levelCount of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null]) {
     for (const collective of [
       three,
@@ -261,12 +261,11 @@ it('separates the phone buttons even in a short or fully diagnosed building', ()
         buildingDetails: { ...details, levelCount, dwellingCount: 30 },
         collective,
       });
-      const boxes = items.map(({ phonePoint: { x, y } }) => ({
-        left: x * 390 - 29,
-        right: x * 390 - 1,
-        top: y - 14,
-        bottom: y + 14,
-      }));
+      const boxes = items.map(({ phonePoint: { x, y } }) => {
+        const cx = Math.min(Math.max(x * 390, 14), 346);
+        const cy = Math.min(Math.max(y, 14), 296);
+        return { left: cx - 14, right: cx + 14, top: cy - 14, bottom: cy + 14 };
+      });
       expect(boxesFit(boxes, 0, 360)).toBe(true);
     }
   }

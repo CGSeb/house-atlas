@@ -78,6 +78,7 @@ function EnergyContent(props: EnergyProps) {
             buildingDetails: props.buildingDetails,
             letter: top.energy.label,
           })}
+          numbered
         />
       )}
       {top === null ? (

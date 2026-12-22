@@ -9,6 +9,7 @@ import {
   EnergyHouse,
   energyBuildingPoints,
   energyHousePoints,
+  SHELL_HALF_WIDTH,
 } from '@/components/energy-drawings';
 import { openBuildingShape } from '@/components/open-building';
 import { FRAME_WIDTH, type DrawingPoint } from '@/lib/cross-section';
@@ -34,6 +35,8 @@ const places = {
   heating: { x: 0.675, y: 357, edge: 'left' },
 } satisfies Record<string, LegendPlace>;
 
+const PASTILLE_RADIUS = 14;
+
 type Shape = ReturnType<typeof energyApartments>['shape'];
 
 function frame(
@@ -45,17 +48,33 @@ function frame(
   const wide = size === 'wide';
   const height = wide ? 452 : 310;
   const ground = wide ? 407 : 280;
-  const drawingHeight =
-    shape === undefined ? 352 : openBuildingShape(shape).height + 48;
+  const buildingHeight =
+    shape === undefined ? 0 : openBuildingShape(shape).height;
+  const drawingHeight = shape === undefined ? 352 : buildingHeight + 48;
   const scale = Math.min(wide ? 1 : 0.66, (ground - 20) / drawingHeight);
   const placement = { x: width / 2, y: ground, scale };
   const points =
     shape === undefined
       ? { ...energyHousePoints(placement, width), cell: undefined }
       : energyBuildingPoints(shape, placement, width);
-  if (points.cell) {
-    points.cell.x += (wide ? 10 : 16) / width;
-    points.cell.y -= wide ? 7 : 12;
+  if (shape !== undefined) {
+    const middle = ground - (buildingHeight * scale) / 2;
+    const top = ground - buildingHeight * scale;
+    const leftEdge = width / 2 - SHELL_HALF_WIDTH * scale;
+    points.roof = {
+      x: (width / 2 + 132 * scale) / width,
+      y: top - 20 * scale - PASTILLE_RADIUS,
+    };
+    points.wall = { x: (leftEdge - PASTILLE_RADIUS) / width, y: middle };
+    points.window = { x: (leftEdge - PASTILLE_RADIUS) / width, y: middle - 34 };
+    points.floor = {
+      x: (width / 2 - 84 * scale) / width,
+      y: ground + 2 * PASTILLE_RADIUS,
+    };
+    points.cell = {
+      x: (width / 2 + SHELL_HALF_WIDTH * scale + PASTILLE_RADIUS) / width,
+      y: middle,
+    };
   }
   return {
     points,
@@ -77,13 +96,17 @@ function frame(
   };
 }
 
-function phonePosition(point: DrawingPoint, taken: DrawingPoint[]) {
-  const width = FRAME_WIDTH.phone;
+function separated(
+  point: DrawingPoint,
+  width: number,
+  yLimit: number,
+  taken: DrawingPoint[],
+): DrawingPoint {
   const available = (x: number, y: number) =>
     x >= 30 &&
     x <= width - 30 &&
-    y >= 14 &&
-    y <= 296 &&
+    y >= PASTILLE_RADIUS &&
+    y <= yLimit &&
     taken.every(
       (p) => Math.abs(p.x * width - x) >= 29 || Math.abs(p.y - y) >= 29,
     );
@@ -113,15 +136,24 @@ export function energyScene(scene: Scene) {
   const entries = apartments?.legend
     ? [apartments.legend, ...legends]
     : legends;
-  const taken: DrawingPoint[] = [];
+  const takenWide: DrawingPoint[] = [];
+  const takenPhone: DrawingPoint[] = [];
   const items: DrawingLegend[] = entries.map((legend) => {
     const id = legend.id;
-    const point = wide.points[id] ?? wide.points.roof;
-    const phonePoint = phonePosition(
-      phone.points[id] ?? phone.points.roof,
-      taken,
+    const point = separated(
+      wide.points[id] ?? wide.points.roof,
+      FRAME_WIDTH.wide,
+      wide.height - PASTILLE_RADIUS,
+      takenWide,
     );
-    taken.push(phonePoint);
+    takenWide.push(point);
+    const phonePoint = separated(
+      phone.points[id] ?? phone.points.roof,
+      FRAME_WIDTH.phone,
+      phone.height - PASTILLE_RADIUS,
+      takenPhone,
+    );
+    takenPhone.push(phonePoint);
     return { ...legend, place: places[id], point, phonePoint };
   });
   return { drawing: { wide, phone }, items };
