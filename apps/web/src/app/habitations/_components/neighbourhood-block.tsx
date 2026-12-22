@@ -53,6 +53,7 @@ export function NeighbourhoodBlock({
       selected={selected}
       onChoose={choose}
       announcement={announcement}
+      legendFrame={wide ? '' : SHEET_FRAME}
     />
   );
   return (
