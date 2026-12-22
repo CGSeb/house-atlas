@@ -33,7 +33,7 @@
     "@house-atlas/tsconfig": "workspace:*",
     "@maplibre/maplibre-gl-style-spec": "27.4.0",
     "@storybook/nextjs-vite": "10.6.7",
-    "@storybook/react": "10.6.7",
+    "@storybook/react": "11.0.7",
     "@tailwindcss/turbopack": "4.3.5",
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/react": "^16.3.3",
