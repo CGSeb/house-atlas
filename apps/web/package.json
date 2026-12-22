@@ -44,7 +44,7 @@
     "@vitest/coverage-v8": "catalog:",
     "axe-core": "catalog:",
     "happy-dom": "^21.0.4",
-    "storybook": "10.6.7",
+    "storybook": "11.0.7",
     "tailwindcss": "4.3.5",
     "typescript": "catalog:",
     "vite": "^8.4.2",
