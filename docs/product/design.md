@@ -29,6 +29,16 @@ Ces règles valent pour tous les dessins de la fiche. Une spec ne les répète p
 
 Exception : les onglets Risques, Quartier, Énergie, Bâtiment, Rénovation et Copropriété présentent le dessin en pastilles numérotées et une liste numérotée sous lui, à toutes les largeurs, sans trait ni bande encre ; le décrivent leurs [fiches fonctionnelles](fonctionnalites/risques-adresse.md), Quartier, Énergie, Bâtiment, Rénovation et Copropriété dans la [fiche habitation](fonctionnalites/fiche-habitation.md).
 
+### Le gabarit des rubriques
+
+Sous le dessin, toutes les rubriques de la fiche partagent un gabarit : un fond blanc continu d'un bord à l'autre de la rubrique, derrière les titres et entre les groupes ; les contenus (listes, colonnes, notes, ligne de source) tiennent dans un cadre centré de 1 232 px au plus, marges intérieures de 16 px par côté comprises, soit 1 200 px utiles au maximum ; dès 960 px, 48 px entre les colonnes de groupes. À largeur d'écran identique, les bords gauche et droit des contenus coïncident dans les huit onglets.
+
+- Les titres de groupe suivent le titre « Le diagnostic » d'Énergie : même graisse, même espacement.
+- Les lignes de données suivent « Le diagnostic » : libellé à gauche, valeur en gras à droite, détail en petit dessous, un filet entre les lignes.
+- Les listes interactives gardent le style de la liste numérotée d'Énergie, son surlignage et ses explications : le numéro commence au bord du groupe, la valeur finit au bord opposé, l'explication commence sous son libellé.
+- Références garde son tableau à trois colonnes « Ce que c'est », « Référence », « Registre », avec les mêmes filets et espacements que les lignes du diagnostic, chaque cellule alignée à gauche sous son en-tête.
+- Sous 960 px, les groupes s'empilent dans l'ordre de chaque rubrique, sur la même largeur utile.
+
 ### Grand écran (960 px et plus)
 
 - Le dessin va d'un bord à l'autre de la fenêtre ; ses légendes, la bande et les textes tiennent dans 1 200 px, centrés.

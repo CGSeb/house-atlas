@@ -6,7 +6,7 @@ import type {
 import type { ReactNode } from 'react';
 import { sparselyInhabitedNote } from '@/lib/iris-kinds';
 import { MISSING } from '@/lib/missing-data';
-import { SHEET_COLUMN } from '@/lib/sheet-column';
+import { SHEET_FRAME } from '@/lib/sheet-column';
 import { areaLabel, parcelLabel } from '../_lib/format';
 import type { BlockSource } from '../_lib/sheet-sources';
 import { SheetBlock } from './sheet-block';
@@ -38,7 +38,7 @@ function IrisExplanation({ iris }: { iris: DwellingIris }) {
       ? `${commune} n’est pas découpée en quartiers IRIS : son quartier est la commune entière.`
       : sparselyInhabitedNote(kind);
   return (
-    <div className={`${SHEET_COLUMN} space-y-1 py-3 text-muted`}>
+    <div className={`${SHEET_FRAME} space-y-1 py-3 text-muted`}>
       <p>
         Un IRIS est un quartier défini par l’Insee pour ses statistiques,
         d’environ 2 000 habitants.
@@ -66,19 +66,17 @@ function ReferenceRow({
   register: string;
 }) {
   return (
-    <tr className="border-b border-border align-top max-[960px]:grid max-[960px]:gap-1 max-[960px]:px-4 max-[960px]:py-4">
+    <tr className="border-b border-border align-top max-[960px]:grid max-[960px]:gap-1 max-[960px]:px-4">
       <th
         scope="row"
-        className="text-left font-normal min-[960px]:py-4 min-[960px]:pr-4 min-[960px]:font-semibold"
+        className="py-3 text-left font-normal min-[960px]:pr-4 min-[960px]:font-semibold"
       >
         {label}
       </th>
-      <td className="wrap-anywhere font-extrabold min-[960px]:py-4 min-[960px]:pr-6">
+      <td className="wrap-anywhere py-3 font-extrabold min-[960px]:pr-4">
         {reference}
       </td>
-      <td className="text-muted min-[960px]:py-4 min-[960px]:text-current">
-        {register}
-      </td>
+      <td className="py-3 text-muted min-[960px]:text-current">{register}</td>
     </tr>
   );
 }
@@ -112,14 +110,14 @@ export function ReferencesBlock({ dwelling, source }: ReferencesBlockProps) {
   return (
     <div className="bg-surface-raised pb-4">
       <SheetBlock title="Références" source={source} edgeToEdge>
-        <div className={`${SHEET_COLUMN} max-[960px]:px-0 min-[960px]:pt-4`}>
+        <div className={`${SHEET_FRAME} max-[960px]:px-0 min-[960px]:pt-4`}>
           <table className="w-full table-fixed text-base">
             <thead className="max-[960px]:sr-only">
               <tr className="border-b border-border text-left text-sm text-muted">
                 <th scope="col" className="w-[15%] py-3 pr-4 font-semibold">
                   Ce que c’est
                 </th>
-                <th scope="col" className="w-[37%] py-3 pr-6 font-semibold">
+                <th scope="col" className="w-[37%] py-3 pr-4 font-semibold">
                   Référence
                 </th>
                 <th scope="col" className="py-3 font-semibold">

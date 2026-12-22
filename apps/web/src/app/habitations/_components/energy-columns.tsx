@@ -1,4 +1,4 @@
-import { SHEET_COLUMN } from '@/lib/sheet-column';
+import { SHEET_FRAME } from '@/lib/sheet-column';
 import { DpeScale, type ScaleNote } from '@/components/dpe-scale';
 import { DrawingColumns } from '@/components/drawing-columns';
 import { type DrawingRow, DrawingRows } from '@/components/drawing-rows';
@@ -128,7 +128,7 @@ export function EnergyColumns({ top, described }: EnergyColumnsProps) {
           ? { note: <OriginNote described={described} /> }
           : {})}
       />
-      <p className={`${SHEET_COLUMN} text-xs text-muted`}>
+      <p className={`${SHEET_FRAME} text-xs text-muted`}>
         Le DPE estime la consommation d’énergie d’un logement (étiquette
         énergie) et ses émissions de gaz à effet de serre (étiquette climat), de
         A, la meilleure, à G.

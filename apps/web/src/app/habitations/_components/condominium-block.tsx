@@ -2,7 +2,7 @@ import type { DwellingCondominium } from '@house-atlas/shared';
 import { DrawingColumns } from '@/components/drawing-columns';
 import { DrawingLegends } from '@/components/drawing-legends';
 import { MISSING } from '@/lib/missing-data';
-import { SHEET_COLUMN } from '@/lib/sheet-column';
+import { SHEET_FRAME } from '@/lib/sheet-column';
 import {
   MISSING_BUILDING,
   periodLabel,
@@ -59,7 +59,7 @@ export function CondominiumBlock({
   return (
     <SheetBlock title="Copropriété" source={source} edgeToEdge>
       {rnbId === null || !hasDetails ? (
-        <p className={`${SHEET_COLUMN} py-4`}>
+        <p className={`${SHEET_FRAME} py-4`}>
           {rnbId === null ? MISSING.building : MISSING_BUILDING.bdnb}
         </p>
       ) : (

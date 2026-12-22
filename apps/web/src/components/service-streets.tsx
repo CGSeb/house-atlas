@@ -12,6 +12,7 @@ import {
 } from '@/lib/service-streets';
 import { useLegendChoice } from '@/lib/use-legend-choice';
 import { useMediaQuery } from '@/lib/use-media-query';
+import { SHEET_FRAME } from '@/lib/sheet-column';
 import { LegendButton } from './legend-button';
 import { LegendList } from './legend-list';
 import { ServicesDetailPanel } from './services-detail-panel';
@@ -59,7 +60,7 @@ function Stop({ service, choice }: { service: Service; choice: Choice }) {
 
 function Phrases({ lines }: { lines: readonly string[] }) {
   return lines.map((line) => (
-    <p key={line} className="px-5 py-1 text-sm text-muted">
+    <p key={line} className="py-1 text-sm text-muted">
       {line}
     </p>
   ));
@@ -130,7 +131,7 @@ function Underground({ cable, choice }: { cable: Cable; choice: Choice }) {
           }
         />
       </div>
-      <div className="mx-auto max-w-[1200px] px-8">
+      <div>
         <LegendButton
           {...cable}
           className="relative"
@@ -194,7 +195,9 @@ export function ServiceStreets({ services, cable, notes = {} }: Props) {
   return (
     <div className="bg-surface-raised">
       {wide ? (
-        <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div
+          className={`${SHEET_FRAME} grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)]`}
+        >
           <div className="min-w-0">
             <Streets services={sorted} notes={notes} choice={choice} />
             <Underground cable={cable} choice={choice} />
@@ -208,12 +211,18 @@ export function ServiceStreets({ services, cable, notes = {} }: Props) {
         </div>
       ) : (
         <>
-          <LegendList
-            rows={[cable, ...rows]}
-            selected={choice.selected}
-            onChoose={choice.choose}
-          />
-          <Phrases lines={order.flatMap((category) => notes[category] ?? [])} />
+          <div className={SHEET_FRAME}>
+            <LegendList
+              rows={[cable, ...rows]}
+              selected={choice.selected}
+              onChoose={choice.choose}
+            />
+          </div>
+          <div className={SHEET_FRAME}>
+            <Phrases
+              lines={order.flatMap((category) => notes[category] ?? [])}
+            />
+          </div>
         </>
       )}
       <output className="sr-only">{choice.announcement}</output>

@@ -1,6 +1,7 @@
 import type { DwellingInternet, NearbyServices } from '@house-atlas/shared';
 import { DrawingColumns } from '@/components/drawing-columns';
 import { ServiceStreets } from '@/components/service-streets';
+import { SHEET_FRAME } from '@/lib/sheet-column';
 import {
   cableOf,
   serviceColumns,
@@ -31,10 +32,10 @@ export function NearbyServicesBlock({
   return (
     <SheetBlock edgeToEdge title="Services" source={source}>
       {state.status === 'loading' ? (
-        <p className="py-2 text-muted">{LOADING}</p>
+        <p className={`${SHEET_FRAME} py-2 text-muted`}>{LOADING}</p>
       ) : null}
       {state.status === 'error' ? (
-        <p role="alert" className="py-2">
+        <p role="alert" className={`${SHEET_FRAME} py-2`}>
           {FAILED}
         </p>
       ) : null}

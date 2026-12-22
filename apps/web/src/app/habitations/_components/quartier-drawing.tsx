@@ -40,6 +40,7 @@ interface QuartierDrawingProps {
   selected: string | undefined;
   onChoose: (id: string) => void;
   announcement: string;
+  legendFrame: string;
 }
 
 export function QuartierDrawing({
@@ -48,6 +49,7 @@ export function QuartierDrawing({
   selected,
   onChoose,
   announcement,
+  legendFrame,
 }: QuartierDrawingProps) {
   const points = pricePoints(path);
   return (
@@ -69,7 +71,9 @@ export function QuartierDrawing({
           ))}
         </div>
       </div>
-      <LegendList rows={rows} selected={selected} onChoose={onChoose} />
+      <div className={legendFrame}>
+        <LegendList rows={rows} selected={selected} onChoose={onChoose} />
+      </div>
       <output className="sr-only">{announcement}</output>
     </>
   );

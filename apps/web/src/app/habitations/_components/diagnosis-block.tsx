@@ -10,7 +10,7 @@ import { BUILDING_MARKER, scaleMarker } from '../_lib/energy-format';
 import type { BlockSource } from '../_lib/sheet-sources';
 import { BuildingElectricity } from './building-electricity';
 import { DrawingLegends } from '@/components/drawing-legends';
-import { SHEET_COLUMN } from '@/lib/sheet-column';
+import { SHEET_FRAME } from '@/lib/sheet-column';
 import { energyScene } from './energy-scene';
 import { EnergyColumns, type EnergyTop } from './energy-columns';
 import { collectiveRows, dwellingRows } from './energy-rows';
@@ -82,11 +82,11 @@ function EnergyContent(props: EnergyProps) {
         />
       )}
       {top === null ? (
-        <p className={`${SHEET_COLUMN} py-4`}>{MISSING.diagnosis}</p>
+        <p className={`${SHEET_FRAME} py-4`}>{MISSING.diagnosis}</p>
       ) : (
         <EnergyColumns top={top} described={described} />
       )}
-      <div className={SHEET_COLUMN}>
+      <div className={SHEET_FRAME}>
         <BuildingElectricity
           rnbId={props.rnbId}
           details={props.buildingDetails}

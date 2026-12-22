@@ -1,6 +1,7 @@
 import type { AddressRisks, AddressSuggestion } from '@house-atlas/shared';
 import { DrawingColumns } from '@/components/drawing-columns';
 import { DrawingLegends } from '@/components/drawing-legends';
+import { SHEET_FRAME } from '@/lib/sheet-column';
 import { useMediaQuery } from '@/lib/use-media-query';
 import {
   communePlace,
@@ -57,11 +58,15 @@ function RisksContent({
   switch (state.status) {
     case 'loading':
       return (
-        <output className="block text-muted">Chargement des risques…</output>
+        <output className={`${SHEET_FRAME} block py-4 text-muted`}>
+          Chargement des risques…
+        </output>
       );
     case 'error':
       return (
-        <p>Les risques de cette adresse sont indisponibles pour le moment.</p>
+        <p className={`${SHEET_FRAME} py-4`}>
+          Les risques de cette adresse sont indisponibles pour le moment.
+        </p>
       );
     case 'ready':
       return (

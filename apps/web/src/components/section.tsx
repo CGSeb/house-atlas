@@ -1,5 +1,5 @@
 import { type ReactNode, useId } from 'react';
-import { SHEET_COLUMN } from '@/lib/sheet-column';
+import { SHEET_FRAME } from '@/lib/sheet-column';
 import { SourceDisclosure } from './source-disclosure';
 
 interface SectionSource {
@@ -40,15 +40,19 @@ function EdgeToEdgeSection({
 }: SectionProps) {
   const titleId = useId();
   return (
-    <section id={id} aria-labelledby={titleId} className="scroll-mt-20">
+    <section
+      id={id}
+      aria-labelledby={titleId}
+      className="scroll-mt-20 bg-surface-raised"
+    >
       <h2 id={titleId} className="sr-only">
         {title}
       </h2>
       {lede === undefined ? null : (
-        <p className={`${SHEET_COLUMN} py-4 text-sm text-muted`}>{lede}</p>
+        <p className={`${SHEET_FRAME} py-4 text-sm text-muted`}>{lede}</p>
       )}
       {children}
-      <div className={SHEET_COLUMN}>
+      <div className={SHEET_FRAME}>
         <Source source={source} />
       </div>
     </section>

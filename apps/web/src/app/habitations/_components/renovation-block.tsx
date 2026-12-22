@@ -2,7 +2,7 @@ import type { DwellingBuildingDetails } from '@house-atlas/shared';
 import { DrawingColumns } from '@/components/drawing-columns';
 import { DrawingLegends } from '@/components/drawing-legends';
 import { MISSING } from '@/lib/missing-data';
-import { SHEET_COLUMN } from '@/lib/sheet-column';
+import { SHEET_FRAME } from '@/lib/sheet-column';
 import { MISSING_BUILDING } from '../_lib/building-format';
 import { renovationColumns } from '../_lib/renovation-legends';
 import type { BlockSource } from '../_lib/sheet-sources';
@@ -19,7 +19,7 @@ interface RenovationBlockProps {
 type RenovationContentProps = Omit<RenovationBlockProps, 'source'>;
 
 function MissingMessage({ message }: { message: string }) {
-  return <p className={`${SHEET_COLUMN} py-4`}>{message}</p>;
+  return <p className={`${SHEET_FRAME} py-4`}>{message}</p>;
 }
 
 function RenovationContent({
