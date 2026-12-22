@@ -15,7 +15,7 @@ La carte sert à situer une adresse, parcourir les bâtiments et comparer les qu
 
 ## Vue 3D
 
-- Du zoom 10 jusqu’au zoom 14, les [quartiers](quartiers.md) apparaissent en relief avec leur nom, sans prix. Une case « Prix au m² », sous le bouton « Vue 3D » dans la colonne de commandes à droite, ajoute dessous le prix médian au m² des maisons (voir [Quartiers](quartiers.md)). Le quartier choisi est blanc et deux fois plus haut que ses voisins. À plat, les couleurs et les contours restent les mêmes.
+- Du zoom 10 jusqu’au zoom 14, les [quartiers](quartiers.md) n’ont qu’un contour encre au sol, à plat comme en vue inclinée : ni volume, ni remplissage, le plan de l’IGN, ses voies et ses noms restent visibles à travers eux. Une limite commune à deux quartiers forme un seul trait, sans dédoublement quand on incline, tourne ou zoome. Une case « Prix au m² », sous le bouton « Vue 3D » dans la colonne de commandes à droite, ajoute dessous le prix médian au m² des maisons (voir [Quartiers](quartiers.md)). Le quartier choisi a son contour épaissi au trait, sans le surélever ni blanchir son intérieur.
 
 - Un bouton « Vue 3D » se tient sous les boutons de zoom et de boussole, à toutes les échelles. Sans position dans le lien, même au retour d’une autre page, la carte s’ouvre inclinée à 50°, le nord en haut et le bouton enfoncé.
 - Appuyer sur « Vue 3D » remet la carte à plat, le nord en haut. Depuis la vue à plat, le bouton incline la carte à 50° sans changer son centre, son zoom ni son orientation. Ces changements se font sans animation quand le navigateur demande de réduire les animations.

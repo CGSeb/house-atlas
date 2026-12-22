@@ -6,7 +6,7 @@ Une commune du territoire couvert est la réunion de ses quartiers : son contour
 
 ## Vue commune sur la carte
 
-- Du zoom 8 jusqu'au zoom 14, la carte écrit le nom de chaque commune couverte dans une étiquette cliquable : une pastille blanche, au bord et au texte encre, en gras, comme le contour de la commune. Du zoom 10 jusqu’au zoom 14, les quartiers recouvrent les noms du plan IGN. Le nom d’un quartier se décalent sous la pastille s’il risque de la recouvrir, comme son prix quand la case « Prix au m² » est cochée (voir [Quartiers](quartiers.md)). La pastille de la commune sélectionnée est pleine, encre, au texte blanc en très gras, entourée d'un anneau blanc. Au survol, le curseur devient une main.
+- Du zoom 8 jusqu'au zoom 14, la carte écrit le nom de chaque commune couverte dans une étiquette cliquable : une pastille blanche, au bord et au texte encre, en gras, comme le contour de la commune. Du zoom 10 jusqu’au zoom 14, les quartiers ne sont qu’un contour au sol et ne recouvrent ni le plan ni ses noms. Le nom d’un quartier se décalent sous la pastille s’il risque de la recouvrir, comme son prix quand la case « Prix au m² » est cochée (voir [Quartiers](quartiers.md)). La pastille de la commune sélectionnée est pleine, encre, au texte blanc en très gras, entourée d'un anneau blanc. Au survol, le curseur devient une main.
 - « Les maisons » et « Les quartiers » gardent la commune choisie dans le panneau, même quand son nom disparaît de la carte.
 - Au zoom 14 et au-delà, les étiquettes ne sont plus dessinées.
 - Quand deux étiquettes se recouvrent, l'une est masquée, comme tout nom de la carte ; nos étiquettes passent avant les noms du plan IGN. Une étiquette masquée n'est ni cliquable ni listée.
