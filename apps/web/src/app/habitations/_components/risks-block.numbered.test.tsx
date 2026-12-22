@@ -111,6 +111,28 @@ describe('RisksBlock numbered legends', () => {
     );
   });
 
+  it('shows the noise explanation of the chosen legend', async () => {
+    const { block } = await show(BALMA);
+
+    fireEvent.click(
+      within(block).getByRole('button', { name: /^2 Bruit routier/ }),
+    );
+    expect(
+      within(block).getByText(
+        'Le Lden est le niveau sonore moyen sur 24 h, pondéré A. Les cartes de bruit ne couvrent que les grandes infrastructures de transport : une adresse hors zone n’est pas pour autant silencieuse.',
+      ),
+    ).toBeDefined();
+
+    fireEvent.click(
+      within(block).getByRole('button', { name: /^3 Bruit ferroviaire/ }),
+    );
+    expect(
+      within(block).getByText(
+        'Le Lden est le niveau sonore moyen sur 24 h, pondéré A. Les cartes de bruit ne couvrent que les grandes infrastructures de transport : une adresse hors zone n’est pas pour autant silencieuse.',
+      ),
+    ).toBeDefined();
+  });
+
   it('shows one explanation at a time', async () => {
     const { block } = await show(BALMA);
 
