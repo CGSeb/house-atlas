@@ -7,16 +7,11 @@ import {
   within,
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { terrainLayout } from '@/lib/terrain-layout';
 import {
   florealDwelling,
   stubSheetApi,
 } from '../../../../test/dwelling-fixtures';
-import {
-  labels,
-  leChateau,
-  leChateauOutline,
-} from '../../../../test/neighbourhood-fixtures';
+import { labels, leChateau } from '../../../../test/neighbourhood-fixtures';
 import { DwellingSheet } from './dwelling-sheet';
 
 const BLOCK = 'Quartier : Le Château';
@@ -37,41 +32,15 @@ function renderInQuartier(dwelling = florealDwelling, name = BLOCK): void {
 
 const failing = (): Response => new Response(null, { status: 502 });
 
-const legendRow = (name: string, container: HTMLElement): string =>
-  (
-    within(container).getByRole('button', { name: new RegExp(name) })
-      .textContent ?? ''
-  ).replace(/\s+/g, ' ');
-
-const groundPath = (container: HTMLElement): string | null =>
-  container.querySelector('[data-part=ground]')?.getAttribute('d') ?? null;
-
-const drawnPath = (path: string | null): string =>
-  terrainLayout(path)
-    .piece.map((ring) => {
-      const [first, ...rest] = ring.map(
-        ({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`,
-      );
-      return `M ${first ?? ''} L ${rest.join(' ')} Z`;
-    })
-    .join(' ');
-
-function pendingOutline(): () => void {
-  let release!: () => void;
-  const gate = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  const answered = globalThis.fetch;
-  vi.stubGlobal(
-    'fetch',
-    vi.fn<typeof fetch>((url, init) =>
-      typeof url === 'string' && url.endsWith('/outline')
-        ? gate.then(() => answered(url, init))
-        : answered(url, init),
-    ),
-  );
-  return release;
-}
+const row = (label: string, container: HTMLElement): string => {
+  const parent = within(container).getByText(label).parentElement;
+  return parent === null
+    ? ''
+    : [...parent.children]
+        .map((child) => child.textContent ?? '')
+        .join(' ')
+        .replace(/\s+/g, ' ');
+};
 
 function pendingNeighbourhood(): () => void {
   let release!: () => void;
@@ -97,68 +66,100 @@ describe('DwellingSheet neighbourhood block', () => {
     window.history.replaceState(null, '', '/');
   });
 
-  it('shows the two price legends, the house one chosen at opening', async () => {
+  it('shows the two prices as plain rows, house first, each with its explanation', async () => {
     stubSheetApi();
     renderInQuartier();
 
     await waitFor(() => {
-      expect(legendRow('Prix d’une maison', block())).toContain(
-        '3 960 € le m²',
-      );
+      expect(row('Prix d’une maison', block())).toContain('3 960 € le m²');
     });
-    expect(
-      within(block())
-        .getByRole('button', { name: /Prix d’une maison/ })
-        .getAttribute('aria-pressed'),
-    ).toBe('true');
     expect(
       within(block()).getByText(
         'Prix médian de 65 ventes de maisons du quartier, de 2021 à 2025.',
       ),
     ).toBeDefined();
-    expect(legendRow('Prix d’un appartement', block())).toContain(
-      '3 380 € le m²',
-    );
-  });
-
-  it('chooses the other legend and announces it', async () => {
-    stubSheetApi();
-    renderInQuartier();
-
-    await waitFor(() => {
-      expect(legendRow('Prix d’un appartement', block())).toContain(
-        '3 380 € le m²',
-      );
-    });
-    fireEvent.click(
-      within(block()).getByRole('button', { name: /Prix d’un appartement/ }),
-    );
-
-    expect(
-      within(block())
-        .getAllByRole('status')
-        .map(({ textContent }) => textContent),
-    ).toContain('Prix d’un appartement : 3\u202f380 € le m²');
     expect(
       within(block()).getByText(
         'Prix médian de 145 ventes d’appartements du quartier, de 2021 à 2025.',
       ),
     ).toBeDefined();
+    const labels = within(block())
+      .getAllByText(/Prix d’une? (maison|appartement)/)
+      .map(({ textContent }) => textContent ?? '');
+    expect(labels).toEqual(['Prix d’une maison', 'Prix d’un appartement']);
   });
 
-  it('waits for the prices, then says they could not be read', async () => {
+  it('drops the terrain and the outline request from the block', async () => {
+    stubSheetApi();
+    renderInQuartier();
+
+    await waitFor(() => {
+      expect(row('Prix d’une maison', block())).toContain('3 960');
+    });
+    expect(block().querySelector('[data-drawing=terrain]')).toBeNull();
+    expect(block().querySelector('[data-drawing=label-houses]')).not.toBeNull();
+    expect(fetch).not.toHaveBeenCalledWith(
+      expect.stringContaining('/outline'),
+      expect.anything(),
+    );
+    expect(block().textContent).not.toMatch(/contour/i);
+  });
+
+  it('leaves no button, no pressed state and no announcement for the prices', async () => {
+    stubSheetApi();
+    renderInQuartier();
+
+    await waitFor(() => {
+      expect(row('Prix d’une maison', block())).toContain('3 960');
+    });
+    expect(within(block()).queryAllByRole('button')).toHaveLength(0);
+    expect(within(block()).queryAllByRole('status')).toHaveLength(0);
+    expect(block().querySelector('output')).toBeNull();
+  });
+
+  it('associates each price and its explanation with their label for screen readers', async () => {
+    stubSheetApi();
+    renderInQuartier();
+
+    await waitFor(() => {
+      expect(row('Prix d’une maison', block())).toContain('3 960');
+    });
+    for (const name of ['Prix d’une maison', 'Prix d’un appartement']) {
+      const labelled = within(block()).getAllByRole('definition', { name });
+      expect(labelled).toHaveLength(2);
+      const ids = new Set(
+        labelled.map((definition) =>
+          definition.getAttribute('aria-labelledby'),
+        ),
+      );
+      expect(ids.size).toBe(1);
+      const id = labelled[0]?.getAttribute('aria-labelledby');
+      expect(document.getElementById(id ?? '')?.textContent).toBe(name);
+    }
+  });
+
+  it('waits for the prices, then says they could not be read while the houses stay', async () => {
     stubSheetApi({ prices: failing() });
     renderInQuartier();
 
-    expect(legendRow('Prix d’une maison', block())).toContain('…');
+    expect(row('Prix d’une maison', block())).toContain('…');
     await waitFor(() => {
-      expect(legendRow('Prix d’une maison', block())).toContain(
+      expect(row('Prix d’une maison', block())).toContain(
         'Indisponible pour le moment',
       );
     });
+    expect(row('Prix d’un appartement', block())).toContain(
+      'Indisponible pour le moment',
+    );
     expect(
-      within(block()).getByText('Les prix n’ont pas pu être lus.'),
-    ).toBeDefined();
+      within(block()).getAllByText('Les prix n’ont pas pu être lus.'),
+    ).toHaveLength(2);
+    await waitFor(() => {
+      expect(
+        within(block()).getByText('581 diagnostics dans le quartier'),
+      ).toBeDefined();
+    });
+    expect(block().querySelector('[data-drawing=label-houses]')).not.toBeNull();
   });
 
   it('says that a price rests on too few sales', async () => {
@@ -175,7 +176,7 @@ describe('DwellingSheet neighbourhood block', () => {
     renderInQuartier();
 
     await waitFor(() => {
-      expect(legendRow('Prix d’une maison', block())).toContain(
+      expect(row('Prix d’une maison', block())).toContain(
         'Données insuffisantes',
       );
     });
@@ -184,9 +185,6 @@ describe('DwellingSheet neighbourhood block', () => {
         'Moins de 5 ventes de maisons dans le quartier sur la période.',
       ),
     ).toBeDefined();
-    fireEvent.click(
-      within(block()).getByRole('button', { name: /Prix d’un appartement/ }),
-    );
     expect(
       within(block()).getByText(
         'Moins de 5 ventes d’appartements dans le quartier sur la période.',
@@ -194,7 +192,7 @@ describe('DwellingSheet neighbourhood block', () => {
     ).toBeDefined();
   });
 
-  it('waits for the labels, then shows none when the neighbourhood has no DPE', async () => {
+  it('waits for the labels, then says none when the neighbourhood has no DPE while the prices stay', async () => {
     stubSheetApi({
       neighbourhood: {
         ...leChateau,
@@ -219,13 +217,16 @@ describe('DwellingSheet neighbourhood block', () => {
       within(block()).queryByText(/diagnostics dans le quartier/),
     ).toBeNull();
     expect(block().querySelector('[data-drawing=label-houses]')).toBeNull();
+    await waitFor(() => {
+      expect(row('Prix d’une maison', block())).toContain('3 960');
+    });
   });
 
   it.each([
     { name: 'cannot be read', answer: failing() },
     { name: 'is not found', answer: new Response(null, { status: 404 }) },
   ])(
-    'shows the failure message when the neighbourhood $name',
+    'shows the failure message when the neighbourhood $name while the prices stay',
     async ({ answer }) => {
       stubSheetApi({ neighbourhood: answer });
       renderInQuartier();
@@ -238,24 +239,32 @@ describe('DwellingSheet neighbourhood block', () => {
         ).toBeDefined();
       });
       expect(block().querySelector('[data-drawing=label-houses]')).toBeNull();
+      await waitFor(() => {
+        expect(row('Prix d’une maison', block())).toContain('3 960');
+      });
     },
   );
 
-  it('shows the houses of the labels under their title', async () => {
+  it('keeps both explanations when the tab comes back', async () => {
     stubSheetApi();
     renderInQuartier();
 
     await waitFor(() => {
-      expect(
-        within(block()).getByText('581 diagnostics dans le quartier'),
-      ).toBeDefined();
+      expect(row('Prix d’une maison', block())).toContain('3 960');
     });
+    fireEvent.click(screen.getByRole('tab', { name: 'Énergie' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Quartier' }));
+
     expect(
       within(block()).getByText(
-        'Une maison par étiquette énergie, plus haute quand il y en a plus.',
+        'Prix médian de 65 ventes de maisons du quartier, de 2021 à 2025.',
       ),
     ).toBeDefined();
-    expect(block().querySelector('[data-drawing=label-houses]')).not.toBeNull();
+    expect(
+      within(block()).getByText(
+        'Prix médian de 145 ventes d’appartements du quartier, de 2021 à 2025.',
+      ),
+    ).toBeDefined();
   });
 
   it('links to the neighbourhood page and keeps the block between the risks and the references', async () => {
@@ -284,33 +293,5 @@ describe('DwellingSheet neighbourhood block', () => {
       expect.stringMatching(/^\/neighbourhoods\//),
       expect.anything(),
     );
-  });
-
-  it('keeps the terrain rectangular until the outline arrives, then draws its shape', async () => {
-    stubSheetApi();
-    const release = pendingOutline();
-    renderInQuartier();
-
-    const rectangle = groundPath(block());
-    expect(rectangle).toBe(drawnPath(null));
-
-    release();
-    await waitFor(() => {
-      expect(groundPath(block())).toBe(drawnPath(leChateauOutline));
-    });
-  });
-
-  it('keeps the terrain rectangular when the outline cannot be read, without a message', async () => {
-    stubSheetApi({ outline: failing() });
-    renderInQuartier();
-
-    await waitFor(() => {
-      expect(fetch).toHaveBeenCalledWith(
-        '/neighbourhoods/310440104/outline',
-        expect.anything(),
-      );
-    });
-    expect(groundPath(block())).toBe(drawnPath(null));
-    expect(block().textContent).not.toMatch(/contour|forme/i);
   });
 });

@@ -13,7 +13,6 @@ import { vi } from 'vitest';
 import {
   balmaRents,
   leChateau,
-  leChateauOutline,
   leChateauPrices,
 } from './neighbourhood-fixtures';
 
@@ -228,7 +227,6 @@ export interface SheetAnswers {
   neighbourhood?: Neighbourhood | Response;
   prices?: NeighbourhoodPrices | Response;
   rents?: NeighbourhoodRents | Response;
-  outline?: string | Response;
 }
 
 function answer(value: string | object | Response): Response {
@@ -241,10 +239,8 @@ function neighbourhoodAnswer(
     neighbourhood = leChateau,
     prices = leChateauPrices,
     rents = balmaRents('310440104'),
-    outline = leChateauOutline,
   }: SheetAnswers,
 ): string | object | Response {
-  if (path.endsWith('/outline')) return outline;
   if (path.endsWith('/prices')) return prices;
   if (path.endsWith('/rents')) return rents;
   return neighbourhood;
