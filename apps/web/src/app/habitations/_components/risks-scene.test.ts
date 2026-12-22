@@ -12,6 +12,7 @@ const LONGEST: AddressRisks = {
   clayExposure: 'high',
   seismicZone: 5,
   radonClass: 3,
+  noiseExposure: { road: { low: 65, high: 70 }, rail: { low: 75, high: null } },
   naturalRisks: [
     {
       code: '11',
@@ -48,6 +49,8 @@ describe('risksScene legends', () => {
 
     expect(names).toEqual([
       'Argiles',
+      'Bruit routier',
+      'Bruit ferroviaire',
       'Transport de marchandises dangereuses',
       'Mouvement de terrain',
       'Inondations de terrains miniers',

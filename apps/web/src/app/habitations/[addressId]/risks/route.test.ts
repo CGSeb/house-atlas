@@ -11,6 +11,7 @@ const risks = {
   clayExposure: null,
   seismicZone: 1,
   radonClass: 1,
+  noiseExposure: { road: null, rail: null },
   naturalRisks: [],
   technologicalRisks: [],
   preventionPlans: [],

@@ -16,6 +16,7 @@ const NAMES = [
   'Carte des loyers',
   "Registre national d'immatriculation des copropriétés",
   'Géorisques',
+  'Cartes de bruit stratégiques',
   'Contours IRIS',
   'Recensement de la population',
   'Revenus des ménages (Filosofi)',
@@ -69,7 +70,7 @@ describe('the sources page', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it('lists the sixteen sources in order, one item each', () => {
+  it('lists the eighteen sources in order, one item each', () => {
     render(<SourcesPage />);
 
     const list = within(screen.getByRole('main')).getByRole('list');
@@ -109,6 +110,13 @@ describe('the sources page', () => {
       use: 'Utilisée pour la fibre et les autres accès à internet de chaque adresse.',
       licence: 'Licence Ouverte 2.0',
       url: 'https://www.data.gouv.fr/datasets/ma-connexion-internet/',
+    },
+    {
+      name: 'Cartes de bruit stratégiques',
+      producer: 'Cerema',
+      use: "Utilisée pour l'exposition au bruit de la route et du train de chaque adresse.",
+      licence: 'Licence Ouverte 2.0',
+      url: 'https://www.data.gouv.fr/fr/datasets/cartes-de-bruit-strategiques-des-reseaux-routiers-et-ferroviaires-non-concedes-directive-europeenne-2002-49-ce/',
     },
     {
       name: 'Réseau Tisséo',

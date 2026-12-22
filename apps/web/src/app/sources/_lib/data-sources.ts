@@ -73,6 +73,13 @@ export const DATA_SOURCES: readonly DataSource[] = [
     url: 'https://www.georisques.gouv.fr',
   },
   {
+    name: 'Cartes de bruit stratégiques',
+    producer: 'Cerema',
+    use: "l'exposition au bruit de la route et du train de chaque adresse",
+    licence: OPEN_LICENCE,
+    url: 'https://www.data.gouv.fr/fr/datasets/cartes-de-bruit-strategiques-des-reseaux-routiers-et-ferroviaires-non-concedes-directive-europeenne-2002-49-ce/',
+  },
+  {
     name: 'Contours IRIS',
     producer: 'IGN, Insee',
     use: 'le contour des quartiers et des communes',

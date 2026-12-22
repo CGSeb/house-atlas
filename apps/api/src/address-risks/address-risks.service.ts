@@ -13,6 +13,7 @@ import {
   communeHazard,
   communeListedRisk,
   naturalDisasterOrder,
+  noiseExposureZone,
   preventionPlan,
 } from '../db/schema.js';
 import { groupListedRisks } from './listed-risks.js';
@@ -22,6 +23,19 @@ const CLAY_EXPOSURES: Record<number, AddressRisks['clayExposure']> = {
   2: 'medium',
   3: 'high',
 };
+
+type NoiseSide = NonNullable<AddressRisks['noiseExposure']['road']>;
+
+function stronger(
+  band: NoiseSide | null,
+  lowDb: number,
+  highDb: number | null,
+): NoiseSide {
+  if (band === null) return { low: lowDb, high: highDb };
+  if (band.high === null) return band;
+  if (highDb === null) return { low: lowDb, high: highDb };
+  return highDb > band.high ? { low: lowDb, high: highDb } : band;
+}
 
 const PLAN_STATES: Record<string, PreventionPlan['state']> = {
   Opposable: 'inForce',
@@ -62,7 +76,30 @@ export class AddressRisksService {
       ...groupListedRisks(listed),
       preventionPlans,
       disasters,
+      noiseExposure: await this.noise(addressId),
     };
+  }
+
+  private async noise(
+    addressId: string,
+  ): Promise<AddressRisks['noiseExposure']> {
+    const covering = await this.db
+      .select({
+        infrastructure: noiseExposureZone.infrastructure,
+        lowDb: noiseExposureZone.lowDb,
+        highDb: noiseExposureZone.highDb,
+      })
+      .from(noiseExposureZone)
+      .where(
+        sql`ST_Covers(${noiseExposureZone.geom}, (SELECT geom FROM address WHERE id = ${addressId}))`,
+      );
+    let road: NoiseSide | null = null;
+    let rail: NoiseSide | null = null;
+    for (const { infrastructure, lowDb, highDb } of covering) {
+      if (infrastructure === 'road') road = stronger(road, lowDb, highDb);
+      else if (infrastructure === 'rail') rail = stronger(rail, lowDb, highDb);
+    }
+    return { road, rail };
   }
 
   private async hazard(communeCode: string): Promise<Hazard> {

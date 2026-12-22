@@ -163,6 +163,14 @@
       "retrievedOn": "2026-11-20"
     },
     {
+      "table": "noise_exposure_zone",
+      "source": "noise",
+      "origin": "https://www.data.gouv.fr/api/1/datasets/cartes-de-bruit-strategiques-des-reseaux-routiers-et-ferroviaires-non-concedes-directive-europeenne-2002-49-ce/",
+      "rows": 5,
+      "sha256": "d36d274b961ffab73c762c2feb5e3a87a256a780d9fe19038813b4082761d873",
+      "retrievedOn": "2026-12-22"
+    },
+    {
       "table": "parcel",
       "source": "parcels",
       "origin": "https://cadastre.data.gouv.fr/data/etalab-cadastre/latest/geojson/communes",

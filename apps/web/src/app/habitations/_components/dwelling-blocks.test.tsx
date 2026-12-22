@@ -214,8 +214,9 @@ describe('DwellingSheet blocks', () => {
         'Base permanente des équipements 2025 (Insee), Annuaire de l’éducation (ministère de l’Éducation nationale), réseau Tisséo (licence ODbL), données récupérées le 20/11/2026',
       ],
       Risques: [
-        'Source : Géorisques · 18/11/2026 · détail',
+        'Sources : Géorisques, Cartes de bruit stratégiques — route et ferroviaire (Cerema) · 18/11/2026 · détail',
         'Géorisques (BRGM, ministère de la Transition écologique), données récupérées le 18/11/2026',
+        'Cartes de bruit stratégiques — route et ferroviaire (Cerema), données récupérées le 18/11/2026',
       ],
       Références: [
         'Sources : BAN, RNB, Cadastre, IRIS · 18/11/2026 · détail',
@@ -242,7 +243,7 @@ describe('DwellingSheet blocks', () => {
     );
 
     expect(sourceOf('Risques').querySelector('summary')?.textContent).toBe(
-      'Source : Géorisques · 21/11/2026 · détail',
+      'Sources : Géorisques, Cartes de bruit stratégiques — route et ferroviaire (Cerema) · 21/11/2026 · détail',
     );
     expect(sourceOf('Références').querySelector('summary')?.textContent).toBe(
       'Sources : BAN, RNB, Cadastre, IRIS · 22/11/2026 · détail',

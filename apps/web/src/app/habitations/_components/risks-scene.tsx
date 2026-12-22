@@ -8,7 +8,8 @@ import type {
   LegendPlace,
 } from '@/lib/drawing-legends';
 import { legendSize } from '@/lib/drawing-legends';
-import { MAX_RISKS, RISKS_FRAMES } from '@/lib/risks-layout';
+import { MAX_RISKS, NOISE_PASTILLE_X, RISKS_FRAMES } from '@/lib/risks-layout';
+import type { RiskShape } from '@/lib/risks-layout';
 import {
   clayExplanation,
   clayValue,
@@ -22,6 +23,7 @@ import {
   seismicValue,
   SEISMIC_EXPLANATION,
 } from '../_lib/risk-labels';
+import { noiseExplanation, noiseValue } from '../_lib/noise-labels';
 
 type RisksHome = 'house' | 'building';
 
@@ -50,6 +52,8 @@ const STACK_TOP = 56;
 const STACK_GAP = 12;
 const RIGHT_EDGE = 0.885;
 const CLAY_EDGE = 0.27;
+
+const NOISE_SIDES = ['road', 'rail'] as const;
 
 function stack(legends: readonly UnplacedLegend[]): DrawingLegend[] {
   let top = STACK_TOP;
@@ -122,6 +126,22 @@ function communeLegend(risks: AddressRisks, points: Placed): UnplacedLegend[] {
   return legends;
 }
 
+function noiseLegends(risks: AddressRisks): DrawingLegend[] {
+  return NOISE_SIDES.map((side) => ({
+    id: `noise-${side}`,
+    name: side === 'road' ? 'Bruit routier' : 'Bruit ferroviaire',
+    value: noiseValue(risks.noiseExposure[side]),
+    explanation: noiseExplanation(),
+    point: { x: NOISE_PASTILLE_X[side], y: RISKS_FRAMES.wide.ground },
+    phonePoint: { x: NOISE_PASTILLE_X[side], y: RISKS_FRAMES.phone.ground },
+    place: {
+      x: NOISE_PASTILLE_X[side],
+      y: RISKS_FRAMES.wide.ground,
+      edge: 'left',
+    },
+  }));
+}
+
 export function risksScene({ risks, home }: Scene): {
   drawing: Drawing;
   items: LegendItem[];
@@ -148,33 +168,41 @@ export function risksScene({ risks, home }: Scene): {
       .map((risk, index) => listedLegend(risk, index, points)),
     ...communeLegend(risks, points),
   ]);
-  const cracks =
-    risks.clayExposure === 'medium' || risks.clayExposure === 'high';
   return {
-    drawing: {
-      wide: {
-        height: RISKS_FRAMES.wide.height,
-        art: (
-          <RisksDrawing
-            frame="wide"
-            home={home}
-            cracks={cracks}
-            risks={shapes}
-          />
-        ),
-      },
-      phone: {
-        height: RISKS_FRAMES.phone.height,
-        art: (
-          <RisksDrawing
-            frame="phone"
-            home={home}
-            cracks={cracks}
-            risks={shapes}
-          />
-        ),
-      },
+    drawing: sceneDrawing(shapes, home, risks.clayExposure),
+    items: [
+      GROUP_ADDRESS,
+      clay,
+      ...noiseLegends(risks),
+      GROUP_COMMUNE,
+      ...right,
+    ],
+  };
+}
+
+function sceneDrawing(
+  shapes: RiskShape[],
+  home: RisksHome,
+  clayExposure: AddressRisks['clayExposure'],
+): Drawing {
+  const cracks = clayExposure === 'medium' || clayExposure === 'high';
+  return {
+    wide: {
+      height: RISKS_FRAMES.wide.height,
+      art: (
+        <RisksDrawing frame="wide" home={home} cracks={cracks} risks={shapes} />
+      ),
     },
-    items: [GROUP_ADDRESS, clay, GROUP_COMMUNE, ...right],
+    phone: {
+      height: RISKS_FRAMES.phone.height,
+      art: (
+        <RisksDrawing
+          frame="phone"
+          home={home}
+          cracks={cracks}
+          risks={shapes}
+        />
+      ),
+    },
   };
 }
