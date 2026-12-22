@@ -102,6 +102,30 @@ describe('BuildingBlock numbered legends', () => {
     expect(within(block).queryAllByRole('status')).toHaveLength(1);
   });
 
+  it('shows a long value in full, marked to wrap instead of truncate', () => {
+    const LONG =
+      'Aggloméré (parpaings), béton, bois, briques, meulière, pierre et autre matériau';
+    const { block } = show({
+      building: details({
+        wallMaterials: [
+          'agglomerate',
+          'concrete',
+          'wood',
+          'brick',
+          'millstone',
+          'stone',
+          'other',
+        ],
+      }),
+    });
+
+    expect(legends(block)[1]).toBe(`2 Murs ${LONG}`);
+    const value = within(block).getByText(LONG, { selector: 'span' });
+    expect(value.className).toContain('wrap-break-word');
+    expect(value.className).toContain('max-w-[50%]');
+    expect(value.className).not.toContain('truncate');
+    expect(value.className).not.toContain('whitespace-nowrap');
+  });
   it('hides the drawing from screen readers, keeping the rows as commands', () => {
     const { block } = show();
 
