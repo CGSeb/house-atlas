@@ -17,6 +17,7 @@ export const fake = {
   filters: [] as unknown[],
   options: [] as unknown[],
   features: [] as unknown[],
+  queryLayers: [] as string[][],
   communeRows: [] as number[],
   sources: [] as unknown[],
   hashes: [] as string[],
@@ -70,6 +71,7 @@ export function resetFake(): void {
     fake.filters,
     fake.options,
     fake.features,
+    fake.queryLayers,
     fake.communeRows,
     fake.sources,
     fake.hashes,
@@ -243,6 +245,7 @@ class FakeMap {
     bounds: [[number, number], [number, number]] | { x: number; y: number },
     options?: { layers: string[] },
   ): unknown[] {
+    if (options?.layers !== undefined) fake.queryLayers.push(options.layers);
     if (options?.layers.includes('communes-labels') && Array.isArray(bounds)) {
       const [[, top], [, bottom]] = bounds;
       return fake.communeRows
