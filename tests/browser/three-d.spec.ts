@@ -11,7 +11,7 @@ import {
 
 const FLOREAL_POSITION = '#18/43.614343/1.495622';
 const FLOREAL_VIEW = `/carte${FLOREAL_POSITION}`;
-const FLOREAL_3D_VIEW = `${FLOREAL_VIEW}/0/50`;
+const FLOREAL_3D_VIEW = `${FLOREAL_VIEW}/0/60`;
 const FLOREAL_FLAT_VIEW = `${FLOREAL_VIEW}/0/0`;
 const FLOREAL_ENTRY = '14 Rue Floréal, 31130 Balma, étiquette énergie D';
 const LABEL_D_ON_A_LIT_ROOF = '#f3e290';
@@ -79,7 +79,7 @@ test('Forcer la vue 2D, à plat puis en volume, se souvient du choix', async ({
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(FLOREAL_VIEW);
   await waitForMapIdle(page);
-  await expect(page).toHaveURL(/\/0\/50$/);
+  await expect(page).toHaveURL(/\/0\/60$/);
   await expect(forceFlatButton(page)).toHaveAttribute('aria-pressed', 'false');
   await expect.poll(() => labelDPixels(page)).toBeGreaterThan(2000);
   const inkBefore = await pixelsNear(page, SELECTED);
@@ -197,7 +197,7 @@ test('Le seuil 16 bascule entre le plat et la 3D, par la recherche puis les bout
     .getByRole('button', { name: '14 Rue Floréal, 31130 Balma' })
     .click();
   await waitForMapIdle(page);
-  await expect(page).toHaveURL(/\/0\/50$/);
+  await expect(page).toHaveURL(/\/0\/60$/);
   await expect.poll(() => labelDPixels(page)).toBeGreaterThan(2000);
   for (let i = 0; i < 3; i += 1) {
     await page.locator('.maplibregl-ctrl-zoom-out').click();
@@ -211,7 +211,7 @@ test('Le seuil 16 bascule entre le plat et la 3D, par la recherche puis les bout
     await page.locator('.maplibregl-ctrl-zoom-in').click();
     await waitForMapIdle(page);
   }
-  await expect(page).toHaveURL(/\/0\/50$/);
+  await expect(page).toHaveURL(/\/0\/60$/);
   await expect.poll(() => labelDPixels(page)).toBeGreaterThan(2000);
 });
 
@@ -273,7 +273,7 @@ test('Aller-retour maisons et quartiers avec sélection et filtre', async ({
   await expect(panel).toContainText('14 Rue Floréal');
   await page.getByRole('button', { name: 'Les maisons' }).click();
   await expect(page).toHaveURL(
-    /dpe=B,C,D,E,F,G,aucun#16\/43\.61434\d*\/1\.49562\d*\/0\/50$/,
+    /dpe=B,C,D,E,F,G,aucun#16\/43\.61434\d*\/1\.49562\d*\/0\/60$/,
   );
   await waitForMapIdle(page);
   await expect(panel).toContainText('14 Rue Floréal');

@@ -1,16 +1,11 @@
-import type { Map as MapLibreMap } from 'maplibre-gl';
-import { useCallback, useEffect, useState } from 'react';
+import type { Map as MapLibreMap, MapMovementEvent } from 'maplibre-gl';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   readFlatPreference,
   useFlatPreference,
   writeFlatPreference,
 } from '@/lib/flat-preference';
-import {
-  type LinkedView,
-  linkedView,
-  THREE_D_MIN_ZOOM,
-  THREE_D_PITCH,
-} from '@/lib/map-url';
+import { linkedView, THREE_D_MIN_ZOOM, MAX_PITCH } from '@/lib/map-url';
 
 const CONTROL_CLASS = 'maplibregl-ctrl maplibregl-ctrl-group';
 
@@ -18,56 +13,34 @@ function flatten(map: MapLibreMap): void {
   if (map.getPitch() !== 0) map.setPitch(0);
 }
 
-function openInView(
-  map: MapLibreMap,
-  forced: boolean,
-  linked: LinkedView | null,
-): void {
-  if (forced || map.getZoom() < THREE_D_MIN_ZOOM) {
-    flatten(map);
-    return;
-  }
-  if (linked?.pitch === null) map.easeTo({ pitch: THREE_D_PITCH });
-}
+function useAutomaticTilt(map: MapLibreMap | null) {
+  const pending = useRef(false);
 
-export function useThreeDView() {
-  const [map, setMap] = useState<MapLibreMap | null>(null);
-  const [slot, setSlot] = useState<HTMLElement | null>(null);
-  const forced = useFlatPreference();
-
-  const connect = useCallback(
-    (next: MapLibreMap, openingHash: string): void => {
-      const element = document.createElement('div');
-      element.className = CONTROL_CLASS;
-      next.addControl(
-        { onAdd: () => element, onRemove: () => element.remove() },
-        'top-right',
-      );
-      openInView(next, readFlatPreference(), linkedView(openingHash));
-      setMap(next);
-      setSlot(element);
-    },
-    [],
-  );
+  const tilt = useCallback((target: MapLibreMap): void => {
+    target.easeTo({ pitch: MAX_PITCH });
+    pending.current = target.getPitch() < MAX_PITCH;
+  }, []);
 
   useEffect(() => {
     if (map === null) return;
     let below = map.getZoom() < THREE_D_MIN_ZOOM;
-    let crossing: 'below' | 'above' | null = null;
+    let zoomed = false;
     const onZoom = (): void => {
       const nowBelow = map.getZoom() < THREE_D_MIN_ZOOM;
+      zoomed = true;
       if (nowBelow === below) return;
       below = nowBelow;
-      crossing = nowBelow ? 'below' : 'above';
+      pending.current = !below && !readFlatPreference();
     };
     const onMoveEnd = (): void => {
-      if (crossing === null) return;
-      const side = crossing;
-      crossing = null;
-      if (side === 'below') flatten(map);
-      else if (!readFlatPreference()) map.easeTo({ pitch: THREE_D_PITCH });
+      if (!zoomed) return;
+      zoomed = false;
+      if (below || readFlatPreference()) flatten(map);
+      else if (pending.current) tilt(map);
     };
-    const onPitch = (): void => {
+    const onPitch = (event?: MapMovementEvent): void => {
+      if (event?.originalEvent || map.getPitch() >= MAX_PITCH)
+        pending.current = false;
       if (readFlatPreference() || map.getZoom() < THREE_D_MIN_ZOOM)
         flatten(map);
     };
@@ -79,16 +52,44 @@ export function useThreeDView() {
       map.off('moveend', onMoveEnd);
       map.off('pitch', onPitch);
     };
-  }, [map]);
+  }, [map, tilt]);
+
+  return useCallback(
+    (target: MapLibreMap, automatic: boolean) => {
+      pending.current = false;
+      if (readFlatPreference() || target.getZoom() < THREE_D_MIN_ZOOM)
+        flatten(target);
+      else if (automatic) tilt(target);
+    },
+    [tilt],
+  );
+}
+
+export function useThreeDView() {
+  const [map, setMap] = useState<MapLibreMap | null>(null);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const forced = useFlatPreference();
+  const applyView = useAutomaticTilt(map);
+
+  const connect = useCallback(
+    (next: MapLibreMap, openingHash: string): void => {
+      const element = document.createElement('div');
+      element.className = CONTROL_CLASS;
+      next.addControl(
+        { onAdd: () => element, onRemove: () => element.remove() },
+        'top-right',
+      );
+      applyView(next, linkedView(openingHash)?.pitch === null);
+      setMap(next);
+      setSlot(element);
+    },
+    [applyView],
+  );
 
   const toggle = useCallback((): void => {
-    const next = !readFlatPreference();
-    writeFlatPreference(next);
-    if (map === null) return;
-    if (next) flatten(map);
-    else if (map.getZoom() >= THREE_D_MIN_ZOOM)
-      map.easeTo({ pitch: THREE_D_PITCH });
-  }, [map]);
+    writeFlatPreference(!readFlatPreference());
+    if (map !== null) applyView(map, true);
+  }, [map, applyView]);
 
   return { connect, slot, forced, toggle };
 }

@@ -6,7 +6,12 @@ import {
   within,
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { emit, fake, resetFake } from '../../test/maplibre-fake';
+import {
+  emit,
+  fake,
+  Map as FakeMap,
+  resetFake,
+} from '../../test/maplibre-fake';
 import { readFlatPreference, writeFlatPreference } from '@/lib/flat-preference';
 import { FranceMap } from './france-map';
 
@@ -45,12 +50,12 @@ describe('FranceMap view from flat to 3D on zoom', () => {
     },
   );
 
-  it('opens tilted at 50° for a position at zoom 16 without pitch', () => {
+  it('opens tilted at 60° for a position at zoom 16 without pitch', () => {
     window.history.replaceState(null, '', '/carte#17/43.6/1.49');
     render(<FranceMap />);
     emit('load');
-    expect(fake.eases).toEqual([{ pitch: 50 }]);
-    expect(fake.pitch).toBe(50);
+    expect(fake.eases).toEqual([{ pitch: 60 }]);
+    expect(fake.pitch).toBe(60);
     expect(flatButton().getAttribute('aria-pressed')).toBe('false');
     expect(fake.layerLayouts.get('buildings-volumes')).toEqual({
       visibility: 'visible',
@@ -108,13 +113,13 @@ describe('FranceMap view from flat to 3D on zoom', () => {
     window.history.replaceState(null, '', '/carte#17/43.6/1.49');
     render(<FranceMap />);
     emit('load');
-    expect(fake.eases).toEqual([{ pitch: 50 }]);
+    expect(fake.eases).toEqual([{ pitch: 60 }]);
     fireEvent.click(flatButton());
     expect(flatButton().getAttribute('aria-pressed')).toBe('true');
     expect(fake.pitch).toBe(0);
     fireEvent.click(flatButton());
     expect(flatButton().getAttribute('aria-pressed')).toBe('false');
-    expect(fake.eases).toEqual([{ pitch: 50 }, { pitch: 50 }]);
+    expect(fake.eases).toEqual([{ pitch: 60 }, { pitch: 60 }]);
   });
 
   it('lays the map flat when the command is turned on at zoom 16 or more', () => {
@@ -136,8 +141,8 @@ describe('FranceMap view from flat to 3D on zoom', () => {
     expect(fake.pitch).toBe(0);
     fireEvent.click(flatButton());
     expect(flatButton().getAttribute('aria-pressed')).toBe('false');
-    expect(fake.pitch).toBe(50);
-    expect(fake.eases).toEqual([{ pitch: 50 }]);
+    expect(fake.pitch).toBe(60);
+    expect(fake.eases).toEqual([{ pitch: 60 }]);
   });
 
   it('keeps the map flat when the command is turned off below zoom 16', () => {
@@ -164,18 +169,42 @@ describe('FranceMap view from flat to 3D on zoom', () => {
     fake.zoom = 16;
     emit('zoom');
     emit('moveend');
-    expect(fake.pitch).toBe(50);
-    expect(fake.eases).toEqual([{ pitch: 50 }]);
+    expect(fake.pitch).toBe(60);
+    expect(fake.eases).toEqual([{ pitch: 60 }]);
     fake.zoom = 15.9;
     emit('zoom');
     emit('moveend');
     expect(fake.pitch).toBe(0);
-    expect(fake.eases).toEqual([{ pitch: 50 }]);
+    expect(fake.eases).toEqual([{ pitch: 60 }]);
     fake.zoom = 17;
     emit('zoom');
     emit('moveend');
-    expect(fake.pitch).toBe(50);
-    expect(fake.eases).toEqual([{ pitch: 50 }, { pitch: 50 }]);
+    expect(fake.pitch).toBe(60);
+    expect(fake.eases).toEqual([{ pitch: 60 }, { pitch: 60 }]);
+  });
+
+  it('finishes the automatic tilt when another zoom interrupts it', () => {
+    fake.zoom = 15;
+    render(<FranceMap />);
+    emit('load');
+    vi.spyOn(FakeMap.prototype, 'easeTo').mockImplementationOnce(() => {
+      fake.pitch = 3;
+      emit('pitch');
+    });
+    fake.zoom = 16;
+    emit('zoom');
+    emit('moveend');
+    expect(fake.pitch).toBe(3);
+    fake.zoom = 17;
+    emit('zoom');
+    emit('moveend');
+    expect(fake.pitch).toBe(60);
+    fake.pitch = 25;
+    emit('pitch');
+    fake.zoom = 18;
+    emit('zoom');
+    emit('moveend');
+    expect(fake.pitch).toBe(25);
   });
 
   it('stays flat across the threshold when the 2D view is forced', () => {
