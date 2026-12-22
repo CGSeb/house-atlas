@@ -22,7 +22,7 @@ import { NO_RENT_ESTIMATE, rentPerSqmOf } from '@/lib/rent-per-sqm';
 import type { DataState } from '@/lib/use-neighbourhood-data';
 import type { NeighbourhoodBlockState } from './use-neighbourhood-block';
 
-export interface PriceLegendText {
+interface PriceLegendText {
   name: string;
   value: string;
   explanation: string;
@@ -44,7 +44,7 @@ function areaWords(commune: boolean): { of: string; in: string } {
     : { of: 'du quartier', in: 'dans le quartier' };
 }
 
-export function priceLegendText(
+function priceLegendText(
   state: DataState<NeighbourhoodPrices>,
   type: PropertyType,
   commune: boolean,
@@ -75,6 +75,21 @@ export function priceLegendText(
     value: perSqm(price.medianPricePerSqm),
     explanation: `Prix médian de ${plural(price.sales, 'vente', 'ventes')} ${THINGS[type]} ${areaWords(commune).of}${span}.`,
   };
+}
+
+export function priceRows(
+  state: DataState<NeighbourhoodPrices>,
+  commune: boolean,
+): DrawingRow[] {
+  return (['house', 'apartment'] as const).map((type) => {
+    const { name, value, explanation } = priceLegendText(state, type, commune);
+    return {
+      label: name,
+      value,
+      detail: explanation,
+      detailLabelledByLabel: true,
+    };
+  });
 }
 
 export type LabelsView =

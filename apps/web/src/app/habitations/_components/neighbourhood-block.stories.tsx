@@ -11,9 +11,6 @@ import type { BlockSource } from '../_lib/sheet-sources';
 import type { NeighbourhoodBlockState } from '../_lib/use-neighbourhood-block';
 import { NeighbourhoodBlock } from './neighbourhood-block';
 
-const OUTLINE =
-  'M 167435 -5405490 L 167088 -5405611 166681 -5405810 166588 -5405830 166328 -5405813 166261 -5405983 166261 -5406126 166163 -5406496 166195 -5406523 166375 -5407128 166106 -5407121 165890 -5407283 166228 -5407414 166445 -5407561 166589 -5407580 166775 -5407424 167039 -5407066 167459 -5406735 167592 -5406948 167664 -5406995 168336 -5406990 168194 -5406753 168064 -5406474 168059 -5406418 168117 -5406370 167976 -5406165 167908 -5405908 167758 -5405752 167506 -5405569 Z';
-
 const energy = (values: number[]): Neighbourhood['energyLabels'] => ({
   diagnoses: values.reduce((sum, value) => sum + value, 0),
   counts: ENERGY_LABELS.map((label, index) => ({
@@ -157,7 +154,6 @@ const state = (
   neighbourhood: { status: 'ready', data: CHATEAU },
   prices: { status: 'ready', data: CHATEAU_PRICES },
   rents: { status: 'ready', data: CHATEAU_RENTS },
-  outline: { status: 'ready', data: OUTLINE },
   ...overrides,
 });
 
@@ -238,8 +234,3 @@ export const WholeCommune: Story = {
   },
 };
 export const WholeCommunePhone: Story = phone(WholeCommune);
-
-export const NoOutline: Story = {
-  args: { state: state({ outline: { status: 'error' } }) },
-};
-export const NoOutlinePhone: Story = phone(NoOutline);

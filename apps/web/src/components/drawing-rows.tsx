@@ -4,9 +4,10 @@ export interface DrawingRow {
   label: string;
   value: ReactNode;
   detail?: ReactNode;
+  detailLabelledByLabel?: boolean;
 }
 
-function Row({ label, value, detail }: DrawingRow) {
+function Row({ label, value, detail, detailLabelledByLabel }: DrawingRow) {
   const labelId = useId();
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_fit-content(60%)] gap-x-4 gap-y-1 py-3">
@@ -18,7 +19,12 @@ function Row({ label, value, detail }: DrawingRow) {
         {value}
       </dd>
       {detail === undefined ? null : (
-        <dd className="col-span-2 text-sm text-muted">{detail}</dd>
+        <dd
+          aria-labelledby={detailLabelledByLabel === true ? labelId : undefined}
+          className="col-span-2 text-sm text-muted"
+        >
+          {detail}
+        </dd>
       )}
     </div>
   );

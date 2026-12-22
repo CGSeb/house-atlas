@@ -35,17 +35,14 @@ function renderInQuartier(dwelling = florealDwelling, name = BLOCK): void {
 
 const failing = (): Response => new Response(null, { status: 502 });
 
-const legendRow = (name: string, container: HTMLElement): string =>
-  (
-    within(container).getByRole('button', { name: new RegExp(name) })
-      .textContent ?? ''
-  ).replace(/\s+/g, ' ');
-
 const row = (label: string, container: HTMLElement): string => {
   const parent = within(container).getByText(label).parentElement;
   return parent === null
     ? ''
-    : [...parent.children].map((child) => child.textContent ?? '').join(' ');
+    : [...parent.children]
+        .map((child) => child.textContent ?? '')
+        .join(' ')
+        .replace(/\s+/g, ' ');
 };
 
 describe('DwellingSheet neighbourhood columns', () => {
@@ -55,47 +52,48 @@ describe('DwellingSheet neighbourhood columns', () => {
     window.history.replaceState(null, '', '/');
   });
 
-  it('orders the block under 960 px: terrain, prices, houses, columns, source', async () => {
-    resize(false);
+  it.each([false, true])(
+    'orders the block on the same axis at every width: houses, prices, columns, source',
+    async (narrow) => {
+      resize(narrow);
+      stubSheetApi();
+      renderInQuartier();
+
+      await waitFor(() => {
+        expect(row('Prix d’une maison', block())).toContain('3 960');
+      });
+      const houses = within(block()).getByText(
+        '581 diagnostics dans le quartier',
+      );
+      const prices = within(block()).getByText('Prix d’une maison');
+      const columns = within(block()).getByText('Louer dans la commune');
+      const source = within(block()).getByText(/Sources : DVF/);
+      expect(
+        houses.compareDocumentPosition(prices) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(
+        prices.compareDocumentPosition(columns) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(
+        columns.compareDocumentPosition(source) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(block().querySelector('[data-drawing=terrain]')).toBeNull();
+    },
+  );
+
+  it('places the diagnoses and the prices on the common frame', () => {
     stubSheetApi();
     renderInQuartier();
 
-    await waitFor(() => {
-      expect(legendRow('Prix d’une maison', block())).toContain('3 960');
-    });
-    const terrain = block().querySelector('svg');
-    if (terrain === null) throw new Error('no terrain');
-    const prices = within(block()).getByRole('button', {
-      name: /Prix d’une maison/,
-    });
-    const houses = within(block()).getByText(
-      '581 diagnostics dans le quartier',
-    );
-    const columns = within(block()).getByText('Louer dans la commune');
-    const source = within(block()).getByText(/Sources : DVF/);
-    expect(
-      prices.compareDocumentPosition(terrain) &
-        Node.DOCUMENT_POSITION_PRECEDING,
-    ).toBeTruthy();
-    expect(
-      prices.compareDocumentPosition(houses) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(
-      houses.compareDocumentPosition(columns) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(
-      columns.compareDocumentPosition(source) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-  });
-
-  it('places the drawing and the labels of the wide split on the common frame', () => {
-    stubSheetApi();
-    renderInQuartier();
-
-    const split = block().querySelector('.grid-cols-2');
-    expect(split?.className).toContain('max-w-[1232px]');
+    const frames = block().querySelectorAll('[class*="max-w-[1232px]"]');
+    expect(frames.length).toBeGreaterThanOrEqual(2);
+    const edges = [...frames].map((frame) => frame.className);
+    for (const className of edges) {
+      expect(className).toContain('mx-auto');
+    }
   });
 
   it('says which rent has no estimate in the commune', async () => {
@@ -141,7 +139,7 @@ describe('DwellingSheet neighbourhood columns', () => {
     renderInQuartier();
 
     await waitFor(() => {
-      expect(legendRow('Prix d’une maison', block())).toContain('3 960');
+      expect(row('Prix d’une maison', block())).toContain('3 960');
     });
     const content = block().cloneNode(true);
     if (!(content instanceof HTMLElement)) throw new Error('no block');
@@ -167,7 +165,7 @@ describe('DwellingSheet neighbourhood columns', () => {
 
     await waitFor(() => {
       expect(
-        legendRow('Prix d’une maison', block('Quartier : Pechbusque')),
+        row('Prix d’une maison', block('Quartier : Pechbusque')),
       ).toContain('3 490 € le m²');
     });
     expect(
@@ -175,11 +173,6 @@ describe('DwellingSheet neighbourhood columns', () => {
         'Prix médian de 21 ventes de maisons de la commune, de 2021 à 2025.',
       ),
     ).toBeDefined();
-    fireEvent.click(
-      within(block('Quartier : Pechbusque')).getByRole('button', {
-        name: /Prix d’un appartement/,
-      }),
-    );
     expect(
       within(block('Quartier : Pechbusque')).getByText(
         'Moins de 5 ventes d’appartements de la commune sur la période.',
