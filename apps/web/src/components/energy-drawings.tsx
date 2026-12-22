@@ -28,6 +28,8 @@ interface Shape {
   diagnoses: readonly { cell: number; letter: DpeLetter | null }[];
 }
 
+export const SHELL_HALF_WIDTH = 236;
+
 export function energyHousePoints(placement: Placement, frameWidth: number) {
   const point = (x: number, y: number) =>
     placePoint({ x, y }, placement, frameWidth);
@@ -148,7 +150,7 @@ function layout({ dwellings, levels, diagnoses }: Shape) {
     levelCount,
     heating:
       heater === undefined
-        ? { x: -198, y: -53, scale: 0.32 }
+        ? { x: 0, y: 25, scale: 0.32 }
         : {
             x: heater.x + heater.width / 2,
             y: heater.y + BUILDING.cellHeight - 14,
@@ -190,8 +192,8 @@ function BuildingShell({
   return (
     <>
       <rect
-        x={-236}
-        width={472}
+        x={-SHELL_HALF_WIDTH}
+        width={2 * SHELL_HALF_WIDTH}
         y={-height}
         height={height}
         className="fill-wall-section"
