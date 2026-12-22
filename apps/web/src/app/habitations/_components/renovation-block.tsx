@@ -32,7 +32,7 @@ function RenovationContent({
     return <MissingMessage message={MISSING_BUILDING.bdnb} />;
   return (
     <>
-      <DrawingLegends {...renovationScene({ details, building })} />
+      <DrawingLegends {...renovationScene({ details, building })} numbered />
       <DrawingColumns columns={renovationColumns(details)} />
     </>
   );

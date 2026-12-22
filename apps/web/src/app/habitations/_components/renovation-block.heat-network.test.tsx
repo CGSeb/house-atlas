@@ -65,13 +65,9 @@ function show(heatNetwork: BuildingHeatNetwork | null): HTMLElement {
   return screen.getByRole('region', { name: 'Rénovation' });
 }
 
-const band = (): HTMLElement => {
-  const element = document.querySelector(
-    'div.bg-foreground.text-surface-raised',
-  );
-  if (element === null) throw new Error('No band');
-  return element as HTMLElement;
-};
+const chosen = (): string =>
+  screen.getByRole('button', { name: /^4 Réseau de chaleur/ }).closest('li')
+    ?.textContent ?? '';
 
 const ESTIMATE_NOTE =
   'Estimation à partir des réseaux et des projets connus : un bâtiment déjà raccordé peut ne pas être repéré ici.';
@@ -81,7 +77,7 @@ const PRIORITY_SENTENCE =
   'Le bâtiment est dans la zone de développement prioritaire du réseau.';
 
 function chooseNetwork(): void {
-  fireEvent.click(screen.getByRole('button', { name: /^Réseau de chaleur/ }));
+  fireEvent.click(screen.getByRole('button', { name: /^4 Réseau de chaleur/ }));
 }
 
 describe('RenovationBlock heat network legend', () => {
@@ -90,13 +86,11 @@ describe('RenovationBlock heat network legend', () => {
   it('says no network was spotted near the building', () => {
     show(null);
     expect(
-      screen.getByRole('button', { name: /^Réseau de chaleur/ }).textContent,
-    ).toBe('Réseau de chaleur Aucun repéré près d’ici');
+      screen.getByRole('button', { name: /^4 Réseau de chaleur/ }).textContent,
+    ).toBe('4 Réseau de chaleur Aucun repéré près d’ici');
     chooseNetwork();
-    expect(band().textContent).toContain(
-      'Réseau de chaleur Aucun repéré près d’ici',
-    );
-    expect(band().textContent).toContain(
+    expect(chosen()).toContain('Réseau de chaleur Aucun repéré près d’ici');
+    expect(chosen()).toContain(
       'Les maisons sont rarement étudiées. ' + ESTIMATE_NOTE,
     );
   });
@@ -104,17 +98,17 @@ describe('RenovationBlock heat network legend', () => {
   it('says a connected building is already connected', () => {
     show(network('connected'));
     chooseNetwork();
-    expect(band().textContent).toContain('Réseau de chaleur Déjà raccordé');
-    expect(band().textContent).toContain(
+    expect(chosen()).toContain('Réseau de chaleur Déjà raccordé');
+    expect(chosen()).toContain(
       'Le bâtiment est raccordé à un réseau de chaleur.',
     );
-    expect(band().textContent).not.toContain(PRIORITY_SENTENCE);
+    expect(chosen()).not.toContain(PRIORITY_SENTENCE);
   });
 
   it('adds the priority sentence for a connected building in a priority area', () => {
     show(network('connected', null, true));
     chooseNetwork();
-    expect(band().textContent).toContain(
+    expect(chosen()).toContain(
       'Le bâtiment est raccordé à un réseau de chaleur. ' + PRIORITY_SENTENCE,
     );
   });
@@ -122,15 +116,15 @@ describe('RenovationBlock heat network legend', () => {
   it('gives the distance and the state of an existing network', () => {
     show(network('under100m'));
     chooseNetwork();
-    expect(band().textContent).toContain('Réseau de chaleur À moins de 100 m');
-    expect(band().textContent).toContain('Réseau existant. ' + ESTIMATE_NOTE);
+    expect(chosen()).toContain('Réseau de chaleur À moins de 100 m');
+    expect(chosen()).toContain('Réseau existant. ' + ESTIMATE_NOTE);
   });
 
   it('gives the distance and the state of a planned network', () => {
     show(network('from200To400m', true));
     chooseNetwork();
-    expect(band().textContent).toContain('Réseau de chaleur De 200 à 400 m');
-    expect(band().textContent).toContain(
+    expect(chosen()).toContain('Réseau de chaleur De 200 à 400 m');
+    expect(chosen()).toContain(
       'Réseau en construction ou en projet. ' + ESTIMATE_NOTE,
     );
   });
@@ -138,17 +132,17 @@ describe('RenovationBlock heat network legend', () => {
   it('says nothing of the state when it is unknown', () => {
     show(network('from100To200m', null));
     chooseNetwork();
-    expect(band().textContent).toContain('Réseau de chaleur De 100 à 200 m');
-    expect(band().textContent).toContain(ESTIMATE_NOTE);
-    expect(band().textContent).not.toContain('Réseau existant.');
-    expect(band().textContent).not.toContain('Réseau en construction');
+    expect(chosen()).toContain('Réseau de chaleur De 100 à 200 m');
+    expect(chosen()).toContain(ESTIMATE_NOTE);
+    expect(chosen()).not.toContain('Réseau existant.');
+    expect(chosen()).not.toContain('Réseau en construction');
   });
 
   it('gives the priority note of a nearby network in a priority area', () => {
     show(network('over400m', false, true));
     chooseNetwork();
-    expect(band().textContent).toContain('Réseau de chaleur À plus de 400 m');
-    expect(band().textContent).toContain(
+    expect(chosen()).toContain('Réseau de chaleur À plus de 400 m');
+    expect(chosen()).toContain(
       'Réseau existant. ' +
         PRIORITY_SENTENCE +
         ' ' +
