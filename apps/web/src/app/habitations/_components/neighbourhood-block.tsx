@@ -1,6 +1,7 @@
 import type { DwellingIris, Neighbourhood } from '@house-atlas/shared';
 import { DrawingColumns } from '@/components/drawing-columns';
 import { EnergyLabelHouses } from '@/components/energy-label-houses';
+import { SHEET_FRAME } from '@/lib/sheet-column';
 import { useLegendChoice } from '@/lib/use-legend-choice';
 import { useMediaQuery } from '@/lib/use-media-query';
 import type { DataState } from '@/lib/use-neighbourhood-data';
@@ -57,7 +58,9 @@ export function NeighbourhoodBlock({
   return (
     <SheetBlock edgeToEdge title={`Quartier : ${iris.name}`} source={source}>
       {wide ? (
-        <div className="grid grid-cols-2 items-start gap-6">
+        <div
+          className={`${SHEET_FRAME} grid grid-cols-2 items-start gap-6 py-6`}
+        >
           <div className="min-w-0">{drawing}</div>
           <div className="min-w-0">
             <Labels state={neighbourhood} commune={commune} />

@@ -12,6 +12,7 @@ import {
 } from '@/lib/service-streets';
 import { useLegendChoice } from '@/lib/use-legend-choice';
 import { useMediaQuery } from '@/lib/use-media-query';
+import { SHEET_FRAME } from '@/lib/sheet-column';
 import { LegendButton } from './legend-button';
 import { LegendList } from './legend-list';
 import { ServicesDetailPanel } from './services-detail-panel';
@@ -208,11 +209,13 @@ export function ServiceStreets({ services, cable, notes = {} }: Props) {
         </div>
       ) : (
         <>
-          <LegendList
-            rows={[cable, ...rows]}
-            selected={choice.selected}
-            onChoose={choice.choose}
-          />
+          <div className={SHEET_FRAME}>
+            <LegendList
+              rows={[cable, ...rows]}
+              selected={choice.selected}
+              onChoose={choice.choose}
+            />
+          </div>
           <Phrases lines={order.flatMap((category) => notes[category] ?? [])} />
         </>
       )}

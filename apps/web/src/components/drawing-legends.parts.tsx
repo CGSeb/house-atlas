@@ -3,6 +3,8 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { LegendButton } from '@/components/legend-button';
 import { LegendList } from '@/components/legend-list';
+import { columnGrid } from '@/components/drawing-columns';
+import { SHEET_FRAME } from '@/lib/sheet-column';
 import { FRAME_WIDTH } from '@/lib/cross-section';
 import {
   type DrawingLegend,
@@ -242,15 +244,12 @@ export function NumberedDrawing({
         />
       </div>
       <div
-        className="mx-auto grid w-full max-w-[1232px] px-4"
-        style={{
-          gridTemplateColumns: `repeat(${Math.max(sections.length, 1)}, minmax(0, 1fr))`,
-        }}
+        className={`${SHEET_FRAME} grid gap-x-12 py-6 ${columnGrid(sections.length)}`}
       >
         {sections.map((section, index) => (
-          <div key={index} className="min-w-0">
+          <div key={index} className="min-w-0 space-y-3">
             {section.title !== undefined && (
-              <h3 className="px-5 pt-5 pb-1 text-section-title font-extrabold">
+              <h3 className="text-section-title font-extrabold">
                 {section.title}
               </h3>
             )}
@@ -301,12 +300,14 @@ export function PhoneLegends({
           ),
         )}
       </div>
-      {sectionsOf(items).map(({ title, rows }, index) => (
-        <div key={`${title ?? ''}-${index}`}>
-          {title !== undefined && <h3 className="sr-only">{title}</h3>}
-          <LegendList rows={rows} selected={selected} onChoose={onChoose} />
-        </div>
-      ))}
+      <div className={SHEET_FRAME}>
+        {sectionsOf(items).map(({ title, rows }, index) => (
+          <div key={`${title ?? ''}-${index}`}>
+            {title !== undefined && <h3 className="sr-only">{title}</h3>}
+            <LegendList rows={rows} selected={selected} onChoose={onChoose} />
+          </div>
+        ))}
+      </div>
     </>
   );
 }

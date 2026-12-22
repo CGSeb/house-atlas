@@ -6,11 +6,6 @@ interface LegendListProps {
   onChoose: (id: string) => void;
 }
 
-function explanationIndent({ number, color }: LegendRow): string {
-  if (number !== undefined) return color === undefined ? 'pl-13' : 'pl-19';
-  return color === undefined ? 'pl-5' : 'pl-11';
-}
-
 function RowLabel({ row }: { row: LegendRow }) {
   return (
     <>
@@ -56,14 +51,12 @@ export function LegendList({ rows, selected, onChoose }: LegendListProps) {
               type="button"
               aria-pressed={pressed}
               onClick={() => onChoose(row.id)}
-              className="flex w-full cursor-pointer items-start gap-3 px-5 py-3 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+              className="flex w-full cursor-pointer items-start gap-3 py-3 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
             >
               <RowLabel row={row} />
             </button>
             {pressed && (
-              <div
-                className={`space-y-2 pr-5 pb-3 text-sm leading-6 ${explanationIndent(row)}`}
-              >
+              <div className="space-y-2 pb-3 text-sm leading-6">
                 {row.explanation}
               </div>
             )}

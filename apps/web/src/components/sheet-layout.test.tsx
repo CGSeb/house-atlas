@@ -35,6 +35,7 @@ const LINK_TABS = [
 ];
 
 const COLUMN = 'mx-auto w-full max-w-[1200px] px-4 min-[720px]:px-6';
+const FRAME = 'mx-auto w-full max-w-[1232px] px-4';
 
 interface Boxes {
   bar: number;
@@ -204,7 +205,7 @@ describe('SheetLayout', () => {
     const source = within(block)
       .getByText(/Source : BDNB/)
       .closest('div');
-    expect(source?.className).toBe(COLUMN);
+    expect(source?.className).toBe(FRAME);
   });
 
   it('shows the lede of an edge-to-edge block, aligned on the 1 200 px column', () => {
@@ -225,7 +226,7 @@ describe('SheetLayout', () => {
       name: 'Énergie',
     });
     const lede = within(block).getByText('Le logement en coupe.');
-    expect(lede.className).toContain(COLUMN);
+    expect(lede.className).toContain(FRAME);
     expect(lede.className).not.toContain('sr-only');
     expect(lede.parentElement).toBe(block);
   });

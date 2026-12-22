@@ -2,6 +2,7 @@ import type { NeighbourhoodPrices } from '@house-atlas/shared';
 import { LegendList } from '@/components/legend-list';
 import { Pastille } from '@/components/drawing-legends.parts';
 import { NeighbourhoodTerrain } from '@/components/neighbourhood-terrain';
+import { SHEET_FRAME } from '@/lib/sheet-column';
 import type { DrawingPoint } from '@/lib/cross-section';
 import type { LegendRow } from '@/lib/drawing-legends';
 import type { DataState } from '@/lib/use-neighbourhood-data';
@@ -69,7 +70,9 @@ export function QuartierDrawing({
           ))}
         </div>
       </div>
-      <LegendList rows={rows} selected={selected} onChoose={onChoose} />
+      <div className={SHEET_FRAME}>
+        <LegendList rows={rows} selected={selected} onChoose={onChoose} />
+      </div>
       <output className="sr-only">{announcement}</output>
     </>
   );

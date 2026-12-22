@@ -90,6 +90,14 @@ describe('DwellingSheet neighbourhood columns', () => {
     ).toBeTruthy();
   });
 
+  it('places the drawing and the labels of the wide split on the common frame', () => {
+    stubSheetApi();
+    renderInQuartier();
+
+    const split = block().querySelector('.grid-cols-2');
+    expect(split?.className).toContain('max-w-[1232px]');
+  });
+
   it('says which rent has no estimate in the commune', async () => {
     const rents = pechbusqueRents;
     stubSheetApi({

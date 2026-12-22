@@ -8,7 +8,7 @@ import {
 } from '@/components/drawing-columns';
 import { DrawingRows } from '@/components/drawing-rows';
 import { MISSING } from '@/lib/missing-data';
-import { SHEET_COLUMN } from '@/lib/sheet-column';
+import { SHEET_FRAME } from '@/lib/sheet-column';
 import {
   MISSING_BUILDING,
   attachedBuildingsLabel,
@@ -124,7 +124,7 @@ export function BuildingBlock({
         ) : null}
         <div className="text-base">
           {rnbId === null ? (
-            <p className={`${SHEET_COLUMN} py-6`}>{MISSING.building}</p>
+            <p className={`${SHEET_FRAME} py-6`}>{MISSING.building}</p>
           ) : (
             <DrawingColumns
               columns={columns(details, rnbId)}
@@ -132,7 +132,7 @@ export function BuildingBlock({
             />
           )}
         </div>
-        <div className={SHEET_COLUMN}>
+        <div className={SHEET_FRAME}>
           <PermitsGroup permits={permits} parcelCount={parcelCount} />
         </div>
       </SheetBlock>

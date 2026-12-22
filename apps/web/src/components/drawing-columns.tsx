@@ -3,6 +3,7 @@
 import { ChevronDown } from 'lucide-react';
 import { type ReactNode, useId, useState } from 'react';
 import { useMediaQuery } from '@/lib/use-media-query';
+import { SHEET_FRAME } from '@/lib/sheet-column';
 import { type DrawingRow, DrawingRows } from './drawing-rows';
 
 const WIDE_WINDOW = '(min-width: 960px)';
@@ -34,7 +35,7 @@ const PER_ROW = [
   'min-[960px]:grid-cols-3',
 ] as const;
 
-function perRow(count: number): string {
+export function columnGrid(count: number): string {
   return PER_ROW[Math.min(Math.max(count, 1), PER_ROW.length) - 1] ?? '';
 }
 
@@ -137,13 +138,13 @@ export function DrawingColumns({
   const desktop = useMediaQuery(WIDE_WINDOW);
   return (
     <div className="bg-surface-raised">
-      <div className="mx-auto w-full max-w-[1232px] space-y-6 px-4 py-6">
+      <div className={`${SHEET_FRAME} space-y-6 py-6`}>
         {aside === undefined ? null : (
           <div className="min-[960px]:sr-only">{aside}</div>
         )}
         {note === undefined ? null : <div>{note}</div>}
         <div
-          className={`grid grid-cols-1 gap-x-12 min-[960px]:gap-y-8 ${perRow(columns.length)}`}
+          className={`grid grid-cols-1 gap-x-12 min-[960px]:gap-y-8 ${columnGrid(columns.length)}`}
         >
           {columns.map((column) => (
             <Column key={column.key} column={column} desktop={desktop} />
