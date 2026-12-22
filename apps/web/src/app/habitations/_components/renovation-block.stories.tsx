@@ -1,5 +1,6 @@
 import type {
   BuildingHeritage,
+  BuildingHeatNetwork,
   DwellingBuildingDetails,
   RenewablePotential,
 } from '@house-atlas/shared';
@@ -21,6 +22,7 @@ const details = (
   renewablePotential: RenewablePotential | null,
   groupBuildingCount = 1,
   heritage: BuildingHeritage | null = null,
+  heatNetwork: BuildingHeatNetwork | null = null,
 ): DwellingBuildingDetails => ({
   groupBuildingCount,
   usage: 'individualHousing',
@@ -34,7 +36,7 @@ const details = (
   electricity: null,
   heritage,
   socialHousing: null,
-  heatNetwork: null,
+  heatNetwork,
 });
 
 const meta: Meta<typeof RenovationBlock> = {
@@ -203,6 +205,24 @@ export const PlanHeritageOnly: Story = {
   },
 };
 export const PlanHeritageOnlyPhone: Story = phone(PlanHeritageOnly);
+
+export const ConnectedNetworkAndMonument: Story = {
+  args: {
+    details: details(
+      favourable,
+      1,
+      {
+        monumentStatus: 'monument',
+        monument: { name: 'Château de Thégra', distance: null },
+        planHeritage: false,
+      },
+      { distance: 'connected', planned: false, priorityArea: false },
+    ),
+  },
+};
+export const ConnectedNetworkAndMonumentPhone: Story = phone(
+  ConnectedNetworkAndMonument,
+);
 
 export const HeritageWithoutRenewableIndication: Story = {
   args: {

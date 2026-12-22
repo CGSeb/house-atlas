@@ -4,11 +4,11 @@ import type {
 } from '@house-atlas/shared';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { legendsFit } from '@/lib/drawing-legends';
+import { renovationPoints } from '@/components/renovation-subsoil';
+import { FRAME_WIDTH } from '@/lib/cross-section';
 import { stubWindowWidth } from '../../../../test/drawing-legends-fixtures';
 import type { BlockSource } from '../_lib/sheet-sources';
 import { RenovationBlock } from './renovation-block';
-import { renovationScene } from './renovation-drawing';
 
 const resize = stubWindowWidth();
 
@@ -73,13 +73,8 @@ const buttons = (): string[] =>
       /Solaire|Géothermie|Réseau de chaleur|Patrimoine/.test(text),
     );
 
-const band = (): HTMLElement => {
-  const element = document.querySelector(
-    'div.bg-foreground.text-surface-raised',
-  );
-  if (element === null) throw new Error('No band');
-  return element as HTMLElement;
-};
+const chosen = (name: RegExp): string =>
+  screen.getByRole('button', { name }).closest('li')?.textContent ?? '';
 
 const titles = (): string[] =>
   screen
@@ -89,44 +84,44 @@ const titles = (): string[] =>
 describe('RenovationBlock', () => {
   afterEach(cleanup);
 
-  it('shows the five legends in order, the first chosen in the band', () => {
+  it('shows the five legends numbered in order, the first chosen', () => {
     show(details());
 
     expect(buttons()).toEqual([
-      'Solaire thermique Favorable',
-      'Géothermie sur sondes Favorable',
-      'Géothermie sur nappe Favorable',
-      'Réseau de chaleur Aucun repéré près d’ici',
-      'Patrimoine Aucune protection repérée',
+      '1 Solaire thermique Favorable',
+      '2 Géothermie sur sondes Favorable',
+      '3 Géothermie sur nappe Favorable',
+      '4 Réseau de chaleur Aucun repéré près d’ici',
+      '5 Patrimoine Aucune protection repérée',
     ]);
-    expect(buttons()[0]).toBeDefined();
-    expect(screen.getAllByRole('button')[0]?.getAttribute('aria-pressed')).toBe(
-      'true',
-    );
-    expect(band().textContent).toContain('Solaire thermique Favorable');
-    expect(band().textContent).toContain(
+    expect(
+      screen
+        .getByRole('button', { name: /^1 Solaire/ })
+        .getAttribute('aria-pressed'),
+    ).toBe('true');
+    expect(chosen(/^1 Solaire/)).toContain(
       'Des capteurs sur le toit peuvent chauffer l’eau.',
     );
   });
 
   it('chooses a legend with the mouse and announces it', () => {
     show(details());
-    fireEvent.click(screen.getByRole('button', { name: /^Patrimoine/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^5 Patrimoine/ }));
 
     expect(
       screen
-        .getByRole('button', { name: /^Patrimoine/ })
+        .getByRole('button', { name: /^5 Patrimoine/ })
         .getAttribute('aria-pressed'),
     ).toBe('true');
     expect(
       screen
-        .getByRole('button', { name: /^Solaire/ })
+        .getByRole('button', { name: /^1 Solaire/ })
         .getAttribute('aria-pressed'),
     ).toBe('false');
-    expect(band().textContent).toContain(
+    expect(chosen(/^5 Patrimoine/)).toContain(
       'Patrimoine Aucune protection repérée',
     );
-    expect(band().textContent).toContain(
+    expect(chosen(/^5 Patrimoine/)).toContain(
       'Cette source n’identifie ni les sites patrimoniaux remarquables ni les sites classés ou inscrits : vérifiez en mairie avant des travaux extérieurs.',
     );
     expect(screen.getByRole('status').textContent).toBe(
@@ -229,17 +224,16 @@ describe('RenovationBlock', () => {
     ).toEqual([]);
   });
 
-  it('keeps the five legends from overlapping, with the longest texts', () => {
-    const { items } = renovationScene({
-      details: details({
-        renewablePotential: null,
-        heatNetwork: null,
-        heritage: null,
-      }),
-      building: 'house',
-    });
-    for (const width of [960, 1280, 1600]) {
-      expect(legendsFit(items, width)).toBe(true);
+  it('keeps the five pastilles distinct at the 360 px phone width', () => {
+    for (const building of ['house', 'building'] as const) {
+      const points = Object.values(renovationPoints({ phone: true, building }));
+      for (const [index, point] of points.entries()) {
+        for (const other of points.slice(index + 1)) {
+          const dx = (point.x - other.x) * FRAME_WIDTH.phone;
+          const dy = point.y - other.y;
+          expect(Math.hypot(dx, dy)).toBeGreaterThanOrEqual(28);
+        }
+      }
     }
   });
 });

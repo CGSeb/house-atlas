@@ -47,13 +47,9 @@ function show(heritage: BuildingHeritage | null): HTMLElement {
   return screen.getByRole('region', { name: 'Rénovation' });
 }
 
-const band = (): HTMLElement => {
-  const element = document.querySelector(
-    'div.bg-foreground.text-surface-raised',
-  );
-  if (element === null) throw new Error('No band');
-  return element as HTMLElement;
-};
+const chosen = (): string =>
+  screen.getByRole('button', { name: /^5 Patrimoine/ }).closest('li')
+    ?.textContent ?? '';
 
 const MONUMENT_NOTE =
   'Les travaux sur un monument historique demandent en général l’accord de l’État, hors entretien courant : contactez la direction régionale des affaires culturelles (DRAC) avant de commencer.';
@@ -66,7 +62,7 @@ const NO_PROTECTION =
   'Cette source n’identifie ni les sites patrimoniaux remarquables ni les sites classés ou inscrits : vérifiez en mairie avant des travaux extérieurs.';
 
 function chooseHeritage(): void {
-  fireEvent.click(screen.getByRole('button', { name: /^Patrimoine/ }));
+  fireEvent.click(screen.getByRole('button', { name: /^5 Patrimoine/ }));
 }
 
 describe('RenovationBlock heritage legend', () => {
@@ -75,13 +71,11 @@ describe('RenovationBlock heritage legend', () => {
   it('says no protection was spotted and draws the panel dashed', () => {
     show(null);
     expect(
-      screen.getByRole('button', { name: /^Patrimoine/ }).textContent,
-    ).toBe('Patrimoine Aucune protection repérée');
+      screen.getByRole('button', { name: /^5 Patrimoine/ }).textContent,
+    ).toBe('5 Patrimoine Aucune protection repérée');
     chooseHeritage();
-    expect(band().textContent).toContain(
-      'Patrimoine Aucune protection repérée',
-    );
-    expect(band().textContent).toContain(NO_PROTECTION);
+    expect(chosen()).toContain('Patrimoine Aucune protection repérée');
+    expect(chosen()).toContain(NO_PROTECTION);
     cleanup();
 
     expect(
@@ -99,8 +93,8 @@ describe('RenovationBlock heritage legend', () => {
       planHeritage: false,
     });
     chooseHeritage();
-    expect(band().textContent).toContain('Patrimoine Monument historique');
-    expect(band().textContent).toContain('Château de Thégra. ' + MONUMENT_NOTE);
+    expect(chosen()).toContain('Patrimoine Monument historique');
+    expect(chosen()).toContain('Château de Thégra. ' + MONUMENT_NOTE);
   });
 
   it('gives the name and the distance in the surroundings', () => {
@@ -110,8 +104,8 @@ describe('RenovationBlock heritage legend', () => {
       planHeritage: false,
     });
     chooseHeritage();
-    expect(band().textContent).toContain('Patrimoine Aux abords d’un monument');
-    expect(band().textContent).toContain(
+    expect(chosen()).toContain('Patrimoine Aux abords d’un monument');
+    expect(chosen()).toContain(
       'Eglise saint-roch, à 90 m. ' + SURROUNDINGS_NOTE,
     );
   });
@@ -119,8 +113,8 @@ describe('RenovationBlock heritage legend', () => {
   it('spots the building by the PLU alone', () => {
     show({ monumentStatus: null, monument: null, planHeritage: true });
     chooseHeritage();
-    expect(band().textContent).toContain('Patrimoine Repéré par le PLU');
-    expect(band().textContent).toContain(`${PLAN_SENTENCE} ${PLAN_NOTE}`);
+    expect(chosen()).toContain('Patrimoine Repéré par le PLU');
+    expect(chosen()).toContain(`${PLAN_SENTENCE} ${PLAN_NOTE}`);
   });
 
   it('draws the panel solid once a protection is spotted', () => {
