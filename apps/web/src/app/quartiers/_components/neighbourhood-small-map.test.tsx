@@ -76,10 +76,6 @@ describe('the small map of the neighbourhood page', () => {
 
     expect(fake.options).toEqual([]);
     expect(screen.queryByRole('img', { name: /^Contour/ })).toBeNull();
-    expect(
-      screen.getByText(
-        'Les autres quartiers de Balma sont indisponibles pour le moment.',
-      ),
-    ).toBeDefined();
+    expect(screen.queryByText(/Les autres quartiers de Balma/)).toBeNull();
   });
 });

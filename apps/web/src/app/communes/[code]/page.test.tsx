@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   balma,
@@ -31,9 +31,6 @@ const figure = (label: string): string =>
     /\s/g,
     ' ',
   );
-
-const neighbourhoodsBlock = () =>
-  screen.getByRole('region', { name: 'Quartiers de Balma' });
 
 describe('the commune page', () => {
   afterEach(() => {
@@ -99,9 +96,7 @@ describe('the commune page', () => {
     expect(
       screen.getByText('Commune · code Insee 31044 · 1 quartier'),
     ).toBeDefined();
-    expect(within(neighbourhoodsBlock()).getAllByRole('listitem')).toHaveLength(
-      1,
-    );
+    expect(screen.queryByRole('region', { name: /^Quartiers de/ })).toBeNull();
   });
 
   it('says that Pechbusque is not split and links its neighbourhood sheet, with no list of neighbourhoods', async () => {
@@ -165,7 +160,7 @@ describe('the commune page', () => {
     );
   });
 
-  it('orders the blocks: prices, then rents and energy, then the housing, the living standard, then the neighbourhoods', async () => {
+  it('orders the blocks: prices, then rents and energy, then the housing, the living standard', async () => {
     await showPage('31044', { commune: balma });
 
     expect(
@@ -178,7 +173,6 @@ describe('the commune page', () => {
       'Énergie des logements',
       'Logements de la commune',
       'Niveau de vie',
-      'Quartiers de Balma',
     ]);
   });
 });
