@@ -5,20 +5,28 @@ import type {
 } from 'maplibre-gl';
 import { z } from 'zod';
 import { ENERGY_COLORS } from '@/lib/energy-labels';
-import { INK_COLOR, NO_DPE_BUILDING_COLOR } from '@/lib/map-colors';
+import {
+  FACADE_COLOR,
+  INK_COLOR,
+  NO_DPE_BUILDING_COLOR,
+} from '@/lib/map-colors';
 import { type MapFilters, layerFilter } from '@/lib/map-filters';
 
 const SOURCE_ID = 'buildings';
 const SOURCE_LAYER = 'building_map';
 const BUILDINGS_LAYER_ID = 'buildings-fill';
 const BUILDING_VOLUMES_LAYER_ID = 'buildings-volumes';
+const BUILDING_ROOFS_LAYER_ID = 'buildings-roofs';
 export const BUILDING_LAYER_IDS = [
   BUILDING_VOLUMES_LAYER_ID,
   BUILDINGS_LAYER_ID,
+  BUILDING_ROOFS_LAYER_ID,
 ] as const;
 /** Buildings are drawn from this zoom; below it, the map shows neighbourhoods. */
 export const BUILDINGS_MIN_ZOOM = 14;
 const SELECTED_COLOR = INK_COLOR;
+const VOLUME_OPACITY = 0.9;
+const ROOF_THICKNESS_M = 0.5;
 const HIGHLIGHT_LAYERS = [
   { id: 'buildings-selected-casing', color: '#ffffff', width: 7 },
   { id: 'buildings-selected', color: SELECTED_COLOR, width: 3.5 },
@@ -72,7 +80,7 @@ function volumeColor(rnbId: string | null): ExpressionSpecification {
     'case',
     ['==', ['get', 'rnb_id'], rnbId ?? ''],
     SELECTED_COLOR,
-    LABEL_COLOR,
+    FACADE_COLOR,
   ];
 }
 
@@ -115,7 +123,25 @@ function addVolumes(
     paint: {
       'fill-extrusion-color': volumeColor(rnbId),
       'fill-extrusion-height': RENDER_HEIGHT,
-      'fill-extrusion-opacity': 0.9,
+      'fill-extrusion-opacity': VOLUME_OPACITY,
+    },
+  });
+}
+
+function addRoofs(map: MapLibreMap, filters: MapFilters): void {
+  map.addLayer({
+    id: BUILDING_ROOFS_LAYER_ID,
+    type: 'fill-extrusion',
+    source: SOURCE_ID,
+    'source-layer': SOURCE_LAYER,
+    minzoom: BUILDINGS_MIN_ZOOM,
+    filter: volumeFilter(filters),
+    layout: { visibility: isThreeD(map) ? 'visible' : 'none' },
+    paint: {
+      'fill-extrusion-color': LABEL_COLOR,
+      'fill-extrusion-base': RENDER_HEIGHT,
+      'fill-extrusion-height': ['+', RENDER_HEIGHT, ROOF_THICKNESS_M],
+      'fill-extrusion-opacity': VOLUME_OPACITY,
     },
   });
 }
@@ -169,6 +195,7 @@ export function connectBuildings(
     addBuildings(map, origin, fillFilter(filters(), isThreeD(map)));
     addHighlight(map, selected);
     addVolumes(map, filters(), selected);
+    addRoofs(map, filters());
     trackThreeD(map, filters);
   });
   map.on('click', (event: MapMouseEvent) => {
@@ -203,11 +230,9 @@ export function filterBuildings(map: MapLibreMap, filters: MapFilters): void {
   if (map.getLayer(BUILDINGS_LAYER_ID) !== undefined) {
     map.setFilter(BUILDINGS_LAYER_ID, fillFilter(filters, threeD));
   }
-  if (map.getLayer(BUILDING_VOLUMES_LAYER_ID) === undefined) return;
-  map.setFilter(BUILDING_VOLUMES_LAYER_ID, volumeFilter(filters));
-  map.setLayoutProperty(
-    BUILDING_VOLUMES_LAYER_ID,
-    'visibility',
-    threeD ? 'visible' : 'none',
-  );
+  for (const id of [BUILDING_VOLUMES_LAYER_ID, BUILDING_ROOFS_LAYER_ID]) {
+    if (map.getLayer(id) === undefined) continue;
+    map.setFilter(id, volumeFilter(filters));
+    map.setLayoutProperty(id, 'visibility', threeD ? 'visible' : 'none');
+  }
 }

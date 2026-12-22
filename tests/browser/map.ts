@@ -168,6 +168,44 @@ export async function pixelsOfColorAround(
   return pixelsOfColorIn(page, png, hex);
 }
 
+export async function pointsOfColorIn(
+  page: Page,
+  hex: string,
+  tolerance: number,
+  box: { x: number; y: number; width: number; height: number },
+): Promise<{ x: number; y: number }[]> {
+  const png = await page.screenshot({ clip: box, mask: mapOverlays(page) });
+  return page.evaluate(
+    async ([base64, color, maxGap, left, top]) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${base64}`;
+      await image.decode();
+      const canvas = new OffscreenCanvas(image.width, image.height);
+      const context = canvas.getContext('2d');
+      context?.drawImage(image, 0, 0);
+      const pixels =
+        context?.getImageData(0, 0, image.width, image.height).data ??
+        new Uint8ClampedArray();
+      const target = [1, 3, 5].map((start) =>
+        Number.parseInt(color.slice(start, start + 2), 16),
+      );
+      const points: { x: number; y: number }[] = [];
+      for (let row = 0; row < image.height; row += 1) {
+        for (let column = 0; column < image.width; column += 1) {
+          const index = (row * image.width + column) * 4;
+          const near = target.every(
+            (value, channel) =>
+              Math.abs((pixels[index + channel] ?? 0) - value) <= maxGap,
+          );
+          if (near) points.push({ x: left + column, y: top + row });
+        }
+      }
+      return points;
+    },
+    [png.toString('base64'), hex, tolerance, box.x, box.y] as const,
+  );
+}
+
 export async function colorAt(
   page: Page,
   place: Place,

@@ -7,7 +7,9 @@ import {
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { emit, fake, resetFake } from '../../test/maplibre-fake';
+import { ENERGY_COLORS } from '@/lib/energy-labels';
 import { layerFilter, readFilters } from '@/lib/map-filters';
+import { NO_DPE_BUILDING_COLOR } from '@/lib/map-colors';
 import { writeFlatPreference } from '@/lib/flat-preference';
 import { FranceMap } from './france-map';
 
@@ -88,6 +90,10 @@ describe('FranceMap building volumes', () => {
       id: 'buildings-fill',
       filter: ['all', kept, ['<=', RENDER_HEIGHT, 0]],
     });
+    expect(lastOf(fake.filters, 'buildings-roofs')).toEqual({
+      id: 'buildings-roofs',
+      filter: ['all', kept, ['>', RENDER_HEIGHT, 0]],
+    });
   });
 
   it('raises the volumes to their height at 0.9 opacity', () => {
@@ -125,12 +131,7 @@ describe('FranceMap building volumes', () => {
     expect(lastOf(fake.paints, 'buildings-volumes')).toEqual({
       id: 'buildings-volumes',
       name: 'fill-extrusion-color',
-      value: [
-        'case',
-        ['==', ['get', 'rnb_id'], ''],
-        '#1c2b30',
-        expect.arrayContaining(['match']),
-      ],
+      value: ['case', ['==', ['get', 'rnb_id'], ''], '#1c2b30', '#f4e7cf'],
     });
     vi.unstubAllGlobals();
   });
@@ -148,9 +149,77 @@ describe('FranceMap building volumes', () => {
         'case',
         ['==', ['get', 'rnb_id'], '1K3ZEF251TEQ'],
         '#1c2b30',
-        expect.arrayContaining(['match']),
+        '#f4e7cf',
       ],
     });
+    vi.unstubAllGlobals();
+  });
+
+  it('colors the roofs with the seven energy labels and the off-white of the buildings without DPE', () => {
+    render(<FranceMap />);
+    emit('load');
+    expect(fake.layerPaints.get('buildings-roofs')).toEqual({
+      'fill-extrusion-color': [
+        'match',
+        ['get', 'energy_label'],
+        'A',
+        ENERGY_COLORS.A,
+        'B',
+        ENERGY_COLORS.B,
+        'C',
+        ENERGY_COLORS.C,
+        'D',
+        ENERGY_COLORS.D,
+        'E',
+        ENERGY_COLORS.E,
+        'F',
+        ENERGY_COLORS.F,
+        'G',
+        ENERGY_COLORS.G,
+        NO_DPE_BUILDING_COLOR,
+      ],
+      'fill-extrusion-base': RENDER_HEIGHT,
+      'fill-extrusion-height': ['+', RENDER_HEIGHT, 0.5],
+      'fill-extrusion-opacity': 0.9,
+    });
+  });
+
+  it('shows the roofs only in the tilted view and colors the facades neutral there', () => {
+    render(<FranceMap />);
+    emit('load');
+    expect(fake.layerLayouts.get('buildings-roofs')).toEqual({
+      visibility: 'none',
+    });
+    expect(fake.layerPaints.get('buildings-volumes')).toHaveProperty(
+      'fill-extrusion-color',
+      ['case', ['==', ['get', 'rnb_id'], ''], '#1c2b30', '#f4e7cf'],
+    );
+    tilt(60);
+    expect(lastOf(fake.layouts, 'buildings-roofs')).toEqual({
+      id: 'buildings-roofs',
+      name: 'visibility',
+      value: 'visible',
+    });
+    tilt(0);
+    expect(lastOf(fake.layouts, 'buildings-roofs')).toEqual({
+      id: 'buildings-roofs',
+      name: 'visibility',
+      value: 'none',
+    });
+  });
+
+  it('selects the building of a click on a rendered roof', () => {
+    vi.stubGlobal('fetch', () => new Promise(() => undefined));
+    fake.features.push({ properties: { rnb_id: '1K3ZEF251TEQ' } });
+    render(<FranceMap />);
+    emit('load');
+    emit('click');
+    expect(
+      fake.queryLayers.some((layers) => layers.includes('buildings-roofs')),
+    ).toBe(true);
+    expect(
+      screen.getByRole('region', { name: 'Bâtiment sélectionné' }),
+    ).toBeDefined();
     vi.unstubAllGlobals();
   });
 });
