@@ -32,21 +32,9 @@ const figure = (label: string): string =>
     ' ',
   );
 
-const neighbourhoodsBlock = () =>
-  screen.getByRole('region', { name: 'Quartiers de Balma' });
-
 const follows = (first: HTMLElement, second: HTMLElement): boolean =>
   (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !==
   0;
-
-const neighbourhoodRows = (): string[][] =>
-  within(neighbourhoodsBlock())
-    .getAllByRole('listitem')
-    .map((item) => [
-      within(item).getByRole('link').textContent,
-      within(item).getByRole('link').getAttribute('href') ?? '',
-      (item.lastElementChild?.textContent ?? '').replace(/\s/g, ' '),
-    ]);
 
 function textNodes(root: Node): string[] {
   return [...root.childNodes].flatMap((node) =>
@@ -92,29 +80,16 @@ describe('the blocks of the commune page', () => {
     ).toBeDefined();
   });
 
-  it('lists the neighbourhoods of Balma in alphabetical order, with the median price of their apartments', async () => {
+  it('omits neighbourhood links for a split commune', async () => {
     await showPage('31044', { commune: balma });
 
-    expect(neighbourhoodRows()).toEqual([
-      ['Centre', '/quartiers/310440101', '3 610 €/m²'],
-      ['Centre Ancien', '/quartiers/310440103', '3 720 €/m²'],
-      ['La Plaine', '/quartiers/310440102', '3 480 €/m²'],
-      ['Lasbordes', '/quartiers/310440106', '3 290 €/m²'],
-      ['Le Château', '/quartiers/310440104', '3 380 €/m²'],
-      ['Saint-Clair-Coteaux', '/quartiers/310440105', '3 550 €/m²'],
-      [
-        'Zone d’Activités Nord',
-        '/quartiers/310440108',
-        'Données insuffisantes',
-      ],
-      ['Zone d’Activités Sud', '/quartiers/310440107', 'Données insuffisantes'],
-    ]);
-    expect(screen.getByRole('link', { name: 'La Plaine' }).className).toBe(
-      'text-foreground underline',
-    );
+    expect(screen.queryByRole('region', { name: /^Quartiers de/ })).toBeNull();
+    for (const { name } of balma.neighbourhoods) {
+      expect(screen.queryByRole('link', { name })).toBeNull();
+    }
   });
 
-  it('places the housing and the living standard blocks after the rents and the energy, before the neighbourhoods, and names the housing in its missing message', async () => {
+  it('places the housing and the living standard blocks after the rents and the energy, and names the housing in its missing message', async () => {
     await showPage('31044', { commune: balma });
 
     const energy = screen.getByRole('region', {
@@ -126,7 +101,6 @@ describe('the blocks of the commune page', () => {
     const standard = screen.getByRole('region', { name: 'Niveau de vie' });
     expect(follows(energy, housing)).toBe(true);
     expect(follows(housing, standard)).toBe(true);
-    expect(follows(standard, neighbourhoodsBlock())).toBe(true);
     expect(housing.textContent).toContain(
       'Le recensement ne donne pas les logements de tous les quartiers de cette commune.',
     );
@@ -135,19 +109,10 @@ describe('the blocks of the commune page', () => {
     );
   });
 
-  it('keeps the names and links of the neighbourhoods when the prices fail', async () => {
+  it('omits the neighbourhood list when prices fail', async () => {
     await showPage('31044', { commune: balma, prices: failing() });
 
-    const rows = neighbourhoodRows();
-    expect(rows.map(([name]) => name)).toHaveLength(8);
-    expect(rows[0]).toEqual([
-      'Centre',
-      '/quartiers/310440101',
-      'Indisponible pour le moment',
-    ]);
-    expect(
-      rows.every(([, , price]) => price === 'Indisponible pour le moment'),
-    ).toBe(true);
+    expect(screen.queryByRole('region', { name: /^Quartiers de/ })).toBeNull();
   });
 
   it('speaks of the commune in the energy block when no DPE gives a label', async () => {
@@ -193,7 +158,7 @@ describe('the blocks of the commune page', () => {
     expect(screen.queryByRole('img', { name: /^Contour/ })).toBeNull();
     expect(figure('Bâtiments')).toBe('Bâtiments6 315selon le RNB');
     expect(screen.getByText('Étiquettes énergie')).toBeDefined();
-    expect(neighbourhoodRows()).toHaveLength(8);
+    expect(screen.queryByRole('region', { name: /^Quartiers de/ })).toBeNull();
   });
 
   it('shows no individual sale: no sale date and no amount but medians and rents', async () => {
@@ -205,22 +170,19 @@ describe('the blocks of the commune page', () => {
       .replace('données récupérées le 20/11/2026', '');
     expect(text).not.toMatch(/\d{1,2}\/\d{1,2}\/\d{4}|\d{4}-\d{2}-\d{2}/);
     expect(text).not.toMatch(/\d ?€(?!\/m²)/);
-    const medians = new Set([
-      ...balmaPrices.propertyTypes.flatMap(({ price, years }) =>
+    const medians = new Set(
+      balmaPrices.propertyTypes.flatMap(({ price, years }) =>
         [price, ...years.map((year) => year.price)].flatMap((value) =>
           value === null ? [] : [value.medianPricePerSqm],
         ),
       ),
-      ...balmaPrices.neighbourhoods.flatMap(({ medianPricePerSqm }) =>
-        medianPricePerSqm === null ? [] : [medianPricePerSqm],
-      ),
-    ]);
+    );
     const amounts = [...text.matchAll(/(\d[\d ,]*)(?: \| )?€\/m²/g)].map(
       ([, value]) => Number((value ?? '').replace(/\D/g, '')),
     );
     const rents = [149, 135, 117, 156, 114, 195];
     expect(amounts).toContain(4310);
-    expect(amounts).toContain(3610);
+    expect(amounts).not.toContain(3610);
     expect(amounts).toContain(149);
     expect(
       amounts.filter(

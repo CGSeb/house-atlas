@@ -164,7 +164,7 @@ describe('the neighbourhood page', () => {
     ).toBeDefined();
   });
 
-  it('orders the blocks: prices, then rents and energy, then the housing, the living standard, the heat island, then the other neighbourhoods', async () => {
+  it('orders the blocks: prices, then rents and energy, then the housing, the living standard, the heat island', async () => {
     await showSheet('310440102', { neighbourhood: laPlaine });
 
     expect(
@@ -178,7 +178,6 @@ describe('the neighbourhood page', () => {
       'Logements du quartier',
       'Niveau de vie',
       'Îlot de chaleur',
-      'Autres quartiers de Balma',
     ]);
     expect(
       screen.getByRole('region', { name: 'Îlot de chaleur' }).parentElement
@@ -194,25 +193,13 @@ describe('the neighbourhood page', () => {
     ).toContain('Le recensement ne donne pas les logements de ce quartier.');
   });
 
-  it('links the other neighbourhoods of Balma, in alphabetical order', async () => {
+  it('omits links to the other neighbourhoods of Balma', async () => {
     await showSheet('310440102', { neighbourhood: laPlaine });
 
-    const others = screen.getByRole('region', {
-      name: 'Autres quartiers de Balma',
-    });
     expect(
-      within(others)
-        .getAllByRole('link')
-        .map((link) => [link.textContent, link.getAttribute('href')]),
-    ).toEqual([
-      ['Centre', '/quartiers/310440101'],
-      ['Centre Ancien', '/quartiers/310440103'],
-      ['Lasbordes', '/quartiers/310440106'],
-      ['Le Château', '/quartiers/310440104'],
-      ['Saint-Clair-Coteaux', '/quartiers/310440105'],
-      ['Zone d’Activités Nord', '/quartiers/310440108'],
-      ['Zone d’Activités Sud', '/quartiers/310440107'],
-    ]);
+      screen.queryByRole('region', { name: /^Autres quartiers/ }),
+    ).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Centre' })).toBeNull();
   });
 
   it('shows every other part when the prices, the rents and the territory fail', async () => {
@@ -233,11 +220,7 @@ describe('the neighbourhood page', () => {
         'Les loyers de cette commune sont indisponibles pour le moment.',
       ),
     ).toBeDefined();
-    expect(
-      screen.getByText(
-        'Les autres quartiers de Balma sont indisponibles pour le moment.',
-      ),
-    ).toBeDefined();
+    expect(screen.queryByText(/Les autres quartiers de Balma/)).toBeNull();
     expect(figure('Maisons, prix médian')).toBe(
       'Maisons, prix médian–Indisponible pour le moment',
     );

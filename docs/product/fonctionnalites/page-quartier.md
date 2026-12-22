@@ -6,7 +6,6 @@ Un quartier a sa propre page, que je peux partager comme celle d'une adresse : j
 
 - Le lien « Ouvrir la fiche du quartier » du panneau de la [carte](quartiers.md), dans « Quartier sélectionné » comme dans « Vous regardez ».
 - Le nom du quartier dans le résumé de l'en-tête et le bouton « Voir le quartier <nom> » du bloc Quartier de la [fiche habitation](fiche-habitation.md).
-- Les autres quartiers de la même commune, en bas de la page.
 - Son lien partagé : l'adresse de la page porte le code IRIS du quartier.
 
 ## En-tête
@@ -51,7 +50,6 @@ Un quartier a sa propre page, que je peux partager comme celle d'une adresse : j
    - les niveaux : « Moins marqué que dans la plupart des quartiers étudiés » sous 6,5 °C, « Dans la moyenne des quartiers étudiés » de 6,5 à moins de 7,5 °C, « Plus marqué que dans la plupart des quartiers étudiés » à partir de 7,5 °C. Aucun niveau n'a de couleur ni d'icône d'alerte ;
    - pour un quartier non étudié, un message remplace la tuile et les trois phrases (voir « Messages ») ;
    - la source, sans date : « Source : BDNB (CSTB), projet de recherche Sat4BDNB (2022-2024). »
-6. **Autres quartiers de <commune>** : un lien vers la page de chaque autre quartier de la commune, par ordre alphabétique. Ce bloc n'apparaît pas pour une commune non découpée.
 
 ## Règles
 
@@ -66,7 +64,7 @@ Un quartier a sa propre page, que je peux partager comme celle d'une adresse : j
 | Le service ne répond pas                                                  | « Informations indisponibles pour le moment », et un lien pour revenir à la carte                                                                                                                                          |
 | Les prix ne répondent pas                                                 | « Les prix de ce quartier sont indisponibles pour le moment. », et « Indisponible pour le moment » dans les tuiles de prix                                                                                                 |
 | Les loyers ne répondent pas                                               | « Les loyers de cette commune sont indisponibles pour le moment. »                                                                                                                                                         |
-| Les contours des quartiers ne répondent pas                               | Pas de petite carte, et « Les autres quartiers de Balma sont indisponibles pour le moment. »                                                                                                                               |
+| Les contours des quartiers ne répondent pas                               | Pas de petite carte                                                                                                                                                                                                        |
 | Le plan IGN ne répond pas, ou le navigateur ne sait pas dessiner de carte | La petite carte montre les contours seuls, sans fond de carte                                                                                                                                                              |
 | Aucun DPE n'indique d'étiquette énergie, avec ou sans DPE                 | « Aucun DPE publié dans ce quartier n'indique d'étiquette énergie. », ou « dans cette commune » pour une commune non découpée                                                                                              |
 | Moins de 30 résidences principales dans le quartier                       | « Données insuffisantes : moins de 30 résidences principales dans ce quartier. », ou « dans cette commune » pour une commune non découpée                                                                                  |
