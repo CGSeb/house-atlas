@@ -1,18 +1,11 @@
-import type {
-  ExpressionSpecification,
-  Map as MapLibreMap,
-  MapMouseEvent,
-} from 'maplibre-gl';
+import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl';
 import { z } from 'zod';
 import { communeLabelAt } from '@/lib/commune-map';
 import { INK_COLOR } from '@/lib/map-colors';
-import { PLAN_COLORS } from '@/lib/green-plan';
-import { THREE_D_PITCH } from '@/lib/map-url';
 
 const SOURCE_ID = 'neighbourhoods';
 const SOURCE_LAYER = 'iris_map';
 const FILL_LAYER_ID = 'neighbourhoods-fill';
-const RELIEF = 'neighbourhoods-relief';
 export const LABEL_POINTS = 'neighbourhoods-label-points';
 const OUTLINE_LAYER_ID = 'neighbourhoods-outline';
 const SELECTED_LAYER_ID = 'neighbourhoods-selected';
@@ -59,48 +52,6 @@ function addPoints(map: MapLibreMap, origin: string): void {
   });
 }
 
-function reliefHeight(
-  selected: ExpressionSpecification,
-  latitude: number,
-): ExpressionSpecification {
-  const metresPerPixel =
-    (40075017 * Math.cos((latitude * Math.PI) / 180)) / 512;
-  const metres =
-    (metresPerPixel * 8) / Math.sin((THREE_D_PITCH * Math.PI) / 180);
-  const stop = (zoom: number): ExpressionSpecification => [
-    'case',
-    selected,
-    (2 * metres) / 2 ** zoom,
-    metres / 2 ** zoom,
-  ];
-  return [
-    'interpolate',
-    ['exponential', 0.5],
-    ['zoom'],
-    MIN_ZOOM,
-    stop(MIN_ZOOM),
-    MAX_ZOOM,
-    stop(MAX_ZOOM),
-  ];
-}
-
-function paintSelection(map: MapLibreMap, code: string | null): void {
-  const selected: ExpressionSpecification = ['==', ['get', 'code'], code ?? ''];
-  const color: ExpressionSpecification = [
-    'case',
-    selected,
-    '#ffffff',
-    PLAN_COLORS.ground,
-  ];
-  map.setPaintProperty(FILL_LAYER_ID, 'fill-color', color);
-  map.setPaintProperty(RELIEF, 'fill-extrusion-color', color);
-  map.setPaintProperty(
-    RELIEF,
-    'fill-extrusion-height',
-    reliefHeight(selected, map.getCenter().lat),
-  );
-}
-
 function addNeighbourhoods(map: MapLibreMap, origin: string): void {
   map.addSource(SOURCE_ID, {
     type: 'vector',
@@ -114,26 +65,8 @@ function addNeighbourhoods(map: MapLibreMap, origin: string): void {
     type: 'fill',
     ...layer,
     ...NEIGHBOURHOOD_ZOOMS,
-    paint: { 'fill-color': PLAN_COLORS.ground },
+    paint: { 'fill-opacity': 0 },
   });
-  map.addLayer({
-    id: RELIEF,
-    type: 'fill-extrusion',
-    ...layer,
-    ...NEIGHBOURHOOD_ZOOMS,
-    layout: { visibility: map.getPitch() > 0 ? 'visible' : 'none' },
-    paint: {
-      'fill-extrusion-opacity': 1,
-      'fill-extrusion-color': PLAN_COLORS.ground,
-    },
-  });
-  map.on('pitch', () =>
-    map.setLayoutProperty(
-      RELIEF,
-      'visibility',
-      map.getPitch() > 0 ? 'visible' : 'none',
-    ),
-  );
   map.addLayer({
     id: OUTLINE_LAYER_ID,
     type: 'line',
@@ -198,7 +131,6 @@ export function connectNeighbourhoods(
   let highlighted: string | null = null;
   const applyHighlight = (): void => {
     if (map.getLayer(SELECTED_LAYER_ID) === undefined) return;
-    paintSelection(map, highlighted);
     map.setFilter(SELECTED_LAYER_ID, [
       '==',
       ['get', 'code'],
@@ -213,7 +145,7 @@ export function connectNeighbourhoods(
   map.on('click', (event: MapMouseEvent) => {
     if (communeLabelAt(map, event.point) !== null) return;
     const [feature] = map.queryRenderedFeatures(event.point, {
-      layers: [RELIEF, FILL_LAYER_ID],
+      layers: [FILL_LAYER_ID],
     });
     onSelect(neighbourhoodOf(feature?.properties)?.code ?? null);
   });

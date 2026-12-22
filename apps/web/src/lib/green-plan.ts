@@ -5,7 +5,7 @@ import type {
 } from 'maplibre-gl';
 import { INK_COLOR } from '@/lib/map-colors';
 
-export const PLAN_COLORS = {
+const PLAN_COLORS = {
   ground: '#bcd3a6',
   builtArea: '#c6d9b2',
   vegetation: '#a3c08b',
