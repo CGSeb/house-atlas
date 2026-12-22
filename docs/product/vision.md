@@ -16,7 +16,7 @@ Chercher une adresse, la retrouver sur la carte et ouvrir sa fiche. En dézooman
 - **Dire d'où vient une donnée** : chaque information affichée nomme sa source et, quand c'est utile, sa date.
 - **Dire ce qu'on ne sait pas** : une donnée absente est annoncée comme absente, jamais remplacée par une valeur supposée.
 - **Parler simplement** : l'interface est en français courant et explique les sigles (DPE, IRIS).
-- **Être utilisable par tous** : tout se fait au clavier et ne repose jamais sur la seule couleur.
+- **Être utilisable par tous** : tout se fait au clavier et ne repose jamais sur la seule couleur. Une exception assumée : en-dessous du zoom 14, les quartiers et les communes se choisissent sur la carte, et le panneau ne donne plus de liste clavier pour eux ; la liste accessible des bâtiments est conservée (voir l’[ADR 0034](../adr/0034-choisir-quartiers-communes-sur-la-carte.md)).
 
 ## Règles sur les données
 

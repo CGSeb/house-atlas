@@ -31,29 +31,48 @@ const BALMA_SOUTH_EDGE: [Place, Place] = [
   { lon: 1.52754, lat: 43.57982 },
 ];
 
-const communeList = (page: Page) =>
-  page.getByRole('navigation', { name: 'Communes visibles' });
-
 const communePanel = (page: Page) =>
   page.getByRole('region', { name: 'Commune sélectionnée' });
 
 test('Étiquettes des communes', async ({ page }) => {
   await page.goto(`/carte${COMMUNES_VIEW}`);
   await waitForMapIdle(page);
-  await expect(communeList(page).getByRole('button')).toHaveText([
-    'Balma',
-    'Pechbusque',
-  ]);
+  await expect(mapPanel(page).getByRole('navigation')).toHaveCount(0);
+  await expect(mapPanel(page)).toContainText(
+    'Choisissez un quartier ou une commune sur la carte.',
+  );
   await page.goto(`/carte${BALMA_CLOSE_VIEW}`);
   await waitForMapIdle(page);
   await expect(mapPanel(page)).toContainText('Vous regardez');
-  await expect(communeList(page)).toHaveCount(0);
+});
+
+test("Le choix d'une commune tient au changement d'échelle, puis le panneau revient", async ({
+  page,
+}) => {
+  await page.goto(`/carte${COMMUNES_VIEW}`);
+  await waitForMapIdle(page);
+  await clickMap(page, BALMA_LABEL);
+  await expect(
+    communePanel(page).getByRole('heading', { name: 'Balma', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Les maisons' }).click();
+  await waitForMapIdle(page);
+  await expect(communePanel(page)).toBeVisible();
+  await page.getByRole('button', { name: 'Les quartiers' }).click();
+  await waitForMapIdle(page);
+  await expect(communePanel(page)).toBeVisible();
+  await communePanel(page).getByRole('button', { name: 'Fermer' }).click();
+  await expect(mapPanel(page)).toContainText(
+    'Choisissez un quartier ou une commune sur la carte.',
+  );
 });
 
 test('Clic sur une commune', async ({ page }) => {
   await page.goto(`/carte${COMMUNES_VIEW}`);
   await waitForMapIdle(page);
-  await expect(communeList(page)).toBeVisible();
+  await expect(mapPanel(page)).toContainText(
+    'Choisissez un quartier ou une commune sur la carte.',
+  );
   const before = await pixelsOfColorAlong(page, OUTLINE, BALMA_SOUTH_EDGE);
   await clickMap(page, BALMA_LABEL);
   await expect(
@@ -67,6 +86,10 @@ test('Clic sur une commune', async ({ page }) => {
   await expect
     .poll(() => pixelsOfColorAlong(page, OUTLINE, BALMA_SOUTH_EDGE))
     .toBeGreaterThan(before + MIN_EDGE_PIXELS);
+  await communePanel(page).getByRole('button', { name: 'Fermer' }).click();
+  await expect(mapPanel(page)).toContainText(
+    'Choisissez un quartier ou une commune sur la carte.',
+  );
 });
 
 test('Lien direct vers une commune', async ({ page }) => {
@@ -75,6 +98,19 @@ test('Lien direct vers une commune', async ({ page }) => {
   await expect(
     communePanel(page).getByRole('heading', { name: 'Balma', exact: true }),
   ).toBeVisible();
+});
+
+test.describe('Sous le zoom 14, sur téléphone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('Le panneau invite à choisir, sans liste', async ({ page }) => {
+    await page.goto(`/carte${COMMUNES_VIEW}`);
+    await waitForMapIdle(page);
+    await expect(mapPanel(page).getByRole('navigation')).toHaveCount(0);
+    await expect(mapPanel(page)).toContainText(
+      'Choisissez un quartier ou une commune sur la carte.',
+    );
+  });
 });
 
 test('Contour de la commune absent au zoom 15', async ({ page }) => {
@@ -123,7 +159,9 @@ test('Voir sur la carte depuis la page de la commune', async ({ page }) => {
 test('La pastille choisie passe à l’encre', async ({ page }) => {
   await page.goto(`/carte${COMMUNES_VIEW}`);
   await waitForMapIdle(page);
-  await expect(communeList(page)).toBeVisible();
+  await expect(mapPanel(page)).toContainText(
+    'Choisissez un quartier ou une commune sur la carte.',
+  );
   const around = (hex: string) =>
     pixelsOfColorAround(page, hex, BALMA_LABEL, PILL_RADIUS_PX);
   const lightBefore = await around(PILL_LIGHT);

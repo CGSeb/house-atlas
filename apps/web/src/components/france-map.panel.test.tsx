@@ -3,7 +3,6 @@ import {
   fireEvent,
   render,
   screen,
-  waitFor,
   within,
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -142,7 +141,7 @@ describe('FranceMap panel', () => {
     expect(map.getByText('Centre Ancien').style.top).toBe('97px');
   });
 
-  it('lists the neighbourhoods in view with their figures, read once per neighbourhood', async () => {
+  it('shows the prompt instead of the lists below the zoom 14, and loads no summary for them', async () => {
     const fetchMock = stubApi();
     fake.zoom = 12;
     render(<FranceMap />);
@@ -155,18 +154,15 @@ describe('FranceMap panel', () => {
     emit('idle');
     const map = within(screen.getByRole('region', { name: 'Carte de France' }));
     expect(map.getByText('Centre Ancien').textContent).toBe('Centre Ancien');
-    const list = within(panel()).getByRole('navigation', {
-      name: 'Quartiers visibles',
-    });
-    await waitFor(() => {
-      expect(
-        within(list).getByRole('button').textContent.replace(/\s/g, ' '),
-      ).toBe('Centre Ancien, Balma · 953 bâtiments, Maison, 4 230 € le m²');
-    });
+    expect(
+      within(panel()).getByRole('heading', {
+        name: 'Choisissez un quartier sur la carte.',
+      }),
+    ).toBeDefined();
     emit('idle');
     expect(map.getByText('Centre Ancien')).toBeDefined();
-    expect(calls(fetchMock, '/neighbourhoods/310440103')).toBe(1);
-    expect(calls(fetchMock, '/neighbourhoods/310440103/prices')).toBe(1);
+    expect(calls(fetchMock, '/neighbourhoods/310440103')).toBe(0);
+    expect(calls(fetchMock, '/neighbourhoods/310440103/prices')).toBe(0);
   });
 
   it.each([true, false])(
@@ -181,15 +177,13 @@ describe('FranceMap panel', () => {
         geometry: { type: 'Point', coordinates: [1.5, 43.6] },
       });
       emit('idle');
-      await waitFor(() =>
-        expect(calls(fetchMock, '/neighbourhoods/310440103/prices')).toBe(1),
-      );
-      if (!failed) await within(panel()).findByText(/953 bâtiments/);
       const map = within(
         screen.getByRole('region', { name: 'Carte de France' }),
       );
       expect(map.getByText('Centre Ancien')).toBeDefined();
       expect(map.queryByText(/€/)).toBeNull();
+      expect(calls(fetchMock, '/neighbourhoods/310440103')).toBe(0);
+      expect(calls(fetchMock, '/neighbourhoods/310440103/prices')).toBe(0);
     },
   );
 

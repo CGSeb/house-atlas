@@ -283,8 +283,11 @@ describe('FranceMap communes', () => {
     clickOn();
     expect(communePanel()).toBeNull();
     expect(urlParam('commune')).toBeNull();
+    emit('idle');
     expect(
-      screen.getByRole('navigation', { name: 'Quartiers visibles' }),
+      screen.getByText(
+        'Zoomez sur le territoire couvert pour voir les quartiers et les communes.',
+      ),
     ).toBeDefined();
   });
 });

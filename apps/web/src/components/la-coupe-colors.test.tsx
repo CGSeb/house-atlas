@@ -1,7 +1,6 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { TriangleAlert } from 'lucide-react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { VisibleCommune } from '@/lib/commune-map';
 import { Alert } from './alert';
 import { Button } from './button';
 import { CentreNeighbourhood } from './centre-neighbourhood';
@@ -12,7 +11,6 @@ import { HomeScene } from './home-scene';
 import { PageNotFound } from './page-not-found';
 import { AddressHeader } from './address-header';
 import { SheetUnavailable } from './sheet-page';
-import { VisibleCommunes } from './visible-communes';
 
 const LINK = 'text-foreground underline';
 
@@ -68,25 +66,6 @@ describe('the La coupe colors', () => {
     expect(
       screen.getByRole('link', { name: 'Ouvrir la fiche' }).className,
     ).toContain('border-foreground bg-foreground text-surface-raised');
-  });
-
-  it('writes the chosen commune in the accent color on the sunken surface', () => {
-    render(
-      <VisibleCommunes
-        communes={[
-          { code: '31044', name: 'Balma' },
-          { code: '31411', name: 'Pechbusque' },
-        ]}
-        selectedCode="31044"
-        onSelect={vi.fn<(commune: VisibleCommune) => void>()}
-      />,
-    );
-
-    const balma = screen.getByRole('button', { name: 'Balma' });
-    expect(balma.getAttribute('aria-current')).toBe('true');
-    expect(balma.className).toContain(
-      'aria-[current=true]:bg-surface-sunken aria-[current=true]:text-accent',
-    );
   });
 
   it('draws a bar with no color of its own in the text color', () => {

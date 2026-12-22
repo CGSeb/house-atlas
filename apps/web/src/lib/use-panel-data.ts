@@ -12,15 +12,18 @@ interface PanelView {
   centre: VisibleNeighbourhood | null | undefined;
   buildings: VisibleBuilding[];
   listOpen: boolean;
+  showPrices: boolean;
 }
 
 function neighbourhoodCodes({
   buildingsShown,
   neighbourhoods,
   centre,
+  showPrices,
 }: PanelView): string[] {
-  if (!buildingsShown) return neighbourhoods.map(({ code }) => code);
-  return centre === null || centre === undefined ? [] : [centre.code];
+  if (buildingsShown)
+    return centre === null || centre === undefined ? [] : [centre.code];
+  return showPrices ? neighbourhoods.map(({ code }) => code) : [];
 }
 
 export function usePanelData(view: PanelView) {
