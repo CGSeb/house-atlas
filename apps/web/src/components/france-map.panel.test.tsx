@@ -138,7 +138,7 @@ describe('FranceMap panel', () => {
     });
     emit('idle');
     const map = within(screen.getByRole('region', { name: 'Carte de France' }));
-    await map.findByText(/4\s230 €/);
+    await map.findByText('Centre Ancien');
     expect(map.getByText('Centre Ancien').style.top).toBe('97px');
   });
 
@@ -164,7 +164,7 @@ describe('FranceMap panel', () => {
       ).toBe('Centre Ancien, Balma · 953 bâtiments, Maison, 4 230 € le m²');
     });
     emit('idle');
-    expect(await map.findByText(/4\s230 €/)).toBeDefined();
+    expect(map.getByText('Centre Ancien')).toBeDefined();
     expect(calls(fetchMock, '/neighbourhoods/310440103')).toBe(1);
     expect(calls(fetchMock, '/neighbourhoods/310440103/prices')).toBe(1);
   });

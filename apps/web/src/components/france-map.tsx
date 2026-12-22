@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useRef } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -9,6 +9,7 @@ import { BuildingPanel } from '@/components/building-panel';
 import { CentreNeighbourhood } from '@/components/centre-neighbourhood';
 import { CommunePanel } from '@/components/commune-panel';
 import { MapFilters } from '@/components/map-filters';
+import { NeighbourhoodPriceToggle } from '@/components/neighbourhood-price-toggle';
 import { MapViews } from '@/components/map-views';
 import { changeView } from '@/lib/map-view';
 import { MapPanel } from '@/components/map-panel';
@@ -26,7 +27,9 @@ import {
   selectionKey,
   useMapLayers,
 } from '@/lib/use-map-layers';
+import type { NeighbourhoodSummary } from '@/lib/neighbourhood-summary';
 import { selectedCode } from '@/lib/use-neighbourhood-selection';
+import type { DataState } from '@/lib/use-neighbourhood-data';
 import { useBuildingsList, usePanelData } from '@/lib/use-panel-data';
 import { useNeighbourhoodLabels } from '@/lib/use-neighbourhood-labels';
 
@@ -87,7 +90,41 @@ function SelectedView({ map, canvas }: ViewProps) {
   );
 }
 
-function DefaultView({ map, canvas }: ViewProps) {
+type SummaryOf = (code: string) => DataState<NeighbourhoodSummary>;
+
+function NeighbourhoodListView({
+  map,
+  code,
+  summaryOf,
+}: {
+  map: MapLayers;
+  code: string | null;
+  summaryOf: SummaryOf;
+}) {
+  const { communes, neighbourhoods } = map;
+  return (
+    <>
+      <VisibleCommunes
+        communes={communes.visible}
+        selectedCode={selectedCommuneCode(communes.selection)}
+        onSelect={communes.pick}
+      />
+      <VisibleNeighbourhoods
+        neighbourhoods={neighbourhoods.visible}
+        selectedCode={code}
+        onSelect={neighbourhoods.pick}
+        summaryOf={summaryOf}
+        communesListed={communes.visible.length > 0}
+      />
+    </>
+  );
+}
+
+function DefaultView({
+  map,
+  canvas,
+  showPrices,
+}: ViewProps & { showPrices: boolean }) {
   const { neighbourhoods, selection, filters } = map;
   const list = useBuildingsList(map.visible);
   const data = usePanelData({
@@ -98,26 +135,17 @@ function DefaultView({ map, canvas }: ViewProps) {
     listOpen: list.open,
   });
   const code = selectedCode(neighbourhoods.selection);
-  useNeighbourhoodLabels(map.mapRef, neighbourhoods, code, data.summaryOf);
-  if (!filters.buildingsShown) {
-    const { communes } = map;
+  useNeighbourhoodLabels({
+    ref: map.mapRef,
+    view: neighbourhoods,
+    selected: code,
+    summaryOf: data.summaryOf,
+    showPrices,
+  });
+  if (!filters.buildingsShown)
     return (
-      <>
-        <VisibleCommunes
-          communes={communes.visible}
-          selectedCode={selectedCommuneCode(communes.selection)}
-          onSelect={communes.pick}
-        />
-        <VisibleNeighbourhoods
-          neighbourhoods={neighbourhoods.visible}
-          selectedCode={code}
-          onSelect={neighbourhoods.pick}
-          summaryOf={data.summaryOf}
-          communesListed={communes.visible.length > 0}
-        />
-      </>
+      <NeighbourhoodListView map={map} code={code} summaryOf={data.summaryOf} />
     );
-  }
   const { centre } = neighbourhoods;
   return (
     <>
@@ -146,6 +174,30 @@ function DefaultView({ map, canvas }: ViewProps) {
   );
 }
 
+function MapControls({
+  map,
+  showPrices,
+  onShowPrices,
+}: {
+  map: MapLayers;
+  showPrices: boolean;
+  onShowPrices: (checked: boolean) => void;
+}) {
+  if (map.threeD.slot === null) return null;
+  return createPortal(
+    <>
+      <ThreeDButton pressed={map.threeD.threeD} onToggle={map.threeD.toggle} />
+      {map.filters.view === 'neighbourhoods' ? (
+        <NeighbourhoodPriceToggle
+          checked={showPrices}
+          onChange={onShowPrices}
+        />
+      ) : null}
+    </>,
+    map.threeD.slot,
+  );
+}
+
 interface FranceMapProps {
   banner?: ReactNode;
 }
@@ -156,6 +208,7 @@ export function FranceMap({ banner }: FranceMapProps) {
   const map = useMapLayers(container);
   const { search, mapRef } = map;
   const canvas = (): HTMLElement | undefined => mapRef.current?.getCanvas();
+  const [showPrices, setShowPrices] = useState(false);
   const key = selectionKey(map);
 
   // MapLibre forces `position: relative` on its container, so the full-frame
@@ -183,25 +236,22 @@ export function FranceMap({ banner }: FranceMapProps) {
               aria-busy={map.busy}
             />
           </div>
-          {map.threeD.slot === null
-            ? null
-            : createPortal(
-                <ThreeDButton
-                  pressed={map.threeD.threeD}
-                  onToggle={map.threeD.toggle}
-                />,
-                map.threeD.slot,
-              )}
+          <MapControls
+            map={map}
+            showPrices={showPrices}
+            onShowPrices={setShowPrices}
+          />
           <MapFilters
             filters={map.filters.filters}
             onChange={map.filters.setFilters}
             view={map.filters.view}
+            showPrices={showPrices}
             area={area}
           />
         </div>
         <MapPanel selectionKey={key}>
           <div hidden={key !== null}>
-            <DefaultView map={map} canvas={canvas} />
+            <DefaultView map={map} canvas={canvas} showPrices={showPrices} />
           </div>
           <SelectedView map={map} canvas={canvas} />
         </MapPanel>

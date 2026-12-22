@@ -28,9 +28,7 @@ describe('Map views', () => {
     fake.zoom = 12;
     emit('zoomend');
     expect(
-      screen.getByText(
-        "Sur chaque morceau, le prix médian d'une maison au m².",
-      ),
+      screen.getByText('Cliquez sur un quartier pour le découvrir.'),
     ).toBeDefined();
     expect(screen.queryByText(hint)).toBeNull();
     fake.zoom = 14;

@@ -24,6 +24,7 @@ function labelButton(
   item: VisibleNeighbourhood,
   summary: DataState<NeighbourhoodSummary>,
   select: View['select'],
+  showPrices: boolean,
 ) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -35,7 +36,9 @@ function labelButton(
     '0 0 2px var(--line-text), 0 0 4px var(--line-text)';
   button.onclick = () => select(item.code);
   const price =
-    summary.status === 'ready' ? priceOf(summary.data.prices, 'house') : null;
+    showPrices && summary.status === 'ready'
+      ? priceOf(summary.data.prices, 'house')
+      : null;
   if (price !== null) {
     const line = document.createElement('span');
     line.className = 'block font-extrabold tabular-nums';
@@ -132,12 +135,21 @@ function place(
   }
 }
 
-export function useNeighbourhoodLabels(
-  ref: RefObject<MapLibreMap | null>,
-  view: View,
-  selected: string | null,
-  summaryOf: SummaryOf,
-) {
+interface Labels {
+  ref: RefObject<MapLibreMap | null>;
+  view: View;
+  selected: string | null;
+  summaryOf: SummaryOf;
+  showPrices: boolean;
+}
+
+export function useNeighbourhoodLabels({
+  ref,
+  view,
+  selected,
+  summaryOf,
+  showPrices,
+}: Labels) {
   const { visible, select } = view;
   useEffect(() => {
     const map = ref.current;
@@ -147,7 +159,12 @@ export function useNeighbourhoodLabels(
       (a, b) => Number(b.code === selected) - Number(a.code === selected),
     );
     for (const item of ordered) {
-      const button = labelButton(item, summaryOf(item.code), select);
+      const button = labelButton(
+        item,
+        summaryOf(item.code),
+        select,
+        showPrices,
+      );
       buttons.set(item.code, button);
       map.getContainer().append(button);
     }
@@ -160,5 +177,5 @@ export function useNeighbourhoodLabels(
       map.off('idle', update);
       for (const button of buttons.values()) button.remove();
     };
-  }, [ref, visible, select, selected, summaryOf]);
+  }, [ref, visible, select, selected, summaryOf, showPrices]);
 }
