@@ -15,6 +15,7 @@ const FLOREAL_POSITION = '#18/43.614343/1.495622';
 const FLOREAL_VIEW = `/carte${FLOREAL_POSITION}`;
 const FLOREAL_FLAT_VIEW = `${FLOREAL_VIEW}/0/0`;
 const FLOREAL = { lon: 1.495622, lat: 43.614343 };
+const FLOREAL_SAMPLE = { lon: 1.495622 - 0.000107, lat: 43.614343 - 0.0000253 };
 const NEIGHBOUR_WITHOUT_DIAGNOSIS = { lon: 1.495747, lat: 43.6142 };
 const OUTSIDE_ANY_BUILDING = { lon: 1.495782, lat: 43.614103 };
 const FLOREAL_ENTRY = '14 Rue Floréal, 31130 Balma, étiquette énergie D';
@@ -195,7 +196,7 @@ function expectBlend(
 test('Couleur des bâtiments', async ({ page }) => {
   await page.goto(FLOREAL_FLAT_VIEW);
   await waitForMapIdle(page);
-  expectBlend(await colorAt(page, FLOREAL), [0xf1, 0xe2, 0x83]);
+  expectBlend(await colorAt(page, FLOREAL_SAMPLE), [0xf1, 0xe2, 0x83]);
   expectBlend(
     await colorAt(page, NEIGHBOUR_WITHOUT_DIAGNOSIS),
     [0xfb, 0xf7, 0xef],
