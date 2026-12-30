@@ -12,9 +12,6 @@ export const fake = {
   zoom: 16,
   loaded: true,
   pitch: 0,
-  bearing: 0,
-  fov: 36.86989764584402,
-  size: { width: 0, height: 0 },
   eases: [] as unknown[],
   paints: [] as unknown[],
   filters: [] as unknown[],
@@ -67,9 +64,6 @@ export function resetFake(): void {
   fake.zoom = 16;
   fake.loaded = true;
   fake.pitch = 0;
-  fake.bearing = 0;
-  fake.fov = 36.86989764584402;
-  fake.size = { width: 0, height: 0 };
   fake.creationError = null;
   fake.canvas = document.createElement('canvas');
   for (const list of [
@@ -147,15 +141,6 @@ class FakeMap {
     fake.drawnStyles.push(drawnStyle(options));
     fake.hashes.push(window.location.hash);
     this.container = containerOf(options);
-    if (this.container !== null)
-      for (const [name, value] of Object.entries({
-        clientWidth: fake.size.width,
-        clientHeight: fake.size.height,
-      }))
-        Object.defineProperty(this.container, name, {
-          value,
-          configurable: true,
-        });
   }
   addControl(control: Control): void {
     const element = control.onAdd?.(this);
@@ -163,12 +148,6 @@ class FakeMap {
   }
   getPitch(): number {
     return fake.pitch;
-  }
-  getBearing(): number {
-    return fake.bearing;
-  }
-  getVerticalFieldOfView(): number {
-    return fake.fov;
   }
   setPitch(value: number): void {
     fake.pitch = value;

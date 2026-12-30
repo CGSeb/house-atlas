@@ -14,8 +14,8 @@ import { type MapFilters, layerFilter } from '@/lib/map-filters';
 
 const SOURCE_ID = 'buildings';
 const SOURCE_LAYER = 'building_map';
-export const BUILDINGS_LAYER_ID = 'buildings-fill';
-export const BUILDING_VOLUMES_LAYER_ID = 'buildings-volumes';
+const BUILDINGS_LAYER_ID = 'buildings-fill';
+const BUILDING_VOLUMES_LAYER_ID = 'buildings-volumes';
 const BUILDING_ROOFS_LAYER_ID = 'buildings-roofs';
 export const BUILDING_LAYER_IDS = [
   BUILDING_VOLUMES_LAYER_ID,
@@ -67,7 +67,7 @@ const RENDER_HEIGHT: ExpressionSpecification = [
   0,
 ];
 
-export function isThreeD(map: MapLibreMap): boolean {
+function isThreeD(map: MapLibreMap): boolean {
   return Math.round(map.getPitch()) >= 1;
 }
 

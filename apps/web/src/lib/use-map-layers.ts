@@ -8,7 +8,6 @@ import {
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { type RefObject, useCallback, useEffect, useRef } from 'react';
 import { useSearchPrefill } from '@/lib/use-address-search-field';
-import { connectDpeLetters, type DpeLetters } from '@/lib/dpe-letters';
 import { useBuildingLayer } from '@/lib/use-building-layer';
 import { selectedRnbId } from '@/lib/use-building-selection';
 import {
@@ -102,11 +101,10 @@ export function useMapLayers(container: RefObject<HTMLElement | null>) {
   );
   const communeData = useCommuneData(selectedCommuneCode(communes.selection));
   const mapFilters = useMapFilters();
-  const { currentFilters, connect: connectFilters, filters } = mapFilters;
+  const { currentFilters, connect: connectFilters } = mapFilters;
   const selected = selectedRnbId(selection.selection);
   const buildings = useBuildingLayer(selected, selection.pick);
   const { connect: connectBuildings } = buildings;
-  const letters = useRef<DpeLetters | null>(null);
   const threeD = useThreeDView();
   const { connect: connectThreeD } = threeD;
 
@@ -115,7 +113,6 @@ export function useMapLayers(container: RefObject<HTMLElement | null>) {
       const { origin } = window.location;
       connectThreeD(map, openingHash);
       connectBuildings(map, { origin, filters: () => currentFilters.current });
-      letters.current = connectDpeLetters(map);
       connectFilters(map);
       connect(map, origin);
       connectCommunes(map);
@@ -129,7 +126,6 @@ export function useMapLayers(container: RefObject<HTMLElement | null>) {
       connectFilters,
     ],
   );
-  useEffect(() => letters.current?.refresh(), [filters]);
   const { mapRef, busy } = useFranceMap(container, connectLayers);
   return {
     search,
