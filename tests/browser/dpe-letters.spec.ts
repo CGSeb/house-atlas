@@ -154,3 +154,46 @@ test('Pendant un déplacement, les lettres se cachent puis reviennent', async ({
   await waitForMapIdle(page);
   await expect(letterOf(page, FLOREAL)).toBeVisible();
 });
+
+test('La vue 2D forcée garde la lettre sur l’emprise', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/carte#18/43.614343/1.495622/0/60');
+  await waitForMapIdle(page);
+  await expect(letterOf(page, FLOREAL)).toBeVisible();
+  await page.getByRole('button', { name: 'Forcer la vue 2D' }).click();
+  await waitForMapIdle(page);
+  await expect(letterOf(page, FLOREAL)).toBeVisible();
+  await expect(letterOf(page, FLOREAL)).toHaveText('D');
+});
+
+test('Le passage en 3D au zoom 16 porte la lettre sur le toit', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/carte#15/43.614343/1.495622');
+  await waitForMapIdle(page);
+  await page.locator('.maplibregl-ctrl-zoom-in').click();
+  await waitForMapIdle(page);
+  const parts = new URL(page.url()).hash.slice(1).split('/');
+  expect(parts[0]).toBe('16');
+  expect(parts[4]).toBe('60');
+  await expect(letters(page).first()).toBeVisible();
+});
+
+test('En 3D, la lettre du toit porte sur le bâtiment et le clic le sélectionne', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/carte#18/43.614343/1.495622/0/60');
+  await waitForMapIdle(page);
+  const letter = await letterOf(page, FLOREAL).boundingBox();
+  if (letter === null) throw new Error('the letter is not on the page');
+  await page.mouse.click(
+    letter.x + letter.width / 2,
+    letter.y + letter.height / 2,
+  );
+  const panel = page.getByRole('region', { name: 'Bâtiment sélectionné' });
+  await expect(
+    panel.getByRole('heading', { name: FLOREAL_ADDRESS }),
+  ).toBeVisible();
+});

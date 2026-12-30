@@ -151,7 +151,7 @@ export function screenProjector(
   return (longitude, latitude, altitude) => {
     const worldX = mercatorX(longitude) * worldSize;
     const worldY = mercatorY(latitude) * worldSize;
-    const worldZ = altitude * pixelsPerMeter;
+    const worldZ = altitude;
     const clipX =
       at(matrix, 0) * worldX +
       at(matrix, 4) * worldY +

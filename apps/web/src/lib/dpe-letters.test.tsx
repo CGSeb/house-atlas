@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { emit, fake, resetFake } from '../../test/maplibre-fake';
+import { DPE_LETTERS } from '@/lib/energy-labels';
 import { FranceMap } from '../components/france-map';
 
 vi.mock('maplibre-gl', () => import('../../test/maplibre-fake'));
@@ -39,10 +40,10 @@ function stubBuildingApi(): void {
   vi.stubGlobal('fetch', fetchMock);
 }
 
-function feature(energyLabel: string | null): unknown {
+function feature(energyLabel: string | null, rnbId = '1K3ZEF251TEQ'): unknown {
   return {
     properties: {
-      rnb_id: '1K3ZEF251TEQ',
+      rnb_id: rnbId,
       energy_label: energyLabel,
       render_height: 7.5,
     },
@@ -82,6 +83,19 @@ describe('DPE letters on the map', () => {
     render(<FranceMap />);
     emit('idle');
     expect(letters().map((button) => button.textContent)).toEqual(['D']);
+  });
+
+  it('shows every letter from A to G', () => {
+    stubBuildingApi();
+    fake.size = { width: 800, height: 600 };
+    fake.features = DPE_LETTERS.map((letter) =>
+      feature(letter, `RNB-${letter}`),
+    );
+    render(<FranceMap />);
+    emit('idle');
+    expect(letters().map((label) => label.textContent)).toEqual([
+      ...DPE_LETTERS,
+    ]);
   });
 
   it('shows no letter for a building without a label', () => {
