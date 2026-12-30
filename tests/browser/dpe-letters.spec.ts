@@ -1,24 +1,94 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { clickMap, mapRegion, waitForMapIdle } from './map.ts';
+import {
+  clickMap,
+  colorAt,
+  mapRegion,
+  pointsOfColorIn,
+  waitForMapIdle,
+} from './map.ts';
 
-const FLOREAL = '1K3ZEF251TEQ';
-const SMALL_ROOF = '8DYQZQ2CAMVA';
+const FLOREAL_SAMPLE = { lon: 1.495622 - 0.000107, lat: 43.614343 - 0.0000253 };
+const NEIGHBOUR_WITHOUT_DIAGNOSIS = { lon: 1.495747, lat: 43.6142 };
+const FLOREAL = { lon: 1.495622, lat: 43.614343 };
+const FLOREAL_FLAT_VIEW = '/carte#18/43.614343/1.495622/0/0';
+const FLOREAL_TILTED_VIEW = '/carte#18/43.614343/1.495622/0/60';
 const FLAT_TILTED_VIEW = '/carte#18/43.615629/1.502422/0/60';
-const FLOREAL_VIEW = '/carte#18/43.614343/1.495622/0/0';
 const FLOREAL_ADDRESS = '14 Rue Floréal (+3 adresses)';
+const BASE_MAP_UNDER_FLOREAL = [195, 165, 190] as const;
+const COLOR_GAP = 12;
+const D_ROOF = '#f8e992';
+const ROOF_TOLERANCE = 6;
 
 function letters(page: Page): Locator {
   return mapRegion(page).locator('span[data-rnb-id]');
 }
 
-function letterOf(page: Page, rnbId: string): Locator {
-  return mapRegion(page).locator(`span[data-rnb-id="${rnbId}"]`);
+async function regionBox(page: Page) {
+  const box = await mapRegion(page).boundingBox();
+  if (box === null) throw new Error('the map is not on the page');
+  return box;
+}
+
+async function screenshotOfMap(page: Page): Promise<Buffer> {
+  const box = await regionBox(page);
+  return page.screenshot({
+    clip: { x: box.x, y: box.y, width: box.width, height: box.height },
+  });
+}
+
+async function countGreenPixels(page: Page): Promise<number> {
+  const png = await screenshotOfMap(page);
+  return page.evaluate(async (base64) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${base64}`;
+    await image.decode();
+    const canvas = new OffscreenCanvas(image.width, image.height);
+    const context = canvas.getContext('2d');
+    context?.drawImage(image, 0, 0);
+    const data = context?.getImageData(0, 0, image.width, image.height).data;
+    if (data === undefined) return 0;
+    let count = 0;
+    for (let index = 0; index < data.length; index += 4) {
+      const red = data[index] ?? 0;
+      const green = data[index + 1] ?? 0;
+      const blue = data[index + 2] ?? 0;
+      if (green > red + 30 && green > blue + 30) count += 1;
+    }
+    return count;
+  }, png.toString('base64'));
+}
+
+async function countOfColor(
+  page: Page,
+  hex: string,
+  tolerance: number,
+): Promise<number> {
+  const box = await regionBox(page);
+  return (
+    await pointsOfColorIn(page, hex, tolerance, {
+      x: box.x,
+      y: box.y,
+      width: box.width,
+      height: box.height,
+    })
+  ).length;
+}
+
+function expectBlend(
+  actual: readonly number[],
+  building: readonly [number, number, number],
+): void {
+  building.forEach((value, channel) => {
+    const base = BASE_MAP_UNDER_FLOREAL[channel] ?? 0;
+    expect(
+      Math.abs((actual[channel] ?? 0) - (value * 0.8 + base * 0.2)),
+    ).toBeLessThanOrEqual(COLOR_GAP);
+  });
 }
 
 async function rotateHorizontally(page: Page, distance: number): Promise<void> {
-  const box = await mapRegion(page).boundingBox();
-  if (box === null) throw new Error('the map is not on the page');
+  const box = await regionBox(page);
   const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   await page.mouse.move(centre.x, centre.y);
   await page.mouse.down({ button: 'right' });
@@ -27,104 +97,108 @@ async function rotateHorizontally(page: Page, distance: number): Promise<void> {
   await waitForMapIdle(page);
 }
 
-async function canvasPoint(page: Page): Promise<{ x: number; y: number }> {
-  const box = await mapRegion(page).boundingBox();
-  if (box === null) throw new Error('the map is not on the page');
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-}
-
-test('Sous le zoom 14, aucune lettre du DPE ne porte', async ({ page }) => {
+test('Aucune lettre du DPE ne porte, à plat, en 3D ni en 2D forcée, sur large et étroit écran', async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/carte#13/43.614343/1.495622/0/0');
+  for (const [width, height] of [
+    [1280, 800],
+    [390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    for (const view of [
+      '/carte#13/43.614343/1.495622/0/0',
+      FLOREAL_FLAT_VIEW,
+      FLOREAL_TILTED_VIEW,
+    ]) {
+      await page.goto(view);
+      await waitForMapIdle(page);
+      await expect(letters(page)).toHaveCount(0);
+    }
+    await page.getByRole('button', { name: 'Forcer la vue 2D' }).click();
+    await waitForMapIdle(page);
+    await expect(letters(page)).toHaveCount(0);
+  }
+});
+
+test('Le bâtiment reste dessiné et coloré par sa lettre, sans lettre', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(FLOREAL_FLAT_VIEW);
   await waitForMapIdle(page);
   await expect(letters(page)).toHaveCount(0);
-});
-
-test('À plat, à partir du zoom 14, la lettre du DPE porte sur le bâtiment', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(FLOREAL_VIEW);
-  await waitForMapIdle(page);
-  await expect(letterOf(page, FLOREAL)).toBeVisible();
-  await expect(letterOf(page, FLOREAL)).toHaveText('D');
-  await expect(letters(page).first()).toBeVisible();
-});
-
-test('Un toit trop petit pour la lettre n’en porte pas, zoomé il la porte', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/carte#14/43.612702/1.493368/0/0');
-  await waitForMapIdle(page);
-  await expect(letterOf(page, SMALL_ROOF)).toHaveCount(0);
-  for (let i = 0; i < 4; i += 1) {
-    await page.locator('.maplibregl-ctrl-zoom-in').click();
-  }
-  await waitForMapIdle(page);
-  await expect(letterOf(page, SMALL_ROOF)).toBeVisible();
-  await expect(letterOf(page, SMALL_ROOF)).toHaveText('D');
-});
-
-test('Cliquer sur la lettre sélectionne le même bâtiment que son toit', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(FLOREAL_VIEW);
-  await waitForMapIdle(page);
-  const panel = page.getByRole('region', { name: 'Bâtiment sélectionné' });
-  const letter = await letterOf(page, FLOREAL).boundingBox();
-  if (letter === null) throw new Error('the letter is not on the page');
-  await page.mouse.click(
-    letter.x + letter.width / 2,
-    letter.y + letter.height / 2,
+  expectBlend(await colorAt(page, FLOREAL_SAMPLE), [0xf1, 0xe2, 0x83]);
+  expectBlend(
+    await colorAt(page, NEIGHBOUR_WITHOUT_DIAGNOSIS),
+    [0xfb, 0xf7, 0xef],
   );
+  await page.goto(FLOREAL_TILTED_VIEW);
+  await waitForMapIdle(page);
+  await expect(letters(page)).toHaveCount(0);
+  expect(await countOfColor(page, D_ROOF, ROOF_TOLERANCE)).toBeGreaterThan(0);
+});
+
+test('Cliquer sur le toit ou l’emprise sélectionne le bâtiment, dont la classe se lit dans le panneau', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(FLOREAL_FLAT_VIEW);
+  await waitForMapIdle(page);
+  await clickMap(page, FLOREAL);
+  const panel = page.getByRole('region', { name: 'Bâtiment sélectionné' });
   await expect(
     panel.getByRole('heading', { name: FLOREAL_ADDRESS }),
   ).toBeVisible();
+  await expect(panel).toContainText('Étiquette D');
   await panel.getByRole('button', { name: 'Fermer' }).click();
   await expect(panel).toBeHidden();
-  await clickMap(page, { lon: 1.495622, lat: 43.614343 });
+  await page.goto(FLOREAL_TILTED_VIEW);
+  await waitForMapIdle(page);
+  const box = await regionBox(page);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(
     panel.getByRole('heading', { name: FLOREAL_ADDRESS }),
   ).toBeVisible();
 });
 
-test('Le filtre DPE masque puis rend la lettre du bâtiment', async ({
+test('Le filtre D masqué puis rendu ne fait jamais apparaître de lettre', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/carte?dpe=A,B,C,E,F,G,aucun#18/43.614343/1.495622/0/0');
+  await page.goto('/carte?dpe=A,B,C,E,F,G,aucun#18/43.614343/1.495622/0/60');
   await waitForMapIdle(page);
-  await expect(letterOf(page, FLOREAL)).toHaveCount(0);
+  await expect(letters(page)).toHaveCount(0);
+  expect(await countOfColor(page, D_ROOF, ROOF_TOLERANCE)).toBe(0);
   const d = page
     .getByRole('group', { name: 'Étiquette énergie' })
     .getByRole('button', { name: 'D', exact: true });
   await d.click();
-  await expect(d).toHaveAttribute('aria-pressed', 'true');
-  await expect(letterOf(page, FLOREAL)).toBeVisible();
+  await waitForMapIdle(page);
+  await expect(letters(page)).toHaveCount(0);
+  expect(await countOfColor(page, D_ROOF, ROOF_TOLERANCE)).toBeGreaterThan(0);
 });
 
-test('En vue inclinée, un bâtiment sans hauteur exploitable porte sa lettre à plat', async ({
+test('Une emprise sans hauteur ne porte pas de lettre et reste dessinée', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(FLAT_TILTED_VIEW);
   await waitForMapIdle(page);
-  await expect(letterOf(page, 'QGFRJZV975RV')).toBeVisible();
-  await expect(letterOf(page, 'QGFRJZV975RV')).toHaveText('A');
+  await expect(letters(page)).toHaveCount(0);
+  expect(await countGreenPixels(page)).toBeGreaterThan(0);
 });
 
-test('Rotation, zoom puis écran étroit gardent la lettre du bâtiment', async ({
+test('Rotation, zoom et déplacement ne font jamais apparaître de lettre', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/carte#18/43.614343/1.495622/0/60');
+  await page.goto(FLOREAL_TILTED_VIEW);
   await waitForMapIdle(page);
   await rotateHorizontally(page, 200);
   const bearing = new URL(page.url()).hash.split('/')[3];
   expect(bearing).not.toBe('0');
+  await expect(letters(page)).toHaveCount(0);
   for (let i = 0; i < 2; i += 1) {
     await page.locator('.maplibregl-ctrl-zoom-in').click();
     await waitForMapIdle(page);
@@ -133,67 +207,14 @@ test('Rotation, zoom puis écran étroit gardent la lettre du bâtiment', async 
     await page.locator('.maplibregl-ctrl-zoom-out').click();
     await waitForMapIdle(page);
   }
-  await expect(letterOf(page, FLOREAL)).toBeVisible();
-  await page.setViewportSize({ width: 390, height: 844 });
-  await waitForMapIdle(page);
-  await expect(letterOf(page, FLOREAL)).toBeVisible();
-});
-
-test('Pendant un déplacement, les lettres se cachent puis reviennent', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(FLOREAL_VIEW);
-  await waitForMapIdle(page);
-  const start = await canvasPoint(page);
-  await page.mouse.move(start.x, start.y);
+  await expect(letters(page)).toHaveCount(0);
+  const box = await regionBox(page);
+  const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await page.mouse.move(centre.x, centre.y);
   await page.mouse.down();
-  await page.mouse.move(start.x + 60, start.y + 40);
-  await expect(letterOf(page, FLOREAL)).toBeHidden();
+  await page.mouse.move(centre.x + 60, centre.y + 40);
+  await expect(letters(page)).toHaveCount(0);
   await page.mouse.up();
   await waitForMapIdle(page);
-  await expect(letterOf(page, FLOREAL)).toBeVisible();
-});
-
-test('La vue 2D forcée garde la lettre sur l’emprise', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/carte#18/43.614343/1.495622/0/60');
-  await waitForMapIdle(page);
-  await expect(letterOf(page, FLOREAL)).toBeVisible();
-  await page.getByRole('button', { name: 'Forcer la vue 2D' }).click();
-  await waitForMapIdle(page);
-  await expect(letterOf(page, FLOREAL)).toBeVisible();
-  await expect(letterOf(page, FLOREAL)).toHaveText('D');
-});
-
-test('Le passage en 3D au zoom 16 porte la lettre sur le toit', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/carte#15/43.614343/1.495622');
-  await waitForMapIdle(page);
-  await page.locator('.maplibregl-ctrl-zoom-in').click();
-  await waitForMapIdle(page);
-  const parts = new URL(page.url()).hash.slice(1).split('/');
-  expect(parts[0]).toBe('16');
-  expect(parts[4]).toBe('60');
-  await expect(letters(page).first()).toBeVisible();
-});
-
-test('En 3D, la lettre du toit porte sur le bâtiment et le clic le sélectionne', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/carte#18/43.614343/1.495622/0/60');
-  await waitForMapIdle(page);
-  const letter = await letterOf(page, FLOREAL).boundingBox();
-  if (letter === null) throw new Error('the letter is not on the page');
-  await page.mouse.click(
-    letter.x + letter.width / 2,
-    letter.y + letter.height / 2,
-  );
-  const panel = page.getByRole('region', { name: 'Bâtiment sélectionné' });
-  await expect(
-    panel.getByRole('heading', { name: FLOREAL_ADDRESS }),
-  ).toBeVisible();
+  await expect(letters(page)).toHaveCount(0);
 });
