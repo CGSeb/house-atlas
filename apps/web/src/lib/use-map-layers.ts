@@ -8,6 +8,7 @@ import {
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { type RefObject, useCallback, useEffect, useRef } from 'react';
 import { useSearchPrefill } from '@/lib/use-address-search-field';
+import { connectDpeLetters, type DpeLetters } from '@/lib/dpe-letters';
 import { useBuildingLayer } from '@/lib/use-building-layer';
 import { selectedRnbId } from '@/lib/use-building-selection';
 import {
@@ -79,6 +80,16 @@ function useCommuneData(code: string | null) {
   };
 }
 
+function useNeighbourhoodFigures(code: string | null) {
+  const prices = useNeighbourhoodData(
+    code,
+    'prices',
+    NeighbourhoodPricesSchema,
+  );
+  const rents = useNeighbourhoodData(code, 'rents', NeighbourhoodRentsSchema);
+  return { prices, rents };
+}
+
 export function useMapLayers(container: RefObject<HTMLElement | null>) {
   const search = useSearchPrefill();
   const { selection, neighbourhoods, communes } = useSelections(
@@ -86,19 +97,16 @@ export function useMapLayers(container: RefObject<HTMLElement | null>) {
   );
   const { connect } = neighbourhoods;
   const { connect: connectCommunes } = communes;
-  const code = selectedCode(neighbourhoods.selection);
-  const prices = useNeighbourhoodData(
-    code,
-    'prices',
-    NeighbourhoodPricesSchema,
+  const { prices, rents } = useNeighbourhoodFigures(
+    selectedCode(neighbourhoods.selection),
   );
-  const rents = useNeighbourhoodData(code, 'rents', NeighbourhoodRentsSchema);
   const communeData = useCommuneData(selectedCommuneCode(communes.selection));
-  const filters = useMapFilters();
-  const { currentFilters, connect: connectFilters } = filters;
+  const mapFilters = useMapFilters();
+  const { currentFilters, connect: connectFilters, filters } = mapFilters;
   const selected = selectedRnbId(selection.selection);
   const buildings = useBuildingLayer(selected, selection.pick);
   const { connect: connectBuildings } = buildings;
+  const letters = useRef<DpeLetters | null>(null);
   const threeD = useThreeDView();
   const { connect: connectThreeD } = threeD;
 
@@ -107,6 +115,7 @@ export function useMapLayers(container: RefObject<HTMLElement | null>) {
       const { origin } = window.location;
       connectThreeD(map, openingHash);
       connectBuildings(map, { origin, filters: () => currentFilters.current });
+      letters.current = connectDpeLetters(map);
       connectFilters(map);
       connect(map, origin);
       connectCommunes(map);
@@ -120,6 +129,7 @@ export function useMapLayers(container: RefObject<HTMLElement | null>) {
       connectFilters,
     ],
   );
+  useEffect(() => letters.current?.refresh(), [filters]);
   const { mapRef, busy } = useFranceMap(container, connectLayers);
   return {
     search,
@@ -130,7 +140,7 @@ export function useMapLayers(container: RefObject<HTMLElement | null>) {
     prices,
     rents,
     communeData,
-    filters,
+    filters: mapFilters,
     visible: buildings.visible,
     threeD,
     mapRef,
