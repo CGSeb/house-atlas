@@ -63,9 +63,11 @@ export async function startTileServer(state: RunState): Promise<number> {
       `127.0.0.1:${candidate}:${CONTAINER_PORT}`,
       '--env',
       'DATABASE_URL',
+      '--volume',
+      `${join(ROOT, 'docker/martin.yaml')}:/martin.yaml:ro`,
       image,
-      '--listen-addresses',
-      `0.0.0.0:${CONTAINER_PORT}`,
+      '--config',
+      '/martin.yaml',
     ],
   });
   if (published.result.status !== 0) {
