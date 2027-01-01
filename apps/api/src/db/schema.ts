@@ -10,6 +10,7 @@ import {
   primaryKey,
   text,
 } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
 
 export {
   buildingCharacteristics,
@@ -86,7 +87,15 @@ export const building = pgTable(
     geom: point().notNull(),
     footprint: anyGeometry(),
   },
-  (table) => [index('building_geom_idx').using('gist', table.geom)],
+  (table) => [
+    index('building_geom_idx').using('gist', table.geom),
+    index('building_footprint_surface_idx')
+      .using(
+        'gist',
+        sql`(ST_Multi(ST_CollectionExtract(${table.footprint}, 3))::geometry(MultiPolygon, 4326))`,
+      )
+      .where(sql`ST_Dimension(${table.footprint}) = 2`),
+  ],
 );
 
 export const buildingAddress = pgTable(

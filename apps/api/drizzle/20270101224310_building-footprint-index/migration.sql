@@ -1,0 +1,1 @@
+CREATE INDEX "building_footprint_surface_idx" ON "building" USING gist ((ST_Multi(ST_CollectionExtract("footprint", 3))::geometry(MultiPolygon, 4326))) WHERE ST_Dimension("footprint") = 2;
