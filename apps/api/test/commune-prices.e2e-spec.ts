@@ -66,6 +66,16 @@ const apartments = [
   sale('2025-04-01', 200_000, { ...apartment, geom: null, parcelId: PARCEL }),
   sale('2025-05-01', 200_000, { ...apartment, geom: null }),
   sale('2025-05-01', 200_000, { ...apartment, geom: OUTSIDE }),
+  sale('2025-06-01', 150_000, {
+    ...apartment,
+    geom: OUTSIDE,
+    parcelId: PARCEL,
+  }),
+  sale('2025-06-01', 150_000, {
+    ...apartment,
+    geom: null,
+    parcelId: '31044000ZZ9999',
+  }),
 ];
 
 describe('GET /communes/:code/prices (e2e, real PostGIS)', () => {
@@ -149,6 +159,15 @@ describe('GET /communes/:code/prices (e2e, real PostGIS)', () => {
   });
 
   it('counts the apartments located by position or parcel, not those without either', async () => {
+    const prices = await pricesOf('31044');
+
+    expect(prices.propertyTypes[1]).toMatchObject({
+      propertyType: 'apartment',
+      price: { medianPricePerSqm: 3600, sales: 9 },
+    });
+  });
+
+  it('never falls back to the parcel of a sale that has a point, nor counts a parcel that does not exist', async () => {
     const prices = await pricesOf('31044');
 
     expect(prices.propertyTypes[1]).toMatchObject({
