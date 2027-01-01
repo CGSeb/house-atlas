@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 import { withDuckDb } from './duckdb.ts';
 import { frozenTable, streamQuery } from './load.ts';
 
@@ -12,6 +13,8 @@ describe('frozenTable', () => {
   });
 });
 
+const Batch = z.array(z.record(z.string(), z.unknown()));
+
 function collectingClient(failAfter?: number) {
   const batches: Record<string, unknown>[][] = [];
   const query = vi.fn<(sql: string, values?: unknown[]) => Promise<unknown>>(
@@ -20,9 +23,7 @@ function collectingClient(failAfter?: number) {
         if (failAfter !== undefined && batches.length >= failAfter) {
           throw new Error('late write failure');
         }
-        batches.push(
-          JSON.parse(String(values?.[0])) as Record<string, unknown>[],
-        );
+        batches.push(Batch.parse(JSON.parse(String(values?.[0]))));
       }
       return { rows: [], rowCount: 0 };
     },
@@ -54,6 +55,7 @@ describe('streamQuery', () => {
     [500, [500]],
     [501, [500, 1]],
     [1234, [500, 500, 234]],
+    [5000, Array<number>(10).fill(500)],
   ])('sends %i rows as batches of at most 500', async (rows, sizes) => {
     const path = await writeParquet(directory, rows);
     const client = collectingClient();
