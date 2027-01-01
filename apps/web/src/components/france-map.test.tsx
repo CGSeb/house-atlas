@@ -278,12 +278,12 @@ describe('FranceMap', () => {
     ).getByRole('button', { name: 'D' });
     const filtersBefore = fake.filters.length;
     fireEvent.click(d);
-    expect(d.getAttribute('aria-pressed')).toBe('false');
-    expect(window.location.search).toBe('?dpe=A,B,C,E,F,G,aucun');
+    expect(d.getAttribute('aria-pressed')).toBe('true');
+    expect(window.location.search).toBe('?dpe=D');
     expect(window.location.hash).toBe('#17/43.6/1.49/0/0');
     expect(fake.filters.slice(filtersBefore)).toContainEqual({
       id: 'buildings-fill',
-      filter: layerFilter(readFilters('?dpe=A,B,C,E,F,G,aucun')),
+      filter: layerFilter(readFilters('?dpe=D')),
     });
     fireEvent.click(screen.getByRole('button', { name: 'Filtres' }));
     fireEvent.click(screen.getByRole('button', { name: 'Tout afficher' }));

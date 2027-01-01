@@ -118,6 +118,15 @@ export function toggleFilter(
   };
 }
 
+export function nextLabels(filters: MapFilters, value: string): MapFilters {
+  const values = allValues('labels');
+  if (filters.labels.length === values.length)
+    return { ...filters, labels: [value] };
+  if (filters.labels.length === 1 && filters.labels[0] === value)
+    return { ...filters, labels: values };
+  return toggleFilter(filters, 'labels', value);
+}
+
 function periodOfYear(): ExpressionSpecification {
   const [first, ...later] = PERIODS;
   return [

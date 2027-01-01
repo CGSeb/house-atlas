@@ -38,23 +38,71 @@ describe('MapFilters', () => {
     expect(toggle('Sans DPE publié').style.backgroundColor).not.toBe('');
   });
 
-  it('switches a label off with its button', () => {
+  it('isolates the clicked label when every label is selected', () => {
     const onChange = vi.fn<(filters: typeof NO_FILTER) => void>();
     const { rerender } = render(
       <MapFilters filters={NO_FILTER} onChange={onChange} />,
     );
     fireEvent.click(toggle('D'));
-    expect(onChange).toHaveBeenLastCalledWith({
-      ...NO_FILTER,
-      labels: ['A', 'B', 'C', 'E', 'F', 'G', 'aucun'],
-    });
+    expect(onChange).toHaveBeenLastCalledWith({ ...NO_FILTER, labels: ['D'] });
     rerender(
       <MapFilters
         filters={onChange.mock.lastCall?.[0] ?? NO_FILTER}
         onChange={onChange}
       />,
     );
-    expect(toggle('D').getAttribute('aria-pressed')).toBe('false');
+    expect(toggle('D').getAttribute('aria-pressed')).toBe('true');
+    expect(toggle('A').getAttribute('aria-pressed')).toBe('false');
+    expect(toggle('Sans DPE publié').getAttribute('aria-pressed')).toBe(
+      'false',
+    );
+  });
+
+  it('adds an inactive label to a partial selection', () => {
+    const onChange = vi.fn<(filters: typeof NO_FILTER) => void>();
+    render(
+      <MapFilters
+        filters={{ ...NO_FILTER, labels: ['F'] }}
+        onChange={onChange}
+      />,
+    );
+    fireEvent.click(toggle('G'));
+    expect(onChange).toHaveBeenLastCalledWith({
+      ...NO_FILTER,
+      labels: ['F', 'G'],
+    });
+  });
+
+  it('removes an active label while another remains, and reactivates all eight from the sole one', () => {
+    const onChange = vi.fn<(filters: typeof NO_FILTER) => void>();
+    const { rerender } = render(
+      <MapFilters
+        filters={{ ...NO_FILTER, labels: ['F', 'G'] }}
+        onChange={onChange}
+      />,
+    );
+    fireEvent.click(toggle('F'));
+    expect(onChange.mock.lastCall?.[0].labels).toEqual(['G']);
+    rerender(
+      <MapFilters
+        filters={onChange.mock.lastCall?.[0] ?? NO_FILTER}
+        onChange={onChange}
+      />,
+    );
+    fireEvent.click(toggle('G'));
+    expect(onChange.mock.lastCall?.[0].labels).toEqual([...NO_FILTER.labels]);
+  });
+
+  it('keeps an empty label selection until the first click, which selects only it', () => {
+    const onChange = vi.fn<(filters: typeof NO_FILTER) => void>();
+    render(
+      <MapFilters filters={{ ...NO_FILTER, labels: [] }} onChange={onChange} />,
+    );
+    fireEvent.click(toggle('Sans DPE publié'));
+    expect(onChange).toHaveBeenLastCalledWith({
+      ...NO_FILTER,
+      labels: ['aucun'],
+    });
   });
 
   it('opens the construction periods from its Filtres button', () => {

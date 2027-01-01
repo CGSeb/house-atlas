@@ -128,7 +128,7 @@ describe('Map views', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'Avant 1949' }));
     fake.zoom = 12;
     emit('zoomend');
-    expect(screen.getByText('1 étiquette énergie masquée.')).toBeDefined();
+    expect(screen.getByText('7 étiquettes énergie masquées.')).toBeDefined();
     expect(
       screen.queryByRole('group', { name: 'Étiquette énergie' }),
     ).toBeNull();
@@ -137,7 +137,7 @@ describe('Map views', () => {
     fireEvent.click(screen.getByRole('button', { name: 'B' }));
     fake.zoom = 12;
     emit('zoomend');
-    expect(screen.getByText('2 étiquettes énergie masquées.')).toBeDefined();
+    expect(screen.getByText('6 étiquettes énergie masquées.')).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: 'Tout afficher' }));
     expect(screen.queryByText(/masquée/)).toBeNull();
     expect(window.location.search).toBe('');

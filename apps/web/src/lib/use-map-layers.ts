@@ -79,6 +79,16 @@ function useCommuneData(code: string | null) {
   };
 }
 
+function useNeighbourhoodFigures(code: string | null) {
+  const prices = useNeighbourhoodData(
+    code,
+    'prices',
+    NeighbourhoodPricesSchema,
+  );
+  const rents = useNeighbourhoodData(code, 'rents', NeighbourhoodRentsSchema);
+  return { prices, rents };
+}
+
 export function useMapLayers(container: RefObject<HTMLElement | null>) {
   const search = useSearchPrefill();
   const { selection, neighbourhoods, communes } = useSelections(
@@ -86,16 +96,12 @@ export function useMapLayers(container: RefObject<HTMLElement | null>) {
   );
   const { connect } = neighbourhoods;
   const { connect: connectCommunes } = communes;
-  const code = selectedCode(neighbourhoods.selection);
-  const prices = useNeighbourhoodData(
-    code,
-    'prices',
-    NeighbourhoodPricesSchema,
+  const { prices, rents } = useNeighbourhoodFigures(
+    selectedCode(neighbourhoods.selection),
   );
-  const rents = useNeighbourhoodData(code, 'rents', NeighbourhoodRentsSchema);
   const communeData = useCommuneData(selectedCommuneCode(communes.selection));
-  const filters = useMapFilters();
-  const { currentFilters, connect: connectFilters } = filters;
+  const mapFilters = useMapFilters();
+  const { currentFilters, connect: connectFilters } = mapFilters;
   const selected = selectedRnbId(selection.selection);
   const buildings = useBuildingLayer(selected, selection.pick);
   const { connect: connectBuildings } = buildings;
@@ -130,7 +136,7 @@ export function useMapLayers(container: RefObject<HTMLElement | null>) {
     prices,
     rents,
     communeData,
-    filters,
+    filters: mapFilters,
     visible: buildings.visible,
     threeD,
     mapRef,
