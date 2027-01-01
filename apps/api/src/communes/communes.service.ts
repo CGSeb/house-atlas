@@ -30,7 +30,7 @@ export class CommunesService {
       await Promise.all([
         this.nameOf(code),
         this.buildingsIn(code),
-        this.neighbourhoodsService.diagnosesIn(communeArea(code)),
+        this.neighbourhoodsService.diagnosesIn(communeArea(code), 'scan'),
         this.neighbourhoodsService.communeHousing(
           neighbourhoods.map((zone) => zone.code),
         ),

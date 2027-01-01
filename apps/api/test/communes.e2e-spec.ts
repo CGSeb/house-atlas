@@ -194,6 +194,21 @@ describe('GET /communes/:code (e2e, real PostGIS)', () => {
     expect(commune.buildings).toBe(1);
   });
 
+  it('reflects new rows on the first read after they are inserted, without any warm-up', async () => {
+    const before = await communeOf('31044');
+    expect(before.energyLabels.diagnoses).toBe(6);
+    const db = drizzle(database.url);
+    await db
+      .insert(energyDiagnosis)
+      .values([
+        diagnosis('2131E0000010A', 'A', 2024, { rnbId: 'ZONE00000001' }),
+      ]);
+    await db.$client.end();
+    const after = await communeOf('31044');
+    expect(after.energyLabels.diagnoses).toBe(7);
+    expect(countsOf(after.energyLabels.counts)[0]).toBe(2);
+  });
+
   it('gives no construction periods at the root of the response', async () => {
     const response = await get('/communes/31044');
     expect(response.statusCode).toBe(200);
