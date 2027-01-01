@@ -169,7 +169,9 @@ it('draws the known apartments and switches to apartment prices', async () => {
     screen.getByRole('tab', { name: 'L’immeuble', selected: true }),
   ).toBeDefined();
   expect(
-    screen.getByRole('tabpanel').querySelectorAll('[data-part=cell]'),
+    screen
+      .getByRole('tabpanel')
+      .querySelectorAll('[class~="min-[960px]:hidden"] [data-part=cell]'),
   ).toHaveLength(24);
   expect(panel.getByText(/^Sources : DPE – ADEME, BDNB/)).toBeDefined();
   choose('Le toit');
@@ -193,7 +195,9 @@ it.each([
   (dwellingCount, levelCount, cells) => {
     show(details({ dwellingCount, levelCount }, alsaceLorraine));
     expect(
-      screen.getByRole('tabpanel').querySelectorAll('[data-part=cell]'),
+      screen
+        .getByRole('tabpanel')
+        .querySelectorAll('[class~="min-[960px]:hidden"] [data-part=cell]'),
     ).toHaveLength(cells);
   },
 );
