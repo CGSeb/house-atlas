@@ -7,6 +7,7 @@ import { type TestDatabase, createTestDatabase } from './database.js';
 
 const ZONE = '310440103';
 const EMPTY_ZONE = '310440104';
+const OVERLAP_ZONE = '310440105';
 const square = (west: number, south: number, side = 0.1): string => {
   const [east, north] = [west + side, south + side];
   return `SRID=4326;MULTIPOLYGON(((${west} ${south}, ${east} ${south}, ${east} ${north}, ${west} ${north}, ${west} ${south})))`;
@@ -14,6 +15,7 @@ const square = (west: number, south: number, side = 0.1): string => {
 const INSIDE = 'SRID=4326;POINT(1.05 43.05)';
 const OUTSIDE = 'SRID=4326;POINT(2.05 44.05)';
 const PARCEL = '31044000AB0001';
+const OVERLAP_PARCEL = '31044000AB0002';
 
 type Sale = typeof propertySale.$inferInsert;
 let mutations = 0;
@@ -86,6 +88,11 @@ const apartments = [
   ...mutation('2025-04-01', 150_000, [{ ...apartment, geom: null }]),
   ...mutation('2025-04-01', null, [apartment]),
   ...mutation('2025-04-01', 150_000, [{ ...apartment, builtArea: null }]),
+  ...Array.from({ length: 5 }, () =>
+    mutation('2025-06-01', 150_000, [
+      { ...apartment, geom: null, parcelId: OVERLAP_PARCEL },
+    ]),
+  ).flat(),
 ];
 
 describe('GET /neighbourhoods/:code/prices (e2e, real PostGIS)', () => {
@@ -110,11 +117,23 @@ describe('GET /neighbourhoods/:code/prices (e2e, real PostGIS)', () => {
         kind: 'H',
         geom: square(3, 45),
       },
+      {
+        code: OVERLAP_ZONE,
+        communeCode: '31044',
+        name: 'Chevauche',
+        kind: 'H',
+        geom: square(1.06, 43),
+      },
     ]);
     await db.insert(parcel).values({
       id: PARCEL,
       communeCode: '31044',
       geom: square(1.01, 43.01, 0.01),
+    });
+    await db.insert(parcel).values({
+      id: OVERLAP_PARCEL,
+      communeCode: '31044',
+      geom: square(1.08, 43.05, 0.1),
     });
     await db.insert(propertySale).values([...houses, ...apartments]);
     await db.$client.end();
@@ -166,6 +185,21 @@ describe('GET /neighbourhoods/:code/prices (e2e, real PostGIS)', () => {
         year,
         price: null,
       })),
+    });
+  });
+
+  it('counts a parcel spanning two zones in the one zone that holds its surface point, once per distinct sale', async () => {
+    const prices = NeighbourhoodPricesSchema.parse(
+      (await get(OVERLAP_ZONE)).json(),
+    );
+
+    expect(prices.propertyTypes[1]).toEqual({
+      propertyType: 'apartment',
+      price: { medianPricePerSqm: 3000, sales: 5 },
+      years: [
+        ...[2021, 2022, 2023, 2024].map((year) => ({ year, price: null })),
+        { year: 2025, price: { medianPricePerSqm: 3000, sales: 5 } },
+      ],
     });
   });
 
