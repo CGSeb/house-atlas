@@ -86,6 +86,45 @@ describe('pilot territory (e2e, real PostGIS)', () => {
     });
   });
 
+  it('rolls the whole replacement back when a write fails late', async () => {
+    const manifest = readManifest();
+    const census = manifest.tables.find(
+      ({ table }) => table === 'housing_census',
+    );
+    const censusRows = () =>
+      withPostgres(testUrl, async (client) => {
+        const result = await client.query<{ rows: number }>(
+          'SELECT count(*)::int AS rows FROM housing_census',
+        );
+        return result.rows[0];
+      });
+    await withPostgres(testUrl, async (client) => {
+      await count(
+        client,
+        'DELETE FROM housing_census WHERE ctid = (SELECT ctid FROM housing_census LIMIT 1)',
+      );
+      await count(
+        client,
+        'ALTER TABLE address ADD CONSTRAINT late_failure CHECK (false) NOT VALID',
+      );
+    });
+    try {
+      await expect(load(testUrl)).rejects.toThrow('late_failure');
+      await expect(censusRows()).resolves.toEqual({
+        rows: (census?.rows ?? 0) - 1,
+      });
+    } finally {
+      await withPostgres(testUrl, async (client) => {
+        await count(client, 'ALTER TABLE address DROP CONSTRAINT late_failure');
+      });
+    }
+    const expected = Object.fromEntries(
+      manifest.tables.map(({ table, rows }) => [table, rows]),
+    );
+    await expect(load(testUrl)).resolves.toEqual(expected);
+    await expect(censusRows()).resolves.toEqual({ rows: census?.rows });
+  });
+
   it('stores corrected parcel identifiers and no sale address', async () => {
     await withPostgres(testUrl, async (client) => {
       const malformed = await count(
