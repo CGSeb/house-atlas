@@ -1,0 +1,50 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f54aae0a-1e2e-423d-8741-7e09099cc80e",
+  "prevIds": ["52fee40c-0e0f-471a-8a9f-73f59b7761cb"],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "building",
+        "building_footprint_surface_idx"
+      ],
+      "writes": [
+        "s|idx|public.building_footprint_surface_idx",
+        "n|idx|public.building_footprint_surface_idx",
+        "e|idx|public.building_footprint_surface_idx",
+        "n|rel|public.building_footprint_surface_idx"
+      ],
+      "reads": ["n|tbl|public.building", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "building",
+        "name": "building_footprint_surface_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "(ST_Multi(ST_CollectionExtract(\"footprint\", 3))::geometry(MultiPolygon, 4326))",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "ST_Dimension(\"footprint\") = 2",
+        "with": "",
+        "method": "gist",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}
