@@ -55,6 +55,7 @@
     "prettier": "^3.10.3",
     "turbo": "^2.11.17",
     "typescript": "catalog:",
+    "typescript-legacy": "npm:typescript@6.0.3",
     "vitest": "catalog:"
   },
   "packageManager": "pnpm@12.21.0"
