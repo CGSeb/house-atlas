@@ -43,6 +43,57 @@ function energyLabels(groups: DiagnosisGroup[]): Neighbourhood['energyLabels'] {
   return { diagnoses: countsTotal(counts), counts };
 }
 
+type DiagnosisAccess = 'index' | 'scan';
+
+const indexAccessGroups = (area: SQL): SQL =>
+  sql`
+    WITH zone AS MATERIALIZED (${area}),
+    addresses_in_zone AS MATERIALIZED (
+      SELECT a.id AS id
+      FROM zone z
+      JOIN ${address} a ON ST_Intersects(z.geom, a.geom)
+    ),
+    located AS (
+      SELECT e.energy_label
+      FROM zone z
+      JOIN ${building} b ON ST_Intersects(z.geom, b.geom)
+      JOIN ${energyDiagnosis} e ON e.rnb_id = b.rnb_id
+      UNION ALL
+      SELECT e.energy_label
+      FROM addresses_in_zone az
+      JOIN ${energyDiagnosis} e ON e.address_id = az.id
+      LEFT JOIN ${building} b ON b.rnb_id = e.rnb_id
+      WHERE b.rnb_id IS NULL
+    )
+    SELECT energy_label, count(*) AS diagnoses
+    FROM located
+    GROUP BY energy_label
+  `;
+
+const scanAccessGroups = (area: SQL): SQL =>
+  sql`
+    WITH zone AS MATERIALIZED (${area}),
+    addresses_in_zone AS MATERIALIZED (
+      SELECT a.id AS id
+      FROM zone z
+      JOIN ${address} a ON ST_Intersects(z.geom, a.geom)
+    ),
+    located AS (
+      SELECT e.energy_label
+      FROM ${energyDiagnosis} e
+      LEFT JOIN ${building} b ON b.rnb_id = e.rnb_id
+      LEFT JOIN addresses_in_zone az ON az.id = e.address_id
+      WHERE (
+        b.rnb_id IS NOT NULL
+        AND ST_Intersects((SELECT ST_Union(z.geom) FROM zone z), b.geom)
+      )
+         OR (az.id IS NOT NULL AND b.rnb_id IS NULL)
+    )
+    SELECT energy_label, count(*) AS diagnoses
+    FROM located
+    GROUP BY energy_label
+  `;
+
 const MEDIUM_HEAT_ISLAND = 6.5;
 const HIGH_HEAT_ISLAND = 7.5;
 
@@ -99,7 +150,7 @@ export class NeighbourhoodsService {
     return {
       ...fields,
       kind,
-      ...(await this.diagnosesIn(neighbourhoodArea(code))),
+      ...(await this.diagnosesIn(neighbourhoodArea(code), 'index')),
       heatIsland: heatIslandOf(heatIntensity),
       housing: await housingIn(this.db, [code], 'neighbourhood'),
       livingStandard: await zoneLivingStandard(
@@ -119,36 +170,24 @@ export class NeighbourhoodsService {
     return housingIn(this.db, codes, 'commune');
   }
 
-  async diagnosesIn(area: SQL): Promise<Pick<Neighbourhood, 'energyLabels'>> {
-    const groups = await this.diagnosisGroups(area);
+  async diagnosesIn(
+    area: SQL,
+    access: DiagnosisAccess,
+  ): Promise<Pick<Neighbourhood, 'energyLabels'>> {
+    const groups = await this.diagnosisGroups(area, access);
     return {
       energyLabels: energyLabels(groups),
     };
   }
 
-  private async diagnosisGroups(area: SQL): Promise<DiagnosisGroup[]> {
+  private async diagnosisGroups(
+    area: SQL,
+    access: DiagnosisAccess,
+  ): Promise<DiagnosisGroup[]> {
     const { rows } = await this.db.execute<{
       energy_label: string | null;
       diagnoses: string;
-    }>(sql`
-      WITH zone AS MATERIALIZED (${area}),
-      addresses_in_zone AS MATERIALIZED (
-        SELECT a.id AS id
-        FROM zone z
-        JOIN ${address} a ON ST_Intersects(z.geom, a.geom)
-      ),
-      located AS (
-        SELECT e.energy_label
-        FROM ${energyDiagnosis} e
-        LEFT JOIN ${building} b ON b.rnb_id = e.rnb_id
-        LEFT JOIN addresses_in_zone az ON az.id = e.address_id
-        WHERE (b.rnb_id IS NOT NULL AND ST_Intersects((SELECT geom FROM zone), b.geom))
-           OR (az.id IS NOT NULL AND b.rnb_id IS NULL)
-      )
-      SELECT energy_label, count(*) AS diagnoses
-      FROM located
-      GROUP BY energy_label
-    `);
+    }>(access === 'index' ? indexAccessGroups(area) : scanAccessGroups(area));
     return rows.map((row) => ({
       energyLabel: row.energy_label,
       diagnoses: Number(row.diagnoses),
