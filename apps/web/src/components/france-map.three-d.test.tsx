@@ -73,6 +73,17 @@ describe('FranceMap view from flat to 3D on zoom', () => {
     });
   });
 
+  it('keeps the flat view a shared link carries at zoom 16 or more', () => {
+    window.history.replaceState(null, '', '/carte#17/43.6/1.49/0/0');
+    render(<FranceMap />);
+    emit('load');
+    expect(fake.eases).toEqual([]);
+    expect(fake.pitch).toBe(0);
+    expect(fake.layerLayouts.get('buildings-volumes')).toEqual({
+      visibility: 'none',
+    });
+  });
+
   it('opens flat below zoom 16 even when the link carries a pitch', () => {
     fake.zoom = 13;
     window.history.replaceState(null, '', '/carte#13/43.6/1.49/0/50');
