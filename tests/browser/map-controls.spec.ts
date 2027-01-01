@@ -28,7 +28,7 @@ test('Les commandes 2D et prix reprennent les arrondis de la boussole', async ({
   await expect(button).toHaveCSS('border-bottom-left-radius', radius);
 });
 
-test('Les coups de molette successifs terminent la bascule à 60°', async ({
+test('Les coups de molette successifs terminent la bascule à 45°', async ({
   page,
 }) => {
   await page.goto('/carte#15.5/43.61/1.5');
@@ -37,5 +37,5 @@ test('Les coups de molette successifs terminent la bascule à 60°', async ({
   await page.mouse.wheel(0, -1100);
   await page.waitForURL(/#16\./);
   await page.mouse.wheel(0, -1100);
-  await expect(page).toHaveURL(/#17\.\d+\/[^/]+\/[^/]+\/0\/60$/);
+  await expect(page).toHaveURL(/#17\.\d+\/[^/]+\/[^/]+\/0\/45$/);
 });

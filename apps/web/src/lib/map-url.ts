@@ -48,7 +48,7 @@ export function writeZoneInUrl(param: ZoneUrlParam, code: string | null): void {
   window.history.replaceState(null, '', url);
 }
 
-export const MAX_PITCH = 60;
+const MAX_PITCH = 60;
 
 export const THREE_D_MIN_ZOOM = 16;
 
