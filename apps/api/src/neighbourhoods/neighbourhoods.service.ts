@@ -131,20 +131,19 @@ export class NeighbourhoodsService {
       energy_label: string | null;
       diagnoses: string;
     }>(sql`
-      WITH zone AS (${area}),
-      located AS (
-        SELECT e.energy_label
-        FROM zone z
-        JOIN ${building} b ON ST_Intersects(z.geom, b.geom)
-        JOIN ${energyDiagnosis} e ON e.rnb_id = b.rnb_id
-        UNION ALL
-        SELECT e.energy_label
+      WITH zone AS MATERIALIZED (${area}),
+      addresses_in_zone AS MATERIALIZED (
+        SELECT a.id AS id
         FROM zone z
         JOIN ${address} a ON ST_Intersects(z.geom, a.geom)
-        JOIN ${energyDiagnosis} e ON e.address_id = a.id
-        WHERE NOT EXISTS (
-          SELECT 1 FROM ${building} b WHERE b.rnb_id = e.rnb_id
-        )
+      ),
+      located AS (
+        SELECT e.energy_label
+        FROM ${energyDiagnosis} e
+        LEFT JOIN ${building} b ON b.rnb_id = e.rnb_id
+        LEFT JOIN addresses_in_zone az ON az.id = e.address_id
+        WHERE (b.rnb_id IS NOT NULL AND ST_Intersects((SELECT geom FROM zone), b.geom))
+           OR (az.id IS NOT NULL AND b.rnb_id IS NULL)
       )
       SELECT energy_label, count(*) AS diagnoses
       FROM located
