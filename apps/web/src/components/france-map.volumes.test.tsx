@@ -80,7 +80,7 @@ describe('FranceMap building volumes', () => {
         screen.getByRole('group', { name: 'Étiquette énergie' }),
       ).getByRole('button', { name: 'D' }),
     );
-    const kept = layerFilter(readFilters('?dpe=A,B,C,E,F,G,aucun'));
+    const kept = layerFilter(readFilters('?dpe=D'));
     tilt(60);
     expect(lastOf(fake.filters, 'buildings-volumes')).toEqual({
       id: 'buildings-volumes',

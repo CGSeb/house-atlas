@@ -261,24 +261,21 @@ test('Aller-retour maisons et quartiers avec sélection et filtre', async ({
   await page.goto(FLOREAL_3D_VIEW);
   await waitForMapIdle(page);
   await page.getByRole('button', { name: 'A', exact: true }).click();
+  await page.getByRole('button', { name: 'D', exact: true }).click();
   await clickAt(page, 0.5, 0.5);
   const panel = page.getByRole('region', { name: 'Bâtiment sélectionné' });
   await expect(panel).toContainText('14 Rue Floréal');
   const neighbourhoods = page.getByRole('button', { name: 'Les quartiers' });
   await neighbourhoods.click();
   await expect(neighbourhoods).toHaveAttribute('aria-pressed', 'true');
-  await expect(page).toHaveURL(
-    /dpe=B,C,D,E,F,G,aucun#12\.5\/43\.6143\d*\/1\.4956\d*$/,
-  );
+  await expect(page).toHaveURL(/dpe=A,D#12\.5\/43\.6143\d*\/1\.4956\d*$/);
   await waitForMapIdle(page);
   await expect(panel).toContainText('14 Rue Floréal');
   await page.getByRole('button', { name: 'Les maisons' }).click();
-  await expect(page).toHaveURL(
-    /dpe=B,C,D,E,F,G,aucun#16\/43\.61434\d*\/1\.49562\d*\/0\/45$/,
-  );
+  await expect(page).toHaveURL(/dpe=A,D#16\/43\.61434\d*\/1\.49562\d*\/0\/45$/);
   await waitForMapIdle(page);
   await expect(panel).toContainText('14 Rue Floréal');
   await expect(
     page.getByRole('button', { name: 'A', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'false');
+  ).toHaveAttribute('aria-pressed', 'true');
 });
