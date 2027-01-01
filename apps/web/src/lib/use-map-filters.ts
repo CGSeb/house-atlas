@@ -7,8 +7,9 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { BUILDINGS_MIN_ZOOM, filterBuildings } from '@/lib/building-map';
+import { filterBuildings } from '@/lib/building-map';
 import { type MapFilters, readFilters, writeFilters } from '@/lib/map-filters';
+import { type MapView, viewAt } from '@/lib/map-view';
 
 const listeners = new Set<() => void>();
 
@@ -38,7 +39,8 @@ export function useMapFilters() {
   const filters = useMemo(() => readFilters(search), [search]);
   const currentFilters = useRef(filters);
   const map = useRef<MapLibreMap | null>(null);
-  const [buildingsShown, setBuildingsShown] = useState(true);
+  const [view, setView] = useState<MapView>('overview');
+  const buildingsShown = view === 'houses';
 
   useEffect(() => {
     currentFilters.current = filters;
@@ -47,8 +49,9 @@ export function useMapFilters() {
 
   const connect = useCallback((next: MapLibreMap): void => {
     map.current = next;
-    const track = (): void =>
-      setBuildingsShown(next.getZoom() >= BUILDINGS_MIN_ZOOM);
+    const track = (): void => setView(viewAt(next.getZoom()));
+    track();
+    next.on('zoom', track);
     next.on('load', track);
     next.on('zoomend', track);
   }, []);
@@ -61,5 +64,5 @@ export function useMapFilters() {
     for (const listener of listeners) listener();
   }, []);
 
-  return { filters, setFilters, currentFilters, connect, buildingsShown };
+  return { filters, setFilters, currentFilters, connect, buildingsShown, view };
 }

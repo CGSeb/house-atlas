@@ -4,6 +4,8 @@ import type { SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import type { AddressSearchService } from '../address-search/address-search.service.js';
+import type { BuildingElectricityService } from './building-electricity.service.js';
+import type { CollectiveDiagnosesService } from './collective-diagnoses.service.js';
 import { DwellingsService } from './dwellings.service.js';
 
 const address = {
@@ -23,6 +25,39 @@ const latest = {
   isNew: false,
 };
 
+const detail = {
+  insulationOverall: 'good',
+  insulationWalls: null,
+  insulationRoof: null,
+  insulationFloor: null,
+  insulationWindows: null,
+  heatingEnergy: 'gas',
+  heatingSystem: null,
+  hotWaterEnergy: 'gas',
+  ventilation: null,
+  airConditioning: false,
+  summerComfort: null,
+  primaryEnergyPerM2: 187.4,
+  annualCost: 1234,
+};
+
+const details = {
+  insulation: {
+    overall: 'good',
+    walls: null,
+    roof: null,
+    floor: null,
+    windows: null,
+  },
+  heating: { energy: 'gas', system: null },
+  hotWaterEnergy: 'gas',
+  ventilation: null,
+  airConditioning: false,
+  summerComfort: null,
+  primaryEnergyPerSquareMeter: 187,
+  annualCost: 1230,
+};
+
 const characteristics = {
   groupBuildingCount: 3,
   usage: 'Résidentiel individuel',
@@ -32,6 +67,15 @@ const characteristics = {
   levelCount: 2,
   height: 6.2,
   dwellingCount: 1,
+  solarThermalFavourable: null,
+  probeGeothermalFavourable: null,
+  probeMinorGeothermal: null,
+  aquiferGeothermalFavourable: null,
+  aquiferMinorGeothermal: null,
+  aquiferGeothermalPotential: null,
+  aquiferWellSpace: null,
+  socialDwellingCount: null,
+  hasAccessibleSocialDwelling: null,
 };
 
 const registered = {
@@ -47,6 +91,14 @@ const registered = {
 
 const parcels = [{ id: '31044000CB0555', area: 3021 }];
 const zone = { code: '310440104', name: 'Le Château', commune: 'Balma' };
+
+const absentParts = {
+  buildingDetails: null,
+  condominium: null,
+  collective: null,
+  permits: [],
+  internet: null,
+};
 
 interface Calls {
   wheres: SQL[];
@@ -69,40 +121,45 @@ function query(rows: unknown[], calls: Calls): unknown {
         return step();
       },
       limit: step,
+      groupBy: step,
     });
   return step();
 }
 
-interface Tables {
-  ofAddress?: unknown[];
-  ofBuilding?: unknown[];
-  parcels?: unknown[];
-  zones?: unknown[];
-  extracts?: unknown[];
-  buildings?: unknown[];
-}
+const SELECTS = [
+  'ofAddress',
+  'parcels',
+  'zones',
+  'extracts',
+  'buildings',
+  'permits',
+  'internet',
+  'ofBuilding',
+] as const;
+
+type Tables = Partial<Record<(typeof SELECTS)[number], unknown[]>>;
 
 function serviceFinding(found: AddressSuggestion | null, tables: Tables) {
   const calls: Calls = { wheres: [], orders: [] };
   const select = vi.fn<() => unknown>();
-  for (const rows of [
-    tables.ofAddress,
-    tables.parcels,
-    tables.zones,
-    tables.extracts,
-    tables.buildings,
-    tables.ofBuilding,
-  ]) {
-    select.mockReturnValueOnce(query(rows ?? [], calls));
+  for (const name of SELECTS) {
+    select.mockReturnValueOnce(query(tables[name] ?? [], calls));
   }
   const findOne = vi
     .fn<AddressSearchService['findOne']>()
     .mockResolvedValue(found);
+  const findElectricity = vi
+    .fn<BuildingElectricityService['find']>()
+    .mockResolvedValue(null);
   const service = new DwellingsService(
     { select } as unknown as NodePgDatabase,
     { findOne } as unknown as AddressSearchService,
+    {
+      find: vi.fn<CollectiveDiagnosesService['find']>().mockResolvedValue(null),
+    } as unknown as CollectiveDiagnosesService,
+    { find: findElectricity } as unknown as BuildingElectricityService,
   );
-  return { service, select, findOne, calls };
+  return { service, select, findOne, findElectricity, calls };
 }
 
 const rendered = (fragment: SQL | undefined): string =>
@@ -111,7 +168,7 @@ const rendered = (fragment: SQL | undefined): string =>
 describe('DwellingsService', () => {
   it('gives an address with its latest diagnosis, its parcels, its IRIS zone and the extract date', async () => {
     const { service, select, findOne } = serviceFinding(address, {
-      ofAddress: [{ ...latest, total: 1, constructionYear: 2000 }],
+      ofAddress: [{ ...latest, detail, total: 1, constructionYear: 2000 }],
       parcels,
       zones: [{ ...zone, kind: 'H' }],
       extracts: [
@@ -124,22 +181,21 @@ describe('DwellingsService', () => {
 
     expect(dwelling).toEqual({
       address,
-      diagnosis: { scope: 'address', ...latest, othersAtAddress: 0 },
+      diagnosis: { scope: 'address', ...latest, othersAtAddress: 0, details },
       constructionYear: 2000,
-      buildingDetails: null,
-      condominium: null,
+      ...absentParts,
       parcels,
       iris: { ...zone, kind: 'housing' },
       retrievedOn: { ban: '2026-11-18', dpe: '2026-11-20' },
     });
     expect(DwellingSchema.parse(dwelling)).toEqual(dwelling);
     expect(findOne).toHaveBeenCalledWith('31044_0329_00018');
-    expect(select).toHaveBeenCalledTimes(5);
+    expect(select).toHaveBeenCalledTimes(7);
   });
 
   it('describes the building and its registered condominium', async () => {
-    const { service } = serviceFinding(address, {
-      ofAddress: [{ ...latest, total: 1, constructionYear: 2000 }],
+    const { service, findElectricity } = serviceFinding(address, {
+      ofAddress: [{ ...latest, detail, total: 1, constructionYear: 2000 }],
       buildings: [{ details: characteristics, condominium: registered }],
     });
 
@@ -154,7 +210,13 @@ describe('DwellingsService', () => {
       levelCount: 2,
       height: 6.2,
       dwellingCount: 1,
+      renewablePotential: null,
+      electricity: null,
+      heritage: null,
+      socialHousing: null,
+      heatNetwork: null,
     });
+    expect(findElectricity).not.toHaveBeenCalled();
     expect(dwelling.condominium).toEqual({
       ...registered,
       constructionPeriod: 'since2011',
@@ -177,7 +239,7 @@ describe('DwellingsService', () => {
 
   it('counts the other diagnoses of the address and keeps the most recent construction year they give', async () => {
     const { service } = serviceFinding(address, {
-      ofAddress: [{ ...latest, total: 3, constructionYear: 1979 }],
+      ofAddress: [{ ...latest, detail, total: 3, constructionYear: 1979 }],
     });
 
     const dwelling = await service.findOne('31044_0329_00018');
@@ -188,7 +250,7 @@ describe('DwellingsService', () => {
 
   it('falls back on the latest diagnosis of the building when the address has none', async () => {
     const { service, calls } = serviceFinding(address, {
-      ofBuilding: [{ ...latest, total: 4, constructionYear: 2000 }],
+      ofBuilding: [{ ...latest, detail, total: 4, constructionYear: 2000 }],
     });
 
     const dwelling = await service.findOne('31044_0329_00014');
@@ -197,6 +259,7 @@ describe('DwellingsService', () => {
       scope: 'building',
       ...latest,
       othersAtAddress: 0,
+      details,
     });
     expect(dwelling.constructionYear).toBe(2000);
     expect(rendered(calls.wheres.at(-1))).toBe(
@@ -211,13 +274,12 @@ describe('DwellingsService', () => {
       address: { ...address, rnbId: null },
       diagnosis: null,
       constructionYear: null,
-      buildingDetails: null,
-      condominium: null,
+      ...absentParts,
       parcels: [],
       iris: null,
       retrievedOn: {},
     });
-    expect(select).toHaveBeenCalledTimes(4);
+    expect(select).toHaveBeenCalledTimes(6);
   });
 
   it('has no diagnosis when neither the address nor its building has one', async () => {
@@ -227,7 +289,7 @@ describe('DwellingsService', () => {
 
     expect(dwelling.diagnosis).toBeNull();
     expect(dwelling.constructionYear).toBeNull();
-    expect(select).toHaveBeenCalledTimes(6);
+    expect(select).toHaveBeenCalledTimes(8);
   });
 
   it.each([

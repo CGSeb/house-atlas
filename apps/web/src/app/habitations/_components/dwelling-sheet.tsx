@@ -1,76 +1,184 @@
+'use client';
+
 import type { Dwelling } from '@house-atlas/shared';
-import Link from 'next/link';
-import { latestRetrieval, sourceLabel } from '../_lib/format';
-import { DiagnosisBlock } from './diagnosis-block';
-import { AddressBlock, IrisBlock, ParcelBlock } from './dwelling-blocks';
+import type { ReactNode } from 'react';
+import { AddressHeader } from '@/components/address-header';
+import { streetOf } from '@/lib/address-label';
+import { useOpenDwelling } from '@/lib/use-open-dwelling';
+import { SheetLayout } from '@/components/sheet-layout';
+import { type SheetBlockKey, blockSource } from '../_lib/sheet-sources';
+import {
+  type SheetBlockId,
+  sheetEntries,
+  summaryLine,
+} from '../_lib/sheet-summary';
+import { type RisksState, useAddressRisks } from '../_lib/use-address-risks';
+import {
+  type NearbyServicesState,
+  useNearbyServices,
+} from '../_lib/use-nearby-services';
 import { BuildingBlock } from './building-block';
 import { CondominiumBlock } from './condominium-block';
-import { RisksBlock } from './risks-block';
+import { DiagnosisBlock } from './diagnosis-block';
 import { NearbyServicesBlock } from './nearby-services-block';
-import { SheetPage } from './sheet-page';
+import { NeighbourhoodBlock } from './neighbourhood-block';
+import { ReferencesBlock } from './references-block';
+import { RenovationBlock } from './renovation-block';
+import { RisksBlock } from './risks-block';
 
-const MAP_ZOOM = 18;
+import { OverviewBlock } from './overview-block';
+import {
+  useNeighbourhoodBlock,
+  type NeighbourhoodBlockState,
+} from '../_lib/use-neighbourhood-block';
+interface SheetStates {
+  neighbourhood: NeighbourhoodBlockState;
+  dwelling: Dwelling;
+  risks: RisksState;
+  services: NearbyServicesState;
+}
 
-const SOURCES = {
-  address: { name: 'Base Adresse Nationale', ids: ['ban'] },
-  building: {
-    name: 'Référentiel national des bâtiments ; BDNB (CSTB), à partir des fichiers fonciers (DGFiP) et de la BD TOPO (IGN)',
-    ids: ['rnb', 'bdnb'],
-  },
-  condominium: {
-    name: 'Registre national d’immatriculation des copropriétés (Anah), fichier du 3e trimestre 2025',
-    ids: ['rnic'],
-  },
-  diagnosis: { name: 'DPE – ADEME', ids: ['dpe'] },
-  risks: {
-    name: 'Géorisques (BRGM, ministère de la Transition écologique)',
-    ids: ['clay', 'hazard-zoning', 'gaspar'],
-  },
-  services: {
-    name: 'Base permanente des équipements 2025 (Insee), Annuaire de l’éducation (ministère de l’Éducation nationale), réseau Tisséo (licence ODbL)',
-    ids: ['bpe', 'education', 'tisseo'],
-  },
-  parcel: { name: 'Cadastre (Etalab)', ids: ['parcels'] },
-  iris: { name: 'IRIS – Insee', ids: ['iris'] },
-} as const;
+type BuildingBlockId = 'energie' | 'batiment' | 'renovation' | 'copropriete';
 
-/** What the open data says about an address and its building, block by block, each with its source. */
-export function DwellingSheet({ dwelling }: { dwelling: Dwelling }) {
-  const { address, diagnosis, constructionYear, parcels, iris } = dwelling;
-  const source = (block: keyof typeof SOURCES) => {
-    const { name, ids } = SOURCES[block];
-    return sourceLabel(name, latestRetrieval(dwelling.retrievedOn, ids));
-  };
-  return (
-    <SheetPage title={address.label}>
-      <p className="text-sm">
-        <Link
-          href={`/#${MAP_ZOOM}/${address.latitude}/${address.longitude}`}
-          className="text-accent underline"
-        >
-          Voir sur la carte
-        </Link>
-      </p>
-      <AddressBlock address={address} source={source('address')} />
+function sourceOf(dwelling: Dwelling) {
+  return (block: SheetBlockKey) => blockSource(dwelling.retrievedOn, block);
+}
+
+function buildingBlocks(
+  dwelling: Dwelling,
+): Record<BuildingBlockId, ReactNode> {
+  const { address } = dwelling;
+  const source = sourceOf(dwelling);
+  return {
+    energie: (
+      <DiagnosisBlock
+        diagnosis={dwelling.diagnosis}
+        collective={dwelling.collective}
+        constructionYear={dwelling.constructionYear}
+        rnbId={address.rnbId}
+        buildingDetails={dwelling.buildingDetails}
+        source={source('energy')}
+      />
+    ),
+    batiment: (
       <BuildingBlock
+        kind={dwelling.collective === null ? 'house' : 'building'}
         rnbId={address.rnbId}
         details={dwelling.buildingDetails}
+        permits={dwelling.permits}
+        parcelCount={dwelling.parcels.length}
         source={source('building')}
       />
+    ),
+    renovation: (
+      <RenovationBlock
+        rnbId={address.rnbId}
+        details={dwelling.buildingDetails}
+        building={dwelling.collective === null ? 'house' : 'building'}
+        source={source('renovation')}
+      />
+    ),
+    copropriete: (
       <CondominiumBlock
+        collective={dwelling.collective !== null}
+        hasDetails={dwelling.buildingDetails !== null}
         rnbId={address.rnbId}
         condominium={dwelling.condominium}
         source={source('condominium')}
       />
-      <DiagnosisBlock
-        diagnosis={diagnosis}
-        constructionYear={constructionYear}
-        source={source('diagnosis')}
+    ),
+  };
+}
+
+function blocks({
+  dwelling,
+  risks,
+  services,
+  neighbourhood,
+}: SheetStates): Record<SheetBlockId, ReactNode> {
+  const { address } = dwelling;
+  const source = sourceOf(dwelling);
+  return {
+    maison: (
+      <OverviewBlock
+        dwelling={dwelling}
+        risks={risks}
+        services={services}
+        prices={neighbourhood.prices}
       />
-      <RisksBlock address={address} source={source('risks')} />
-      <NearbyServicesBlock addressId={address.id} source={source('services')} />
-      <ParcelBlock parcels={parcels} source={source('parcel')} />
-      <IrisBlock iris={iris} source={source('iris')} />
-    </SheetPage>
+    ),
+    ...buildingBlocks(dwelling),
+    services: (
+      <NearbyServicesBlock
+        internet={dwelling.internet}
+        state={services}
+        source={source('services')}
+      />
+    ),
+    risques: (
+      <RisksBlock
+        address={address}
+        state={risks}
+        source={source('risks')}
+        building={dwelling.collective === null ? 'house' : 'building'}
+        irisName={dwelling.iris?.name ?? null}
+      />
+    ),
+    quartier:
+      dwelling.iris === null ? null : (
+        <NeighbourhoodBlock
+          iris={dwelling.iris}
+          state={neighbourhood}
+          source={source('neighbourhood')}
+        />
+      ),
+    references: (
+      <ReferencesBlock dwelling={dwelling} source={source('references')} />
+    ),
+  };
+}
+
+export function DwellingSheet({
+  dwelling,
+  banner,
+}: {
+  dwelling: Dwelling;
+  banner?: ReactNode;
+}) {
+  const { address } = dwelling;
+  const states: SheetStates = {
+    dwelling,
+    neighbourhood: useNeighbourhoodBlock(dwelling.iris?.code ?? null),
+    risks: useAddressRisks(address.id),
+    services: useNearbyServices(address.id),
+  };
+  const panels = blocks(states);
+  return (
+    <SheetLayout
+      header={
+        <>
+          <AddressHeader
+            address={streetOf(address.label)}
+            summary={summaryLine(dwelling)}
+            onSelectAddress={useOpenDwelling()}
+            position={address}
+          />
+          {banner}
+        </>
+      }
+      tabs={sheetEntries(dwelling).map((entry) => ({
+        ...entry,
+        edgeToEdge:
+          entry.id === 'energie' ||
+          entry.id === 'services' ||
+          entry.id === 'maison' ||
+          entry.id === 'references' ||
+          entry.id === 'quartier' ||
+          entry.id === 'batiment' ||
+          entry.id === 'copropriete' ||
+          entry.id === 'renovation',
+        panel: panels[entry.id],
+      }))}
+    />
   );
 }

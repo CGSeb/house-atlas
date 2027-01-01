@@ -1,0 +1,55 @@
+import {
+  boolean,
+  doublePrecision,
+  index,
+  integer,
+  pgTable,
+  primaryKey,
+  text,
+} from 'drizzle-orm/pg-core';
+
+export const buildingCharacteristics = pgTable(
+  'building_characteristics',
+  {
+    rnbId: text('rnb_id').primaryKey(),
+    groupId: text('group_id').notNull(),
+    groupBuildingCount: integer('group_building_count').notNull(),
+    usage: text(),
+    constructionYear: integer('construction_year'),
+    wallMaterials: text('wall_materials'),
+    roofMaterials: text('roof_materials'),
+    levelCount: integer('level_count'),
+    dwellingCount: integer('dwelling_count'),
+    height: doublePrecision(),
+    condominiumId: text('condominium_id'),
+    solarThermalFavourable: boolean('solar_thermal_favourable'),
+    probeGeothermalFavourable: boolean('probe_geothermal_favourable'),
+    probeMinorGeothermal: text('probe_minor_geothermal'),
+    aquiferGeothermalFavourable: boolean('aquifer_geothermal_favourable'),
+    aquiferMinorGeothermal: text('aquifer_minor_geothermal'),
+    aquiferGeothermalPotential: text('aquifer_geothermal_potential'),
+    aquiferWellSpace: boolean('aquifer_well_space'),
+    isHistoricMonument: boolean('is_historic_monument'),
+    inMonumentSurroundings: boolean('in_monument_surroundings'),
+    hasPlanHeritage: boolean('has_plan_heritage'),
+    historicMonumentName: text('historic_monument_name'),
+    socialDwellingCount: integer('social_dwelling_count'),
+    hasAccessibleSocialDwelling: boolean('has_accessible_social_dwelling'),
+    historicMonumentDistance: integer('historic_monument_distance'),
+    heatNetworkDistance: text('heat_network_distance'),
+    heatNetworkPlanned: boolean('heat_network_planned'),
+    inHeatNetworkPriorityArea: boolean('in_heat_network_priority_area'),
+  },
+  (table) => [index('building_characteristics_group_id_idx').on(table.groupId)],
+);
+
+export const buildingElectricity = pgTable(
+  'building_electricity',
+  {
+    groupId: text('group_id').notNull(),
+    year: integer().notNull(),
+    meterCount: doublePrecision('meter_count').notNull(),
+    consumption: doublePrecision().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.groupId, table.year] })],
+);

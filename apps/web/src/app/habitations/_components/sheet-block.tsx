@@ -1,52 +1,32 @@
 import type { ReactNode } from 'react';
+import { Section } from '@/components/section';
+import type { BlockSource } from '../_lib/sheet-sources';
 
 interface SheetBlockProps {
-  id: string;
   title: string;
-  source: string;
-  sourceTitle?: string;
+  source: BlockSource;
   children: ReactNode;
+  edgeToEdge?: boolean | undefined;
 }
 
-/** One block of a sheet: its title, what it says, and the source it comes from. */
 export function SheetBlock({
-  id,
   title,
   source,
-  sourceTitle = 'Source',
   children,
+  edgeToEdge,
 }: SheetBlockProps) {
-  const titleId = `${id}-title`;
   return (
-    <section
-      aria-labelledby={titleId}
-      className="rounded-lg border border-border bg-surface-raised p-4"
+    <Section
+      title={title}
+      edgeToEdge={edgeToEdge}
+      source={{
+        title: source.title,
+        name: source.name,
+        date: source.date,
+        details: source.details.map((detail) => <p key={detail}>{detail}</p>),
+      }}
     >
-      <h2 id={titleId} className="font-semibold">
-        {title}
-      </h2>
-      <div className="mt-2 text-sm">{children}</div>
-      <p className="mt-3 text-xs text-muted">
-        {sourceTitle} : {source}
-      </p>
-    </section>
-  );
-}
-
-interface FactsProps {
-  facts: [term: string, value: ReactNode][];
-}
-
-/** Terms and values of a block, in reading order. */
-export function Facts({ facts }: FactsProps) {
-  return (
-    <dl className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-[auto_1fr]">
-      {facts.map(([term, value]) => (
-        <div key={term} className="contents">
-          <dt className="text-muted">{term}</dt>
-          <dd>{value}</dd>
-        </div>
-      ))}
-    </dl>
+      <div className="text-sm">{children}</div>
+    </Section>
   );
 }

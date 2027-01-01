@@ -1,0 +1,108 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f48bd378-ed29-402b-8c1c-076bf3c3a730",
+  "prevIds": ["92d5a77c-e4ac-40f6-a9d4-97fef67b7985"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "living_standard"],
+      "writes": [
+        "s|tbl|public.living_standard",
+        "n|tbl|public.living_standard",
+        "e|tbl|public.living_standard",
+        "n|rel|public.living_standard",
+        "n|type|public.living_standard",
+        "n|rel|public.living_standard_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "living_standard",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "living_standard",
+        "name": "area_code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "living_standard",
+        "name": "first_quartile",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "living_standard",
+        "name": "median",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "living_standard",
+        "name": "third_quartile",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "living_standard",
+        "name": "living_standard_pkey",
+        "columns": ["area_code"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

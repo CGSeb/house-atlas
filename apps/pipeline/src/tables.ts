@@ -1,3 +1,6 @@
+import { BDNB_TABLES } from './bdnb-tables.ts';
+import { censusColumns } from './sources/census.ts';
+
 export interface LoadTable {
   table: string;
   /** Columns of the frozen extract, with their PostgreSQL type. */
@@ -21,6 +24,11 @@ const plain = (table: string, source: Record<string, string>): LoadTable => ({
 });
 
 export const TABLES: readonly LoadTable[] = [
+  plain('housing_census', {
+    iris_code: 'text',
+    quality_label: 'text',
+    ...Object.fromEntries(censusColumns.map((name) => [name, 'numeric'])),
+  }),
   {
     table: 'iris_zone',
     source: {
@@ -58,6 +66,14 @@ export const TABLES: readonly LoadTable[] = [
       geom: POINT,
     },
   },
+  plain('internet_address', { address_id: 'text', building_count: 'integer' }),
+  plain('internet_access', {
+    address_id: 'text',
+    technology: 'text',
+    building_count: 'integer',
+    download_class: 'text',
+    operators: 'text[]',
+  }),
   {
     table: 'parcel',
     source: {
@@ -88,48 +104,35 @@ export const TABLES: readonly LoadTable[] = [
     source: { rnb_id: 'text', address_id: 'text' },
     target: same('rnb_id', 'address_id'),
   },
-  {
-    table: 'energy_diagnosis',
-    source: {
-      id: 'text',
-      commune_code: 'text',
-      issued_on: 'date',
-      energy_label: 'text',
-      climate_label: 'text',
-      building_type: 'text',
-      construction_year: 'integer',
-      living_area: 'double precision',
-      address_id: 'text',
-      rnb_id: 'text',
-      is_new: 'boolean',
-    },
-    target: same(
-      'id',
-      'commune_code',
-      'issued_on',
-      'energy_label',
-      'climate_label',
-      'building_type',
-      'construction_year',
-      'living_area',
-      'address_id',
-      'rnb_id',
-      'is_new',
-    ),
-  },
-  plain('building_characteristics', {
-    rnb_id: 'text',
-    group_id: 'text',
-    group_building_count: 'integer',
-    usage: 'text',
+  plain('energy_diagnosis', {
+    id: 'text',
+    commune_code: 'text',
+    issued_on: 'date',
+    energy_label: 'text',
+    climate_label: 'text',
+    building_type: 'text',
     construction_year: 'integer',
-    wall_materials: 'text',
-    roof_materials: 'text',
-    level_count: 'integer',
-    dwelling_count: 'integer',
-    height: 'double precision',
-    condominium_id: 'text',
+    living_area: 'double precision',
+    address_id: 'text',
+    rnb_id: 'text',
+    is_new: 'boolean',
+    building_diagnosis_id: 'text',
+    insulation_overall: 'text',
+    insulation_walls: 'text',
+    insulation_roof: 'text',
+    insulation_floor: 'text',
+    insulation_windows: 'text',
+    heating_energy: 'text',
+    heating_system: 'text',
+    hot_water_energy: 'text',
+    ventilation: 'text',
+    air_conditioning: 'boolean',
+    summer_comfort: 'text',
+    primary_energy_per_m2: 'double precision',
+    annual_cost: 'double precision',
+    final_energy: 'double precision',
   }),
+  ...Object.entries(BDNB_TABLES).map(([table, source]) => plain(table, source)),
   plain('condominium', {
     id: 'text',
     name: 'text',
@@ -178,6 +181,20 @@ export const TABLES: readonly LoadTable[] = [
     table: 'clay_exposure_zone',
     source: { commune_code: 'text', level: 'integer', geojson: 'text' },
     target: { ...same('commune_code', 'level'), geom: AREA },
+  },
+  {
+    table: 'noise_exposure_zone',
+    source: {
+      commune_code: 'text',
+      infrastructure: 'text',
+      low_db: 'integer',
+      high_db: 'integer',
+      geojson: 'text',
+    },
+    target: {
+      ...same('commune_code', 'infrastructure', 'low_db', 'high_db'),
+      geom: AREA,
+    },
   },
   {
     table: 'commune_hazard',
@@ -267,6 +284,12 @@ export const TABLES: readonly LoadTable[] = [
       'adjusted_r2',
     ),
   },
+  plain('living_standard', {
+    area_code: 'text',
+    first_quartile: 'integer',
+    median: 'integer',
+    third_quartile: 'integer',
+  }),
 ];
 
 /** One INSERT for a batch of extract rows passed as a JSON array in `$1`. */

@@ -1,16 +1,51 @@
 @import 'tailwindcss';
 
 :root {
-  color-scheme: light dark;
-  --background: #f6f6f4;
+  color-scheme: light;
+  --background: #f3f7f8;
   --surface-raised: #ffffff;
-  --surface-sunken: #efefec;
-  --foreground: #1b1c1e;
-  --muted: #5b5e66;
-  --border: #e3e3df;
-  --accent: #1f4fd1;
+  --surface-sunken: #e6eef1;
+  --foreground: #1c2b30;
+  --muted: #55666c;
+  --border: #c9d2d5;
+  --accent: #a8321f;
+  --sky: #c5e2ea;
   --warning-surface: #fff4e0;
   --warning: #8a4b00;
+  --tone-energy: #15803d;
+  --tone-energy-surface: #dcfce7;
+  --tone-building: #0f766e;
+  --tone-building-surface: #ccfbf1;
+  --tone-transport: #1d4ed8;
+  --tone-transport-surface: #dbeafe;
+  --tone-education: #6d28d9;
+  --tone-education-surface: #ede9fe;
+  --tone-health: #be123c;
+  --tone-health-surface: #ffe4e6;
+  --tone-shops: #b45309;
+  --tone-shops-surface: #fef3c7;
+  --line-text: #ffffff;
+  --line-metro: #c2185b;
+  --line-tram: #047857;
+  --line-cable-car: #7c3aed;
+  --line-bus: #455a64;
+  --grass: #4e7f45;
+  --soil-top: #b9804a;
+  --soil-middle: #8e5a33;
+  --soil-deep: #6e4426;
+  --water: #5fa3bf;
+  --wall-section: #8c9aa0;
+  --facade: #f4e7cf;
+  --facade-pale: #ede0ca;
+  --insulation: #e5c583;
+  --roof: #c8402a;
+  --roof-pale: #d98b78;
+  --furniture: #e8a690;
+  --facade-sand: #f4d9a8;
+  --facade-pink: #e9a88f;
+  --facade-sage: #9db7a0;
+  --roof-slate: #5c6e76;
+  --lawn: #bfd4a4;
 }
 
 @theme inline {
@@ -21,31 +56,65 @@
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-accent: var(--accent);
+  --color-sky: var(--sky);
   --color-warning-surface: var(--warning-surface);
   --color-warning: var(--warning);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-tone-energy: var(--tone-energy);
+  --color-tone-energy-surface: var(--tone-energy-surface);
+  --color-tone-building: var(--tone-building);
+  --color-tone-building-surface: var(--tone-building-surface);
+  --color-tone-transport: var(--tone-transport);
+  --color-tone-transport-surface: var(--tone-transport-surface);
+  --color-tone-education: var(--tone-education);
+  --color-tone-education-surface: var(--tone-education-surface);
+  --color-tone-health: var(--tone-health);
+  --color-tone-health-surface: var(--tone-health-surface);
+  --color-tone-shops: var(--tone-shops);
+  --color-tone-shops-surface: var(--tone-shops-surface);
+  --color-line-text: var(--line-text);
+  --color-line-metro: var(--line-metro);
+  --color-line-tram: var(--line-tram);
+  --color-line-cable-car: var(--line-cable-car);
+  --color-line-bus: var(--line-bus);
+  --color-grass: var(--grass);
+  --color-soil-top: var(--soil-top);
+  --color-soil-middle: var(--soil-middle);
+  --color-soil-deep: var(--soil-deep);
+  --color-water: var(--water);
+  --color-wall-section: var(--wall-section);
+  --color-facade: var(--facade);
+  --color-facade-pale: var(--facade-pale);
+  --color-insulation: var(--insulation);
+  --color-roof: var(--roof);
+  --color-roof-pale: var(--roof-pale);
+  --color-furniture: var(--furniture);
+  --color-facade-sand: var(--facade-sand);
+  --color-facade-pink: var(--facade-pink);
+  --color-facade-sage: var(--facade-sage);
+  --color-roof-slate: var(--roof-slate);
+  --color-lawn: var(--lawn);
+  --font-sans: var(--font-bricolage-grotesque);
   --text-page-title: 2rem;
   --text-section-title: 1.25rem;
   --text-key-figure: 1.75rem;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0f1011;
-    --surface-raised: #18191b;
-    --surface-sunken: #222326;
-    --foreground: #ededed;
-    --muted: #a1a4ab;
-    --border: #33353a;
-    --accent: #8fb2ff;
-    --warning-surface: #3a2a12;
-    --warning: #ffc46b;
-  }
+  --breakpoint-panel: 45rem;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-bricolage-grotesque), system-ui, sans-serif;
+}
+
+@media (width < 45rem) {
+  .map-area .maplibregl-ctrl-top-right {
+    top: var(--legend-bottom, 0px);
+  }
+
+  .map-area .maplibregl-ctrl-bottom-right {
+    top: var(--legend-bottom, 0px);
+    right: auto;
+    bottom: auto;
+    left: 0;
+  }
 }

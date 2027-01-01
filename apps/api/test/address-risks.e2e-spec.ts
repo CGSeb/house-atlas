@@ -8,6 +8,7 @@ import {
   communeHazard,
   communeListedRisk,
   naturalDisasterOrder,
+  noiseExposureZone,
   preventionPlan,
 } from '../src/db/schema.js';
 import { type TestDatabase, createTestDatabase } from './database.js';
@@ -75,6 +76,29 @@ describe('GET /dwellings/:addressId/risks (e2e, real PostGIS)', () => {
     await db.insert(clayExposureZone).values([
       { communeCode: '31044', level: 2, geom: square(1, 43, 0.2) },
       { communeCode: '31044', level: 3, geom: square(1, 43) },
+    ]);
+    await db.insert(noiseExposureZone).values([
+      {
+        communeCode: '31044',
+        infrastructure: 'road',
+        lowDb: 55,
+        highDb: 60,
+        geom: square(1, 43),
+      },
+      {
+        communeCode: '31044',
+        infrastructure: 'road',
+        lowDb: 65,
+        highDb: 70,
+        geom: square(1, 43, 0.2),
+      },
+      {
+        communeCode: '31044',
+        infrastructure: 'rail',
+        lowDb: 75,
+        highDb: null,
+        geom: square(1.1, 43.1),
+      },
     ]);
     await db.insert(communeHazard).values([
       { communeCode: '31044', seismicZone: 2, radonClass: 3 },
@@ -150,6 +174,7 @@ describe('GET /dwellings/:addressId/risks (e2e, real PostGIS)', () => {
       clayExposure: 'high',
       seismicZone: 2,
       radonClass: 3,
+      noiseExposure: { road: { low: 65, high: 70 }, rail: null },
       naturalRisks: [
         {
           code: '11',
@@ -205,6 +230,17 @@ describe('GET /dwellings/:addressId/risks (e2e, real PostGIS)', () => {
     const risks = await risksOf('31044_0001_00002');
 
     expect(risks.clayExposure).toBe('medium');
+    expect(risks.noiseExposure).toEqual({
+      road: { low: 65, high: 70 },
+      rail: { low: 75, high: null },
+    });
+  });
+
+  it('keeps the road and rail exposure of an address independent', async () => {
+    const risks = await risksOf('31044_0001_00001');
+
+    expect(risks.noiseExposure.road).toEqual({ low: 65, high: 70 });
+    expect(risks.noiseExposure.rail).toBeNull();
   });
 
   it('says what is missing for a commune without data', async () => {
@@ -215,6 +251,7 @@ describe('GET /dwellings/:addressId/risks (e2e, real PostGIS)', () => {
       clayExposure: null,
       seismicZone: null,
       radonClass: null,
+      noiseExposure: { road: null, rail: null },
       naturalRisks: [],
       technologicalRisks: [],
       preventionPlans: [],

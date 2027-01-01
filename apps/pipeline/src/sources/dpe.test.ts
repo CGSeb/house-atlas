@@ -1,9 +1,16 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { withDuckDb } from '../duckdb.ts';
+import { toNdjson } from '../raw-files.ts';
 import { sqlString } from '../sql.ts';
+import { DETAIL_COLUMNS } from './dpe-details.ts';
 import {
+  dpe,
   energyDiagnosisQuery,
+  requestedColumns,
   typedAddressKey,
   typedAddressNamesStreet,
 } from './dpe.ts';
@@ -114,7 +121,11 @@ const attachedAddresses = (
     const rows = `SELECT numero_dpe, NULL AS numero_dpe_remplace,
         NULL AS date_etablissement_dpe, NULL AS etiquette_dpe, NULL AS etiquette_ges,
         NULL AS type_batiment, NULL AS annee_construction, NULL AS surface_habitable_logement,
-        identifiant_ban, adresse_brut, NULL AS id_rnb, NULL AS code_insee_ban, is_new
+        identifiant_ban, adresse_brut, NULL AS id_rnb, NULL AS code_insee_ban,
+        NULL AS numero_dpe_immeuble_associe, is_new,
+        ${Object.keys(DETAIL_COLUMNS)
+          .map((column) => `NULL::VARCHAR AS ${column}`)
+          .join(', ')}
       FROM (VALUES ${values}) AS line(numero_dpe, identifiant_ban, adresse_brut, is_new)`;
     const reader = await connection.runAndReadAll(
       energyDiagnosisQuery(rows, ADDRESSES),
@@ -201,5 +212,110 @@ describe('energyDiagnosisQuery', () => {
         },
       ]),
     ).resolves.toEqual({ A: '31044_0324_00013', B: '31411_0003' });
+  });
+});
+
+const BuildingDiagnosisSchema = z.object({
+  id: z.string(),
+  building_type: z.string().nullable(),
+  building_diagnosis_id: z.string().nullable(),
+});
+
+describe('dpe outputs', () => {
+  it('loads the associated building DPE number, empty when the ADEME does not give it', async () => {
+    const directory = mkdtempSync(join(tmpdir(), 'dpe-'));
+    const file = join(directory, 'dpe-31044.ndjson');
+    writeFileSync(
+      file,
+      toNdjson([
+        {
+          numero_dpe: '2331E0000001A',
+          type_batiment: 'appartement',
+          numero_dpe_immeuble_associe: '2331E0000009I',
+        },
+        { numero_dpe: '2331E0000002A', type_batiment: 'appartement' },
+        {
+          numero_dpe: '2331E0000003A',
+          type_batiment: 'appartement',
+          numero_dpe_immeuble_associe: '',
+        },
+        {
+          numero_dpe: '2331E0000009I',
+          type_batiment: 'immeuble',
+          numero_dpe_immeuble_associe: null,
+        },
+      ]),
+    );
+    const [output] = dpe.outputs([file]);
+    try {
+      const rows = await withDuckDb(async (connection) => {
+        const reader = await connection.runAndReadAll(
+          `SELECT id, building_type, building_diagnosis_id FROM (${output?.query ?? ''})`,
+        );
+        return BuildingDiagnosisSchema.array().parse(reader.getRowObjectsJS());
+      });
+      expect(rows).toEqual([
+        {
+          id: '2331E0000001A',
+          building_type: 'appartement',
+          building_diagnosis_id: '2331E0000009I',
+        },
+        {
+          id: '2331E0000002A',
+          building_type: 'appartement',
+          building_diagnosis_id: null,
+        },
+        {
+          id: '2331E0000003A',
+          building_type: 'appartement',
+          building_diagnosis_id: null,
+        },
+        {
+          id: '2331E0000009I',
+          building_type: 'immeuble',
+          building_diagnosis_id: null,
+        },
+      ]);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('requestedColumns', () => {
+  const details = [
+    'qualite_isolation_enveloppe',
+    'qualite_isolation_murs',
+    'qualite_isolation_plancher_haut_comble_amenage',
+    'qualite_isolation_plancher_bas',
+    'qualite_isolation_menuiseries',
+    'type_energie_principale_chauffage',
+    'type_installation_chauffage',
+    'type_energie_principale_ecs',
+    'type_ventilation',
+    'surface_climatisee',
+    'indicateur_confort_ete',
+    'conso_5_usages_par_m2_ep',
+    'cout_total_5_usages',
+    'conso_5_usages_ef',
+  ];
+  const unpublishedByNew = [
+    'qualite_isolation_plancher_haut_comble_perdu',
+    'qualite_isolation_plancher_haut_toit_terrasse',
+    'type_energie_climatisation',
+  ];
+
+  it('asks the existing dwellings for every detail column', () => {
+    expect(requestedColumns('dpe03existant')).toEqual(
+      expect.arrayContaining([...details, ...unpublishedByNew]),
+    );
+  });
+
+  it('never asks the new dwellings for a column they do not publish', () => {
+    const columns = requestedColumns('dpe02neuf');
+    expect(columns).toEqual(expect.arrayContaining(details));
+    for (const column of unpublishedByNew) {
+      expect(columns).not.toContain(column);
+    }
   });
 });

@@ -21,3 +21,4 @@ export const OnTheMap: Story = {
     },
   },
 };
+export const OnTheHome: Story = { args: { onSelectAddress: undefined } };

@@ -47,6 +47,45 @@ describe('GET map tile', () => {
     );
   });
 
+  it.each(['10', '13'])(
+    'returns the neighbourhood label tiles at zoom %s',
+    async (zoom) => {
+      const fetchMock = vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(new Response(new Uint8Array([5])));
+      vi.stubGlobal('fetch', fetchMock);
+
+      expect((await tile(zoom, 'iris_label_map')).status).toBe(200);
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringMatching(new RegExp(`/iris_label_map/${zoom}/1/2$`)),
+        { cache: 'no-store' },
+      );
+    },
+  );
+
+  it('refuses a label source it does not know', async () => {
+    const fetchMock = vi.fn<typeof fetch>();
+    vi.stubGlobal('fetch', fetchMock);
+    expect((await tile('12', 'building_label_map')).status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each(['commune_map', 'commune_label_map'])(
+    'returns the commune tiles of %s',
+    async (layer) => {
+      const fetchMock = vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(new Response(new Uint8Array([4])));
+      vi.stubGlobal('fetch', fetchMock);
+
+      expect((await tile('10', layer)).status).toBe(200);
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringMatching(new RegExp(`/${layer}/10/1/2$`)),
+        { cache: 'no-store' },
+      );
+    },
+  );
+
   it('refuses a source the map does not draw', async () => {
     const fetchMock = vi.fn<typeof fetch>();
     vi.stubGlobal('fetch', fetchMock);

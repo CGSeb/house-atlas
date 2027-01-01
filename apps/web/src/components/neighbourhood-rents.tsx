@@ -1,9 +1,10 @@
 import type {
-  NeighbourhoodRents as Rents,
+  CommuneRents as Rents,
   PropertyType,
   PropertyTypeRent,
   RentEstimate,
 } from '@house-atlas/shared';
+import { Section } from '@/components/section';
 import { dayLabel } from '@/lib/day-label';
 import type { DataState } from '@/lib/use-neighbourhood-data';
 
@@ -39,9 +40,7 @@ function EstimateNotes({ estimate }: { estimate: RentEstimate }) {
       {estimate.scale === 'nearbyCommunes' ? (
         <p className="text-xs text-muted">{NEARBY_COMMUNES_NOTE}</p>
       ) : null}
-      {reliability === null ? null : (
-        <p className="text-xs font-medium">{reliability}</p>
-      )}
+      {reliability === null ? null : <p className="text-xs">{reliability}</p>}
     </>
   );
 }
@@ -121,17 +120,14 @@ export function NeighbourhoodRents({
   state: DataState<Rents>;
 }) {
   return (
-    <section aria-labelledby="neighbourhood-rents" className="mt-3">
-      <h3 id="neighbourhood-rents" className="font-medium">
-        Loyers de la commune : {communeName}
-      </h3>
-      <p className="text-xs text-muted">
-        Loyer d’annonce estimé pour un logement non meublé mis en location au 3e
-        trimestre 2025 : ce n’est pas le loyer moyen des locataires en place.
-        Dans 95 % des cas, le loyer réel du logement type est dans la fourchette
-        indiquée.
-      </p>
-      <RentsBody state={state} />
-    </section>
+    <Section
+      id="loyers"
+      title={`Loyers de la commune : ${communeName}`}
+      lede="Loyer d’annonce estimé pour un logement non meublé mis en location au 3e trimestre 2025 : ce n’est pas le loyer moyen des locataires en place. Dans 95 % des cas, le loyer réel du logement type est dans la fourchette indiquée."
+    >
+      <div className="text-sm">
+        <RentsBody state={state} />
+      </div>
+    </Section>
   );
 }

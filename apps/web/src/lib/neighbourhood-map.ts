@@ -1,15 +1,19 @@
 import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl';
 import { z } from 'zod';
+import { communeLabelAt } from '@/lib/commune-map';
+import { INK_COLOR } from '@/lib/map-colors';
 
 const SOURCE_ID = 'neighbourhoods';
 const SOURCE_LAYER = 'iris_map';
 const FILL_LAYER_ID = 'neighbourhoods-fill';
+export const LABEL_POINTS = 'neighbourhoods-label-points';
 const OUTLINE_LAYER_ID = 'neighbourhoods-outline';
 const SELECTED_LAYER_ID = 'neighbourhoods-selected';
+const CENTRE_LAYER_ID = 'neighbourhoods-centre';
 const MIN_ZOOM = 10;
 /** Buildings take over from this zoom. */
 const MAX_ZOOM = 14;
-const OUTLINE_COLOR = '#1d4ed8';
+const OUTLINE_COLOR = INK_COLOR;
 
 const NeighbourhoodFeatureSchema = z.object({
   code: z.string(),
@@ -22,13 +26,31 @@ export type VisibleNeighbourhood = z.infer<typeof NeighbourhoodFeatureSchema>;
 export interface NeighbourhoodHandlers {
   onSelect: (code: string | null) => void;
   onVisible: (neighbourhoods: VisibleNeighbourhood[]) => void;
+  onCentre: (neighbourhood: VisibleNeighbourhood | null) => void;
 }
 
 export interface NeighbourhoodLayer {
   highlight: (code: string | null) => void;
 }
 
-const zoomRange = { minzoom: MIN_ZOOM, maxzoom: MAX_ZOOM };
+export const NEIGHBOURHOOD_ZOOMS = { minzoom: MIN_ZOOM, maxzoom: MAX_ZOOM };
+
+function addPoints(map: MapLibreMap, origin: string): void {
+  map.addSource(LABEL_POINTS, {
+    type: 'vector',
+    tiles: [`${origin}/tiles/iris_label_map/{z}/{x}/{y}`],
+    minzoom: MIN_ZOOM,
+    maxzoom: MAX_ZOOM - 1,
+  });
+  map.addLayer({
+    id: LABEL_POINTS,
+    type: 'circle',
+    source: LABEL_POINTS,
+    'source-layer': 'iris_label_map',
+    ...NEIGHBOURHOOD_ZOOMS,
+    paint: { 'circle-opacity': 0 },
+  });
+}
 
 function addNeighbourhoods(map: MapLibreMap, origin: string): void {
   map.addSource(SOURCE_ID, {
@@ -42,23 +64,30 @@ function addNeighbourhoods(map: MapLibreMap, origin: string): void {
     id: FILL_LAYER_ID,
     type: 'fill',
     ...layer,
-    ...zoomRange,
-    paint: { 'fill-color': OUTLINE_COLOR, 'fill-opacity': 0.06 },
+    ...NEIGHBOURHOOD_ZOOMS,
+    paint: { 'fill-opacity': 0 },
   });
   map.addLayer({
     id: OUTLINE_LAYER_ID,
     type: 'line',
     ...layer,
-    ...zoomRange,
+    ...NEIGHBOURHOOD_ZOOMS,
     paint: { 'line-color': OUTLINE_COLOR, 'line-width': 1.5 },
   });
   map.addLayer({
     id: SELECTED_LAYER_ID,
     type: 'line',
     ...layer,
-    ...zoomRange,
+    ...NEIGHBOURHOOD_ZOOMS,
     filter: ['==', ['get', 'code'], ''],
     paint: { 'line-color': OUTLINE_COLOR, 'line-width': 5 },
+  });
+  map.addLayer({
+    id: CENTRE_LAYER_ID,
+    type: 'fill',
+    ...layer,
+    minzoom: MIN_ZOOM,
+    paint: { 'fill-opacity': 0 },
   });
 }
 
@@ -81,14 +110,23 @@ function visibleNeighbourhoods(map: MapLibreMap): VisibleNeighbourhood[] {
   );
 }
 
-/**
- * Draws the outlines of the IRIS zones from zoom 10 to 14, reports the one under
- * each click and the ones in view, and highlights the selected one.
- */
+export function centreNeighbourhood(
+  map: MapLibreMap,
+): VisibleNeighbourhood | null {
+  for (const feature of map.queryRenderedFeatures(
+    map.project(map.getCenter()),
+    { layers: [CENTRE_LAYER_ID] },
+  )) {
+    const neighbourhood = neighbourhoodOf(feature.properties);
+    if (neighbourhood !== null) return neighbourhood;
+  }
+  return null;
+}
+
 export function connectNeighbourhoods(
   map: MapLibreMap,
   origin: string,
-  { onSelect, onVisible }: NeighbourhoodHandlers,
+  { onSelect, onVisible, onCentre }: NeighbourhoodHandlers,
 ): NeighbourhoodLayer {
   let highlighted: string | null = null;
   const applyHighlight = (): void => {
@@ -101,15 +139,20 @@ export function connectNeighbourhoods(
   };
   map.on('load', () => {
     addNeighbourhoods(map, origin);
+    addPoints(map, origin);
     applyHighlight();
   });
   map.on('click', (event: MapMouseEvent) => {
+    if (communeLabelAt(map, event.point) !== null) return;
     const [feature] = map.queryRenderedFeatures(event.point, {
       layers: [FILL_LAYER_ID],
     });
     onSelect(neighbourhoodOf(feature?.properties)?.code ?? null);
   });
-  map.on('idle', () => onVisible(visibleNeighbourhoods(map)));
+  map.on('idle', () => {
+    onVisible(visibleNeighbourhoods(map));
+    onCentre(centreNeighbourhood(map));
+  });
   return {
     highlight: (code) => {
       highlighted = code;

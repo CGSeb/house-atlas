@@ -7,6 +7,7 @@ import { stopTileServer } from './tile-server.ts';
 import { stopGroup } from './processes.ts';
 import {
   ROOT,
+  type RunState,
   clearCurrent,
   evidenceRoot,
   readCurrentState,
@@ -42,14 +43,17 @@ export function stop(cli: Cli): void {
   out({ stopped: service, pid });
 }
 
-/** Stops what launch started and drops its database. Evidence stays in .verify/<run>/evidence. */
-export async function teardown(): Promise<void> {
-  const state = readCurrentState();
+export async function stopRun(state: RunState): Promise<void> {
   stopGroup(state.apiPid);
   stopGroup(state.webPid);
   stopBrowserServer(state.container);
   stopTileServer(state);
   await dropDatabase(state.database);
+}
+
+export async function teardown(): Promise<void> {
+  const state = readCurrentState();
+  await stopRun(state);
   for (const file of ['browser-state.json', 'browser-session.json']) {
     rmSync(join(runDir(state.runId), file), { force: true });
   }

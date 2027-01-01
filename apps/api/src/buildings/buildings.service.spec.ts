@@ -14,8 +14,9 @@ const address = {
 
 function serviceFinding(rows: unknown[]) {
   const where = vi.fn<() => Promise<unknown[]>>().mockResolvedValue(rows);
-  const leftJoin = vi.fn<() => unknown>().mockReturnValue({ where });
-  const from = vi.fn<() => unknown>().mockReturnValue({ leftJoin });
+  const joined = { leftJoin: vi.fn<() => unknown>(), where };
+  joined.leftJoin.mockReturnValue(joined);
+  const from = vi.fn<() => unknown>().mockReturnValue(joined);
   const ofBuilding = vi
     .fn<AddressSearchService['ofBuilding']>()
     .mockResolvedValue([address]);
@@ -31,7 +32,15 @@ function serviceFinding(rows: unknown[]) {
 describe('BuildingsService', () => {
   it('gives a building with its latest labels and its addresses', async () => {
     const { service, ofBuilding } = serviceFinding([
-      { rnbId: '1K3ZEF251TEQ', energyLabel: 'D', constructionYear: 2000 },
+      {
+        rnbId: '1K3ZEF251TEQ',
+        energyLabel: 'D',
+        constructionYear: 2000,
+        height: 7.5,
+        levelCount: 2,
+        diagnosisDate: '2023-03-01',
+        usage: 'Résidentiel individuel',
+      },
     ]);
 
     const building = await service.findOne('1K3ZEF251TEQ');
@@ -40,10 +49,32 @@ describe('BuildingsService', () => {
       rnbId: '1K3ZEF251TEQ',
       energyLabel: 'D',
       constructionYear: 2000,
+      height: 7.5,
+      levelCount: 2,
+      diagnosisDate: '2023-03-01',
+      usage: 'individualHousing',
       addresses: [address],
     });
     expect(BuildingSchema.parse(building)).toEqual(building);
     expect(ofBuilding).toHaveBeenCalledWith('1K3ZEF251TEQ');
+  });
+
+  it('gives no usage for a label that is not a known usage', async () => {
+    const { service } = serviceFinding([
+      {
+        rnbId: '1K3ZEF251TEQ',
+        energyLabel: null,
+        constructionYear: null,
+        height: null,
+        levelCount: null,
+        diagnosisDate: null,
+        usage: 'constructor',
+      },
+    ]);
+
+    const building = await service.findOne('1K3ZEF251TEQ');
+
+    expect(building.usage).toBeNull();
   });
 
   it('reports an unknown building without looking for its addresses', async () => {

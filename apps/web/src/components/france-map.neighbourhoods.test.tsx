@@ -14,6 +14,7 @@ vi.mock('maplibre-gl', () => import('../../test/maplibre-fake'));
 const centreAncien = {
   code: '310440103',
   name: 'Centre Ancien',
+  kind: 'housing',
   communeCode: '31044',
   communeName: 'Balma',
   buildings: 953,
@@ -29,22 +30,19 @@ const centreAncien = {
       { label: 'G', count: 2 },
     ],
   },
-  constructionPeriods: {
-    diagnoses: 260,
-    counts: [
-      { from: null, to: 1948, count: 26 },
-      { from: 1949, to: 1974, count: 52 },
-      { from: 1975, to: 2000, count: 130 },
-      { from: 2001, to: 2012, count: 26 },
-      { from: 2013, to: null, count: 26 },
-    ],
+  housing: { status: 'missing' },
+  heatIsland: null,
+  livingStandard: {
+    median: 27270,
+    middleHalf: { from: 20160, to: 36420 },
+    communeMedian: 28580,
+    franceMedian: 23080,
   },
 };
 
 const withoutDiagnosis = {
   ...centreAncien,
   energyLabels: { diagnoses: 0, counts: [] },
-  constructionPeriods: { diagnoses: 0, counts: [] },
 };
 
 const floreal = {
@@ -118,22 +116,28 @@ describe('FranceMap neighbourhoods', () => {
       expect.anything(),
     );
     expect(sheet.getByText('Balma · IRIS 310440103')).toBeDefined();
-    expect(sheet.getByText('953 bâtiments')).toBeDefined();
-    const labels = sheet.getByRole('table', { name: /Étiquettes DPE/ });
-    expect(labels.textContent).toContain('(sur 417 DPE)');
-    expect(within(labels).getByRole('rowheader', { name: 'C' })).toBeDefined();
-    expect(labels.textContent).toContain('250 (60 %)');
-    expect(labels.textContent).toContain('2 (< 1 %)');
-    const smallBar = within(labels)
-      .getByRole('row', { name: /^G/ })
-      .querySelector('div');
-    expect(smallBar?.style.width).toBe('1%');
-    const periods = sheet.getByRole('table', {
-      name: /Période de construction/,
-    });
-    expect(periods.textContent).toContain('(sur 260 DPE indiquant l’année)');
-    expect(periods.textContent).toContain('Avant 1949');
-    expect(periods.textContent).toContain('2013 et après');
+    expect(sheet.getByText('953')).toBeDefined();
+    const labels = sheet.getByRole('figure');
+    expect(labels.textContent).toContain('Étiquettes énergie sur 417 DPE');
+    expect(
+      within(labels)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual([
+      'A 17 (4 %)',
+      'B 50 (12 %)',
+      'C 250 (60 %)',
+      'D 60 (14 %)',
+      'E 30 (7 %)',
+      'F 8 (2 %)',
+      'G 2 (< 1 %)',
+    ]);
+    expect(
+      sheet.queryByRole('table', { name: /Période de construction/ }),
+    ).toBeNull();
+    expect(
+      sheet.getByRole('link', { name: 'Ouvrir la fiche du quartier' }),
+    ).toHaveProperty('href', 'http://localhost:3000/quartiers/310440103');
     expect(quartierInUrl()).toBe('310440103');
     expect(highlighted()).toEqual({
       id: 'neighbourhoods-selected',
@@ -188,52 +192,34 @@ describe('FranceMap neighbourhoods', () => {
     expect(panel()).toBeNull();
   });
 
-  it('lists the neighbourhoods in view as buttons, to select one with the keyboard', async () => {
+  it('keeps no list in the keyboard walk below the zoom 14, only the prompt', () => {
     stubApi();
+    fake.zoom = 12;
     render(<FranceMap />);
+    emit('load');
+    expect(
+      screen.getByRole('heading', { name: 'Chargement de la carte…' }),
+    ).toBeDefined();
+    fake.features.push({
+      properties: {
+        code: '310440103',
+        name: 'Centre Ancien',
+        commune: 'Balma',
+      },
+    });
+    emit('idle');
+    expect(
+      screen.getByText('Choisissez un quartier sur la carte.'),
+    ).toBeDefined();
     expect(
       screen.queryByRole('navigation', { name: 'Quartiers visibles' }),
     ).toBeNull();
-    fake.features.push(
-      {
-        properties: { code: '310440104', name: 'Le Château', commune: 'Balma' },
-      },
-      {
-        properties: {
-          code: '310440103',
-          name: 'Centre Ancien',
-          commune: 'Balma',
-        },
-      },
-      {
-        properties: {
-          code: '310440103',
-          name: 'Centre Ancien',
-          commune: 'Balma',
-        },
-      },
-    );
-    emit('idle');
-    const list = screen.getByRole('navigation', { name: 'Quartiers visibles' });
-    const buttons = within(list).getAllByRole('button');
-    expect(buttons.map((button) => button.textContent)).toEqual([
-      'Centre Ancien – Balma',
-      'Le Château – Balma',
-    ]);
-    fireEvent.click(
-      within(list).getByRole('button', { name: 'Centre Ancien – Balma' }),
-    );
     expect(
-      await screen.findByRole('heading', { name: 'Centre Ancien' }),
-    ).toBeDefined();
-    expect(
-      within(list)
-        .getByRole('button', { name: 'Centre Ancien – Balma' })
-        .getAttribute('aria-current'),
-    ).toBe('true');
+      screen.queryByRole('navigation', { name: 'Communes visibles' }),
+    ).toBeNull();
   });
 
-  it('keeps the periods of diagnoses that have no energy label', async () => {
+  it('says when the diagnoses of a neighbourhood give no energy label', async () => {
     stubApi(
       Response.json({
         ...centreAncien,
@@ -244,13 +230,9 @@ describe('FranceMap neighbourhoods', () => {
     await clickCentreAncien();
     expect(
       screen.getByText(
-        'Aucun DPE de ce quartier n’indique d’étiquette énergie.',
+        'Aucun DPE publié dans ce quartier n’indique d’étiquette énergie.',
       ),
     ).toBeDefined();
-    expect(
-      screen.getByRole('table', { name: /Période de construction/ }),
-    ).toBeDefined();
-    expect(screen.queryByText(/Aucun DPE publié dans ce quartier/)).toBeNull();
   });
 
   it('says that a linked neighbourhood cannot be found', async () => {

@@ -1,10 +1,24 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import type { Building } from '@house-atlas/shared';
+import { buildingUsageOfBdnbLabel, type Building } from '@house-atlas/shared';
 import { eq, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { AddressSearchService } from '../address-search/address-search.service.js';
-import { building, energyDiagnosis } from '../db/schema.js';
+import {
+  building,
+  buildingCharacteristics,
+  energyDiagnosis,
+} from '../db/schema.js';
+
+const knownHeight = sql<
+  number | null
+>`CASE WHEN ${buildingCharacteristics.height} >= 0.5 THEN ${buildingCharacteristics.height} END`;
+
+const buildingLevelCount = sql<number | null>`CASE
+  WHEN ${buildingCharacteristics.levelCount} >= 1
+    AND ${buildingCharacteristics.groupBuildingCount} = 1
+  THEN ${buildingCharacteristics.levelCount}
+END`;
 
 @Injectable()
 export class BuildingsService {
@@ -22,12 +36,21 @@ export class BuildingsService {
         constructionYear: sql<number | null>`latest.construction_year`.mapWith(
           Number,
         ),
+        height: knownHeight,
+        levelCount: buildingLevelCount,
+        diagnosisDate: sql<string | null>`latest.issued_on::text`,
+        usage: buildingCharacteristics.usage,
       })
       .from(building)
       .leftJoin(
+        buildingCharacteristics,
+        eq(buildingCharacteristics.rnbId, building.rnbId),
+      )
+      .leftJoin(
         sql`LATERAL (
           SELECT ${energyDiagnosis.energyLabel} AS energy_label,
-                 ${energyDiagnosis.constructionYear} AS construction_year
+                 ${energyDiagnosis.constructionYear} AS construction_year,
+                 ${energyDiagnosis.issuedOn} AS issued_on
           FROM ${energyDiagnosis}
           WHERE ${energyDiagnosis.rnbId} = ${building.rnbId}
             AND ${energyDiagnosis.energyLabel} IS NOT NULL
@@ -41,8 +64,10 @@ export class BuildingsService {
     if (found === undefined) {
       throw new NotFoundException(`No building ${rnbId}`);
     }
+    const { usage, ...rest } = found;
     return {
-      ...found,
+      ...rest,
+      usage: buildingUsageOfBdnbLabel(usage),
       addresses: await this.addressSearchService.ofBuilding(rnbId),
     };
   }

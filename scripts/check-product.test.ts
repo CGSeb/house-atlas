@@ -2,51 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { checkSaleUsage, checkSpecs } from './check-product.ts';
-
-const SPEC = `# 001 · Recherche
-
-Statut : prêt
-Dépend de : rien
-
-## Objectif utilisateur
-
-Trouver une adresse.
-
-## Critères d'acceptation
-
-- [ ] Une adresse se trouve.
-
-## Données
-
-BAN.
-
-## Preuve attendue
-
-Une fiche verify.
-
-## Hors périmètre
-
-Rien.
-`;
-
-describe('checkSpecs', () => {
-  it('accepts a complete spec', () => {
-    expect(checkSpecs([{ file: '001-recherche.md', text: SPEC }])).toEqual([]);
-  });
-
-  it('reports a wrong status, a missing section and an unknown dependency', () => {
-    const text = SPEC.replace('Statut : prêt', 'Statut : urgent')
-      .replace('Dépend de : rien', 'Dépend de : 009')
-      .replace('## Données\n\nBAN.\n\n', '');
-    const problems = checkSpecs([{ file: '001-recherche.md', text }]).join(
-      '\n',
-    );
-    expect(problems).toContain('`Statut :` must be one of');
-    expect(problems).toContain('unknown spec 009');
-    expect(problems).toContain('its sections must be');
-  });
-});
+import { checkSaleUsage } from './check-product.ts';
 
 describe('checkSaleUsage', () => {
   let root: string;

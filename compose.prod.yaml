@@ -1,0 +1,38 @@
+x-prod: &prod
+  image: !reset null
+  working_dir: !reset null
+  volumes: !reset []
+  command: !reset null
+  healthcheck: !reset null
+
+services:
+  shared:
+    profiles: [dev-only]
+
+  migrate:
+    <<: *prod
+    build: !override
+      context: .
+      target: migrate
+
+  api:
+    <<: *prod
+    build: !override
+      context: .
+      target: api
+    depends_on: !override
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    <<: *prod
+    build: !override
+      context: .
+      target: web
+      args:
+        NEXT_PUBLIC_MAP_STYLE_URL: ${NEXT_PUBLIC_MAP_STYLE_URL:-}
+    depends_on: !override
+      api:
+        condition: service_healthy
+      tiles:
+        condition: service_started

@@ -11,9 +11,14 @@ const zone = {
   buildings: 953,
 };
 
+const typed = (kind: string, heatIntensity: string | null = null) => ({
+  ...zone,
+  kind,
+  heatIntensity,
+});
+
 interface Group {
   energyLabel: string | null;
-  constructionYear: number | null;
   diagnoses: number;
 }
 
@@ -23,7 +28,6 @@ function serviceFinding(zones: unknown[], groups: Group[]) {
   const execute = vi.fn<() => Promise<unknown>>().mockResolvedValue({
     rows: groups.map((group) => ({
       energy_label: group.energyLabel,
-      construction_year: group.constructionYear,
       diagnoses: String(group.diagnoses),
     })),
   });
@@ -38,16 +42,16 @@ function serviceFinding(zones: unknown[], groups: Group[]) {
 }
 
 describe('NeighbourhoodsService', () => {
-  it('counts the diagnoses of a neighbourhood by energy label and construction period', async () => {
+  it('counts the diagnoses of a neighbourhood by energy label', async () => {
     const { service } = serviceFinding(
-      [zone],
+      [typed('H')],
       [
-        { energyLabel: 'C', constructionYear: 1948, diagnoses: 2 },
-        { energyLabel: 'C', constructionYear: 1949, diagnoses: 3 },
-        { energyLabel: 'D', constructionYear: 2000, diagnoses: 1 },
-        { energyLabel: 'A', constructionYear: 2013, diagnoses: 4 },
-        { energyLabel: 'B', constructionYear: null, diagnoses: 5 },
-        { energyLabel: null, constructionYear: 2012, diagnoses: 6 },
+        { energyLabel: 'C', diagnoses: 2 },
+        { energyLabel: 'C', diagnoses: 3 },
+        { energyLabel: 'D', diagnoses: 1 },
+        { energyLabel: 'A', diagnoses: 4 },
+        { energyLabel: 'B', diagnoses: 5 },
+        { energyLabel: null, diagnoses: 6 },
       ],
     );
 
@@ -67,26 +71,58 @@ describe('NeighbourhoodsService', () => {
         { label: 'G', count: 0 },
       ],
     });
-    expect(neighbourhood.constructionPeriods).toEqual({
-      diagnoses: 16,
-      counts: [
-        { from: null, to: 1948, count: 2 },
-        { from: 1949, to: 1974, count: 3 },
-        { from: 1975, to: 2000, count: 1 },
-        { from: 2001, to: 2012, count: 6 },
-        { from: 2013, to: null, count: 4 },
-      ],
-    });
+    expect(neighbourhood).not.toHaveProperty('constructionPeriods');
   });
 
   it('says that a neighbourhood without diagnosis rests on none', async () => {
-    const { service } = serviceFinding([zone], []);
+    const { service } = serviceFinding([typed('H')], []);
 
     const neighbourhood = await service.findOne('310440103');
 
     expect(neighbourhood.energyLabels.diagnoses).toBe(0);
-    expect(neighbourhood.constructionPeriods.diagnoses).toBe(0);
   });
+
+  it.each([
+    ['H', 'housing'],
+    ['A', 'activity'],
+    ['D', 'various'],
+    ['Z', 'wholeCommune'],
+    ['X', null],
+  ])('names a neighbourhood of Insee type %s', async (kind, expected) => {
+    const { service } = serviceFinding([typed(kind)], []);
+
+    const neighbourhood = await service.findOne('310440103');
+
+    expect(NeighbourhoodSchema.parse(neighbourhood)).toEqual(neighbourhood);
+    expect(neighbourhood.kind).toBe(expected);
+  });
+
+  it('gives no heat island to a neighbourhood outside the studied areas', async () => {
+    const { service } = serviceFinding([typed('H')], []);
+
+    const neighbourhood = await service.findOne('310440103');
+
+    expect(neighbourhood.heatIsland).toBeNull();
+  });
+
+  it.each([
+    ['0.0', 0, 'low'],
+    ['6.4', 6.4, 'low'],
+    ['6.5', 6.5, 'medium'],
+    ['7.4', 7.4, 'medium'],
+    ['7.5', 7.5, 'high'],
+    ['10.1', 10.1, 'high'],
+  ])(
+    'ranks a rounded heat island of %s °C',
+    async (rounded, intensity, level) => {
+      const { service } = serviceFinding([typed('A', rounded)], []);
+
+      const neighbourhood = await service.findOne('310440103');
+
+      expect(NeighbourhoodSchema.parse(neighbourhood)).toEqual(neighbourhood);
+      expect(neighbourhood.heatIsland).toEqual({ intensity, level });
+    },
+  );
 
   it('reports an unknown neighbourhood without counting its diagnoses', async () => {
     const { service, execute } = serviceFinding([], []);

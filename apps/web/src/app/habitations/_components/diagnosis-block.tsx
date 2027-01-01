@@ -1,101 +1,105 @@
-import type { DwellingDiagnosis } from '@house-atlas/shared';
-import { EnergyLabelBadge } from '@/components/energy-label-badge';
-import {
-  areaLabel,
-  dwellingTypeLabel,
-  otherDiagnosesLabel,
-} from '../_lib/format';
-import { dayLabel } from '@/lib/day-label';
+import type {
+  DwellingBuildingDetails,
+  DwellingCollective,
+  DwellingDiagnosis,
+} from '@house-atlas/shared';
 import { MISSING } from '@/lib/missing-data';
-import { Facts, SheetBlock } from './sheet-block';
-
-const UNKNOWN_LABEL = 'Étiquette non renseignée';
-const UNKNOWN_TYPE = 'Type non renseigné';
+import { hasCollectiveEnergy, scaleNotes } from '../_lib/collective-format';
+import { describedDiagnosis } from '../_lib/diagnosis-details-format';
+import { BUILDING_MARKER, scaleMarker } from '../_lib/energy-format';
+import type { BlockSource } from '../_lib/sheet-sources';
+import { BuildingElectricity } from './building-electricity';
+import { DrawingLegends } from '@/components/drawing-legends';
+import { SHEET_FRAME } from '@/lib/sheet-column';
+import { energyScene } from './energy-scene';
+import { EnergyColumns, type EnergyTop } from './energy-columns';
+import { collectiveRows, dwellingRows } from './energy-rows';
+import { SheetBlock } from './sheet-block';
 
 interface DiagnosisBlockProps {
   diagnosis: DwellingDiagnosis | null;
+  collective?: DwellingCollective | null;
   constructionYear: number | null;
-  source: string;
+  rnbId: string | null;
+  buildingDetails: DwellingBuildingDetails | null;
+  source: BlockSource;
 }
 
-function diagnosisFacts(
-  diagnosis: DwellingDiagnosis,
+type EnergyProps = Omit<DiagnosisBlockProps, 'source'>;
+
+function collectiveTop(
+  collective: DwellingCollective,
   constructionYear: number | null,
-) {
-  const { buildingType, livingArea } = diagnosis;
-  return Object.entries({
-    'Étiquette énergie': (
-      <EnergyLabelBadge label={diagnosis.energyLabel} missing={UNKNOWN_LABEL} />
-    ),
-    'Étiquette climat': (
-      <EnergyLabelBadge
-        label={diagnosis.climateLabel}
-        scale="climate"
-        missing={UNKNOWN_LABEL}
-      />
-    ),
-    'Type de logement':
-      buildingType === null ? UNKNOWN_TYPE : dwellingTypeLabel(buildingType),
-    'Surface habitable':
-      livingArea === null ? MISSING.area : areaLabel(livingArea),
-    'Année de construction (DPE)': constructionYear ?? MISSING.year,
-  });
+): EnergyTop {
+  const { buildingDiagnosis, apartmentLabels } = collective;
+  return {
+    energy: {
+      label: buildingDiagnosis?.energyLabel ?? null,
+      notes: scaleNotes(apartmentLabels.energy, 'Étiquette énergie'),
+    },
+    climate: {
+      label: buildingDiagnosis?.climateLabel ?? null,
+      notes: scaleNotes(apartmentLabels.climate, 'Étiquette climat'),
+    },
+    marker: BUILDING_MARKER,
+    diagnosisRows: collectiveRows(collective, constructionYear),
+  };
 }
 
-function diagnosisTitle({ issuedOn, isNew }: DwellingDiagnosis): string {
-  const name = isNew ? 'DPE de logement neuf' : 'DPE';
-  return issuedOn === null
-    ? `${name} non daté`
-    : `${name} du ${dayLabel(issuedOn)}`;
+function energyTop({
+  diagnosis,
+  collective = null,
+  constructionYear,
+}: EnergyProps): EnergyTop | null {
+  if (collective !== null && hasCollectiveEnergy(collective))
+    return collectiveTop(collective, constructionYear);
+  if (diagnosis === null) return null;
+  return {
+    energy: { label: diagnosis.energyLabel },
+    climate: { label: diagnosis.climateLabel },
+    marker: scaleMarker(diagnosis.buildingType),
+    diagnosisRows: dwellingRows(diagnosis, constructionYear),
+  };
 }
 
-function DiagnosisHeading({ diagnosis }: { diagnosis: DwellingDiagnosis }) {
-  const { scope, othersAtAddress } = diagnosis;
+function EnergyContent(props: EnergyProps) {
+  const described = describedDiagnosis(
+    props.diagnosis,
+    props.collective ?? null,
+  );
+  const top = energyTop(props);
   return (
-    <div className="mb-2 space-y-1">
-      <p className="font-medium">{diagnosisTitle(diagnosis)}</p>
-      {scope === 'building' ? (
-        <p>
-          <strong>DPE du bâtiment</strong> : aucun DPE n’est publié pour cette
-          adresse, celui-ci a été établi pour une autre adresse du même
-          bâtiment.
-        </p>
-      ) : null}
-      {othersAtAddress > 0 ? (
-        <p>{otherDiagnosesLabel(othersAtAddress)}</p>
-      ) : null}
+    <div className="space-y-5 bg-surface-raised">
+      {top !== null && described !== null && (
+        <DrawingLegends
+          {...energyScene({
+            details: described.details,
+            collective: props.collective ?? null,
+            buildingDetails: props.buildingDetails,
+            letter: top.energy.label,
+          })}
+          numbered
+        />
+      )}
+      {top === null ? (
+        <p className={`${SHEET_FRAME} py-4`}>{MISSING.diagnosis}</p>
+      ) : (
+        <EnergyColumns top={top} described={described} />
+      )}
+      <div className={SHEET_FRAME}>
+        <BuildingElectricity
+          rnbId={props.rnbId}
+          details={props.buildingDetails}
+        />
+      </div>
     </div>
   );
 }
 
-/** The diagnosis shown for an address, and whether it comes from the address or its building. */
-export function DiagnosisBlock({
-  diagnosis,
-  constructionYear,
-  source,
-}: DiagnosisBlockProps) {
+export function DiagnosisBlock({ source, ...content }: DiagnosisBlockProps) {
   return (
-    <SheetBlock
-      id="diagnosis"
-      title="Diagnostic de performance énergétique (DPE)"
-      source={source}
-    >
-      <p className="mb-2 text-muted">
-        Le DPE estime la consommation d’énergie d’un logement (étiquette
-        énergie) et ses émissions de gaz à effet de serre (étiquette climat), de
-        A, la meilleure, à G.
-      </p>
-      {diagnosis === null ? (
-        <>
-          <p className="mb-2 font-medium">{MISSING.diagnosis}</p>
-          <Facts facts={[['Année de construction (DPE)', MISSING.year]]} />
-        </>
-      ) : (
-        <>
-          <DiagnosisHeading diagnosis={diagnosis} />
-          <Facts facts={diagnosisFacts(diagnosis, constructionYear)} />
-        </>
-      )}
+    <SheetBlock edgeToEdge title="Énergie" source={source}>
+      <EnergyContent {...content} />
     </SheetBlock>
   );
 }

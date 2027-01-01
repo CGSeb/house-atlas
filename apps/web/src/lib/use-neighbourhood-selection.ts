@@ -10,6 +10,12 @@ import {
   type VisibleNeighbourhood,
   connectNeighbourhoods,
 } from '@/lib/neighbourhood-map';
+import {
+  NEIGHBOURHOOD_URL_PARAM,
+  writeZoneInUrl,
+  zoneCodeInUrl,
+} from '@/lib/map-url';
+import { useFocusOrigin } from '@/lib/use-focus-origin';
 
 export type NeighbourhoodSelection =
   | { status: 'loading'; code: string }
@@ -17,11 +23,8 @@ export type NeighbourhoodSelection =
   | { status: 'not-found'; code: string }
   | { status: 'error'; code: string };
 
-/** Search parameter that holds the selected neighbourhood, so that a link reopens it. */
-const URL_PARAM = 'quartier';
-
 /** The neighbourhood, or null when the loaded territory has no such IRIS zone. */
-async function fetchNeighbourhood(
+export async function fetchNeighbourhood(
   code: string,
   signal: AbortSignal,
 ): Promise<Neighbourhood | null> {
@@ -35,21 +38,11 @@ async function fetchNeighbourhood(
   return NeighbourhoodSchema.parse(await response.json());
 }
 
-function codeInUrl(): string | null {
+export function neighbourhoodCodeInUrl(): string | null {
   const parsed = NeighbourhoodParamsSchema.safeParse({
-    code: new URLSearchParams(window.location.search).get(URL_PARAM),
+    code: zoneCodeInUrl(NEIGHBOURHOOD_URL_PARAM),
   });
   return parsed.success ? parsed.data.code : null;
-}
-
-function writeCodeInUrl(code: string | null): void {
-  const url = new URL(window.location.href);
-  if (code === null) {
-    url.searchParams.delete(URL_PARAM);
-  } else {
-    url.searchParams.set(URL_PARAM, code);
-  }
-  window.history.replaceState(null, '', url);
 }
 
 export function selectedCode(
@@ -67,22 +60,37 @@ const sameNeighbourhoods = (
 ): boolean =>
   a.length === b.length && a.every(({ code }, i) => code === b[i]?.code);
 
-/**
- * The neighbourhood shown in its panel, kept in the URL, and the neighbourhoods
- * in view. Picking one calls `onPick`, so that the building panel can close.
- */
-export function useNeighbourhoodSelection(onPick: () => void) {
+function useNeighbourhoodsInView() {
+  const [visible, setVisible] = useState<VisibleNeighbourhood[]>([]);
+  const [centre, setCentre] = useState<VisibleNeighbourhood | null | undefined>(
+    undefined,
+  );
+
+  const onVisible = useCallback((next: VisibleNeighbourhood[]): void => {
+    setVisible((current) =>
+      sameNeighbourhoods(current, next) ? current : next,
+    );
+  }, []);
+
+  const onCentre = useCallback((next: VisibleNeighbourhood | null): void => {
+    setCentre((current) =>
+      current !== undefined && current?.code === next?.code ? current : next,
+    );
+  }, []);
+
+  return { visible, centre, onVisible, onCentre };
+}
+
+function useSelectedNeighbourhood(onPick: () => void) {
   const [selection, setSelection] = useState<NeighbourhoodSelection | null>(
     null,
   );
-  const [visible, setVisible] = useState<VisibleNeighbourhood[]>([]);
   const pending = useRef<AbortController | null>(null);
-  const layer = useRef<NeighbourhoodLayer | null>(null);
 
   const select = useCallback(
     (code: string | null): void => {
       pending.current?.abort();
-      writeCodeInUrl(code);
+      writeZoneInUrl(NEIGHBOURHOOD_URL_PARAM, code);
       if (code === null) {
         setSelection(null);
         return;
@@ -108,21 +116,54 @@ export function useNeighbourhoodSelection(onPick: () => void) {
     [onPick],
   );
 
-  /** Connects the map, then reopens the neighbourhood of the URL. */
+  return { selection, select };
+}
+
+export function useNeighbourhoodSelection(onPick: () => void) {
+  const { selection, select: show } = useSelectedNeighbourhood(onPick);
+  const inView = useNeighbourhoodsInView();
+  const { onVisible, onCentre } = inView;
+  const { remember, restore } = useFocusOrigin();
+  const layer = useRef<NeighbourhoodLayer | null>(null);
+  const [focusRequest, setFocusRequest] = useState<number | null>(null);
+
+  const select = useCallback(
+    (code: string | null): void => {
+      if (code !== null) remember();
+      setFocusRequest(null);
+      show(code);
+    },
+    [remember, show],
+  );
+
+  const pick = useCallback(
+    (code: string): void => {
+      select(code);
+      setFocusRequest((current) => (current ?? 0) + 1);
+    },
+    [select],
+  );
+
+  const close = useCallback(
+    (fallback?: HTMLElement): void => {
+      show(null);
+      restore(fallback);
+    },
+    [restore, show],
+  );
+
   const connect = useCallback(
     (map: MapLibreMap, origin: string): void => {
       layer.current = connectNeighbourhoods(map, origin, {
         onSelect: select,
-        onVisible: (next) =>
-          setVisible((current) =>
-            sameNeighbourhoods(current, next) ? current : next,
-          ),
+        onVisible,
+        onCentre,
       });
-      const code = codeInUrl();
+      const code = neighbourhoodCodeInUrl();
       layer.current.highlight(code);
-      if (code !== null) select(code);
+      show(code);
     },
-    [select],
+    [select, show, onVisible, onCentre],
   );
 
   const code = selectedCode(selection);
@@ -130,5 +171,14 @@ export function useNeighbourhoodSelection(onPick: () => void) {
     layer.current?.highlight(code);
   }, [code]);
 
-  return { selection, select, visible, connect };
+  return {
+    selection,
+    focusRequest,
+    select,
+    pick,
+    close,
+    visible: inView.visible,
+    centre: inView.centre,
+    connect,
+  };
 }

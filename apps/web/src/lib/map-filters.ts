@@ -1,8 +1,7 @@
-import type { ExpressionSpecification, Map as MapLibreMap } from 'maplibre-gl';
+import type { ExpressionSpecification } from 'maplibre-gl';
 import { PERIODS } from '@/lib/construction-periods';
-import { ENERGY_COLORS, NO_LABEL_COLOR } from '@/lib/energy-labels';
-
-type LayerFilter = NonNullable<Parameters<MapLibreMap['setFilter']>[1]>;
+import { ENERGY_COLORS } from '@/lib/energy-labels';
+import { NO_DPE_BUILDING_COLOR } from '@/lib/map-colors';
 
 interface FilterOption {
   value: string;
@@ -11,6 +10,7 @@ interface FilterOption {
 
 export interface EnergyOption extends FilterOption {
   color: string;
+  outlined?: boolean;
 }
 
 const UNKNOWN = 'inconnue';
@@ -22,7 +22,12 @@ export const ENERGY_OPTIONS: readonly EnergyOption[] = [
     label: value,
     color,
   })),
-  { value: NO_LABEL, label: 'Sans DPE publié', color: NO_LABEL_COLOR },
+  {
+    value: NO_LABEL,
+    label: 'Sans DPE publié',
+    color: NO_DPE_BUILDING_COLOR,
+    outlined: true,
+  },
 ];
 
 export const PERIOD_OPTIONS: readonly FilterOption[] = [
@@ -45,6 +50,10 @@ const GROUPS: Record<
   labels: { param: 'dpe', options: ENERGY_OPTIONS },
   periods: { param: 'periode', options: PERIOD_OPTIONS },
 };
+
+export const FILTER_URL_PARAMS: readonly string[] = Object.values(GROUPS).map(
+  ({ param }) => param,
+);
 
 const allValues = (group: FilterGroup): string[] =>
   GROUPS[group].options.map(({ value }) => value);
@@ -109,6 +118,15 @@ export function toggleFilter(
   };
 }
 
+export function nextLabels(filters: MapFilters, value: string): MapFilters {
+  const values = allValues('labels');
+  if (filters.labels.length === values.length)
+    return { ...filters, labels: [value] };
+  if (filters.labels.length === 1 && filters.labels[0] === value)
+    return { ...filters, labels: values };
+  return toggleFilter(filters, 'labels', value);
+}
+
 function periodOfYear(): ExpressionSpecification {
   const [first, ...later] = PERIODS;
   return [
@@ -120,7 +138,7 @@ function periodOfYear(): ExpressionSpecification {
 }
 
 /** The MapLibre filter that draws only the buildings these filters keep. */
-export function layerFilter(filters: MapFilters): LayerFilter {
+export function layerFilter(filters: MapFilters): ExpressionSpecification {
   const labels = filters.labels.map((value) =>
     value === NO_LABEL ? '' : value,
   );

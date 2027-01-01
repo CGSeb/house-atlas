@@ -11,7 +11,11 @@
       "project": [".claude/hooks/**/*.ts", "scripts/**/*.ts"]
     },
     ".claude/skills/verify-house-atlas/helpers": {
-      "entry": ["verify.ts", "check-map.ts"],
+      "entry": ["verify.ts"],
+      "project": ["*.ts"]
+    },
+    "tests/browser": {
+      "entry": ["run.ts"],
       "project": ["*.ts"]
     }
   }

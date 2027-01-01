@@ -57,7 +57,7 @@ const meta: Meta<typeof NeighbourhoodPanel> = {
   },
   decorators: [
     (Story) => (
-      <div className="relative h-160 w-88">
+      <div className="relative h-180 w-100">
         <Story />
       </div>
     ),
@@ -71,6 +71,7 @@ type Story = StoryObj<typeof NeighbourhoodPanel>;
 const centreAncien: Neighbourhood = {
   code: '310440103',
   name: 'Centre Ancien',
+  kind: 'housing',
   communeCode: '31044',
   communeName: 'Balma',
   buildings: 953,
@@ -86,15 +87,13 @@ const centreAncien: Neighbourhood = {
       { label: 'G', count: 5 },
     ],
   },
-  constructionPeriods: {
-    diagnoses: 260,
-    counts: [
-      { from: null, to: 1948, count: 20 },
-      { from: 1949, to: 1974, count: 60 },
-      { from: 1975, to: 2000, count: 90 },
-      { from: 2001, to: 2012, count: 50 },
-      { from: 2013, to: null, count: 40 },
-    ],
+  housing: { status: 'missing' },
+  heatIsland: null,
+  livingStandard: {
+    median: 27270,
+    middleHalf: { from: 20160, to: 36420 },
+    communeMedian: 28580,
+    franceMedian: 23080,
   },
 };
 
@@ -106,13 +105,6 @@ const withoutDiagnosis: Neighbourhood = {
     diagnoses: 0,
     counts: centreAncien.energyLabels.counts.map(({ label }) => ({
       label,
-      count: 0,
-    })),
-  },
-  constructionPeriods: {
-    diagnoses: 0,
-    counts: centreAncien.constructionPeriods.counts.map((period) => ({
-      ...period,
       count: 0,
     })),
   },
@@ -149,5 +141,55 @@ export const RentsUnavailable: Story = {
   args: {
     selection: { status: 'ready', neighbourhood: centreAncien },
     rents: { status: 'error' },
+  },
+};
+
+const bothPrices = {
+  status: 'ready' as const,
+  data: {
+    code: '310440103',
+    period: { from: 2021, to: 2025 },
+    propertyTypes: [
+      {
+        propertyType: 'house' as const,
+        price: { medianPricePerSqm: 3960, sales: 65 },
+        years: [],
+      },
+      {
+        propertyType: 'apartment' as const,
+        price: { medianPricePerSqm: 3380, sales: 40 },
+        years: [],
+      },
+    ],
+  },
+};
+
+export const BothPrices: Story = {
+  args: {
+    selection: { status: 'ready', neighbourhood: centreAncien },
+    prices: bothPrices,
+  },
+};
+
+export const WithoutHousePrice: Story = {
+  args: {
+    selection: { status: 'ready', neighbourhood: centreAncien },
+    prices: {
+      ...bothPrices,
+      data: {
+        ...bothPrices.data,
+        propertyTypes: bothPrices.data.propertyTypes.map((type) =>
+          type.propertyType === 'house' ? { ...type, price: null } : type,
+        ),
+      },
+    },
+  },
+};
+
+export const PricesLoading: Story = {
+  args: {
+    selection: { status: 'ready', neighbourhood: centreAncien },
+    prices: { status: 'loading' },
+    rents: { status: 'loading' },
   },
 };

@@ -18,3 +18,6 @@ export const WithContext: Story = {
 export const ValueOnly: Story = {
   args: { label: 'Année de construction', value: '1975' },
 };
+export const Missing: Story = {
+  args: { label: 'Construction', value: 'Année inconnue', missing: true },
+};

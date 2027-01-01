@@ -8,3 +8,7 @@ export default meta;
 type Story = StoryObj<typeof DwellingLink>;
 
 export const ToASheet: Story = { args: { addressId: '31044_0329_00018' } };
+
+export const ToAHouse: Story = {
+  args: { addressId: '31044_0405_00017', label: 'Ouvrir la maison' },
+};

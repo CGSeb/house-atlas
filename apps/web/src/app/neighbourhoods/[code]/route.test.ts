@@ -9,13 +9,18 @@ const get = (code: string): Promise<Response> =>
 const neighbourhood = {
   code: '310440103',
   name: 'Centre Ancien',
+  kind: 'housing',
   communeCode: '31044',
   communeName: 'Balma',
   buildings: 953,
   energyLabels: { diagnoses: 1, counts: [{ label: 'C', count: 1 }] },
-  constructionPeriods: {
-    diagnoses: 1,
-    counts: [{ from: 1949, to: 1974, count: 1 }],
+  housing: { status: 'missing' },
+  heatIsland: null,
+  livingStandard: {
+    median: 27270,
+    middleHalf: { from: 20160, to: 36420 },
+    communeMedian: 28580,
+    franceMedian: 23080,
   },
 };
 

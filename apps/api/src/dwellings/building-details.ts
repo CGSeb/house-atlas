@@ -1,18 +1,24 @@
-import type {
-  DwellingBuildingDetails,
-  DwellingCondominium,
+import {
+  buildingUsageOfBdnbLabel,
+  type DwellingBuildingDetails,
+  type DwellingCondominium,
 } from '@house-atlas/shared';
+import {
+  type HeatNetworkRecord,
+  buildingHeatNetwork,
+} from './building-heat-network.js';
+import { type HeritageRecord, buildingHeritage } from './building-heritage.js';
+import {
+  type SocialHousingRecord,
+  buildingSocialHousing,
+} from './building-social-housing.js';
+import {
+  type RenewableRecord,
+  renewablePotential,
+} from './renewable-potential.js';
 
 type WallMaterial = DwellingBuildingDetails['wallMaterials'][number];
 type RoofMaterial = DwellingBuildingDetails['roofMaterials'][number];
-
-const USAGES: Record<string, NonNullable<DwellingBuildingDetails['usage']>> = {
-  'Résidentiel individuel': 'individualHousing',
-  'Résidentiel collectif': 'collectiveHousing',
-  'Tertiaire & Autres': 'tertiary',
-  Secondaire: 'industrial',
-  Dépendance: 'outbuilding',
-};
 
 const WALL_MATERIALS: Record<string, WallMaterial> = {
   AGGLOMERE: 'agglomerate',
@@ -60,7 +66,12 @@ const MANDATES: Record<string, NonNullable<DwellingCondominium['mandate']>> = {
   'Mandat expiré avec successeur déclaré': 'expiredWithSuccessor',
 };
 
-export interface BuildingRecord {
+export interface BuildingRecord
+  extends
+    RenewableRecord,
+    HeritageRecord,
+    SocialHousingRecord,
+    HeatNetworkRecord {
   groupBuildingCount: number;
   usage: string | null;
   constructionYear: number | null;
@@ -83,7 +94,7 @@ export interface CondominiumRecord {
 }
 
 const known = <T>(labels: Record<string, T>, code: string | null): T | null =>
-  code === null ? null : (labels[code] ?? null);
+  code !== null && Object.hasOwn(labels, code) ? (labels[code] ?? null) : null;
 
 function materials<T>(labels: Record<string, T>, codes: string | null): T[] {
   return (codes ?? '')
@@ -110,16 +121,20 @@ function plausibleHeight(
 
 export function buildingDetails(
   record: BuildingRecord,
-): DwellingBuildingDetails {
+): Omit<DwellingBuildingDetails, 'electricity'> {
   return {
     groupBuildingCount: record.groupBuildingCount,
-    usage: known(USAGES, record.usage),
+    usage: buildingUsageOfBdnbLabel(record.usage),
     constructionYear: record.constructionYear,
     wallMaterials: materials(WALL_MATERIALS, record.wallMaterials),
     roofMaterials: materials(ROOF_MATERIALS, record.roofMaterials),
     levelCount: positiveOrNull(record.levelCount),
     height: plausibleHeight(record.height, record.levelCount),
     dwellingCount: record.dwellingCount,
+    renewablePotential: renewablePotential(record),
+    heritage: buildingHeritage(record),
+    socialHousing: buildingSocialHousing(record),
+    heatNetwork: buildingHeatNetwork(record),
   };
 }
 

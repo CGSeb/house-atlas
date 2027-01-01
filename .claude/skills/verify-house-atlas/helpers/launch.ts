@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   browserServerLogs,
@@ -44,14 +44,21 @@ function refuseIfRunning(): void {
   }
 }
 
-async function newState(
-  dataset: RunState['dataset'],
-  offlineBasemap: boolean,
-): Promise<RunState> {
-  const runId = newRunId();
-  const database = `house_atlas_verify_${runId.replaceAll('-', '_')}`;
+export interface RunOptions {
+  dataset?: RunState['dataset'];
+  offlineBasemap?: boolean;
+  owner?: string;
+}
+
+export async function newState({
+  dataset,
+  offlineBasemap = false,
+  owner = 'verify',
+}: RunOptions): Promise<RunState> {
+  const id = newRunId();
+  const database = `house_atlas_${owner}_${id}`.replaceAll('-', '_');
   return {
-    runId,
+    runId: owner === 'verify' ? id : `${owner}-${id}`,
     startedAt: new Date().toISOString(),
     head: git('rev-parse', 'HEAD'),
     database,
@@ -60,7 +67,7 @@ async function newState(
     webPort: await freePort(),
     browserPort: await freePort(),
     tilePort: await freePort(),
-    container: `house-atlas-verify-${runId}`,
+    container: `house-atlas-${owner}-${id}`,
     ...(dataset === undefined ? {} : { dataset }),
     ...(offlineBasemap ? { offlineBasemap } : {}),
   };
@@ -98,6 +105,10 @@ function loadDataset(state: RunState): void {
 
 function startServers(state: RunState): void {
   const dir = runDir(state.runId);
+  rmSync(join(ROOT, 'apps/web/.next/server/route-cache'), {
+    recursive: true,
+    force: true,
+  });
   const env = { ...process.env, NODE_ENV: 'production', NO_COLOR: '1' };
   state.apiPid = startDetached(process.execPath, ['dist/main.js'], {
     cwd: join(ROOT, 'apps/api'),
@@ -125,7 +136,6 @@ function startServers(state: RunState): void {
       logFile: join(dir, 'web.log'),
     },
   );
-  writeState(state);
 }
 
 async function apiIsUsable(state: RunState): Promise<boolean> {
@@ -176,52 +186,56 @@ function lastLines(state: RunState, file: string): string {
 }
 
 /** Ready means usable: the API reaches its database, the page shows it, and a browser connects. */
-async function waitUntilUsable(state: RunState): Promise<void> {
-  await waitFor(
-    () => apiIsUsable(state),
-    READY_TIMEOUT_MS,
-    () =>
-      `the API never reported its database up:\n${lastLines(state, 'api.log')}`,
-  );
-  await waitFor(
-    () => webIsUsable(state),
-    READY_TIMEOUT_MS,
-    () =>
-      `the front never answered without its outage banner:\n${lastLines(state, 'web.log')}`,
-  );
-  await waitFor(
-    () => tilesAreServed(state),
-    READY_TIMEOUT_MS,
-    () => 'the tile server never published building_map',
-  );
-  await waitFor(
-    () => mapWorkerIsServed(state),
-    READY_TIMEOUT_MS,
-    () => `the front never served ${MAP_WORKER_PATH}: the map would stay blank`,
-  );
-  await waitFor(
-    () =>
-      Promise.resolve(isBrowserServerRunning(state.container)).then(
-        (up) => up && browserIsUsable(state),
-      ),
-    READY_TIMEOUT_MS,
-    () =>
-      `the browser never reached the front:\n${browserServerLogs(state.container)}`,
-  );
+async function waitUntilUsable(
+  state: RunState,
+  signal?: AbortSignal,
+): Promise<void> {
+  const conditions: [() => Promise<boolean>, () => string][] = [
+    [
+      () => apiIsUsable(state),
+      () =>
+        `the API never reported its database up:\n${lastLines(state, 'api.log')}`,
+    ],
+    [
+      () => webIsUsable(state),
+      () =>
+        `the front never answered without its outage banner:\n${lastLines(state, 'web.log')}`,
+    ],
+    [
+      () => tilesAreServed(state),
+      () => 'the tile server never published building_map',
+    ],
+    [
+      () => mapWorkerIsServed(state),
+      () =>
+        `the front never served ${MAP_WORKER_PATH}: the map would stay blank`,
+    ],
+    [
+      () =>
+        Promise.resolve(isBrowserServerRunning(state.container)).then(
+          (up) => up && browserIsUsable(state),
+        ),
+      () =>
+        `the browser never reached the front:\n${browserServerLogs(state.container)}`,
+    ],
+  ];
+  for (const [check, describe] of conditions) {
+    await waitFor(check, READY_TIMEOUT_MS, describe, signal);
+  }
 }
 
-/** Migrated database (empty, or with `--dataset pilot`), production build of the checkout, API, front and a browser in Docker. */
-export async function launch(cli: Cli): Promise<void> {
-  refuseIfRunning();
-  const requested = option(cli, 'dataset');
-  const state = await newState(
-    requested === undefined
-      ? undefined
-      : oneOf(requested, DATASETS, '--dataset'),
-    flag(cli, 'offline-basemap'),
-  );
-  writeState(state);
+export interface StartHooks {
+  save: (state: RunState) => void;
+  signal?: AbortSignal;
+}
+
+export async function startApp(
+  state: RunState,
+  { save, signal }: StartHooks,
+): Promise<void> {
+  save(state);
   await createDatabase(state.database);
+  signal?.throwIfAborted();
   step(state, {
     name: 'migrate',
     command: 'pnpm',
@@ -233,13 +247,28 @@ export async function launch(cli: Cli): Promise<void> {
   }
   step(state, { name: 'build', command: 'pnpm', args: ['build'] });
   state.tilePort = await startTileServer(state);
+  signal?.throwIfAborted();
   startServers(state);
+  save(state);
   state.browserPort = await startBrowserServer(
     state.container,
     state.browserPort,
   );
-  writeState(state);
-  await waitUntilUsable(state);
+  save(state);
+  signal?.throwIfAborted();
+  await waitUntilUsable(state, signal);
+}
+
+export async function launch(cli: Cli): Promise<void> {
+  refuseIfRunning();
+  const requested = option(cli, 'dataset');
+  const state = await newState({
+    ...(requested === undefined
+      ? {}
+      : { dataset: oneOf(requested, DATASETS, '--dataset') }),
+    offlineBasemap: flag(cli, 'offline-basemap'),
+  });
+  await startApp(state, { save: writeState });
   out({
     ready: true,
     runId: state.runId,

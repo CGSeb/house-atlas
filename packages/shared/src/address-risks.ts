@@ -25,11 +25,26 @@ const DisasterTypeSchema = z.object({
 
 export type DisasterType = z.infer<typeof DisasterTypeSchema>;
 
+const NoiseBandSchema = z.object({
+  low: z.number().int().min(0),
+  high: z.number().int().min(0).nullable(),
+});
+
+export type NoiseBand = z.infer<typeof NoiseBandSchema>;
+
+const NoiseExposureSchema = z.object({
+  road: NoiseBandSchema.nullable(),
+  rail: NoiseBandSchema.nullable(),
+});
+
+export type NoiseExposure = z.infer<typeof NoiseExposureSchema>;
+
 export const AddressRisksSchema = z.object({
   communeCode: z.string(),
   clayExposure: z.enum(['low', 'medium', 'high']).nullable(),
   seismicZone: z.number().int().min(1).max(5).nullable(),
   radonClass: z.number().int().min(1).max(3).nullable(),
+  noiseExposure: NoiseExposureSchema,
   naturalRisks: z.array(ListedRiskSchema),
   technologicalRisks: z.array(ListedRiskSchema),
   preventionPlans: z.array(PreventionPlanSchema),

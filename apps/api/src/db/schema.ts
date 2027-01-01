@@ -11,6 +11,15 @@ import {
   text,
 } from 'drizzle-orm/pg-core';
 
+export {
+  buildingCharacteristics,
+  buildingElectricity,
+} from './building-schema.js';
+export { heatIsland } from './heat-island-schema.js';
+export { housingCensus } from './housing-schema.js';
+export { internetAccess, internetAddress } from './internet-schema.js';
+export { parcelPermit } from './permit-schema.js';
+
 const geometry = (type: 'Point' | 'MultiPolygon' | 'Geometry') =>
   customType<{ data: string; driverData: string }>({
     dataType: () => `geometry(${type},4326)`,
@@ -106,26 +115,27 @@ export const energyDiagnosis = pgTable(
     addressId: text('address_id'),
     rnbId: text('rnb_id'),
     isNew: boolean('is_new').notNull().default(false),
+    buildingDiagnosisId: text('building_diagnosis_id'),
+    insulationOverall: text('insulation_overall'),
+    insulationWalls: text('insulation_walls'),
+    insulationRoof: text('insulation_roof'),
+    insulationFloor: text('insulation_floor'),
+    insulationWindows: text('insulation_windows'),
+    heatingEnergy: text('heating_energy'),
+    heatingSystem: text('heating_system'),
+    hotWaterEnergy: text('hot_water_energy'),
+    ventilation: text(),
+    airConditioning: boolean('air_conditioning'),
+    summerComfort: text('summer_comfort'),
+    primaryEnergyPerM2: doublePrecision('primary_energy_per_m2'),
+    annualCost: doublePrecision('annual_cost'),
+    finalEnergy: doublePrecision('final_energy'),
   },
   (table) => [
     index('energy_diagnosis_address_id_idx').on(table.addressId),
     index('energy_diagnosis_rnb_id_idx').on(table.rnbId),
   ],
 );
-
-export const buildingCharacteristics = pgTable('building_characteristics', {
-  rnbId: text('rnb_id').primaryKey(),
-  groupId: text('group_id').notNull(),
-  groupBuildingCount: integer('group_building_count').notNull(),
-  usage: text(),
-  constructionYear: integer('construction_year'),
-  wallMaterials: text('wall_materials'),
-  roofMaterials: text('roof_materials'),
-  levelCount: integer('level_count'),
-  dwellingCount: integer('dwelling_count'),
-  height: doublePrecision(),
-  condominiumId: text('condominium_id'),
-});
 
 export const condominium = pgTable('condominium', {
   id: text().primaryKey(),
@@ -173,6 +183,23 @@ export const clayExposureZone = pgTable(
   (table) => [
     primaryKey({ columns: [table.communeCode, table.level] }),
     index('clay_exposure_zone_geom_idx').using('gist', table.geom),
+  ],
+);
+
+export const noiseExposureZone = pgTable(
+  'noise_exposure_zone',
+  {
+    communeCode: text('commune_code').notNull(),
+    infrastructure: text().notNull(),
+    lowDb: integer('low_db').notNull(),
+    highDb: integer('high_db'),
+    geom: multiPolygon().notNull(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.communeCode, table.infrastructure, table.lowDb],
+    }),
+    index('noise_exposure_zone_geom_idx').using('gist', table.geom),
   ],
 );
 
@@ -261,6 +288,13 @@ export const transitStop = pgTable(
   },
   (table) => [index('transit_stop_geom_idx').using('gist', table.geom)],
 );
+
+export const livingStandard = pgTable('living_standard', {
+  areaCode: text('area_code').primaryKey(),
+  firstQuartile: integer('first_quartile'),
+  median: integer(),
+  thirdQuartile: integer('third_quartile'),
+});
 
 export const communeRent = pgTable(
   'commune_rent',

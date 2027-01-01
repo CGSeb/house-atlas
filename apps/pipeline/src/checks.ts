@@ -1,4 +1,6 @@
+import { COMMUNE_CODES } from './config.ts';
 import { SERVICE_RADIUS_METERS } from './sources/zone.ts';
+import { sqlList } from './sql.ts';
 
 export interface Check {
   id: string;
@@ -18,6 +20,7 @@ export interface CheckResult {
 }
 
 const NEW_DIAGNOSES_ATTACHED_AT_REFERENCE_EXTRACT = 295;
+const HEAT_ISLAND_AREAS_AT_REFERENCE_VINTAGE = 1955;
 
 const share = (from: string, condition: string): string =>
   `SELECT count(*) FILTER (WHERE ${condition})::int AS matched, count(*)::int AS total FROM ${from}`;
@@ -34,10 +37,13 @@ const validGeometry = (table: string, column: string, minimum = 1): Check => ({
   ),
 });
 
-const everyCommune = (table: string): Check => ({
+export const everyCommune = (
+  table: string,
+  communes: readonly string[] = COMMUNE_CODES,
+): Check => ({
   id: `${table}-covers-every-commune`,
   minimum: 1,
-  sql: `SELECT count(DISTINCT commune_code)::int AS matched, 2 AS total FROM ${table}`,
+  sql: `SELECT count(DISTINCT commune_code) FILTER (WHERE commune_code = ANY(ARRAY${sqlList(communes)}))::int AS matched, ${communes.length} AS total FROM ${table}`,
 });
 
 const withinServiceRadius = (place: string, other: string): string =>
@@ -51,12 +57,18 @@ const liesNearAnAddress = (table: string): Check => ({
 
 export const CHECKS: readonly Check[] = [
   everyCommune('iris_zone'),
+  {
+    id: 'iris-has-census-housing',
+    minimum: 1,
+    sql: share('iris_zone z', exists('housing_census h', 'h.iris_code=z.code')),
+  },
   everyCommune('address'),
   everyCommune('parcel'),
   validGeometry('iris_zone', 'geom'),
   validGeometry('parcel', 'geom'),
   validGeometry('building', 'footprint'),
   validGeometry('clay_exposure_zone', 'geom'),
+  validGeometry('noise_exposure_zone', 'geom'),
   {
     id: 'commune-has-seismic-zone-and-radon-class',
     minimum: 1,
@@ -141,6 +153,46 @@ export const CHECKS: readonly Check[] = [
     ),
   },
   {
+    id: 'building-has-renewable-potential',
+    minimum: 0.9,
+    sql: share(
+      'building_characteristics c',
+      'c.solar_thermal_favourable IS NOT NULL',
+    ),
+  },
+  {
+    id: 'collective-building-has-electricity',
+    minimum: 0.8,
+    sql: share(
+      `building_characteristics c WHERE c.usage = 'Résidentiel collectif' AND c.dwelling_count >= 10`,
+      exists('building_electricity e', 'e.group_id = c.group_id'),
+    ),
+  },
+  {
+    id: 'monument-surroundings-have-a-name',
+    minimum: 0.95,
+    sql: share(
+      'building_characteristics c WHERE c.in_monument_surroundings',
+      'c.historic_monument_name IS NOT NULL',
+    ),
+  },
+  {
+    id: 'social-dwellings-fit-the-building',
+    minimum: 0.9,
+    sql: share(
+      'building_characteristics c WHERE c.social_dwelling_count IS NOT NULL AND c.dwelling_count IS NOT NULL',
+      'c.social_dwelling_count <= c.dwelling_count',
+    ),
+  },
+  {
+    id: 'heat-network-is-near-non-individual-buildings',
+    minimum: 0.9,
+    sql: share(
+      'building_characteristics c WHERE c.heat_network_distance IS NOT NULL',
+      `c.usage IS DISTINCT FROM 'Résidentiel individuel'`,
+    ),
+  },
+  {
     id: 'bdnb-condominium-is-registered',
     minimum: 0.95,
     sql: share(
@@ -160,6 +212,59 @@ export const CHECKS: readonly Check[] = [
     id: 'sale-parcel-exists',
     minimum: 0.96,
     sql: share('property_sale s', exists('parcel p', 'p.id = s.parcel_id')),
+  },
+  {
+    id: 'permit-parcel-exists',
+    minimum: 0.95,
+    sql: share('parcel_permit t', exists('parcel p', 'p.id = t.parcel_id')),
+  },
+  {
+    id: 'heat-island-covers-the-studied-areas',
+    minimum: 0.99,
+    sql: `SELECT count(*)::int AS matched, ${HEAT_ISLAND_AREAS_AT_REFERENCE_VINTAGE} AS total FROM heat_island`,
+  },
+  {
+    id: 'iris-has-living-standard',
+    minimum: 1,
+    sql: share(
+      'iris_zone z',
+      exists('living_standard ls', 'ls.area_code = z.code'),
+    ),
+  },
+  {
+    id: 'commune-has-living-standard',
+    minimum: 1,
+    sql: share(
+      '(SELECT DISTINCT commune_code FROM iris_zone) c',
+      exists('living_standard ls', 'ls.area_code = c.commune_code'),
+    ),
+  },
+  {
+    id: 'address-has-internet-data',
+    minimum: 0.9,
+    sql: share(
+      'address a',
+      exists('internet_address i', 'i.address_id = a.id'),
+    ),
+  },
+  {
+    id: 'internet-address-has-an-access',
+    minimum: 0.99,
+    sql: share(
+      'internet_address i',
+      exists('internet_access x', 'x.address_id = i.address_id'),
+    ),
+  },
+  {
+    id: 'internet-address-has-fibre',
+    minimum: 0.9,
+    sql: share(
+      'internet_address i',
+      exists(
+        'internet_access x',
+        `x.address_id = i.address_id AND x.technology = 'fibre'`,
+      ),
+    ),
   },
   liesNearAnAddress('amenity'),
   liesNearAnAddress('school'),

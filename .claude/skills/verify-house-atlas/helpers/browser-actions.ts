@@ -42,7 +42,7 @@ function evidencePath(context: ActionContext): string {
 }
 
 /** Counts the distinct colors of a PNG by decoding it in the page, where canvas APIs exist. */
-async function distinctColors(page: Page, png: Buffer): Promise<number> {
+export async function distinctColors(page: Page, png: Buffer): Promise<number> {
   return page.evaluate(async (base64) => {
     const image = new Image();
     image.src = `data:image/png;base64,${base64}`;

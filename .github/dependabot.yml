@@ -38,3 +38,13 @@ updates:
       interval: weekly
     commit-message:
       prefix: 'chore: :arrow_up:'
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: node
+        update-types: ['version-update:semver-major']
+    commit-message:
+      prefix: 'chore: :arrow_up:'

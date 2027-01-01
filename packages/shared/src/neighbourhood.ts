@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { HousingSchema } from './housing.js';
+import { LivingStandardSchema } from './living-standard.js';
 
 /** Params of GET /neighbourhoods/:code: an IRIS code, the commune's INSEE code followed by 4 digits. */
 export const NeighbourhoodParamsSchema = z.object({
@@ -6,6 +8,12 @@ export const NeighbourhoodParamsSchema = z.object({
 });
 
 export type NeighbourhoodParams = z.infer<typeof NeighbourhoodParamsSchema>;
+
+export const IrisKindSchema = z
+  .enum(['housing', 'activity', 'various', 'wholeCommune'])
+  .nullable();
+
+export type IrisKind = z.infer<typeof IrisKindSchema>;
 
 export const ENERGY_LABELS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'] as const;
 
@@ -20,11 +28,12 @@ export const CONSTRUCTION_PERIODS = [
   { from: 2013, to: null },
 ] as const;
 
-const ConstructionPeriodSchema = z.object({
-  from: z.number().int().nullable(),
-  to: z.number().int().nullable(),
-  count: countSchema,
-});
+const HeatIslandSchema = z
+  .object({
+    intensity: z.number().nonnegative(),
+    level: z.enum(['low', 'medium', 'high']),
+  })
+  .nullable();
 
 /**
  * Response of GET /neighbourhoods/:code. Each distribution gives the number of
@@ -33,6 +42,7 @@ const ConstructionPeriodSchema = z.object({
 export const NeighbourhoodSchema = z.object({
   code: z.string(),
   name: z.string(),
+  kind: IrisKindSchema,
   communeCode: z.string(),
   communeName: z.string().nullable(),
   buildings: countSchema,
@@ -42,9 +52,10 @@ export const NeighbourhoodSchema = z.object({
       z.object({ label: z.enum(ENERGY_LABELS), count: countSchema }),
     ),
   }),
-  constructionPeriods: z.object({
-    diagnoses: countSchema,
-    counts: z.array(ConstructionPeriodSchema),
+  heatIsland: HeatIslandSchema,
+  housing: HousingSchema,
+  livingStandard: LivingStandardSchema.extend({
+    communeMedian: z.number().int().nullable(),
   }),
 });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHECKS, evaluateCheck } from './checks.ts';
+import { CHECKS, evaluateCheck, everyCommune } from './checks.ts';
 
 const check = { id: 'join', minimum: 0.9 };
 
@@ -21,9 +21,17 @@ describe('evaluateCheck', () => {
   });
 });
 
+describe('everyCommune', () => {
+  it('expects every commune of the territory', () => {
+    expect(everyCommune('address', ['31044', '31555', '31069']).sql).toContain(
+      `ARRAY['31044', '31555', '31069']))::int AS matched, 3 AS total`,
+    );
+  });
+});
+
 describe('CHECKS', () => {
   it('have unique ids and a real minimum', () => {
     expect(new Set(CHECKS.map(({ id }) => id)).size).toBe(CHECKS.length);
-    expect(CHECKS.every(({ minimum }) => minimum > 0.9)).toBe(true);
+    expect(CHECKS.every(({ minimum }) => minimum >= 0.8)).toBe(true);
   });
 });

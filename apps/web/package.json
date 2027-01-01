@@ -16,21 +16,22 @@
     "lint:fix": "oxlint --type-aware --fix",
     "deps": "depcruise src --config .dependency-cruiser.mjs",
     "test": "vitest run",
+    "test:stress": "vitest run --config vitest.stress.config.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build --quiet -o storybook-static"
   },
   "dependencies": {
     "@house-atlas/shared": "workspace:*",
-    "lucide-react": "^1.77.0",
-    "maplibre-gl": "^6.19.0",
-    "next": "16.4.6",
+    "lucide-react": "^1.91.0",
+    "maplibre-gl": "^6.22.0",
+    "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@house-atlas/tsconfig": "workspace:*",
-    "@maplibre/maplibre-gl-style-spec": "26.8.0",
+    "@maplibre/maplibre-gl-style-spec": "27.4.0",
     "@storybook/nextjs-vite": "10.6.7",
     "@storybook/react": "10.6.7",
     "@tailwindcss/turbopack": "4.3.5",
@@ -39,14 +40,14 @@
     "@types/node": "catalog:",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "catalog:",
     "axe-core": "catalog:",
     "happy-dom": "^21.0.4",
     "storybook": "10.6.7",
     "tailwindcss": "4.3.5",
     "typescript": "catalog:",
-    "vite": "^8.3.8",
+    "vite": "^8.4.2",
     "vitest": "catalog:"
   }
 }

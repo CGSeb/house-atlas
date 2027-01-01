@@ -54,7 +54,7 @@ export function AddressSearchResults({
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => onSelect(suggestion)}
                 onKeyDown={(event) => onSuggestionKeyDown(event, index)}
-                className="w-full cursor-pointer px-3 py-2 text-left hover:underline focus:bg-accent focus:text-background focus:underline"
+                className="w-full cursor-pointer px-3 py-2 text-left hover:underline focus:bg-surface-sunken focus:text-accent focus:underline"
               >
                 {suggestion.label}
               </button>

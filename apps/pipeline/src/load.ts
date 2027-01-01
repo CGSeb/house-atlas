@@ -1,8 +1,8 @@
-import type pg from 'pg';
 import type { DuckDBConnection } from '@duckdb/node-api';
 import { databaseUrl } from './config.ts';
 import { withDuckDb } from './duckdb.ts';
 import {
+  MANIFEST_FILE,
   type Manifest,
   fileHash,
   parquetFile,
@@ -21,10 +21,10 @@ export function frozenTable(
 ): Manifest['tables'][number] {
   const entry = manifest.tables.find((candidate) => candidate.table === table);
   if (entry === undefined) {
-    throw new Error(`data/pilot/manifest.json has no table ${table}`);
+    throw new Error(`${MANIFEST_FILE} has no table ${table}`);
   }
   if (fileHash(parquetFile(table)) !== entry.sha256) {
-    throw new Error(`data/pilot/${table}.parquet does not match its manifest`);
+    throw new Error(`${parquetFile(table)} does not match its manifest`);
   }
   return entry;
 }
@@ -38,21 +38,49 @@ function sourceDates(
   }));
 }
 
+export interface QueryClient {
+  query(sql: string, values?: unknown[]): Promise<unknown>;
+}
+
+export async function streamQuery(
+  query: string,
+  duckdb: DuckDBConnection,
+  client: QueryClient,
+  insert: string,
+): Promise<number> {
+  const result = await duckdb.stream(query);
+  const buffer: Record<string, unknown>[] = [];
+  let sent = 0;
+  try {
+    for await (const rows of result.yieldRowObjectJs()) {
+      buffer.push(...rows);
+      while (buffer.length >= BATCH_SIZE) {
+        const batch = buffer.splice(0, BATCH_SIZE);
+        await client.query(insert, [JSON.stringify(batch)]);
+        sent += batch.length;
+      }
+    }
+    if (buffer.length > 0) {
+      await client.query(insert, [JSON.stringify(buffer)]);
+      sent += buffer.length;
+    }
+  } finally {
+    result.closeSync();
+  }
+  return sent;
+}
+
 async function loadTable(
   duckdb: DuckDBConnection,
-  client: pg.Client,
+  client: QueryClient,
   table: LoadTable,
 ): Promise<number> {
-  const reader = await duckdb.runAndReadAll(
+  return streamQuery(
     `SELECT * FROM read_parquet(${sqlString(parquetFile(table.table))})`,
+    duckdb,
+    client,
+    insertSql(table),
   );
-  const rows = reader.getRowObjectsJS();
-  const sql = insertSql(table);
-  for (let start = 0; start < rows.length; start += BATCH_SIZE) {
-    const batch = rows.slice(start, start + BATCH_SIZE);
-    await client.query(sql, [JSON.stringify(batch)]);
-  }
-  return rows.length;
 }
 
 /** Replaces the territory tables with the frozen extract, in one transaction. */

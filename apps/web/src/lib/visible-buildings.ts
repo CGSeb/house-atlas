@@ -1,6 +1,6 @@
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { z } from 'zod';
-import { BUILDINGS_LAYER_ID } from '@/lib/building-map';
+import { BUILDING_LAYER_IDS } from '@/lib/building-map';
 
 const VISIBLE_BUILDINGS_MIN_ZOOM = 16;
 export const VISIBLE_BUILDINGS_LIMIT = 20;
@@ -49,7 +49,7 @@ export function visibleBuildings(map: MapLibreMap): VisibleBuilding[] | null {
   const { lng, lat } = map.getCenter();
   const nearest = new Map<string, VisibleBuilding & { distance: number }>();
   for (const feature of map.queryRenderedFeatures({
-    layers: [BUILDINGS_LAYER_ID],
+    layers: [...BUILDING_LAYER_IDS],
   })) {
     const parsed = RenderedBuildingSchema.safeParse(feature);
     if (!parsed.success) continue;

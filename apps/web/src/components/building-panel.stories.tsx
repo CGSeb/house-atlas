@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import type { Building } from '@house-atlas/shared';
 import { BuildingPanel } from './building-panel';
 
 const meta: Meta<typeof BuildingPanel> = {
@@ -6,7 +7,7 @@ const meta: Meta<typeof BuildingPanel> = {
   args: { onClose: () => undefined },
   decorators: [
     (Story) => (
-      <div className="relative h-64 w-88">
+      <div className="relative h-160 w-100">
         <Story />
       </div>
     ),
@@ -25,32 +26,58 @@ const address = (number: number) => ({
   latitude: 43.6142,
 });
 
-export const WithDiagnosis: Story = {
-  args: {
-    selection: {
-      status: 'ready',
-      building: {
-        rnbId: '1K3ZEF251TEQ',
-        energyLabel: 'D',
-        constructionYear: 2000,
-        addresses: [address(14), address(16), address(18)],
-      },
-    },
+const house: Building = {
+  rnbId: '1K3ZEF251TEQ',
+  energyLabel: 'D',
+  constructionYear: 2000,
+  height: 3.3,
+  levelCount: 1,
+  diagnosisDate: '2023-04-18',
+  usage: 'individualHousing',
+  addresses: [address(14)],
+};
+
+const ready = (building: Partial<Building>) => ({
+  selection: {
+    status: 'ready' as const,
+    building: { ...house, ...building },
   },
+});
+
+export const House: Story = { args: ready({}) };
+
+export const SeveralAddresses: Story = {
+  args: ready({ addresses: [address(14), address(16), address(18)] }),
+};
+
+export const BlockOfFlats: Story = {
+  args: ready({ usage: 'collectiveHousing', energyLabel: 'G' }),
+};
+
+export const UnknownUsage: Story = {
+  args: ready({ usage: null, energyLabel: 'A' }),
+};
+
+export const UndatedDiagnosis: Story = {
+  args: ready({ diagnosisDate: null, energyLabel: 'B' }),
 };
 
 export const WithoutDiagnosis: Story = {
-  args: {
-    selection: {
-      status: 'ready',
-      building: {
-        rnbId: '129FH1SAP811',
-        energyLabel: null,
-        constructionYear: null,
-        addresses: [],
-      },
-    },
-  },
+  args: ready({
+    energyLabel: null,
+    diagnosisDate: null,
+    constructionYear: null,
+    height: null,
+    levelCount: null,
+  }),
+};
+
+export const WithoutAddress: Story = {
+  args: ready({ rnbId: '129FH1SAP811', usage: null, addresses: [] }),
+};
+
+export const HeightFromLevels: Story = {
+  args: ready({ energyLabel: 'C', height: null, levelCount: 3 }),
 };
 
 export const Loading: Story = {

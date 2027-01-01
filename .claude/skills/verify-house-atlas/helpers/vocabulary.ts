@@ -1,10 +1,8 @@
-/** Commands of `pnpm verify`. The feature sheets may only use these (checked by `pnpm verify:check`). */
 export const COMMANDS = [
   'launch',
   'doctor',
   'browser',
   'journey',
-  'replay',
   'http',
   'db',
   'stop',

@@ -4,10 +4,11 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { emit, fake, resetFake } from '../../test/maplibre-fake';
+import { emit, fake, resetFake, greenIgnPlan } from '../../test/maplibre-fake';
 import { layerFilter, readFilters } from '@/lib/map-filters';
 import { FranceMap } from './france-map';
 
@@ -25,6 +26,10 @@ const building = {
   rnbId: '1K3ZEF251TEQ',
   energyLabel: 'D',
   constructionYear: 2000,
+  height: 7.5,
+  levelCount: 2,
+  diagnosisDate: null,
+  usage: null,
   addresses: [
     floreal,
     {
@@ -81,10 +86,12 @@ describe('FranceMap', () => {
     search('12 rue');
     fireEvent.click(await screen.findByRole('button', { name: /Rue Floréal/ }));
     expect(fake.jumps).toEqual([{ center: [1.5, 43.6], zoom: 18 }]);
-    expect(await screen.findByText('1K3ZEF251TEQ')).toBeDefined();
     expect(
-      screen.getByText('12 Rue Floréal, 31130 Balma (+1 adresse)'),
+      await screen.findByRole('heading', {
+        name: '12 Rue Floréal (+1 adresse)',
+      }),
     ).toBeDefined();
+    expect(screen.queryByText('1K3ZEF251TEQ')).toBeNull();
     expect(field()).toHaveProperty('value', floreal.label);
   });
 
@@ -93,7 +100,7 @@ describe('FranceMap', () => {
     fake.features.push({ properties: { rnb_id: '1K3ZEF251TEQ' } });
     render(<FranceMap />);
     emit('click');
-    await screen.findByText('1K3ZEF251TEQ');
+    await screen.findByRole('heading', { name: '12 Rue Floréal (+1 adresse)' });
     search('12 rue');
     fireEvent.click(await screen.findByRole('button', { name: /Rue Floréal/ }));
     expect(panelRegion()).toBeNull();
@@ -119,6 +126,33 @@ describe('FranceMap', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Rue Floréal/ }));
     const link = await screen.findByRole('link', { name: 'Ouvrir la fiche' });
     expect(link.getAttribute('href')).toBe('/habitations/31044_0329_00014');
+  });
+
+  it('marks the Carte link of its header as the current page', () => {
+    render(<FranceMap />);
+    expect(
+      screen.getByRole('link', { name: 'Carte' }).getAttribute('aria-current'),
+    ).toBe('page');
+  });
+
+  it('makes the House Atlas brand the heading of the map page, with the banner it is given', () => {
+    render(<FranceMap banner={<p role="alert">Service indisponible</p>} />);
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'House Atlas' }),
+    ).toBeDefined();
+    expect(screen.getByRole('alert').textContent).toBe('Service indisponible');
+  });
+
+  it('paints the IGN plan on green ground, so a missing tile shows the ground', () => {
+    render(<FranceMap />);
+    expect(fake.drawnStyles).toEqual(
+      greenIgnPlan({
+        id: 'france-mask',
+        type: 'fill',
+        source: 'france-mask',
+        paint: { 'fill-color': '#1c2b30', 'fill-opacity': 0.24 },
+      }),
+    );
   });
 
   it('keeps the position in the URL', () => {
@@ -176,6 +210,11 @@ describe('FranceMap', () => {
     );
     expect(field()).toHaveProperty('value', '12 Rue Floréal, 31130 Balma');
     expect(screen.getByText('(+1 adresse)')).toBeDefined();
+    expect(
+      screen
+        .getByRole('link', { name: 'Ouvrir la fiche' })
+        .getAttribute('href'),
+    ).toBe('/habitations/31044_0329_00012');
     fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
     expect(panelRegion()).toBeNull();
   });
@@ -188,6 +227,10 @@ describe('FranceMap', () => {
         rnbId: '129FH1SAP811',
         energyLabel: null,
         constructionYear: null,
+        height: null,
+        levelCount: null,
+        diagnosisDate: null,
+        usage: null,
         addresses: [],
       },
     );
@@ -227,25 +270,37 @@ describe('FranceMap', () => {
   });
 
   it('keeps the filters in the URL, next to the map position, and draws only the kept buildings', () => {
-    window.history.replaceState(null, '', '/#17/43.6/1.49');
+    window.history.replaceState(null, '', '/#17/43.6/1.49/0/0');
     render(<FranceMap />);
     emit('load');
-    fireEvent.click(screen.getByRole('checkbox', { name: 'D' }));
-    expect(window.location.search).toBe('?dpe=A,B,C,E,F,G,aucun');
-    expect(window.location.hash).toBe('#17/43.6/1.49');
-    expect(fake.filters.at(-1)).toEqual({
+    const d = within(
+      screen.getByRole('group', { name: 'Étiquette énergie' }),
+    ).getByRole('button', { name: 'D' });
+    const filtersBefore = fake.filters.length;
+    fireEvent.click(d);
+    expect(d.getAttribute('aria-pressed')).toBe('true');
+    expect(window.location.search).toBe('?dpe=D');
+    expect(window.location.hash).toBe('#17/43.6/1.49/0/0');
+    expect(fake.filters.slice(filtersBefore)).toContainEqual({
       id: 'buildings-fill',
-      filter: layerFilter(readFilters('?dpe=A,B,C,E,F,G,aucun')),
+      filter: layerFilter(readFilters('?dpe=D')),
     });
+    fireEvent.click(screen.getByRole('button', { name: 'Filtres' }));
     fireEvent.click(screen.getByRole('button', { name: 'Tout afficher' }));
+    expect(d.getAttribute('aria-pressed')).toBe('true');
     expect(window.location.search).toBe('');
-    expect(window.location.hash).toBe('#17/43.6/1.49');
+    expect(window.location.hash).toBe('#17/43.6/1.49/0/0');
   });
 
   it('applies the filters of the URL when the page opens', () => {
-    window.history.replaceState(null, '', '/?periode=inconnue#17/43.6/1.49');
+    window.history.replaceState(
+      null,
+      '',
+      '/?periode=inconnue#17/43.6/1.49/0/0',
+    );
     render(<FranceMap />);
     emit('load');
+    fireEvent.click(screen.getByRole('button', { name: 'Filtres' }));
     expect(screen.getByRole('checkbox', { name: 'Avant 1949' })).toHaveProperty(
       'checked',
       false,
@@ -256,18 +311,5 @@ describe('FranceMap', () => {
     expect(fake.layerFilters.get('buildings-fill')).toContainEqual(
       expect.arrayContaining([['literal', ['inconnue']]]),
     );
-  });
-
-  it('says that the buildings show again once zoomed in, while the map shows neighbourhoods', () => {
-    const hint = /Zoomez pour voir les bâtiments/;
-    render(<FranceMap />);
-    emit('load');
-    expect(screen.queryByText(hint)).toBeNull();
-    fake.zoom = 12;
-    emit('zoomend');
-    expect(screen.getByText(hint)).toBeDefined();
-    fake.zoom = 14;
-    emit('zoomend');
-    expect(screen.queryByText(hint)).toBeNull();
   });
 });

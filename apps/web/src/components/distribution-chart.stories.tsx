@@ -5,8 +5,8 @@ const meta: Meta<typeof DistributionChart> = {
   component: DistributionChart,
   args: {
     title: 'Période de construction',
-    unit: 'DPE indiquant l’année',
-    emptyMessage: 'Aucun DPE de ce quartier n’indique l’année de construction.',
+    unit: 'résidences principales construites avant 2021',
+    emptyMessage: 'Aucune résidence principale construite avant 2021.',
   },
   decorators: [
     (Story) => (
@@ -41,7 +41,7 @@ export const ColoredBars: Story = {
     total: 20,
     rows: [
       { label: 'A', count: 5, color: '#319834' },
-      { label: 'D', count: 15, color: '#fbfe06' },
+      { label: 'D', count: 15, color: '#f1e283' },
     ],
   },
 };

@@ -14,6 +14,7 @@ storybook-static/
 !.env.example
 
 # Données téléchargées (BDNB, DVF, DPE…) : trop lourdes pour le dépôt
+data/local/
 data/raw/
 data/work/
 *.duckdb
@@ -30,6 +31,9 @@ npm-debug.log*
 
 # Preuves de la skill verify-house-atlas (jamais versionnées)
 .verify/
+
+# Traces and screenshots of the failed browser tests
+tests/browser/test-results/
 
 # Réglages locaux de Claude Code
 .claude/settings.local.json

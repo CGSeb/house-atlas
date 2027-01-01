@@ -1,6 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import type { NeighbourhoodRents, PropertyType } from '@house-atlas/shared';
+import type {
+  CommuneRents,
+  NeighbourhoodRents,
+  PropertyType,
+} from '@house-atlas/shared';
 import { eq } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { communeRent, irisZone, sourceExtract } from '../db/schema.js';
@@ -22,13 +26,29 @@ export class NeighbourhoodRentsService {
       throw new NotFoundException(`No neighbourhood ${code}`);
     }
     const { communeCode } = zone;
+    return { code, communeCode, ...(await this.communeRents(communeCode)) };
+  }
+
+  async findCommune(code: string): Promise<CommuneRents> {
+    const [zone] = await this.db
+      .select({ code: irisZone.code })
+      .from(irisZone)
+      .where(eq(irisZone.communeCode, code))
+      .limit(1);
+    if (zone === undefined) {
+      throw new NotFoundException(`No commune ${code}`);
+    }
+    return { code, ...(await this.communeRents(code)) };
+  }
+
+  private async communeRents(
+    communeCode: string,
+  ): Promise<Omit<CommuneRents, 'code'>> {
     const [rows, retrievedOn] = await Promise.all([
       this.rents(communeCode),
       this.retrievedOn(),
     ]);
     return {
-      code,
-      communeCode,
       propertyTypes: PROPERTY_TYPES.map((propertyType) => ({
         propertyType,
         estimate: rentEstimate(

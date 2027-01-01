@@ -1,0 +1,73 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "bdb0f435-242f-44aa-b080-9e71247223e2",
+  "prevIds": ["7de8ddb0-a77d-4e1f-b41b-65f6b38f4328"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "building_characteristics",
+        "social_dwelling_count"
+      ],
+      "writes": [
+        "s|col|public.building_characteristics.social_dwelling_count",
+        "n|col|public.building_characteristics.social_dwelling_count",
+        "e|col|public.building_characteristics.social_dwelling_count"
+      ],
+      "reads": ["n|tbl|public.building_characteristics", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "building_characteristics",
+        "has_accessible_social_dwelling"
+      ],
+      "writes": [
+        "s|col|public.building_characteristics.has_accessible_social_dwelling",
+        "n|col|public.building_characteristics.has_accessible_social_dwelling",
+        "e|col|public.building_characteristics.has_accessible_social_dwelling"
+      ],
+      "reads": ["n|tbl|public.building_characteristics", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "building_characteristics",
+        "name": "social_dwelling_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "building_characteristics",
+        "name": "has_accessible_social_dwelling",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

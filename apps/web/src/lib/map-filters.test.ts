@@ -5,6 +5,7 @@ import {
   NO_FILTER,
   isGroupFiltered,
   layerFilter,
+  nextLabels,
   readFilters,
   toggleFilter,
   writeFilters,
@@ -62,6 +63,29 @@ describe('map filters', () => {
     expect(isGroupFiltered(without, 'periods')).toBe(true);
     expect(isGroupFiltered(without, 'labels')).toBe(false);
     expect(toggleFilter(without, 'periods', 'avant-1949')).toEqual(NO_FILTER);
+  });
+
+  it('isolates the clicked label when every label is selected, leaving the periods alone', () => {
+    expect(nextLabels(NO_FILTER, 'D').labels).toEqual(['D']);
+    expect(nextLabels(NO_FILTER, 'D').periods).toEqual(NO_FILTER.periods);
+  });
+
+  it('adds an inactive label to a partial selection, and removes an active one while another remains', () => {
+    const isolated = nextLabels(NO_FILTER, 'D');
+    expect(nextLabels(isolated, 'F').labels).toEqual(['D', 'F']);
+    expect(nextLabels(nextLabels(isolated, 'F'), 'F').labels).toEqual(['D']);
+  });
+
+  it('reactivates every label when the sole selected one is clicked again', () => {
+    expect(nextLabels({ ...NO_FILTER, labels: ['G'] }, 'G').labels).toEqual([
+      ...NO_FILTER.labels,
+    ]);
+  });
+
+  it('keeps an empty label selection until the first click, which selects only it', () => {
+    expect(nextLabels({ ...NO_FILTER, labels: [] }, 'aucun').labels).toEqual([
+      'aucun',
+    ]);
   });
 
   it('keeps the drawn buildings by label, absent label included', () => {

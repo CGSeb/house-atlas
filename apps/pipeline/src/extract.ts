@@ -1,7 +1,8 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { DuckDBConnection } from '@duckdb/node-api';
-import { COMMUNES, PILOT_DIR, RAW_DIR } from './config.ts';
+import { z } from 'zod';
+import { COMMUNES, EXTRACT_DIR, RAW_DIR } from './config.ts';
 import { withDuckDb } from './duckdb.ts';
 import {
   MANIFEST_FILE,
@@ -11,15 +12,19 @@ import {
   readManifest,
 } from './manifest.ts';
 import { sqlString } from './sql.ts';
+import { arcep } from './sources/arcep.ts';
 import { ban } from './sources/ban.ts';
 import { bdnb } from './sources/bdnb.ts';
 import { bpe } from './sources/bpe.ts';
+import { census } from './sources/census.ts';
 import { dpe } from './sources/dpe.ts';
 import { dvf } from './sources/dvf.ts';
 import { clay } from './sources/clay.ts';
+import { noise } from './sources/noise.ts';
 import { gaspar } from './sources/gaspar.ts';
 import { hazardZoning } from './sources/hazard-zoning.ts';
 import { education } from './sources/education.ts';
+import { filosofi } from './sources/filosofi.ts';
 import { iris } from './sources/iris.ts';
 import { parcels } from './sources/parcels.ts';
 import { rentMap } from './sources/rent-map.ts';
@@ -40,11 +45,27 @@ const SOURCES: readonly Source[] = [
   clay,
   hazardZoning,
   gaspar,
+  noise,
   bpe,
   education,
   tisseo,
   rentMap,
+  arcep,
+  census,
+  filosofi,
 ];
+
+const WarningSchema = z.object({ message: z.string() });
+
+export async function warningMessages(
+  connection: DuckDBConnection,
+  query: string,
+): Promise<string[]> {
+  const reader = await connection.runAndReadAll(query);
+  return WarningSchema.array()
+    .parse(reader.getRowObjectsJS())
+    .map(({ message }) => message);
+}
 
 async function extractSource(
   connection: DuckDBConnection,
@@ -58,11 +79,16 @@ async function extractSource(
     await connection.run(`INSTALL ${extension}; LOAD ${extension};`);
   }
   const tables: Manifest['tables'] = [];
-  for (const { table, query } of source.outputs(files)) {
+  for (const { table, query, warnings } of source.outputs(files)) {
     const path = parquetFile(table);
     const result = await connection.run(
       `COPY (${query}) TO ${sqlString(path)} (FORMAT parquet, COMPRESSION zstd)`,
     );
+    if (warnings !== undefined) {
+      for (const message of await warningMessages(connection, warnings)) {
+        process.stderr.write(`${message}\n`);
+      }
+    }
     tables.push({
       table,
       source: source.id,
@@ -98,10 +124,9 @@ export function mergeTables(
   ].toSorted((a, b) => a.table.localeCompare(b.table));
 }
 
-/** Downloads the sources and freezes the pilot territory in `data/pilot`. */
 export async function extract(ids: readonly string[] = []): Promise<Manifest> {
   const sources = selectSources(ids);
-  mkdirSync(PILOT_DIR, { recursive: true });
+  mkdirSync(EXTRACT_DIR, { recursive: true });
   const retrievedOn = new Date().toISOString().slice(0, 10);
   const extracted = await withDuckDb(async (connection) => {
     const tables: Manifest['tables'] = [];

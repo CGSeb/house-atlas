@@ -43,16 +43,58 @@ describe('SiteHeader', () => {
     vi.unstubAllGlobals();
   });
 
-  it('links the brand and the map to the map page', () => {
+  it('links the brand to the home page and Carte to the map page', () => {
     render(<SiteHeader onSelectAddress={selectSpy()} />);
 
-    expect(
-      screen.getByRole('link', { name: 'House Atlas' }).getAttribute('href'),
-    ).toBe('/');
+    const home = screen.getByRole('link', { name: 'House Atlas' });
+    expect(home.getAttribute('href')).toBe('/');
+    expect(within(home).getByAltText('').getAttribute('src')).toBe('/icon.svg');
     expect(
       screen.getByRole('link', { name: 'Carte' }).getAttribute('href'),
-    ).toBe('/');
+    ).toBe('/carte');
     expect(screen.queryByRole('heading')).toBeNull();
+  });
+
+  it('marks Carte as the current page on the map', () => {
+    render(<SiteHeader onMap onSelectAddress={selectSpy()} />);
+
+    expect(
+      screen.getByRole('link', { name: 'Carte' }).getAttribute('aria-current'),
+    ).toBe('page');
+  });
+
+  it('lays the header on the sky, with the current page and the hover of Carte on white', () => {
+    render(<SiteHeader onMap onSelectAddress={selectSpy()} />);
+
+    expect(screen.getByRole('banner').className).toContain('bg-sky');
+    expect(screen.getByRole('banner').className).not.toContain('text-muted');
+    expect(screen.getByRole('link', { name: 'Carte' }).className).toContain(
+      'hover:bg-surface-raised aria-[current=page]:bg-surface-raised',
+    );
+    expect(
+      screen.getByRole('button', { name: 'Rechercher une adresse' }).className,
+    ).not.toMatch(/hover:bg-/);
+  });
+
+  it.each([
+    ['with the search', selectSpy()],
+    ['without the search', undefined],
+  ])('does not mark Carte as the current page elsewhere, %s', (_, onSelect) => {
+    render(<SiteHeader onSelectAddress={onSelect} />);
+
+    expect(
+      screen.getByRole('link', { name: 'Carte' }).hasAttribute('aria-current'),
+    ).toBe(false);
+  });
+
+  it('leaves the search out when no address can be chosen', () => {
+    render(<SiteHeader />);
+
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Rechercher une adresse' }),
+    ).toBeNull();
+    expect(screen.getByRole('link', { name: 'Carte' })).toBeDefined();
   });
 
   it('makes the brand the page heading when asked', () => {
@@ -88,6 +130,21 @@ describe('SiteHeader', () => {
   it('closes the search with Escape and gives the focus back to the magnifier', () => {
     render(<SiteHeader onSelectAddress={selectSpy()} />);
     const opener = openSearch();
+
+    fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('closes the search with Escape while suggestions are listed', async () => {
+    answerSuggestions();
+    render(<SiteHeader onSelectAddress={selectSpy()} />);
+    const opener = openSearch();
+    fireEvent.change(screen.getByRole('searchbox'), {
+      target: { value: '14 rue floréal' },
+    });
+    await screen.findByRole('button', { name: SUGGESTION.label });
 
     fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'Escape' });
 

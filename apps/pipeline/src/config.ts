@@ -3,16 +3,42 @@ import { join } from 'node:path';
 import { z } from 'zod';
 
 export const REPOSITORY_ROOT = join(import.meta.dirname, '..', '..', '..');
-export const RAW_DIR = join(REPOSITORY_ROOT, 'data', 'raw', 'pilot');
-export const PILOT_DIR = join(REPOSITORY_ROOT, 'data', 'pilot');
 
 export const DEPARTMENT = '31';
 
-/** A suburb with every kind of data, and a small hillside village with sparse data. */
-export const COMMUNES = [
+const PILOT_COMMUNES = [
   { code: '31044', name: 'Balma' },
   { code: '31411', name: 'Pechbusque' },
 ] as const;
+
+const TERRITORIES = {
+  pilot: {
+    communes: PILOT_COMMUNES,
+    extractDir: join(REPOSITORY_ROOT, 'data', 'pilot'),
+  },
+  toulouse: {
+    communes: [
+      ...PILOT_COMMUNES,
+      { code: '31555', name: 'Toulouse' },
+      { code: '31561', name: 'L’Union' },
+      { code: '31022', name: 'Aucamville' },
+      { code: '31069', name: 'Blagnac' },
+      { code: '31557', name: 'Tournefeuille' },
+    ],
+    extractDir: join(REPOSITORY_ROOT, 'data', 'local', 'toulouse'),
+  },
+} as const;
+
+const TERRITORY = z
+  .enum(['pilot', 'toulouse'])
+  .default('pilot')
+  .parse(process.env['TERRITORY']);
+
+export const RAW_DIR = join(REPOSITORY_ROOT, 'data', 'raw', TERRITORY);
+export const EXTRACT_DIR = TERRITORIES[TERRITORY].extractDir;
+
+export const COMMUNES: readonly { code: string; name: string }[] =
+  TERRITORIES[TERRITORY].communes;
 
 export const COMMUNE_CODES: readonly string[] = COMMUNES.map(
   ({ code }) => code,

@@ -89,9 +89,11 @@ export async function waitFor(
   check: () => Promise<boolean>,
   timeoutMs: number,
   describe: () => string,
+  signal?: AbortSignal,
 ): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
+    signal?.throwIfAborted();
     if (await check().catch(() => false)) {
       return;
     }

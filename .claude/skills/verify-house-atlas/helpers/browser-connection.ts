@@ -2,7 +2,7 @@ import { type Browser, chromium } from 'playwright-core';
 import type { RunState } from './state.ts';
 
 /** Software WebGL, so MapLibre can draw in a headless browser without a GPU. */
-const LAUNCH_OPTIONS = {
+export const LAUNCH_OPTIONS = {
   args: [
     '--use-angle=swiftshader',
     '--enable-unsafe-swiftshader',

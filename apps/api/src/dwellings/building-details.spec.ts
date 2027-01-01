@@ -9,6 +9,23 @@ const record = {
   levelCount: null,
   height: null,
   dwellingCount: null,
+  solarThermalFavourable: null,
+  probeGeothermalFavourable: null,
+  probeMinorGeothermal: null,
+  aquiferGeothermalFavourable: null,
+  aquiferMinorGeothermal: null,
+  aquiferGeothermalPotential: null,
+  aquiferWellSpace: null,
+  isHistoricMonument: null,
+  inMonumentSurroundings: null,
+  hasPlanHeritage: null,
+  historicMonumentName: null,
+  historicMonumentDistance: null,
+  socialDwellingCount: null,
+  hasAccessibleSocialDwelling: null,
+  heatNetworkDistance: null,
+  heatNetworkPlanned: null,
+  inHeatNetworkPriorityArea: null,
 };
 
 const registered = {

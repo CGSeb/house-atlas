@@ -1,4 +1,10 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import {
+  cleanup,
+  waitFor,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { emit, fake, resetFake } from '../../test/maplibre-fake';
 import { FranceMap } from './france-map';
@@ -8,13 +14,18 @@ vi.mock('maplibre-gl', () => import('../../test/maplibre-fake'));
 const centreAncien = {
   code: '310440103',
   name: 'Centre Ancien',
+  kind: 'housing',
   communeCode: '31044',
   communeName: 'Balma',
   buildings: 953,
   energyLabels: { diagnoses: 1, counts: [{ label: 'C', count: 1 }] },
-  constructionPeriods: {
-    diagnoses: 1,
-    counts: [{ from: 1949, to: 1974, count: 1 }],
+  housing: { status: 'missing' },
+  heatIsland: null,
+  livingStandard: {
+    median: 27270,
+    middleHalf: { from: 20160, to: 36420 },
+    communeMedian: 28580,
+    franceMedian: 23080,
   },
 };
 
@@ -68,6 +79,12 @@ function clickCentreAncien(): void {
 const sheet = () =>
   within(screen.getByRole('region', { name: 'Quartier sélectionné' }));
 
+const sheetText = (): string =>
+  (
+    screen.getByRole('region', { name: 'Quartier sélectionné' }).textContent ??
+    ''
+  ).replace(/\s/g, ' ');
+
 describe('FranceMap neighbourhood prices', () => {
   afterEach(() => {
     cleanup();
@@ -76,7 +93,7 @@ describe('FranceMap neighbourhood prices', () => {
     window.history.replaceState(null, '', '/');
   });
 
-  it('shows the prices first, before the energy diagnoses', async () => {
+  it('shows the median price of a house in large, then its sales and the apartments', async () => {
     stubApi(
       () => Response.json(centreAncien),
       () => Response.json(prices),
@@ -84,25 +101,14 @@ describe('FranceMap neighbourhood prices', () => {
     render(<FranceMap />);
     clickCentreAncien();
 
-    const block = await screen.findByRole('region', { name: 'Prix' });
-    const text = block.textContent;
-    expect(text).toContain(
-      'Prix médian : la moitié des ventes s’est faite au-dessus, l’autre en dessous.',
+    await screen.findByRole('link', { name: 'Ouvrir la fiche du quartier' });
+    expect(sheetText()).toContain(
+      '3 610 € le m²Prix médian de 90 ventes de maisons. Données insuffisantes pour les appartements.',
     );
-    expect(text?.replace(/\s/g, ' ')).toContain('3 610 €/m², sur 90 ventes');
-    expect(text).toContain(
-      'Données insuffisantes : moins de 5 ventes sur la période.',
-    );
-    expect(text).toContain(
-      'Source : DVF (Demandes de valeurs foncières), DGFiP, ventes de 2021 à 2025.',
-    );
-    const labels = sheet().getByRole('table', { name: /Étiquettes DPE/ });
-    expect(
-      block.compareDocumentPosition(labels) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(sheetText()).toContain('Source : DVF (DGFiP), 2021-2025');
   });
 
-  it('details the years of a type, oldest first, a hidden year included', async () => {
+  it('leads to the page of the neighbourhood for its prices by year', async () => {
     stubApi(
       () => Response.json(centreAncien),
       () => Response.json(prices),
@@ -110,36 +116,23 @@ describe('FranceMap neighbourhood prices', () => {
     render(<FranceMap />);
     clickCentreAncien();
 
-    const table = await screen.findByRole('table', {
-      name: 'Prix des maisons par année',
-    });
-    const rows = within(table)
-      .getAllByRole('row')
-      .map((row) => row.textContent.replace(/\s/g, ' '));
-    expect(rows).toEqual([
-      'AnnéePrix médian au m²Ventes',
-      '2021Données insuffisantes',
-      '20223 580 €/m²19',
-      '20233 600 €/m²20',
-      '2024Données insuffisantes',
-      '20253 700 €/m²24',
-    ]);
     expect(
-      screen.queryByRole('table', { name: 'Prix des appartements par année' }),
-    ).toBeNull();
+      await sheet().findByRole('link', { name: 'Ouvrir la fiche du quartier' }),
+    ).toHaveProperty('href', 'http://localhost:3000/quartiers/310440103');
+    expect(screen.queryByRole('region', { name: 'Prix de vente' })).toBeNull();
+    expect(screen.queryByRole('table')).toBeNull();
   });
 
-  it('shows the rest of the sheet when the prices fail', async () => {
+  it('keeps the other figures when the prices fail', async () => {
     stubApi(() => Response.json(centreAncien), failing);
     render(<FranceMap />);
     clickCentreAncien();
 
-    expect(
-      await screen.findByText(
-        'Les prix de ce quartier sont indisponibles pour le moment.',
-      ),
-    ).toBeDefined();
-    expect(sheet().getByText('953 bâtiments')).toBeDefined();
+    await waitFor(() => {
+      expect(sheetText()).toContain('Indisponible pour le momentLoyer');
+    });
+    expect(sheetText()).toContain('Bâtiments953');
+    expect(sheetText()).toContain('Source : DVF (DGFiP)Ouvrir');
   });
 
   it('says that an unknown neighbourhood is not found, without prices', async () => {
@@ -151,6 +144,9 @@ describe('FranceMap neighbourhood prices', () => {
     clickCentreAncien();
 
     expect(await screen.findByText('Quartier introuvable')).toBeDefined();
-    expect(screen.queryByRole('region', { name: 'Prix' })).toBeNull();
+    expect(screen.queryByText(/ventes de maisons/)).toBeNull();
+    expect(
+      screen.queryByRole('link', { name: 'Ouvrir la fiche du quartier' }),
+    ).toBeNull();
   });
 });

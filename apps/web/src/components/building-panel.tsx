@@ -1,13 +1,23 @@
 import type { Building } from '@house-atlas/shared';
 import { type RefObject, useEffect, useRef } from 'react';
 import { DwellingLink } from '@/components/dwelling-link';
-import { EnergyLabelBadge } from '@/components/energy-label-badge';
+import {
+  PanelBody,
+  PanelFacts,
+  PanelHeader,
+  PanelHeadline,
+  PanelSource,
+} from '@/components/map-panel';
+import { streetOf } from '@/lib/address-label';
+import { drawnHeightLabel } from '@/lib/building-height';
+import { dayLabel } from '@/lib/day-label';
+import { labelColors } from '@/lib/energy-labels';
+import { NO_DPE_BUILDING_COLOR } from '@/lib/map-colors';
 import { MISSING } from '@/lib/missing-data';
 import {
   type BuildingSelection,
   otherAddresses,
 } from '@/lib/use-building-selection';
-import { Button } from '@/components/button';
 
 interface BuildingPanelProps {
   selection: BuildingSelection;
@@ -15,37 +25,84 @@ interface BuildingPanelProps {
   focusRequest?: number | null;
 }
 
-function addressSummary({ addresses }: Building): string {
+const KINDS = {
+  house: { eyebrow: 'La maison', open: 'Ouvrir la maison' },
+  building: { eyebrow: 'Le bâtiment', open: 'Ouvrir la fiche' },
+} as const;
+
+function kindOf({ addresses, usage }: Building) {
+  return addresses.length === 1 && usage === 'individualHousing'
+    ? KINDS.house
+    : KINDS.building;
+}
+
+function addressTitle({ addresses }: Building): string {
   const [first] = addresses;
   if (first === undefined) return 'Aucune adresse';
+  const street = streetOf(first.label);
   const others = otherAddresses(addresses);
-  return others === null ? first.label : `${first.label} (${others})`;
+  return others === null ? street : `${street} (${others})`;
+}
+
+function diagnosisSentence(diagnosisDate: string | null): string {
+  return diagnosisDate === null
+    ? 'Diagnostic non daté.'
+    : `Diagnostic du ${dayLabel(diagnosisDate)}.`;
+}
+
+function EnergyLabel({ building }: { building: Building }) {
+  const label = building.energyLabel;
+  const colors = label === null ? undefined : labelColors(label, 'energy');
+  if (colors === undefined) {
+    return (
+      <div className="grid gap-2">
+        <PanelHeadline
+          className="rounded-lg border border-border px-4 py-3 text-foreground"
+          style={{ backgroundColor: NO_DPE_BUILDING_COLOR }}
+        >
+          {MISSING.diagnosis}
+        </PanelHeadline>
+        <p className="text-base">Le bâtiment est blanc cassé sur la carte.</p>
+      </div>
+    );
+  }
+  return (
+    <div className="grid gap-2">
+      <PanelHeadline
+        className="rounded-lg px-4 py-3"
+        style={{ backgroundColor: colors.background, color: colors.text }}
+      >
+        {`Étiquette ${label}`}
+      </PanelHeadline>
+      <p className="text-base">
+        {`Pour l'énergie, sur une échelle de A à G. ${diagnosisSentence(building.diagnosisDate)}`}
+      </p>
+    </div>
+  );
+}
+
+function factsOf(building: Building): [string, string][] {
+  const facts: [string, string][] = [
+    ['Construction', String(building.constructionYear ?? MISSING.year)],
+    ['Hauteur', drawnHeightLabel(building)],
+  ];
+  if (building.addresses.length === 0) {
+    facts.push(['Identifiant RNB', building.rnbId]);
+  }
+  return facts;
 }
 
 function BuildingFacts({ building }: { building: Building }) {
   const [first] = building.addresses;
   return (
     <>
-      <BuildingFactList building={building} />
-      {first === undefined ? null : <DwellingLink addressId={first.id} />}
+      <EnergyLabel building={building} />
+      <PanelFacts facts={factsOf(building)} />
+      <PanelSource>Source : DPE (ADEME), BDNB (CSTB)</PanelSource>
+      {first === undefined ? null : (
+        <DwellingLink addressId={first.id} label={kindOf(building).open} />
+      )}
     </>
-  );
-}
-
-function BuildingFactList({ building }: { building: Building }) {
-  return (
-    <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-      <dt className="text-muted">Adresse</dt>
-      <dd>{addressSummary(building)}</dd>
-      <dt className="text-muted">Étiquette énergie</dt>
-      <dd>
-        <EnergyLabelBadge label={building.energyLabel} />
-      </dd>
-      <dt className="text-muted">Construction</dt>
-      <dd>{building.constructionYear ?? MISSING.year}</dd>
-      <dt className="text-muted">Identifiant RNB</dt>
-      <dd>{building.rnbId}</dd>
-    </dl>
   );
 }
 
@@ -53,13 +110,11 @@ function SelectionBody({ selection }: { selection: BuildingSelection }) {
   switch (selection.status) {
     case 'loading':
       return (
-        <output className="mt-2 block text-muted">
-          Chargement du bâtiment…
-        </output>
+        <output className="block text-muted">Chargement du bâtiment…</output>
       );
     case 'error':
       return (
-        <output className="mt-2 block">
+        <output className="block">
           Les informations de ce bâtiment sont indisponibles pour le moment.
         </output>
       );
@@ -82,11 +137,6 @@ function useEscapeToClose(
   }, [panel, onClose]);
 }
 
-/**
- * What the open data says about the building selected on the map or through one of its addresses.
- * The panel takes the focus each time `focusRequest` changes to a number, and
- * Escape closes it while it holds the focus.
- */
 export function BuildingPanel({
   selection,
   onClose,
@@ -99,20 +149,20 @@ export function BuildingPanel({
     if (focusRequest !== null) panel.current?.focus();
   }, [focusRequest]);
 
+  const building = selection.status === 'ready' ? selection.building : null;
   return (
-    <section
-      ref={panel}
-      tabIndex={-1}
-      aria-label="Bâtiment sélectionné"
-      className="absolute bottom-4 left-4 z-10 w-80 rounded-lg border border-border bg-surface-raised p-4 text-sm text-foreground shadow-lg"
-    >
-      <div className="flex items-start justify-between gap-2">
-        <h2 className="font-semibold">Bâtiment</h2>
-        <Button variant="quiet" onClick={onClose} className="-mt-2 -mr-2">
-          Fermer
-        </Button>
-      </div>
-      <SelectionBody selection={selection} />
+    <section ref={panel} tabIndex={-1} aria-label="Bâtiment sélectionné">
+      <PanelHeader
+        eyebrow={
+          building === null ? KINDS.building.eyebrow : kindOf(building).eyebrow
+        }
+        eyebrowTone="accent"
+        title={building === null ? 'Bâtiment' : addressTitle(building)}
+        onClose={onClose}
+      />
+      <PanelBody>
+        <SelectionBody selection={selection} />
+      </PanelBody>
     </section>
   );
 }

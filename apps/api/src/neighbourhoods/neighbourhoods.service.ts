@@ -1,26 +1,31 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import {
-  CONSTRUCTION_PERIODS,
   ENERGY_LABELS,
+  type Commune,
   type Neighbourhood,
 } from '@house-atlas/shared';
-import { eq, sql } from 'drizzle-orm';
+import { type SQL, eq, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { address, building, energyDiagnosis, irisZone } from '../db/schema.js';
+import { neighbourhoodArea } from '../db/areas.js';
+import {
+  address,
+  building,
+  energyDiagnosis,
+  heatIsland,
+  irisZone,
+} from '../db/schema.js';
+import { IRIS_KINDS } from '../dwellings/dwellings.service.js';
+import { housingIn } from './housing.js';
+import {
+  communeLivingStandard,
+  zoneLivingStandard,
+} from './living-standard.js';
 
 interface DiagnosisGroup {
   energyLabel: string | null;
-  constructionYear: number | null;
   diagnoses: number;
 }
-
-const inPeriod =
-  (year: number | null) =>
-  ({ from, to }: (typeof CONSTRUCTION_PERIODS)[number]): boolean =>
-    year !== null &&
-    (from === null || year >= from) &&
-    (to === null || year <= to);
 
 const diagnosesOf = (groups: DiagnosisGroup[]): number =>
   groups.reduce((total, { diagnoses }) => total + diagnoses, 0);
@@ -38,18 +43,20 @@ function energyLabels(groups: DiagnosisGroup[]): Neighbourhood['energyLabels'] {
   return { diagnoses: countsTotal(counts), counts };
 }
 
-function constructionPeriods(
-  groups: DiagnosisGroup[],
-): Neighbourhood['constructionPeriods'] {
-  const counts = CONSTRUCTION_PERIODS.map((period) => ({
-    ...period,
-    count: diagnosesOf(
-      groups.filter(({ constructionYear }) =>
-        inPeriod(constructionYear)(period),
-      ),
-    ),
-  }));
-  return { diagnoses: countsTotal(counts), counts };
+const MEDIUM_HEAT_ISLAND = 6.5;
+const HIGH_HEAT_ISLAND = 7.5;
+
+function heatIslandLevel(
+  intensity: number,
+): NonNullable<Neighbourhood['heatIsland']>['level'] {
+  if (intensity >= HIGH_HEAT_ISLAND) return 'high';
+  return intensity >= MEDIUM_HEAT_ISLAND ? 'medium' : 'low';
+}
+
+function heatIslandOf(rounded: string | null): Neighbourhood['heatIsland'] {
+  if (rounded === null) return null;
+  const intensity = Number(rounded);
+  return { intensity, level: heatIslandLevel(intensity) };
 }
 
 @Injectable()
@@ -62,6 +69,7 @@ export class NeighbourhoodsService {
       .select({
         code: irisZone.code,
         name: irisZone.name,
+        kind: irisZone.kind,
         communeCode: irisZone.communeCode,
         communeName: sql<string | null>`(
           SELECT ${address.city} FROM ${address}
@@ -74,6 +82,11 @@ export class NeighbourhoodsService {
           SELECT count(*) FROM ${building}
           WHERE ST_Intersects(${irisZone.geom}, ${building.geom})
         )`.mapWith(Number),
+        heatIntensity: sql<string | null>`(
+          SELECT round(${heatIsland.intensity}::numeric, 1)::text
+          FROM ${heatIsland}
+          WHERE ${heatIsland.areaCode} = left(${irisZone.code}, 7)
+        )`,
       })
       .from(irisZone)
       .where(eq(irisZone.code, code));
@@ -81,36 +94,51 @@ export class NeighbourhoodsService {
     if (zone === undefined) {
       throw new NotFoundException(`No neighbourhood ${code}`);
     }
-    const groups = await this.diagnosisGroups(code);
+    const { heatIntensity, ...fields } = zone;
+    const kind = IRIS_KINDS[zone.kind] ?? null;
     return {
-      ...zone,
-      energyLabels: energyLabels(groups),
-      constructionPeriods: constructionPeriods(groups),
+      ...fields,
+      kind,
+      ...(await this.diagnosesIn(neighbourhoodArea(code))),
+      heatIsland: heatIslandOf(heatIntensity),
+      housing: await housingIn(this.db, [code], 'neighbourhood'),
+      livingStandard: await zoneLivingStandard(
+        this.db,
+        code,
+        zone.communeCode,
+        kind === 'wholeCommune',
+      ),
     };
   }
 
-  /**
-   * A diagnosis lies where its building stands, or else at its address. Each
-   * branch starts from the zone, so the spatial indexes of building and
-   * address serve it.
-   */
-  private async diagnosisGroups(code: string): Promise<DiagnosisGroup[]> {
+  communeLivingStandard(code: string): Promise<Commune['livingStandard']> {
+    return communeLivingStandard(this.db, code);
+  }
+
+  communeHousing(codes: string[]): Promise<Neighbourhood['housing']> {
+    return housingIn(this.db, codes, 'commune');
+  }
+
+  async diagnosesIn(area: SQL): Promise<Pick<Neighbourhood, 'energyLabels'>> {
+    const groups = await this.diagnosisGroups(area);
+    return {
+      energyLabels: energyLabels(groups),
+    };
+  }
+
+  private async diagnosisGroups(area: SQL): Promise<DiagnosisGroup[]> {
     const { rows } = await this.db.execute<{
       energy_label: string | null;
-      construction_year: number | null;
       diagnoses: string;
     }>(sql`
-      WITH zone AS (
-        SELECT ${irisZone.geom} AS geom FROM ${irisZone}
-        WHERE ${irisZone.code} = ${code}
-      ),
+      WITH zone AS (${area}),
       located AS (
-        SELECT e.energy_label, e.construction_year
+        SELECT e.energy_label
         FROM zone z
         JOIN ${building} b ON ST_Intersects(z.geom, b.geom)
         JOIN ${energyDiagnosis} e ON e.rnb_id = b.rnb_id
         UNION ALL
-        SELECT e.energy_label, e.construction_year
+        SELECT e.energy_label
         FROM zone z
         JOIN ${address} a ON ST_Intersects(z.geom, a.geom)
         JOIN ${energyDiagnosis} e ON e.address_id = a.id
@@ -118,13 +146,12 @@ export class NeighbourhoodsService {
           SELECT 1 FROM ${building} b WHERE b.rnb_id = e.rnb_id
         )
       )
-      SELECT energy_label, construction_year, count(*) AS diagnoses
+      SELECT energy_label, count(*) AS diagnoses
       FROM located
-      GROUP BY energy_label, construction_year
+      GROUP BY energy_label
     `);
     return rows.map((row) => ({
       energyLabel: row.energy_label,
-      constructionYear: row.construction_year,
       diagnoses: Number(row.diagnoses),
     }));
   }

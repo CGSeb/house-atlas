@@ -7,6 +7,7 @@ export default defineConfig({
     root: './',
     include: ['**/*.e2e-spec.ts'],
     globalSetup: ['./test/global-setup.ts'],
+    maxWorkers: 8,
     coverage: {
       enabled: true,
       provider: 'v8',

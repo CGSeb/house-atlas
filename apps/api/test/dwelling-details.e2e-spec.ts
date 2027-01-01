@@ -169,6 +169,11 @@ describe('GET /dwellings/:addressId building details (e2e, real PostGIS)', () =>
       levelCount: 2,
       height: 5.2,
       dwellingCount: 1,
+      renewablePotential: null,
+      electricity: null,
+      heritage: null,
+      socialHousing: null,
+      heatNetwork: null,
     });
     expect(dwelling.condominium).toBeNull();
   });

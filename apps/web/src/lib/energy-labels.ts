@@ -3,11 +3,15 @@ export const ENERGY_COLORS = {
   A: '#319834',
   B: '#33cc31',
   C: '#cbfc34',
-  D: '#fbfe06',
+  D: '#f1e283',
   E: '#fbcc05',
   F: '#fc9935',
   G: '#fc0205',
 } as const;
+
+export const DPE_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'] as const;
+
+export type DpeLetter = (typeof DPE_LETTERS)[number];
 
 /** Colors of the official climate (greenhouse gas) label scale of the DPE. */
 const CLIMATE_COLORS = {
@@ -54,4 +58,9 @@ export function labelColors(
     background,
     text: onDark.includes(label) ? LIGHT_TEXT : DARK_TEXT,
   };
+}
+
+export function labelShare(count: number, total: number): string {
+  const percent = total > 0 ? Math.round((count / total) * 100) : 0;
+  return count > 0 && percent === 0 ? '< 1 %' : `${percent} %`;
 }

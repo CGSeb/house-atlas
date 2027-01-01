@@ -72,3 +72,9 @@ export async function readOnlyQuery(
     }
   });
 }
+
+export async function pingDatabase(): Promise<void> {
+  await withClient(serverUrl().toString(), (client) =>
+    client.query('SELECT 1'),
+  );
+}

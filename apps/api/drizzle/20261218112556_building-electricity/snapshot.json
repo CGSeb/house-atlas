@@ -1,0 +1,182 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "4de1f74e-ca39-47bb-bdeb-6b19efcf9a22",
+  "prevIds": ["b04ad085-4d72-4e12-a616-c60ee8419000"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "building_electricity"],
+      "writes": [
+        "s|tbl|public.building_electricity",
+        "n|tbl|public.building_electricity",
+        "e|tbl|public.building_electricity",
+        "n|rel|public.building_electricity",
+        "n|type|public.building_electricity",
+        "n|rel|public.building_electricity_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "energy_diagnosis",
+        "final_energy"
+      ],
+      "writes": [
+        "s|col|public.energy_diagnosis.final_energy",
+        "n|col|public.energy_diagnosis.final_energy",
+        "e|col|public.energy_diagnosis.final_energy"
+      ],
+      "reads": ["n|tbl|public.energy_diagnosis", "n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "building_characteristics",
+        "building_characteristics_group_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.building_characteristics_group_id_idx",
+        "n|idx|public.building_characteristics_group_id_idx",
+        "e|idx|public.building_characteristics_group_id_idx",
+        "n|rel|public.building_characteristics_group_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.building_characteristics",
+        "n|sch|public",
+        "n|col|public.building_characteristics.group_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "building_electricity",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "building_electricity",
+        "name": "group_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "building_electricity",
+        "name": "year",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "building_electricity",
+        "name": "meter_count",
+        "type": "double precision",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "building_electricity",
+        "name": "consumption",
+        "type": "double precision",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "energy_diagnosis",
+        "name": "final_energy",
+        "type": "double precision",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "building_characteristics",
+        "name": "building_characteristics_group_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "group_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "building_electricity",
+        "name": "building_electricity_pkey",
+        "columns": ["group_id", "year"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

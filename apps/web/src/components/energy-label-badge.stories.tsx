@@ -16,3 +16,4 @@ export const ClimateDark: Story = { args: { label: 'G', scale: 'climate' } };
 export const MissingValue: Story = {
   args: { label: null, missing: 'Non renseignée' },
 };
+export const Large: Story = { args: { label: 'D', size: 'large' } };
