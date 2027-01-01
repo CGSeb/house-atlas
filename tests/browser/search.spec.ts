@@ -21,7 +21,7 @@ test('Recherche sur la carte', async ({ page }) => {
   await waitForMapIdle(page);
   await chooseFloreal(page);
   await expect(page).toHaveURL(
-    /^[^?]*\/carte#18\/43\.614\d*\/1\.495\d*\/0\/60$/,
+    /^[^?]*\/carte#18\/43\.614\d*\/1\.495\d*\/0\/45$/,
   );
 });
 
@@ -33,6 +33,6 @@ test('Recherche depuis un quartier sélectionné', async ({ page }) => {
   ).toBeVisible();
   await chooseFloreal(page);
   await expect(page).toHaveURL(
-    /^[^?]*\/carte#18\/43\.614\d*\/1\.495\d*\/0\/60$/,
+    /^[^?]*\/carte#18\/43\.614\d*\/1\.495\d*\/0\/45$/,
   );
 });

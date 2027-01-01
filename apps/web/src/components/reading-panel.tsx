@@ -2,9 +2,12 @@
 
 import { ChevronRight, TriangleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { type ReadingMarker, markerStyle } from '@/lib/reading-markers';
+import {
+  type CssVars,
+  type ReadingMarker,
+  markerVars,
+} from '@/lib/reading-markers';
 import { useLegendChoice } from '@/lib/use-legend-choice';
-import { useMediaQuery } from '@/lib/use-media-query';
 import type { Drawing } from './drawing-legends';
 
 export interface ReadingAlert {
@@ -78,25 +81,33 @@ export function ReadingPanel({
   openingId,
   note,
 }: ReadingPanelProps) {
-  const wide = useMediaQuery('(min-width: 960px)');
   const { selected, choose, announcement } = useLegendChoice(
     markers,
     openingId,
   );
   const chosen = markers.find((marker) => marker.id === selected);
-  const frame = wide ? drawing.wide : drawing.phone;
+  const frameVars: CssVars = {
+    '--frame-h-phone': `${drawing.phone.height}px`,
+    '--frame-h-wide': `${drawing.wide.height}px`,
+  };
   return (
     <div
       className={`grid grid-cols-1 bg-surface-raised min-[960px]:grid-cols-[2fr_1fr] ${alerts.length > 0 ? 'min-[960px]:grid-rows-[auto_1fr]' : ''}`}
+      style={frameVars}
     >
       {alerts.length > 0 && <Alerts alerts={alerts} />}
       <div
-        className={`relative min-[960px]:col-start-1 min-[960px]:row-start-1 ${alerts.length > 0 ? 'min-[960px]:row-span-2' : ''}`}
-        style={{ minHeight: frame.height }}
+        className={`relative min-h-[var(--frame-h-phone)] min-[960px]:min-h-[var(--frame-h-wide)] min-[960px]:col-start-1 min-[960px]:row-start-1 ${alerts.length > 0 ? 'min-[960px]:row-span-2' : ''}`}
       >
         <div aria-hidden className="absolute inset-0 overflow-hidden">
-          {frame.backdrop}
-          {frame.art}
+          <div className="min-[960px]:hidden">
+            {drawing.phone.backdrop}
+            {drawing.phone.art}
+          </div>
+          <div className="hidden min-[960px]:block">
+            {drawing.wide.backdrop}
+            {drawing.wide.art}
+          </div>
         </div>
         {markers.map((marker) => {
           const pressed = marker.id === selected;
@@ -106,8 +117,8 @@ export function ReadingPanel({
               type="button"
               aria-pressed={pressed}
               onClick={() => choose(marker.id)}
-              style={markerStyle(marker, wide)}
-              className={`absolute w-max -translate-x-1/2 cursor-pointer rounded-full border-2 border-foreground px-3 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${pressed ? 'bg-foreground text-surface-raised' : 'bg-surface-raised text-foreground'}`}
+              style={{ ...markerVars(marker), minHeight: 44 }}
+              className={`absolute left-[var(--marker-left)] top-[var(--marker-top)] min-[960px]:left-[var(--marker-left-wide)] min-[960px]:top-[var(--marker-top-wide)] w-max -translate-x-1/2 cursor-pointer rounded-full border-2 border-foreground px-3 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${pressed ? 'bg-foreground text-surface-raised' : 'bg-surface-raised text-foreground'}`}
             >
               {marker.name}
             </button>

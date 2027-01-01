@@ -5,9 +5,10 @@ import {
   useFlatPreference,
   writeFlatPreference,
 } from '@/lib/flat-preference';
-import { linkedView, THREE_D_MIN_ZOOM, MAX_PITCH } from '@/lib/map-url';
+import { linkedView, THREE_D_MIN_ZOOM } from '@/lib/map-url';
 
 const CONTROL_CLASS = 'maplibregl-ctrl maplibregl-ctrl-group';
+const DEFAULT_3D_PITCH = 45;
 
 function flatten(map: MapLibreMap): void {
   if (map.getPitch() !== 0) map.setPitch(0);
@@ -17,8 +18,8 @@ function useAutomaticTilt(map: MapLibreMap | null) {
   const pending = useRef(false);
 
   const tilt = useCallback((target: MapLibreMap): void => {
-    target.easeTo({ pitch: MAX_PITCH });
-    pending.current = target.getPitch() < MAX_PITCH;
+    target.easeTo({ pitch: DEFAULT_3D_PITCH });
+    pending.current = target.getPitch() < DEFAULT_3D_PITCH;
   }, []);
 
   useEffect(() => {
@@ -39,7 +40,7 @@ function useAutomaticTilt(map: MapLibreMap | null) {
       else if (pending.current) tilt(map);
     };
     const onPitch = (event?: MapMovementEvent): void => {
-      if (event?.originalEvent || map.getPitch() >= MAX_PITCH)
+      if (event?.originalEvent || map.getPitch() >= DEFAULT_3D_PITCH)
         pending.current = false;
       if (readFlatPreference() || map.getZoom() < THREE_D_MIN_ZOOM)
         flatten(map);

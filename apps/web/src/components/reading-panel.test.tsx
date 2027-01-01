@@ -83,6 +83,32 @@ describe('ReadingPanel', () => {
       screen.getByRole('heading', { name: 'Nouvelle valeur' }),
     ).toBeTruthy();
   });
+  it('reserves the drawing height for each width', () => {
+    const { container } = render(<ReadingPanel {...NoAlertsWide.args} />);
+    const root = container.querySelector<HTMLElement>('[class~="grid-cols-1"]');
+    expect(root?.style.getPropertyValue('--frame-h-phone')).toBe('320px');
+    expect(root?.style.getPropertyValue('--frame-h-wide')).toBe('660px');
+    const frame = root?.querySelector(
+      '[class~="min-h-[var(--frame-h-phone)]"]',
+    );
+    expect(frame?.classList.contains('min-h-[var(--frame-h-phone)]')).toBe(
+      true,
+    );
+    expect(
+      frame?.classList.contains('min-[960px]:min-h-[var(--frame-h-wide)]'),
+    ).toBe(true);
+  });
+  it('draws both art variants and hides the other one by width', () => {
+    const { container } = render(<ReadingPanel {...NoAlertsWide.args} />);
+    const frame = container.querySelector<HTMLElement>(
+      '[class~="min-h-[var(--frame-h-phone)]"]',
+    );
+    const variants = frame?.querySelector('[aria-hidden]')?.children;
+    expect(variants).toHaveLength(2);
+    expect(variants?.[0]?.classList.contains('min-[960px]:hidden')).toBe(true);
+    expect(variants?.[1]?.classList.contains('hidden')).toBe(true);
+    expect(variants?.[1]?.classList.contains('min-[960px]:block')).toBe(true);
+  });
   it.each([360, 390, 960, 1280])(
     'keeps all named buttons apart at %i px',
     (width) => {
@@ -103,7 +129,11 @@ describe('ReadingPanel', () => {
           Number.parseFloat(button.style.minHeight),
         ).toBeGreaterThanOrEqual(44);
       const roof = screen.getByRole('button', { name: 'Le toit' });
-      expect(roof.style.top).toBe(width >= 960 ? '110px' : '42px');
+      expect(roof.style.getPropertyValue('--marker-top')).toBe('42px');
+      expect(roof.style.getPropertyValue('--marker-top-wide')).toBe('110px');
+      expect(
+        roof.classList.contains('min-[960px]:top-[var(--marker-top-wide)]'),
+      ).toBe(true);
       expect(markersFit(markers, width, drawing)).toBe(true);
       expect(markersFit([...markers, ...markers], width, drawing)).toBe(false);
     },

@@ -1,8 +1,10 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { closeSync, openSync, readFileSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { EXTRACT_DIR } from './config.ts';
+
+const HASH_BLOCK = 1024 * 1024;
 
 const ManifestSchema = z.object({
   communes: z.array(z.object({ code: z.string(), name: z.string() })),
@@ -26,7 +28,19 @@ export const parquetFile = (table: string): string =>
   join(EXTRACT_DIR, `${table}.parquet`);
 
 export function fileHash(path: string): string {
-  return createHash('sha256').update(readFileSync(path)).digest('hex');
+  const descriptor = openSync(path, 'r');
+  try {
+    const hash = createHash('sha256');
+    const block = Buffer.allocUnsafe(HASH_BLOCK);
+    let read = 1;
+    while (read > 0) {
+      read = readSync(descriptor, block, 0, HASH_BLOCK, null);
+      if (read > 0) hash.update(block.subarray(0, read));
+    }
+    return hash.digest('hex');
+  } finally {
+    closeSync(descriptor);
+  }
 }
 
 export function readManifest(): Manifest {
