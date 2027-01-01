@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import ts from 'typescript';
+import ts from 'typescript-legacy';
 
 const TEST_FILE =
   /\.(test|spec|e2e-spec|stories)\.tsx?$|^(apps|packages)\/[^/]+\/test\/.*\.tsx?$|^tests\/.*\.tsx?$/;
