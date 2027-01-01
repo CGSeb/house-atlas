@@ -47,7 +47,7 @@ test('Carte dessinée', async ({ page }) => {
 
 test('Ancien lien vers la carte', async ({ page }) => {
   await page.goto(`/${FLOREAL_POSITION}`);
-  await expect(page).toHaveURL(`${FLOREAL_VIEW}/0/60`);
+  await expect(page).toHaveURL(`${FLOREAL_VIEW}/0/45`);
   await expectMapDrawn(page);
 });
 
