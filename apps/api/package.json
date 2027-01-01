@@ -46,7 +46,7 @@
     "@types/pg": "^8.23.1",
     "@vitest/coverage-v8": "catalog:",
     "drizzle-kit": "1.0.0-rc.6",
-    "typescript": "catalog:",
+    "typescript": "6.0.3",
     "vite": "^8.4.6",
     "vitest": "catalog:"
   }
