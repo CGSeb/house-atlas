@@ -86,6 +86,38 @@ describe('pilot territory (e2e, real PostGIS)', () => {
     });
   });
 
+  it('rolls the whole replacement back when a write fails late', async () => {
+    const manifest = readManifest();
+    const addresses = manifest.tables.find(({ table }) => table === 'address');
+    const sources = new Set(manifest.tables.map(({ source }) => source));
+    await withPostgres(testUrl, async (client) => {
+      await count(
+        client,
+        'ALTER TABLE address ADD CONSTRAINT late_failure CHECK (false) NOT VALID',
+      );
+    });
+    await expect(load(testUrl)).rejects.toThrow('late_failure');
+    await withPostgres(testUrl, async (client) => {
+      const rows = await count(
+        client,
+        'SELECT count(*)::int AS rows FROM address',
+      );
+      expect(rows.rows[0]).toEqual({ rows: addresses?.rows });
+      const retrieved = await count(
+        client,
+        'SELECT count(*)::int AS rows FROM source_extract',
+      );
+      expect(retrieved.rows[0]).toEqual({ rows: sources.size });
+    });
+    await withPostgres(testUrl, async (client) => {
+      await count(client, 'ALTER TABLE address DROP CONSTRAINT late_failure');
+    });
+    const expected = Object.fromEntries(
+      manifest.tables.map(({ table, rows }) => [table, rows]),
+    );
+    await expect(load(testUrl)).resolves.toEqual(expected);
+  });
+
   it('stores corrected parcel identifiers and no sale address', async () => {
     await withPostgres(testUrl, async (client) => {
       const malformed = await count(
