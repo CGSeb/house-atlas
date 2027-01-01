@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { FRAME_WIDTH, type DrawingPoint } from './cross-section';
 import { boxesFit, SCROLLBAR_WIDTH } from './drawing-legends';
 
@@ -15,14 +16,33 @@ export interface ReadingMarker {
 
 const HEIGHT = 44;
 
-export function markerStyle(marker: ReadingMarker, wide: boolean) {
-  const { x, y } = wide ? marker.wide : marker.phone;
+export type CssVars = CSSProperties & Record<`--${string}`, string | number>;
+
+function markerLeft(marker: ReadingMarker, wide: boolean): string {
+  const { x } = wide ? marker.wide : marker.phone;
   const offset = (x - 0.5) * (wide ? FRAME_WIDTH.wide : FRAME_WIDTH.phone);
   const inset = marker.name.length * 5 + 12;
-  const left = marker.centered
+  return marker.centered
     ? `clamp(${inset}px, calc(50% + ${offset}px), calc(100% - ${inset}px))`
     : `${x * 100}%`;
-  return { left, top: y - HEIGHT / 2, minHeight: HEIGHT };
+}
+
+export function markerVars(marker: ReadingMarker): CssVars {
+  return {
+    '--marker-left': markerLeft(marker, false),
+    '--marker-left-wide': markerLeft(marker, true),
+    '--marker-top': `${marker.phone.y - HEIGHT / 2}px`,
+    '--marker-top-wide': `${marker.wide.y - HEIGHT / 2}px`,
+  };
+}
+
+function markerStyle(marker: ReadingMarker, wide: boolean) {
+  const { y } = wide ? marker.wide : marker.phone;
+  return {
+    left: markerLeft(marker, wide),
+    top: y - HEIGHT / 2,
+    minHeight: HEIGHT,
+  };
 }
 
 export function markersFit(
