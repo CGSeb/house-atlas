@@ -40,15 +40,19 @@ function salesQuery(zones: SQL, { from, to }: Period, aggregate: SQL): SQL {
   const dwellingTypes = typedValues(Object.keys(DVF_TYPES));
   return sql`
     WITH zone AS (${zones}),
+    sales_without_point AS MATERIALIZED (
+      SELECT s.* FROM ${propertySale} s
+      WHERE s.geom IS NULL AND s.parcel_id IS NOT NULL
+    ),
     located AS (
       SELECT z.code AS zone_code, s.* FROM zone z
       JOIN ${propertySale} s ON ST_Intersects(z.geom, s.geom)
       UNION ALL
-      SELECT z.code AS zone_code, s.* FROM zone z
-      JOIN ${parcel} p ON ST_Intersects(z.geom, p.geom)
+      SELECT z.code AS zone_code, c.* FROM zone z
+      JOIN sales_without_point c ON true
+      JOIN ${parcel} p ON p.id = c.parcel_id
+      WHERE ST_Intersects(z.geom, p.geom)
         AND ST_Intersects(z.geom, ST_PointOnSurface(p.geom))
-      JOIN ${propertySale} s ON s.parcel_id = p.id
-      WHERE s.geom IS NULL
     ),
     sales AS (
       SELECT d.zone_code, d.property_type,
