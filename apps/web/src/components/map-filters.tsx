@@ -9,6 +9,7 @@ import {
   NO_FILTER,
   PERIOD_OPTIONS,
   isGroupFiltered,
+  nextLabels,
   toggleFilter,
 } from '@/lib/map-filters';
 import type { MapView } from '@/lib/map-view';
@@ -43,7 +44,7 @@ function LabelToggle({
     <button
       type="button"
       aria-pressed={filters.labels.includes(option.value)}
-      onClick={() => onChange(toggleFilter(filters, 'labels', option.value))}
+      onClick={() => onChange(nextLabels(filters, option.value))}
       className={`${toggleStyle} ${short ? 'font-extrabold' : 'text-xs font-semibold'} ${option.outlined === true ? 'border border-border' : ''}`}
       style={{ backgroundColor: option.color }}
     >
