@@ -32,7 +32,7 @@
   "devDependencies": {
     "@house-atlas/tsconfig": "workspace:*",
     "@maplibre/maplibre-gl-style-spec": "27.7.0",
-    "@storybook/nextjs-vite": "10.6.7",
+    "@storybook/nextjs-vite": "11.1.2",
     "@storybook/react": "10.6.7",
     "@tailwindcss/turbopack": "4.3.5",
     "@tailwindcss/vite": "4.3.5",
