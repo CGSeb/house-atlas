@@ -2,6 +2,9 @@ import type { Territory } from '@house-atlas/shared';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TerritoryBlock } from './territory-block';
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ prefetch: vi.fn<(href: string) => void>() }),
+}));
 
 const TERRITORY: Territory = {
   neighbourhoods: 9,

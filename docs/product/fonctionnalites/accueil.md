@@ -30,6 +30,10 @@ L'en-tête, le ciel et la rue remplissent la hauteur de la fenêtre : la bande b
 - En attendant les chiffres, la bande affiche « Chargement des chiffres du territoire… » ; la recherche ne les attend pas.
 - Si le service ne répond pas, la bande dit que les chiffres du territoire pilote sont indisponibles pour le moment, et « Ouvrir la carte » reste là.
 
+## Ouvrir la carte
+
+Venir sur l'accueil ne télécharge pas la carte : ni sa page, ni son moteur, ni ses tuiles. Les deux liens vers la carte, « Carte » dans l'en-tête et « Ouvrir la carte » dans la bande, ne préparent sa page qu'au survol ou à la prise de focus au clavier. Le clic, la touche Entrée ou un appui l'ouvrent aussitôt, même quand cette préparation a échoué ; ouvrir la carte dans un autre onglet et revenir en arrière restent possibles.
+
 ## Anciens liens vers la carte
 
 La carte occupait l'accueil. Un ancien lien vers la carte reste valable : un lien vers l'accueil qui porte une position, un quartier ou un filtre ouvre la carte avec les mêmes paramètres.

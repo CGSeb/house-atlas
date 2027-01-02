@@ -12,6 +12,9 @@ import { layerFilter, readFilters } from '@/lib/map-filters';
 import { NO_DPE_BUILDING_COLOR } from '@/lib/map-colors';
 import { writeFlatPreference } from '@/lib/flat-preference';
 import { FranceMap } from './france-map';
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ prefetch: vi.fn<(href: string) => void>() }),
+}));
 
 vi.mock('maplibre-gl', () => import('../../test/maplibre-fake'));
 

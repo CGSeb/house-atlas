@@ -11,6 +11,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { emit, fake, resetFake, greenIgnPlan } from '../../test/maplibre-fake';
 import { layerFilter, readFilters } from '@/lib/map-filters';
 import { FranceMap } from './france-map';
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ prefetch: vi.fn<(href: string) => void>() }),
+}));
 
 vi.mock('maplibre-gl', () => import('../../test/maplibre-fake'));
 

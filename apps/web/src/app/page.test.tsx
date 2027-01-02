@@ -9,9 +9,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Home from './page';
 
 const push = vi.hoisted(() => vi.fn<(href: string) => void>());
+const prefetchMap = vi.hoisted(() => vi.fn<(href: string) => void>());
 
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push }),
+  useRouter: () => ({ push, prefetch: prefetchMap }),
 }));
 
 const SUGGESTION = {
@@ -48,6 +49,7 @@ describe('the home page', () => {
     cleanup();
     vi.unstubAllGlobals();
     push.mockClear();
+    prefetchMap.mockClear();
   });
 
   it('shows on the sky the title, the labelled field, the open button and the covered communes, above the street', () => {
@@ -91,6 +93,26 @@ describe('the home page', () => {
     expect(
       within(header).getByRole('link', { name: 'Carte' }).getAttribute('href'),
     ).toBe('/carte');
+  });
+
+  it('prepares the map when a map link is hovered, focused or touched, and not before', () => {
+    render(<Home />);
+    expect(prefetchMap).not.toHaveBeenCalled();
+
+    const headerLink = within(screen.getByRole('banner')).getByRole('link', {
+      name: 'Carte',
+    });
+    fireEvent.mouseEnter(headerLink);
+    expect(prefetchMap).toHaveBeenCalledTimes(1);
+
+    const bandLink = screen.getByRole('link', { name: 'Ouvrir la carte' });
+    fireEvent.focus(bandLink);
+    expect(prefetchMap).toHaveBeenCalledTimes(2);
+
+    fireEvent.mouseEnter(bandLink);
+    fireEvent.touchStart(bandLink);
+    expect(prefetchMap).toHaveBeenCalledTimes(2);
+    expect(prefetchMap).toHaveBeenCalledWith('/carte');
   });
 
   it('opens the sheet of the address chosen in the search', async () => {

@@ -1,10 +1,13 @@
 /// <reference types="vite/client" />
 import { readdirSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   type StoryModule,
   itRendersEachStoryAccessibly,
 } from '../../test/story-accessibility';
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ prefetch: vi.fn<(href: string) => void>() }),
+}));
 
 /** Components that need a browser canvas or a server request: their parts have stories. */
 const WITHOUT_STORY = new Set(['api-banner', 'france-map']);

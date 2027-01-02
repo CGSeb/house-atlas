@@ -1,8 +1,11 @@
+'use client';
+
 import type { Territory } from '@house-atlas/shared';
 import Link from 'next/link';
 import { buttonStyle } from '@/components/button';
 import { formatWholeNumber, plural } from '@/lib/count-format';
 import { MAP_PATH } from '@/lib/map-url';
+import { useDeferredMapPrefetch } from '@/lib/use-deferred-map-prefetch';
 
 interface TerritoryBandProps {
   territory: Territory | null | 'loading';
@@ -35,6 +38,8 @@ function TerritoryFigures({ territory }: TerritoryBandProps) {
 }
 
 export function TerritoryBand({ territory }: TerritoryBandProps) {
+  const deferredMap = useDeferredMapPrefetch(true);
+
   return (
     <div className="border-t border-border bg-surface-raised">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-8 min-[720px]:flex-row min-[720px]:items-center min-[720px]:gap-8 min-[720px]:px-6">
@@ -47,6 +52,7 @@ export function TerritoryBand({ territory }: TerritoryBandProps) {
         </div>
         <Link
           href={MAP_PATH}
+          {...deferredMap}
           className={`self-start no-underline min-[720px]:self-center ${buttonStyle('secondary')}`}
         >
           Ouvrir la carte
