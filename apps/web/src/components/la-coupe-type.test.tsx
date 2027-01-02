@@ -15,6 +15,9 @@ import { Section } from './section';
 import { AddressHeader } from './address-header';
 import { SheetTabs } from './sheet-tabs';
 import { SiteHeader } from './site-header';
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ prefetch: vi.fn<(href: string) => void>() }),
+}));
 
 const SOURCE_ROOT = join(import.meta.dirname, '..');
 

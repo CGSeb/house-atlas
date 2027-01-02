@@ -19,6 +19,9 @@ import {
 } from '../../test/commune-map';
 import { emit, fake, resetFake } from '../../test/maplibre-fake';
 import { FranceMap } from './france-map';
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ prefetch: vi.fn<(href: string) => void>() }),
+}));
 
 vi.mock('maplibre-gl', () => import('../../test/maplibre-fake'));
 

@@ -11,7 +11,7 @@ export default function Home() {
   return (
     <div className="flex min-h-dvh flex-col">
       <LegacyMapRedirect />
-      <SiteHeader />
+      <SiteHeader deferMapPrefetch />
       <main className="flex-1">
         <HomeScene search={<HomeSearch />} />
         <Suspense fallback={<TerritoryBand territory="loading" />}>

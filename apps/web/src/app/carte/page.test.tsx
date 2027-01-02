@@ -3,6 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resetFake } from '../../../test/maplibre-fake';
 import { resolveServerTree } from '../../../test/server-tree';
 import MapPage from './page';
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ prefetch: vi.fn<(href: string) => void>() }),
+}));
 
 vi.mock('maplibre-gl', () => import('../../../test/maplibre-fake'));
 

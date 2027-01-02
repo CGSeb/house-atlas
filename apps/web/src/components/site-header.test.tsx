@@ -29,6 +29,12 @@ function answerSuggestions(): void {
 
 const selectSpy = () => vi.fn<(suggestion: AddressSuggestion) => void>();
 
+const prefetchMap = vi.hoisted(() => vi.fn<(href: string) => void>());
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ prefetch: prefetchMap }),
+}));
+
 function openSearch(): HTMLElement {
   const opener = screen.getByRole('button', {
     name: 'Rechercher une adresse',
@@ -41,6 +47,7 @@ describe('SiteHeader', () => {
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+    prefetchMap.mockClear();
   });
 
   it('links the brand to the home page and Carte to the map page', () => {
@@ -61,6 +68,31 @@ describe('SiteHeader', () => {
     expect(
       screen.getByRole('link', { name: 'Carte' }).getAttribute('aria-current'),
     ).toBe('page');
+  });
+
+  it.each([
+    ['hovers the link', (link: HTMLElement) => fireEvent.mouseEnter(link)],
+    ['takes the focus', (link: HTMLElement) => fireEvent.focus(link)],
+  ])(
+    'prepares the map once when the home page asks it, %s',
+    async (_, prepare) => {
+      render(<SiteHeader deferMapPrefetch />);
+
+      prepare(screen.getByRole('link', { name: 'Carte' }));
+      expect(prefetchMap).toHaveBeenCalledExactlyOnceWith('/carte');
+
+      fireEvent.mouseEnter(screen.getByRole('link', { name: 'Carte' }));
+      expect(prefetchMap).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('prepares no map on another page', () => {
+    render(<SiteHeader />);
+
+    fireEvent.mouseEnter(screen.getByRole('link', { name: 'Carte' }));
+    fireEvent.focus(screen.getByRole('link', { name: 'Carte' }));
+
+    expect(prefetchMap).not.toHaveBeenCalled();
   });
 
   it('lays the header on the sky, with the current page and the hover of Carte on white', () => {

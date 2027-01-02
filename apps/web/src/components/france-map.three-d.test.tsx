@@ -14,6 +14,9 @@ import {
 } from '../../test/maplibre-fake';
 import { readFlatPreference, writeFlatPreference } from '@/lib/flat-preference';
 import { FranceMap } from './france-map';
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ prefetch: vi.fn<(href: string) => void>() }),
+}));
 
 vi.mock('maplibre-gl', () => import('../../test/maplibre-fake'));
 
