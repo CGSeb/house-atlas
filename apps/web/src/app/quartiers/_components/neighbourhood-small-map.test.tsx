@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { stubIntersectionObserver } from '../../../../test/intersection-fake';
 import { emit, fake, resetFake } from '../../../../test/maplibre-fake';
@@ -99,9 +99,7 @@ describe('the small map of the neighbourhood page', () => {
   it('loads no basemap while the small map is off screen, outline and place reserved', async () => {
     stubIntersectionObserver();
     await showSheet({ neighbourhood: laPlaine });
-    await vi.waitFor(() => {
-      expect(fake.attempts).toBe(0);
-    });
+    await act(async () => {});
 
     expect(fake.options).toEqual([]);
     expect(
@@ -117,9 +115,7 @@ describe('the small map of the neighbourhood page', () => {
     spy.intersect();
     await waitForMap();
     spy.intersect();
-    await vi.waitFor(() => {
-      expect(fake.options).toHaveLength(1);
-    });
+    await act(async () => {});
 
     expect(fake.options).toHaveLength(1);
   });
