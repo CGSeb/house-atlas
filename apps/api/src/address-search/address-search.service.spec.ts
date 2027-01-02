@@ -2,34 +2,57 @@ import { AddressSearchResponseSchema } from '@house-atlas/shared';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { AddressSearchService } from './address-search.service.js';
 
-function serviceReturning(rows: unknown[]) {
-  const limit = vi
-    .fn<(count: number) => Promise<unknown[]>>()
-    .mockResolvedValue(rows);
-  const orderBy = vi.fn<() => unknown>().mockReturnValue({ limit });
-  const where = vi.fn<() => unknown>().mockReturnValue({ orderBy });
-  const from = vi.fn<() => unknown>().mockReturnValue({ where });
-  const select = vi.fn<() => unknown>().mockReturnValue({ from });
-  const service = new AddressSearchService({
-    select,
-  } as unknown as NodePgDatabase);
-  return { service, select, limit };
+interface FakeSelect {
+  from: () => { where: () => Promise<unknown[]> & { orderBy: () => unknown } };
+}
+
+function fakeDatabase(selects: unknown[][]) {
+  const limit = vi.fn<(count: number) => unknown>();
+  let answered = 0;
+  const select = vi
+    .fn<() => FakeSelect>()
+    .mockImplementation((): FakeSelect => {
+      const rows = selects[answered] ?? [];
+      answered += 1;
+      const query = Object.assign(Promise.resolve(rows), {
+        orderBy: () => query,
+        limit: (count: number) => {
+          limit(count);
+          return query;
+        },
+      });
+      return { from: () => ({ where: () => query }) };
+    });
+  const transaction = (
+    run: (session: { select: FakeSelect }) => Promise<unknown>,
+  ) => run({ select: select as unknown as FakeSelect });
+  return { select, transaction, limit };
+}
+
+function serviceReturning(rows: unknown[], buildings: unknown[] = []) {
+  const database = fakeDatabase([rows, buildings]);
+  const service = new AddressSearchService(
+    database as unknown as NodePgDatabase,
+  );
+  return { service, ...database };
 }
 
 describe('AddressSearchService', () => {
   it('turns an address into a readable suggestion with its position', async () => {
-    const { service, limit } = serviceReturning([
-      {
-        id: '31044_0329_00012',
-        number: '12',
-        street: 'Rue Floréal',
-        postcode: '31130',
-        city: 'Balma',
-        rnbId: '1K3ZEF251TEQ',
-        longitude: 1.5,
-        latitude: 43.6,
-      },
-    ]);
+    const { service, limit } = serviceReturning(
+      [
+        {
+          id: '31044_0329_00012',
+          number: '12',
+          street: 'Rue Floréal',
+          postcode: '31130',
+          city: 'Balma',
+          longitude: 1.5,
+          latitude: 43.6,
+        },
+      ],
+      [{ id: '31044_0329_00012', rnbId: '1K3ZEF251TEQ' }],
+    );
 
     const response = await service.search('12 rue floreal');
 
@@ -56,7 +79,6 @@ describe('AddressSearchService', () => {
         street: 'Lieu-dit Le Bourg',
         postcode: null,
         city: 'Pechbusque',
-        rnbId: null,
         longitude: 1.4,
         latitude: 43.5,
       },

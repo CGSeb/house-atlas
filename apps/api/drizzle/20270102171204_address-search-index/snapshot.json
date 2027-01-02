@@ -1,0 +1,79 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "33e934c3-827b-4c59-98c6-385ec630ffc5",
+  "prevIds": ["89c446c3-47a2-4703-964e-c172d357e14e"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "address", "search_text"],
+      "writes": [
+        "s|col|public.address.search_text",
+        "n|col|public.address.search_text",
+        "e|col|public.address.search_text"
+      ],
+      "reads": ["n|tbl|public.address", "n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "address",
+        "address_search_text_idx"
+      ],
+      "writes": [
+        "s|idx|public.address_search_text_idx",
+        "n|idx|public.address_search_text_idx",
+        "e|idx|public.address_search_text_idx",
+        "n|rel|public.address_search_text_idx"
+      ],
+      "reads": ["n|tbl|public.address", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "address",
+        "name": "search_text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": {
+          "as": "\n  ' ' || regexp_replace(\n    translate(\n      replace(replace(lower(coalesce(\"number\", '') || ' ' || coalesce(\"street\", '') || ' ' || coalesce(\"postcode\", '') || ' ' || coalesce(\"city\", '')), 'œ', 'oe'), 'æ', 'ae'),\n      'àáâãäåçèéêëìíîïñòóôõöùúûüýÿ',\n      'aaaaaaceeeeiiiinooooouuuuyy'\n    ),\n    '[^a-z0-9]+', ' ', 'g'\n  )\n",
+          "type": "stored"
+        },
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "address",
+        "name": "address_search_text_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "\"search_text\" gin_trgm_ops",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "gin",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}
