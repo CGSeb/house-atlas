@@ -24,7 +24,7 @@ L'en-tête, le ciel et la rue remplissent la hauteur de la fenêtre : la bande b
 
 ## Les chiffres du territoire
 
-- Ils sont comptés à chaque visite, sur les données chargées : ils suivent le territoire couvert sans être écrits à la main.
+- Ils sont comptés quand les données changent, puis relus tels quels jusqu'au changement suivant : ils suivent le territoire couvert sans être écrits à la main.
 - Une commune qui n'est pas découpée en quartiers compte pour un quartier (Pechbusque).
 - Seuls comptent les DPE rattachés à une adresse ou à un bâtiment, les seuls qui apparaissent sur le site.
 - En attendant les chiffres, la bande affiche « Chargement des chiffres du territoire… » ; la recherche ne les attend pas.
