@@ -26,9 +26,11 @@ export async function GET(_request: Request, { params }: TileContext) {
     return new Response(null, { status: 404 });
   }
   const { layer, z: zoom, x, y } = tile.data;
+  const source =
+    layer === 'building_map' && zoom === '14' ? 'building_map_zoom14' : layer;
   try {
     const response = await fetch(
-      `${serverEnv.MARTIN_URL}/${layer}/${zoom}/${x}/${y}`,
+      `${serverEnv.MARTIN_URL}/${source}/${zoom}/${x}/${y}`,
       { cache: 'no-store' },
     );
     if (response.status === 204 || response.status === 404) {

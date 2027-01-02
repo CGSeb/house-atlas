@@ -1,0 +1,1 @@
+CREATE INDEX "building_map_zoom14_surface_idx" ON "building" USING gist (ST_SimplifyPreserveTopology((ST_Multi(ST_CollectionExtract("footprint", 3))::geometry(MultiPolygon, 4326)), 0.00002)) WHERE ST_Dimension("footprint") = 2;

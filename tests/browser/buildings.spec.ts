@@ -70,6 +70,29 @@ test('Clic sur un bâtiment', async ({ page }) => {
   await expect(panel).toBeHidden();
 });
 
+test('Le passage 13 → 14 → 15 et retour dessine les bâtiments et garde la sélection', async ({
+  page,
+}) => {
+  await page.goto('/carte#14/43.614343/1.495622');
+  await waitForMapIdle(page);
+  await expectMapDrawn(page);
+  const panel = page.getByRole('region', { name: 'Bâtiment sélectionné' });
+  await clickMap(page, FLOREAL);
+  await expect(panel).toContainText(FLOREAL_ADDRESS);
+  await page.locator('.maplibregl-ctrl-zoom-out').click();
+  await waitForMapIdle(page);
+  await clickMap(page, FLOREAL);
+  await expect(panel).toBeHidden();
+  await page.locator('.maplibregl-ctrl-zoom-in').click();
+  await waitForMapIdle(page);
+  await clickMap(page, FLOREAL);
+  await expect(panel).toContainText(FLOREAL_ADDRESS);
+  await page.locator('.maplibregl-ctrl-zoom-in').click();
+  await waitForMapIdle(page);
+  await clickMap(page, FLOREAL);
+  await expect(panel).toContainText(FLOREAL_ADDRESS);
+});
+
 test('Filtre', async ({ page }) => {
   const florealRequests = watchBuildingRequests(page, '1K3ZEF251TEQ');
   await page.goto(`/carte?dpe=A,B,C,E,F,G,aucun${FLOREAL_POSITION}/0/0`);

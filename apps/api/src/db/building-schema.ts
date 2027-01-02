@@ -1,5 +1,6 @@
 import {
   boolean,
+  date,
   doublePrecision,
   index,
   integer,
@@ -52,4 +53,40 @@ export const buildingElectricity = pgTable(
     consumption: doublePrecision().notNull(),
   },
   (table) => [primaryKey({ columns: [table.groupId, table.year] })],
+);
+
+export const energyDiagnosis = pgTable(
+  'energy_diagnosis',
+  {
+    id: text().primaryKey(),
+    communeCode: text('commune_code'),
+    issuedOn: date('issued_on'),
+    energyLabel: text('energy_label'),
+    climateLabel: text('climate_label'),
+    buildingType: text('building_type'),
+    constructionYear: integer('construction_year'),
+    livingArea: doublePrecision('living_area'),
+    addressId: text('address_id'),
+    rnbId: text('rnb_id'),
+    isNew: boolean('is_new').notNull().default(false),
+    buildingDiagnosisId: text('building_diagnosis_id'),
+    insulationOverall: text('insulation_overall'),
+    insulationWalls: text('insulation_walls'),
+    insulationRoof: text('insulation_roof'),
+    insulationFloor: text('insulation_floor'),
+    insulationWindows: text('insulation_windows'),
+    heatingEnergy: text('heating_energy'),
+    heatingSystem: text('heating_system'),
+    hotWaterEnergy: text('hot_water_energy'),
+    ventilation: text(),
+    airConditioning: boolean('air_conditioning'),
+    summerComfort: text('summer_comfort'),
+    primaryEnergyPerM2: doublePrecision('primary_energy_per_m2'),
+    annualCost: doublePrecision('annual_cost'),
+    finalEnergy: doublePrecision('final_energy'),
+  },
+  (table) => [
+    index('energy_diagnosis_address_id_idx').on(table.addressId),
+    index('energy_diagnosis_rnb_id_idx').on(table.rnbId),
+  ],
 );
