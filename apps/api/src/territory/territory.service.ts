@@ -1,9 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import type { Territory } from '@house-atlas/shared';
-import { asc, isNotNull, or, sql } from 'drizzle-orm';
-import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { building, energyDiagnosis, irisZone } from '../db/schema.js';
+import { type Territory, TerritorySchema } from '@house-atlas/shared';
+import type { EmptyRelations } from 'drizzle-orm';
+import { asc, eq, isNotNull, or, sql } from 'drizzle-orm';
+import type {
+  NodePgDatabase,
+  NodePgTransaction,
+} from 'drizzle-orm/node-postgres';
+import {
+  building,
+  energyDiagnosis,
+  irisZone,
+  territoryCache,
+  territoryVersion,
+} from '../db/schema.js';
 
 const OUTLINE_TOLERANCE_METRES = 10;
 
@@ -32,23 +42,69 @@ export class TerritoryService {
   constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
 
   async find(): Promise<Territory> {
-    const [neighbourhoods, buildings, diagnoses, outline] = await Promise.all([
-      this.db.$count(irisZone),
-      this.db.$count(building),
-      this.db.$count(
-        energyDiagnosis,
-        or(
-          isNotNull(energyDiagnosis.addressId),
-          isNotNull(energyDiagnosis.rnbId),
-        ),
-      ),
-      this.outline(),
-    ]);
-    return { neighbourhoods, buildings, diagnoses, outline };
+    const cached = await this.readCache();
+    return cached ?? (await this.recompute());
   }
 
-  private async outline(): Promise<Territory['outline']> {
-    const zones = await this.db
+  private async readCache(): Promise<Territory | null> {
+    const [row] = await this.db
+      .select({
+        payload: territoryCache.payload,
+        cached: territoryCache.version,
+        current: territoryVersion.version,
+      })
+      .from(territoryCache)
+      .leftJoin(territoryVersion, eq(territoryCache.id, territoryVersion.id));
+    if (row === undefined || row.cached !== (row.current ?? 0)) return null;
+    const parsed = TerritorySchema.safeParse(row.payload);
+    return parsed.success ? parsed.data : null;
+  }
+
+  private async recompute(): Promise<Territory> {
+    const { territory, version } = await this.db.transaction(
+      async (tx) => {
+        const [counter] = await tx
+          .select({ version: territoryVersion.version })
+          .from(territoryVersion);
+        const neighbourhoods = await tx.$count(irisZone);
+        const buildings = await tx.$count(building);
+        const diagnoses = await tx.$count(
+          energyDiagnosis,
+          or(
+            isNotNull(energyDiagnosis.addressId),
+            isNotNull(energyDiagnosis.rnbId),
+          ),
+        );
+        const outline = await this.outline(tx);
+        return {
+          territory: { neighbourhoods, buildings, diagnoses, outline },
+          version: counter?.version ?? 0,
+        };
+      },
+      { isolationLevel: 'repeatable read' },
+    );
+    await this.publish(territory, version);
+    return territory;
+  }
+
+  private async publish(territory: Territory, version: number): Promise<void> {
+    await this.db
+      .insert(territoryCache)
+      .values({ id: 1, payload: territory, version })
+      .onConflictDoUpdate({
+        target: territoryCache.id,
+        set: {
+          payload: sql`excluded.payload`,
+          version: sql`excluded.version`,
+        },
+        setWhere: sql`${territoryCache.version} < excluded.version`,
+      });
+  }
+
+  private async outline(
+    tx: NodePgTransaction<EmptyRelations>,
+  ): Promise<Territory['outline']> {
+    const zones = await tx
       .select({
         code: irisZone.code,
         name: irisZone.name,
@@ -56,7 +112,7 @@ export class TerritoryService {
       })
       .from(irisZone)
       .orderBy(asc(irisZone.code));
-    const { rows } = await this.db.execute<Extent>(sql`
+    const { rows } = await tx.execute<Extent>(sql`
       SELECT ST_XMin(e) AS min_x, ST_YMin(e) AS min_y,
              ST_XMax(e) AS max_x, ST_YMax(e) AS max_y
       FROM (SELECT ST_Extent(${mercator}) AS e FROM ${irisZone}) AS extent
