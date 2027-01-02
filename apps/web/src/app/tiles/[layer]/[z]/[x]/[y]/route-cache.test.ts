@@ -1,3 +1,4 @@
+import { gunzipSync } from 'node:zlib';
 import {
   afterEach,
   describe,
@@ -6,8 +7,8 @@ import {
   vi,
   type MockedFunction,
 } from 'vitest';
-import { toArrayBuffer } from '../../../../_lib/tile-encoding';
-import { GET } from './route';
+import { toArrayBuffer } from '../../../../../../lib/tile-encoding';
+import { requestTile } from '../../../../../../../test/tile-responder-fake';
 
 interface Coordinates {
   readonly layer?: string;
@@ -19,19 +20,20 @@ interface Coordinates {
 const tile = (
   headers: Record<string, string> = {},
   coordinates: Coordinates = {},
-): Promise<Response> =>
-  GET(new Request('http://localhost/tiles', { headers }), {
-    params: Promise.resolve({
-      layer: 'building_map',
-      z: '16',
-      x: '1',
-      y: '2',
-      ...coordinates,
-    }),
-  });
+): Promise<{
+  status: number;
+  headers: Record<string, string>;
+  body: Uint8Array;
+}> =>
+  requestTile(
+    { layer: 'building_map', z: '16', x: '1', y: '2', ...coordinates },
+    headers,
+  );
 
-const header = (response: Response, name: string): string =>
-  response.headers.get(name) ?? '';
+const header = (
+  captured: { headers: Record<string, string> },
+  name: string,
+): string => captured.headers[name] ?? '';
 
 const bytes = (length: number, fill = 7): Uint8Array =>
   new Uint8Array(length).fill(fill);
@@ -117,9 +119,51 @@ describe('GET map tile, the tile server', () => {
     const response = await tile();
 
     expect(response.status).toBe(200);
-    expect((await response.arrayBuffer()).byteLength).toBe(0);
+    expect(response.body.byteLength).toBe(0);
     expect(header(response, 'cache-control')).toBe('');
     expect(header(response, 'etag')).toBe('');
+  });
+});
+
+describe('GET map tile, the encoding', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('compresses the tile when the browser accepts gzip', async () => {
+    stubUpstream(bytes(2000));
+
+    const response = await tile({ 'accept-encoding': 'gzip, deflate, br' });
+
+    expect(header(response, 'content-encoding')).toBe('gzip');
+    expect(new Uint8Array(gunzipSync(response.body))).toEqual(bytes(2000));
+  });
+
+  it('keeps the bytes as they are when the browser refuses gzip', async () => {
+    stubUpstream(bytes(2000));
+
+    const response = await tile({ 'accept-encoding': 'gzip;q=0' });
+
+    expect(header(response, 'content-encoding')).toBe('');
+    expect(response.body).toEqual(bytes(2000));
+  });
+
+  it('keeps the bytes as they are when the browser says nothing', async () => {
+    stubUpstream(bytes(2000));
+
+    const response = await tile();
+
+    expect(header(response, 'content-encoding')).toBe('');
+    expect(response.body).toEqual(bytes(2000));
+  });
+
+  it('never compresses a tile that does not shrink', async () => {
+    stubUpstream(bytes(8, 1));
+
+    const response = await tile({ 'accept-encoding': 'gzip, deflate, br' });
+
+    expect(header(response, 'content-encoding')).toBe('');
+    expect(response.body).toEqual(bytes(8, 1));
   });
 });
 
@@ -134,7 +178,7 @@ describe('GET map tile, the browser cache', () => {
     const response = await tile();
 
     expect(response.status).toBe(200);
-    expect(response.headers.get('cache-control')).toBe(
+    expect(header(response, 'cache-control')).toBe(
       'private, max-age=0, must-revalidate',
     );
     expect(header(response, 'vary')).toBe('Accept-Encoding');
@@ -148,7 +192,7 @@ describe('GET map tile, the browser cache', () => {
     const second = await tile({ 'if-none-match': header(first, 'etag') });
 
     expect(second.status).toBe(304);
-    expect((await second.arrayBuffer()).byteLength).toBe(0);
+    expect(second.body.byteLength).toBe(0);
     expect(header(second, 'etag')).toBe(header(first, 'etag'));
     expect(header(second, 'vary')).toBe('Accept-Encoding');
     expect(header(second, 'cache-control')).toBe(
@@ -170,7 +214,7 @@ describe('GET map tile, the browser cache', () => {
     });
 
     expect(stale.status).toBe(200);
-    expect(new Uint8Array(await stale.arrayBuffer())).toEqual(bytes(2000));
+    expect(stale.body).toEqual(bytes(2000));
   });
 
   it('distinguishes the layer and the coordinates', async () => {
@@ -204,7 +248,7 @@ describe('GET map tile, replaced data', () => {
 
     expect(before.status).toBe(200);
     expect(after.status).toBe(200);
-    expect(new Uint8Array(await after.arrayBuffer())).toEqual(bytes(2000, 2));
+    expect(after.body).toEqual(bytes(2000, 2));
     expect(header(after, 'etag')).not.toBe(header(before, 'etag'));
   });
 

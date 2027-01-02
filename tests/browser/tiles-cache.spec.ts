@@ -67,3 +67,18 @@ test('Une tuile rejouée avec son validateur revient sans corps', async ({
   expect(replay.status).toBe(304);
   expect(replay.size).toBe(0);
 });
+
+test('Les tuiles que le navigateur accepte en gzip atteignent la carte compressées', async ({
+  page,
+}) => {
+  const tiles = await theMapTiles(page);
+  const compressed = tiles.filter(
+    (tile) => tile.headers()['content-encoding'] === 'gzip',
+  );
+
+  expect(compressed.length).toBeGreaterThan(0);
+  for (const tile of compressed) {
+    expect(tile.headers()['content-type']).toBe('application/x-protobuf');
+    expect((await tile.body()).byteLength).toBeGreaterThan(0);
+  }
+});

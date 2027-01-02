@@ -22,7 +22,7 @@ export const SPECS: readonly StructureSpec[] = [
   {
     root: 'apps/web/src',
     rootFiles: [],
-    infrastructureFolders: ['app', 'components', 'lib'],
+    infrastructureFolders: ['app', 'components', 'lib', 'pages'],
     otherFoldersAreFeatureModules: false,
   },
 ];
