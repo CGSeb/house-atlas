@@ -43,7 +43,6 @@ describe('encodeTile', () => {
     ['gzip;q=0'],
     ['gzip;q=0, br'],
     ['identity, gzip;q=0'],
-    ['*;q=0, gzip;q=0'],
     ['gzip;q=0, gzip;q=0'],
     ['gzip;q=nan'],
   ])('sends the uncompressed tile with the header %s', (header) => {
@@ -52,6 +51,21 @@ describe('encodeTile', () => {
     expect(encoding).toBe('identity');
     expect(body).toEqual(repeat(7, 2000));
   });
+
+  it.each([
+    ['*;q=0'],
+    ['*;q=0, gzip;q=0'],
+    ['gzip;q=0, identity;q=0'],
+    ['identity;q=0, gzip;q=0, *;q=0'],
+  ])(
+    'negotiates no encoding when the client refuses both, with the header %s',
+    (header) => {
+      const { encoding, body } = encodeTile(header, repeat(7, 2000));
+
+      expect(encoding).toBe('none');
+      expect(body).toEqual(repeat(7, 2000));
+    },
+  );
 
   it('compresses a tile that does not shrink when identity is refused', () => {
     const bytes = noise();

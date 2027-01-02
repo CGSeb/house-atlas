@@ -233,6 +233,34 @@ describe('GET map tile, the browser cache', () => {
       200,
     );
   });
+
+  it.each(['*;q=0', 'gzip;q=0, identity;q=0'])(
+    'sends no cache headers when the client refuses every encoding, %s',
+    async (acceptEncoding) => {
+      stubUpstream(bytes(2000));
+
+      const response = await tile({ 'accept-encoding': acceptEncoding });
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual(bytes(2000));
+      expect(header(response, 'cache-control')).toBe('');
+      expect(header(response, 'etag')).toBe('');
+      expect(header(response, 'vary')).toBe('');
+      expect(header(response, 'content-type')).toBe('application/x-protobuf');
+    },
+  );
+
+  it('sends the full tile to a conditional request that refuses every encoding', async () => {
+    stubUpstream(bytes(2000));
+
+    const response = await tile({
+      'accept-encoding': '*;q=0',
+      'if-none-match': '*',
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual(bytes(2000));
+  });
 });
 
 describe('GET map tile, replaced data', () => {

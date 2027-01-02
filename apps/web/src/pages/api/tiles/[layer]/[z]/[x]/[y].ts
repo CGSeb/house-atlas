@@ -90,6 +90,9 @@ function encodedAnswer(
     header(headers, 'accept-encoding'),
     bytes,
   );
+  if (encoding === 'none') {
+    return { status: 200, headers: { 'content-type': CONTENT_TYPE }, body };
+  }
   const etag = validator(coordinates, encoding, body);
   const variant = variantHeaders(etag);
   if (matchesValidator(header(headers, 'if-none-match'), etag)) {

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 
-export type Encoding = 'gzip' | 'identity';
+export type Encoding = 'gzip' | 'identity' | 'none';
 
 export interface TileCoordinates {
   readonly layer: string;
@@ -53,7 +53,8 @@ function encodingOf(header: string | null, bytes: Uint8Array): Encoding {
   if (gzip && identity) {
     return compress(bytes).byteLength < bytes.byteLength ? 'gzip' : 'identity';
   }
-  return gzip ? 'gzip' : 'identity';
+  if (gzip) return 'gzip';
+  return identity ? 'identity' : 'none';
 }
 
 function compress(bytes: Uint8Array): Uint8Array {
