@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { type Territory, TerritorySchema } from '@house-atlas/shared';
 import type { EmptyRelations } from 'drizzle-orm';
@@ -39,6 +39,8 @@ function viewBox(extent: Extent | undefined): string | null {
 
 @Injectable()
 export class TerritoryService {
+  private readonly logger = new Logger(TerritoryService.name);
+
   constructor(@InjectDrizzle() private readonly db: NodePgDatabase) {}
 
   async find(): Promise<Territory> {
@@ -63,6 +65,9 @@ export class TerritoryService {
   private async recompute(): Promise<Territory> {
     const { territory, version } = await this.db.transaction(
       async (tx) => {
+        await tx.execute(
+          sql`LOCK TABLE ${irisZone}, ${building}, ${energyDiagnosis} IN ACCESS SHARE MODE`,
+        );
         const [counter] = await tx
           .select({ version: territoryVersion.version })
           .from(territoryVersion);
@@ -83,7 +88,11 @@ export class TerritoryService {
       },
       { isolationLevel: 'repeatable read' },
     );
-    await this.publish(territory, version);
+    try {
+      await this.publish(territory, version);
+    } catch (error) {
+      this.logger.warn(`Territory cache not written: ${String(error)}`);
+    }
     return territory;
   }
 
@@ -97,7 +106,7 @@ export class TerritoryService {
           payload: sql`excluded.payload`,
           version: sql`excluded.version`,
         },
-        setWhere: sql`${territoryCache.version} < excluded.version`,
+        setWhere: sql`${territoryCache.version} <= excluded.version`,
       });
   }
 

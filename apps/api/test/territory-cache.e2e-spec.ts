@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { Test } from '@nestjs/testing';
 import { type NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
 import { type Territory, TerritorySchema } from '@house-atlas/shared';
@@ -99,10 +100,11 @@ describe('GET /territory cache (e2e, real PostGIS)', () => {
   });
 
   const get = async (instance: number): Promise<Territory> => {
-    const response = await apps[instance]!.inject({
+    const response = await apps[instance]?.inject({
       method: 'GET',
       url: '/territory',
     });
+    assert(response);
     expect(response.statusCode).toBe(200);
     return TerritorySchema.parse(response.json());
   };
