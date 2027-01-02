@@ -21,4 +21,4 @@ Interroger un géocodeur national à chaque saisie donnerait des suggestions hor
 
 ## Sources
 
-[#25](https://github.com/CGSeb/house-atlas/issues/25), [#26](https://github.com/CGSeb/house-atlas/issues/26) · [Spec 001 archivée](https://github.com/CGSeb/house-atlas/blob/4f3542a8ed6d09c4095a74193e3fc2436d279a5e/docs/product/specs/001-recherche-adresse.md)
+[#25](https://github.com/CGSeb/house-atlas/issues/25), [#26](https://github.com/CGSeb/house-atlas/issues/26), [#335](https://github.com/CGSeb/house-atlas/issues/335) · [Spec 001 archivée](https://github.com/CGSeb/house-atlas/blob/4f3542a8ed6d09c4095a74193e3fc2436d279a5e/docs/product/specs/001-recherche-adresse.md)
