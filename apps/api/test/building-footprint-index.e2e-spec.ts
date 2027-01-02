@@ -154,6 +154,7 @@ describe('the footprint index behind the building tiles (e2e, real PostGIS)', ()
     expect(rows.map(({ indexname }) => indexname).sort()).toEqual([
       'building_footprint_surface_idx',
       'building_geom_idx',
+      'building_map_zoom14_surface_idx',
       'building_pkey',
     ]);
   });

@@ -34,6 +34,35 @@ describe('GET map tile', () => {
     );
   });
 
+  it('serves the level 14 buildings from their simplified source', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response(new Uint8Array([6])));
+    vi.stubGlobal('fetch', fetchMock);
+
+    expect((await tile('14')).status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringMatching(/\/building_map_zoom14\/14\/1\/2$/),
+      { cache: 'no-store' },
+    );
+  });
+
+  it.each(['12', '13', '15', '16', '18'])(
+    'serves the buildings at zoom %s from the full-precision source',
+    async (zoom) => {
+      const fetchMock = vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(new Response(new Uint8Array([7])));
+      vi.stubGlobal('fetch', fetchMock);
+
+      expect((await tile(zoom)).status).toBe(200);
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringMatching(new RegExp(`/building_map/${zoom}/1/2$`)),
+        { cache: 'no-store' },
+      );
+    },
+  );
+
   it('returns the neighbourhood tiles', async () => {
     const fetchMock = vi
       .fn<typeof fetch>()

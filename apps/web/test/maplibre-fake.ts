@@ -19,7 +19,7 @@ export const fake = {
   features: [] as unknown[],
   queryLayers: [] as string[][],
   communeRows: [] as number[],
-  sources: [] as unknown[],
+  sources: [] as { id: string; source: unknown }[],
   hashes: [] as string[],
   jumps: [] as unknown[],
   fits: [] as unknown[],

@@ -95,7 +95,9 @@ describe('FranceMap neighbourhoods', () => {
   it('draws the IRIS zones from their tiles, below the zoom of the buildings', () => {
     render(<FranceMap />);
     emit('load');
-    expect(fake.sources[1]).toMatchObject({
+    expect(
+      fake.sources.find((source) => source.id === 'neighbourhoods'),
+    ).toMatchObject({
       id: 'neighbourhoods',
       source: {
         tiles: [`${window.location.origin}/tiles/iris_map/{z}/{x}/{y}`],

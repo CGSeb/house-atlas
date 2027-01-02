@@ -12,25 +12,69 @@ import {
 } from '@/lib/map-colors';
 import { type MapFilters, layerFilter } from '@/lib/map-filters';
 
-const SOURCE_ID = 'buildings';
-const SOURCE_LAYER = 'building_map';
-const BUILDINGS_LAYER_ID = 'buildings-fill';
-const BUILDING_VOLUMES_LAYER_ID = 'buildings-volumes';
-const BUILDING_ROOFS_LAYER_ID = 'buildings-roofs';
-export const BUILDING_LAYER_IDS = [
-  BUILDING_VOLUMES_LAYER_ID,
-  BUILDINGS_LAYER_ID,
-  BUILDING_ROOFS_LAYER_ID,
-] as const;
+interface HighlightLayer {
+  id: string;
+  color: string;
+  width: number;
+}
+
+interface ZoomBand {
+  source: string;
+  path: string;
+  sourceLayer: string;
+  minSourceZoom: number;
+  maxSourceZoom: number;
+  layerZoomRange?: { maxzoom?: number };
+  fill: string;
+  volumes: string;
+  roofs: string;
+  highlights: readonly HighlightLayer[];
+}
+
 /** Buildings are drawn from this zoom; below it, the map shows neighbourhoods. */
 export const BUILDINGS_MIN_ZOOM = 14;
 const SELECTED_COLOR = INK_COLOR;
 const VOLUME_OPACITY = 0.9;
 const ROOF_THICKNESS_M = 0.5;
-const HIGHLIGHT_LAYERS = [
-  { id: 'buildings-selected-casing', color: '#ffffff', width: 7 },
-  { id: 'buildings-selected', color: SELECTED_COLOR, width: 3.5 },
-] as const;
+
+function highlightLayers(suffix: string): readonly HighlightLayer[] {
+  return [
+    { id: `buildings-selected-casing${suffix}`, color: '#ffffff', width: 7 },
+    { id: `buildings-selected${suffix}`, color: SELECTED_COLOR, width: 3.5 },
+  ];
+}
+
+const BANDS: readonly ZoomBand[] = [
+  {
+    source: 'buildings',
+    path: 'building_map',
+    sourceLayer: 'building_map',
+    minSourceZoom: BUILDINGS_MIN_ZOOM + 1,
+    maxSourceZoom: 18,
+    fill: 'buildings-fill',
+    volumes: 'buildings-volumes',
+    roofs: 'buildings-roofs',
+    highlights: highlightLayers(''),
+  },
+  {
+    source: 'buildings-z14',
+    path: 'building_map',
+    sourceLayer: 'building_map_zoom14',
+    minSourceZoom: BUILDINGS_MIN_ZOOM,
+    maxSourceZoom: BUILDINGS_MIN_ZOOM + 1,
+    layerZoomRange: { maxzoom: BUILDINGS_MIN_ZOOM + 1 },
+    fill: 'buildings-fill-z14',
+    volumes: 'buildings-volumes-z14',
+    roofs: 'buildings-roofs-z14',
+    highlights: highlightLayers('-z14'),
+  },
+];
+
+export const BUILDING_LAYER_IDS: readonly string[] = BANDS.flatMap((band) => [
+  band.volumes,
+  band.fill,
+  band.roofs,
+]);
 
 const BuildingFeatureSchema = z.object({ rnb_id: z.string() });
 
@@ -93,14 +137,19 @@ function volumeFilter(filters: MapFilters): BuildingFilter {
   return ['all', layerFilter(filters), ['>', RENDER_HEIGHT, 0]];
 }
 
-function addHighlight(map: MapLibreMap, rnbId: string | null): void {
-  for (const { id, color, width } of HIGHLIGHT_LAYERS) {
+function addHighlight(
+  map: MapLibreMap,
+  rnbId: string | null,
+  band: ZoomBand,
+): void {
+  for (const { id, color, width } of band.highlights) {
     map.addLayer({
       id,
       type: 'line',
-      source: SOURCE_ID,
-      'source-layer': SOURCE_LAYER,
+      source: band.source,
+      'source-layer': band.sourceLayer,
       minzoom: BUILDINGS_MIN_ZOOM,
+      ...band.layerZoomRange,
       filter: selectedFilter(rnbId),
       paint: { 'line-color': color, 'line-width': width },
     });
@@ -111,13 +160,15 @@ function addVolumes(
   map: MapLibreMap,
   filters: MapFilters,
   rnbId: string | null,
+  band: ZoomBand,
 ): void {
   map.addLayer({
-    id: BUILDING_VOLUMES_LAYER_ID,
+    id: band.volumes,
     type: 'fill-extrusion',
-    source: SOURCE_ID,
-    'source-layer': SOURCE_LAYER,
+    source: band.source,
+    'source-layer': band.sourceLayer,
     minzoom: BUILDINGS_MIN_ZOOM,
+    ...band.layerZoomRange,
     filter: volumeFilter(filters),
     layout: { visibility: isThreeD(map) ? 'visible' : 'none' },
     paint: {
@@ -128,13 +179,14 @@ function addVolumes(
   });
 }
 
-function addRoofs(map: MapLibreMap, filters: MapFilters): void {
+function addRoofs(map: MapLibreMap, filters: MapFilters, band: ZoomBand): void {
   map.addLayer({
-    id: BUILDING_ROOFS_LAYER_ID,
+    id: band.roofs,
     type: 'fill-extrusion',
-    source: SOURCE_ID,
-    'source-layer': SOURCE_LAYER,
+    source: band.source,
+    'source-layer': band.sourceLayer,
     minzoom: BUILDINGS_MIN_ZOOM,
+    ...band.layerZoomRange,
     filter: volumeFilter(filters),
     layout: { visibility: isThreeD(map) ? 'visible' : 'none' },
     paint: {
@@ -150,19 +202,21 @@ function addBuildings(
   map: MapLibreMap,
   origin: string,
   filter: BuildingFilter,
+  band: ZoomBand,
 ): void {
-  map.addSource(SOURCE_ID, {
+  map.addSource(band.source, {
     type: 'vector',
-    tiles: [`${origin}/tiles/${SOURCE_LAYER}/{z}/{x}/{y}`],
-    minzoom: BUILDINGS_MIN_ZOOM,
-    maxzoom: 18,
+    tiles: [`${origin}/tiles/${band.path}/{z}/{x}/{y}`],
+    minzoom: band.minSourceZoom,
+    maxzoom: band.maxSourceZoom,
   });
   map.addLayer({
-    id: BUILDINGS_LAYER_ID,
+    id: band.fill,
     type: 'fill',
-    source: SOURCE_ID,
-    'source-layer': SOURCE_LAYER,
+    source: band.source,
+    'source-layer': band.sourceLayer,
     minzoom: BUILDINGS_MIN_ZOOM,
+    ...band.layerZoomRange,
     filter,
     paint: {
       'fill-opacity': 0.8,
@@ -192,10 +246,12 @@ export function connectBuildings(
 ): BuildingLayers {
   let selected: string | null = null;
   map.on('load', () => {
-    addBuildings(map, origin, fillFilter(filters(), isThreeD(map)));
-    addHighlight(map, selected);
-    addVolumes(map, filters(), selected);
-    addRoofs(map, filters());
+    for (const band of BANDS) {
+      addBuildings(map, origin, fillFilter(filters(), isThreeD(map)), band);
+      addHighlight(map, selected, band);
+      addVolumes(map, filters(), selected, band);
+      addRoofs(map, filters(), band);
+    }
     trackThreeD(map, filters);
   });
   map.on('click', (event: MapMouseEvent) => {
@@ -208,17 +264,19 @@ export function connectBuildings(
   return {
     highlight: (rnbId) => {
       selected = rnbId;
-      for (const { id } of HIGHLIGHT_LAYERS) {
-        if (map.getLayer(id) !== undefined) {
-          map.setFilter(id, selectedFilter(rnbId));
+      for (const band of BANDS) {
+        for (const { id } of band.highlights) {
+          if (map.getLayer(id) !== undefined) {
+            map.setFilter(id, selectedFilter(rnbId));
+          }
         }
-      }
-      if (map.getLayer(BUILDING_VOLUMES_LAYER_ID) !== undefined) {
-        map.setPaintProperty(
-          BUILDING_VOLUMES_LAYER_ID,
-          'fill-extrusion-color',
-          volumeColor(rnbId),
-        );
+        if (map.getLayer(band.volumes) !== undefined) {
+          map.setPaintProperty(
+            band.volumes,
+            'fill-extrusion-color',
+            volumeColor(rnbId),
+          );
+        }
       }
     },
   };
@@ -227,12 +285,14 @@ export function connectBuildings(
 /** Draws only the buildings these filters keep; a building no longer drawn can no longer be clicked. */
 export function filterBuildings(map: MapLibreMap, filters: MapFilters): void {
   const threeD = isThreeD(map);
-  if (map.getLayer(BUILDINGS_LAYER_ID) !== undefined) {
-    map.setFilter(BUILDINGS_LAYER_ID, fillFilter(filters, threeD));
-  }
-  for (const id of [BUILDING_VOLUMES_LAYER_ID, BUILDING_ROOFS_LAYER_ID]) {
-    if (map.getLayer(id) === undefined) continue;
-    map.setFilter(id, volumeFilter(filters));
-    map.setLayoutProperty(id, 'visibility', threeD ? 'visible' : 'none');
+  for (const band of BANDS) {
+    if (map.getLayer(band.fill) !== undefined) {
+      map.setFilter(band.fill, fillFilter(filters, threeD));
+    }
+    for (const id of [band.volumes, band.roofs]) {
+      if (map.getLayer(id) === undefined) continue;
+      map.setFilter(id, volumeFilter(filters));
+      map.setLayoutProperty(id, 'visibility', threeD ? 'visible' : 'none');
+    }
   }
 }
