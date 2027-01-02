@@ -24,6 +24,7 @@ interface ZoomBand {
   sourceLayer: string;
   minSourceZoom: number;
   maxSourceZoom: number;
+  layerZoomRange?: { maxzoom?: number };
   fill: string;
   volumes: string;
   roofs: string;
@@ -61,6 +62,7 @@ const BANDS: readonly ZoomBand[] = [
     sourceLayer: 'building_map_zoom14',
     minSourceZoom: BUILDINGS_MIN_ZOOM,
     maxSourceZoom: BUILDINGS_MIN_ZOOM + 1,
+    layerZoomRange: { maxzoom: BUILDINGS_MIN_ZOOM + 1 },
     fill: 'buildings-fill-z14',
     volumes: 'buildings-volumes-z14',
     roofs: 'buildings-roofs-z14',
@@ -147,6 +149,7 @@ function addHighlight(
       source: band.source,
       'source-layer': band.sourceLayer,
       minzoom: BUILDINGS_MIN_ZOOM,
+      ...band.layerZoomRange,
       filter: selectedFilter(rnbId),
       paint: { 'line-color': color, 'line-width': width },
     });
@@ -165,6 +168,7 @@ function addVolumes(
     source: band.source,
     'source-layer': band.sourceLayer,
     minzoom: BUILDINGS_MIN_ZOOM,
+    ...band.layerZoomRange,
     filter: volumeFilter(filters),
     layout: { visibility: isThreeD(map) ? 'visible' : 'none' },
     paint: {
@@ -182,6 +186,7 @@ function addRoofs(map: MapLibreMap, filters: MapFilters, band: ZoomBand): void {
     source: band.source,
     'source-layer': band.sourceLayer,
     minzoom: BUILDINGS_MIN_ZOOM,
+    ...band.layerZoomRange,
     filter: volumeFilter(filters),
     layout: { visibility: isThreeD(map) ? 'visible' : 'none' },
     paint: {
@@ -211,6 +216,7 @@ function addBuildings(
     source: band.source,
     'source-layer': band.sourceLayer,
     minzoom: BUILDINGS_MIN_ZOOM,
+    ...band.layerZoomRange,
     filter,
     paint: {
       'fill-opacity': 0.8,

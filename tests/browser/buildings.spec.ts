@@ -93,6 +93,28 @@ test('Le passage 13 → 14 → 15 et retour dessine les bâtiments et garde la s
   await expect(panel).toContainText(FLOREAL_ADDRESS);
 });
 
+test('À 14 et 15, les tuiles des bâtiments sont demandées une seule fois', async ({
+  page,
+}) => {
+  let requests: string[] = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith('/tiles/building_map/')) requests.push(path);
+  });
+  for (const zoom of [14, 15]) {
+    requests = [];
+    await page.goto(`/carte#${zoom}/43.614343/1.495622`);
+    await waitForMapIdle(page);
+    expect(requests.length).toBeGreaterThan(0);
+    expect(new Set(requests).size).toBe(requests.length);
+    expect(
+      requests.filter(
+        (path) => !path.startsWith(`/tiles/building_map/${zoom}/`),
+      ),
+    ).toEqual([]);
+  }
+});
+
 test('Filtre', async ({ page }) => {
   const florealRequests = watchBuildingRequests(page, '1K3ZEF251TEQ');
   await page.goto(`/carte?dpe=A,B,C,E,F,G,aucun${FLOREAL_POSITION}/0/0`);

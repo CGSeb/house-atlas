@@ -5,6 +5,7 @@ import {
   buildingCharacteristics,
   energyDiagnosis,
 } from '../src/db/schema.js';
+import { denseFootprint } from './building-map-zoom14-fixtures.js';
 import { type TestDatabase, createTestDatabase } from './database.js';
 
 const tileOf = (lon: number, lat: number, z: number) => {
@@ -25,24 +26,11 @@ const tileOf = (lon: number, lat: number, z: number) => {
 
 const DEVIATION_LIMIT = 0.000025;
 
-const denseFootprint = (() => {
-  const ring: string[] = [];
-  for (let index = 0; index < 200; index += 1) {
-    const angle = (index / 200) * 2 * Math.PI;
-    const wobble = 0.00005 * Math.sin(index / 3);
-    const lon = 1.444 + (0.0008 + wobble) * Math.cos(angle);
-    const lat = 43.604 + (0.0008 + wobble) * Math.sin(angle);
-    ring.push(`${lon.toFixed(7)} ${lat.toFixed(7)}`);
-  }
-  ring.push(ring[0] ?? '');
-  return `SRID=4326;POLYGON((${ring.join(', ')}))`;
-})();
-
 const HOLED_POLYGON =
-  'SRID=4326;POLYGON((1.4440 43.6040, 1.4460 43.6040, 1.4460 43.6060, 1.4440 43.6060, 1.4440 43.6040), (1.4450 43.6048, 1.44504 43.6048, 1.44504 43.60484, 1.4450 43.60484, 1.4450 43.6048))';
+  'SRID=4326;POLYGON((1.4480 43.6040, 1.4500 43.6040, 1.4500 43.6060, 1.4480 43.6060, 1.4480 43.6040), (1.4490 43.6048, 1.44904 43.6048, 1.44904 43.60484, 1.4490 43.60484, 1.4490 43.6048))';
 
 const TINY_POLYGON =
-  'SRID=4326;POLYGON((1.4440 43.6040, 1.444054 43.6040, 1.444054 43.604045, 1.4440 43.604045, 1.4440 43.6040))';
+  'SRID=4326;POLYGON((1.4440 43.6080, 1.444054 43.6080, 1.444054 43.608045, 1.4440 43.608045, 1.4440 43.6080))';
 
 const LINE_FOOTPRINT = 'SRID=4326;LINESTRING(1.4520 43.6100, 1.4530 43.6110)';
 
