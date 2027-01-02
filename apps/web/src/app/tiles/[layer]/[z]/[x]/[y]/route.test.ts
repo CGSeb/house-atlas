@@ -1,15 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { GET } from './route';
-
-const request = new Request('http://localhost/tiles');
+import { requestTile } from '../../../../../../../test/tile-responder-fake';
 
 const tile = (
   z: string,
   layer = 'building_map',
   x = '1',
   y = '2',
-): Promise<Response> =>
-  GET(request, { params: Promise.resolve({ layer, z, x, y }) });
+): Promise<{
+  status: number;
+  headers: Record<string, string>;
+  body: Uint8Array;
+}> => requestTile({ layer, z, x, y });
 
 describe('GET map tile', () => {
   afterEach(() => {
@@ -26,12 +27,10 @@ describe('GET map tile', () => {
 
     expect(fetchMock).toHaveBeenCalledWith(
       expect.stringMatching(/\/building_map\/16\/1\/2$/),
-      { cache: 'no-store' },
+      { cache: 'no-store', headers: { 'accept-encoding': 'identity' } },
     );
-    expect(response.headers.get('content-type')).toBe('application/x-protobuf');
-    expect(new Uint8Array(await response.arrayBuffer())).toEqual(
-      new Uint8Array([1, 2]),
-    );
+    expect(response.headers['content-type']).toBe('application/x-protobuf');
+    expect(response.body).toEqual(new Uint8Array([1, 2]));
   });
 
   it('serves the level 14 buildings from their simplified source', async () => {
@@ -43,7 +42,7 @@ describe('GET map tile', () => {
     expect((await tile('14')).status).toBe(200);
     expect(fetchMock).toHaveBeenCalledWith(
       expect.stringMatching(/\/building_map_zoom14\/14\/1\/2$/),
-      { cache: 'no-store' },
+      { cache: 'no-store', headers: { 'accept-encoding': 'identity' } },
     );
   });
 
@@ -58,7 +57,7 @@ describe('GET map tile', () => {
       expect((await tile(zoom)).status).toBe(200);
       expect(fetchMock).toHaveBeenCalledWith(
         expect.stringMatching(new RegExp(`/building_map/${zoom}/1/2$`)),
-        { cache: 'no-store' },
+        { cache: 'no-store', headers: { 'accept-encoding': 'identity' } },
       );
     },
   );
@@ -72,7 +71,7 @@ describe('GET map tile', () => {
     expect((await tile('12', 'iris_map')).status).toBe(200);
     expect(fetchMock).toHaveBeenCalledWith(
       expect.stringMatching(/\/iris_map\/12\/1\/2$/),
-      { cache: 'no-store' },
+      { cache: 'no-store', headers: { 'accept-encoding': 'identity' } },
     );
   });
 
@@ -87,7 +86,7 @@ describe('GET map tile', () => {
       expect((await tile(zoom, 'iris_label_map')).status).toBe(200);
       expect(fetchMock).toHaveBeenCalledWith(
         expect.stringMatching(new RegExp(`/iris_label_map/${zoom}/1/2$`)),
-        { cache: 'no-store' },
+        { cache: 'no-store', headers: { 'accept-encoding': 'identity' } },
       );
     },
   );
@@ -110,7 +109,7 @@ describe('GET map tile', () => {
       expect((await tile('10', layer)).status).toBe(200);
       expect(fetchMock).toHaveBeenCalledWith(
         expect.stringMatching(new RegExp(`/${layer}/10/1/2$`)),
-        { cache: 'no-store' },
+        { cache: 'no-store', headers: { 'accept-encoding': 'identity' } },
       );
     },
   );
