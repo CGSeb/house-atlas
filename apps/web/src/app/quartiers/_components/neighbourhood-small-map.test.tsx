@@ -1,5 +1,6 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { stubIntersectionObserver } from '../../../../test/intersection-fake';
 import { emit, fake, resetFake } from '../../../../test/maplibre-fake';
 import {
   type Answers,
@@ -24,6 +25,12 @@ async function showSheet(answers: Answers): Promise<void> {
   render(await NeighbourhoodContent(pageProps('310440102')));
 }
 
+function waitForMap(count = 1): Promise<void> {
+  return vi.waitFor(() => {
+    expect(fake.options).toHaveLength(count);
+  });
+}
+
 describe('the small map of the neighbourhood page', () => {
   afterEach(() => {
     cleanup();
@@ -32,7 +39,10 @@ describe('the small map of the neighbourhood page', () => {
   });
 
   it('lays the outline of La Plaine on the IGN plan, still and framed on the neighbourhood', async () => {
+    const spy = stubIntersectionObserver();
     await showSheet({ neighbourhood: laPlaine });
+    spy.intersect();
+    await waitForMap();
 
     expect(fake.options).toEqual([
       expect.objectContaining({ style: IGN_PLAN, interactive: false }),
@@ -45,7 +55,10 @@ describe('the small map of the neighbourhood page', () => {
   });
 
   it('frames the neighbourhood again when the small map is resized', async () => {
+    const spy = stubIntersectionObserver();
     await showSheet({ neighbourhood: laPlaine });
+    spy.intersect();
+    await waitForMap();
 
     emit('resize');
 
@@ -56,8 +69,12 @@ describe('the small map of the neighbourhood page', () => {
 
   it('keeps the outline alone when the small map cannot be created', async () => {
     fake.creationError = new Error('Failed to initialize WebGL');
-
+    const spy = stubIntersectionObserver();
     await showSheet({ neighbourhood: laPlaine });
+    spy.intersect();
+    await vi.waitFor(() => {
+      expect(fake.attempts).toBe(1);
+    });
 
     expect(fake.options).toEqual([]);
     expect(
@@ -77,5 +94,29 @@ describe('the small map of the neighbourhood page', () => {
     expect(fake.options).toEqual([]);
     expect(screen.queryByRole('img', { name: /^Contour/ })).toBeNull();
     expect(screen.queryByText(/Les autres quartiers de Balma/)).toBeNull();
+  });
+
+  it('loads no basemap while the small map is off screen, outline and place reserved', async () => {
+    stubIntersectionObserver();
+    await showSheet({ neighbourhood: laPlaine });
+    await act(async () => {});
+
+    expect(fake.options).toEqual([]);
+    expect(
+      screen.getByRole('img', { name: 'Contour du quartier La Plaine' }),
+    ).toBeDefined();
+  });
+
+  it('starts the basemap at the first intersection and keeps it when it leaves again', async () => {
+    const spy = stubIntersectionObserver();
+    await showSheet({ neighbourhood: laPlaine });
+    expect(fake.options).toEqual([]);
+
+    spy.intersect();
+    await waitForMap();
+    spy.intersect();
+    await act(async () => {});
+
+    expect(fake.options).toHaveLength(1);
   });
 });

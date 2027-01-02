@@ -1,24 +1,38 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { Map as MapLibreMap, setWorkerUrl } from 'maplibre-gl';
-import 'maplibre-gl/dist/maplibre-gl.css';
+import type { Map as MapLibreMap, MapOptions } from 'maplibre-gl';
 import { onGreenPlan } from '@/lib/green-plan';
 import { publicEnv } from '@/lib/public-env';
 import { type ZoneBounds, zoneBounds } from '@/lib/zone-outline';
 
-setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
+interface MapModule {
+  Map: new (options: MapOptions) => MapLibreMap;
+  setWorkerUrl: (url: string) => void;
+}
 
 interface ZoneBaseMapProps {
   path: string;
 }
 
+async function loadMapModule(): Promise<MapModule | null> {
+  try {
+    const mapModule = await import('maplibre-gl');
+    await import('maplibre-gl/dist/maplibre-gl.css');
+    return mapModule;
+  } catch {
+    return null;
+  }
+}
+
 function stillMap(
+  mapModule: MapModule,
   container: HTMLDivElement,
   bounds: ZoneBounds,
 ): MapLibreMap | null {
   try {
-    return new MapLibreMap({
+    mapModule.setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
+    return new mapModule.Map({
       container,
       style: publicEnv.NEXT_PUBLIC_MAP_STYLE_URL,
       transformStyle: onGreenPlan,
@@ -38,10 +52,35 @@ export function ZoneBaseMap({ path }: ZoneBaseMapProps) {
     const element = container.current;
     const bounds = zoneBounds(path);
     if (element === null || bounds === null) return;
-    const map = stillMap(element, bounds);
-    if (map === null) return;
-    map.on('resize', () => map.fitBounds(bounds, { animate: false }));
-    return () => map.remove();
+    let disposed = false;
+    let map: MapLibreMap | null = null;
+
+    const draw = async (): Promise<void> => {
+      const mapModule = await loadMapModule();
+      if (disposed || mapModule === null) return;
+      const created = stillMap(mapModule, element, bounds);
+      if (created === null) return;
+      map = created;
+      created.on('resize', () => created.fitBounds(bounds, { animate: false }));
+    };
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver === 'undefined') {
+      void draw();
+    } else {
+      observer = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer?.disconnect();
+        void draw();
+      });
+      observer.observe(element);
+    }
+
+    return () => {
+      disposed = true;
+      observer?.disconnect();
+      map?.remove();
+    };
   }, [path]);
 
   return (
