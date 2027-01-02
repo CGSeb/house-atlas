@@ -48,6 +48,17 @@ export const irisZone = pgTable(
   (table) => [index('iris_zone_geom_idx').using('gist', table.geom)],
 );
 
+const searchableAddressLabel = sql`
+  ' ' || regexp_replace(
+    translate(
+      replace(replace(lower(coalesce("number", '') || ' ' || coalesce("street", '') || ' ' || coalesce("postcode", '') || ' ' || coalesce("city", '')), 'œ', 'oe'), 'æ', 'ae'),
+      'àáâãäåçèéêëìíîïñòóôõöùúûüýÿ',
+      'aaaaaaceeeeiiiinooooouuuuyy'
+    ),
+    '[^a-z0-9]+', ' ', 'g'
+  )
+`;
+
 export const address = pgTable(
   'address',
   {
@@ -59,10 +70,17 @@ export const address = pgTable(
     city: text().notNull(),
     parcelIds: text('parcel_ids').array().notNull(),
     geom: point().notNull(),
+    searchText: text('search_text')
+      .generatedAlwaysAs(searchableAddressLabel)
+      .notNull(),
   },
   (table) => [
     index('address_commune_code_idx').on(table.communeCode),
     index('address_geom_idx').using('gist', table.geom),
+    index('address_search_text_idx').using(
+      'gin',
+      sql`${table.searchText} gin_trgm_ops`,
+    ),
   ],
 );
 
