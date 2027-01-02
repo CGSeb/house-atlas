@@ -32,6 +32,8 @@ export const fake = {
   canvas: document.createElement('canvas'),
   creationError: null as Error | null,
   drawnStyles: [] as unknown[],
+  attempts: 0,
+  removed: 0,
 };
 
 const IGN_PLAN_STYLE: StyleSpecification = {
@@ -65,6 +67,8 @@ export function resetFake(): void {
   fake.loaded = true;
   fake.pitch = 0;
   fake.creationError = null;
+  fake.attempts = 0;
+  fake.removed = 0;
   fake.canvas = document.createElement('canvas');
   for (const list of [
     fake.layers,
@@ -128,6 +132,7 @@ function containerOf(options: unknown): HTMLElement | null {
 class FakeMap {
   readonly container: HTMLElement | null;
   constructor(options: MapOptions) {
+    fake.attempts += 1;
     if (fake.creationError !== null) throw fake.creationError;
     if (options.hash) {
       const parts = window.location.hash.split('/');
@@ -256,6 +261,7 @@ class FakeMap {
   }
   /** Like MapLibre, removing the map erases the position from the URL. */
   remove(): void {
+    fake.removed += 1;
     window.history.replaceState(
       null,
       '',
